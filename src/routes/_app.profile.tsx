@@ -150,7 +150,7 @@ function ProfilePage() {
 
       <section className="px-5 mt-6 mb-4">
         <button
-          onClick={() => logout.mutate()}
+          onClick={() => logout()}
           className="w-full h-12 rounded-2xl border border-destructive/30 text-destructive font-bold flex items-center justify-center gap-2 bg-card"
         >
           <LogOut className="h-4 w-4" />
