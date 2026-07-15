@@ -81,13 +81,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "AHO — All Home Order" },
       { name: "description", content: "AHO — اطلب من المطاعم والصيدليات والبقالة وكل ما يخص البيت، توصيل سريع وآمن." },
       { property: "og:title", content: "AHO — All Home Order" },
-      { property: "og:description", content: "اطلب كل احتياجات بيتك من مكان واحد. سرعة، أمان، وثقة." },
+      { property: "og:description", content: "AHO — اطلب من المطاعم والصيدليات والبقالة وكل ما يخص البيت، توصيل سريع وآمن." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "AHO — All Home Order" },
+      { name: "twitter:description", content: "AHO — اطلب من المطاعم والصيدليات والبقالة وكل ما يخص البيت، توصيل سريع وآمن." },
+      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/537580e9-0018-49b1-b70a-200c5ecc451b/id-preview-3f307f32--6db5d45d-4d31-43a6-a1b1-76442df4367c.lovable.app-1784117279642.png" },
+      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/537580e9-0018-49b1-b70a-200c5ecc451b/id-preview-3f307f32--6db5d45d-4d31-43a6-a1b1-76442df4367c.lovable.app-1784117279642.png" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
