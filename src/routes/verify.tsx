@@ -25,17 +25,16 @@ function VerifyPage() {
   const [resending, setResending] = useState(false);
   const [cooldown, setCooldown] = useState(30);
   const refs = useRef<Array<HTMLInputElement | null>>([]);
+  const displayOtp = visibleOtp.replace(/\D/g, "").slice(0, 6);
 
   useEffect(() => {
     refs.current[0]?.focus();
   }, []);
 
   useEffect(() => {
-    if (!visibleOtp) return;
-    const cleanOtp = visibleOtp.replace(/\D/g, "").slice(0, 6);
-    if (cleanOtp.length !== 6) return;
-    setDigits(cleanOtp.split(""));
-  }, [visibleOtp]);
+    if (displayOtp.length !== 6) return;
+    setDigits(displayOtp.split(""));
+  }, [displayOtp]);
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -125,13 +124,13 @@ function VerifyPage() {
           </span>
         </p>
 
-        {visibleOtp && (
+        {displayOtp && (
           <div className="mt-5 rounded-2xl border border-[var(--brand)]/20 bg-[var(--brand)]/10 px-4 py-3 text-center">
             <p className="text-xs font-semibold text-muted-foreground">
               رمز التحقق
             </p>
             <p dir="ltr" className="mt-1 text-2xl font-black tracking-[0.25em] text-[var(--brand)]">
-              {visibleOtp}
+              {displayOtp}
             </p>
           </div>
         )}
