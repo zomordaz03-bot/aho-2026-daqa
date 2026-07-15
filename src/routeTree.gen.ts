@@ -13,6 +13,7 @@ import { Route as VerifyRouteImport } from './routes/verify'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AppProfileRouteImport } from './routes/_app.profile'
 import { Route as AppOrdersRouteImport } from './routes/_app.orders'
 import { Route as AppHomeRouteImport } from './routes/_app.home'
 import { Route as AppCartRouteImport } from './routes/_app.cart'
@@ -36,6 +37,11 @@ const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AppProfileRoute = AppProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => AppRoute,
 } as any)
 const AppOrdersRoute = AppOrdersRouteImport.update({
   id: '/orders',
@@ -65,6 +71,7 @@ export interface FileRoutesByFullPath {
   '/cart': typeof AppCartRoute
   '/home': typeof AppHomeRoute
   '/orders': typeof AppOrdersRoute
+  '/profile': typeof AppProfileRoute
   '/store/$id': typeof AppStoreIdRoute
 }
 export interface FileRoutesByTo {
@@ -74,6 +81,7 @@ export interface FileRoutesByTo {
   '/cart': typeof AppCartRoute
   '/home': typeof AppHomeRoute
   '/orders': typeof AppOrdersRoute
+  '/profile': typeof AppProfileRoute
   '/store/$id': typeof AppStoreIdRoute
 }
 export interface FileRoutesById {
@@ -85,6 +93,7 @@ export interface FileRoutesById {
   '/_app/cart': typeof AppCartRoute
   '/_app/home': typeof AppHomeRoute
   '/_app/orders': typeof AppOrdersRoute
+  '/_app/profile': typeof AppProfileRoute
   '/_app/store/$id': typeof AppStoreIdRoute
 }
 export interface FileRouteTypes {
@@ -96,9 +105,18 @@ export interface FileRouteTypes {
     | '/cart'
     | '/home'
     | '/orders'
+    | '/profile'
     | '/store/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/login' | '/verify' | '/cart' | '/home' | '/orders' | '/store/$id'
+  to:
+    | '/'
+    | '/login'
+    | '/verify'
+    | '/cart'
+    | '/home'
+    | '/orders'
+    | '/profile'
+    | '/store/$id'
   id:
     | '__root__'
     | '/'
@@ -108,6 +126,7 @@ export interface FileRouteTypes {
     | '/_app/cart'
     | '/_app/home'
     | '/_app/orders'
+    | '/_app/profile'
     | '/_app/store/$id'
   fileRoutesById: FileRoutesById
 }
@@ -148,6 +167,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app/profile': {
+      id: '/_app/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof AppProfileRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/orders': {
       id: '/_app/orders'
       path: '/orders'
@@ -183,6 +209,7 @@ interface AppRouteChildren {
   AppCartRoute: typeof AppCartRoute
   AppHomeRoute: typeof AppHomeRoute
   AppOrdersRoute: typeof AppOrdersRoute
+  AppProfileRoute: typeof AppProfileRoute
   AppStoreIdRoute: typeof AppStoreIdRoute
 }
 
@@ -190,6 +217,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppCartRoute: AppCartRoute,
   AppHomeRoute: AppHomeRoute,
   AppOrdersRoute: AppOrdersRoute,
+  AppProfileRoute: AppProfileRoute,
   AppStoreIdRoute: AppStoreIdRoute,
 }
 
