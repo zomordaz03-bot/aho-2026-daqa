@@ -4,6 +4,11 @@ import { api, ApiError } from "@/lib/api";
 import { AhoLogo } from "@/components/AhoLogo";
 import { Loader2, Phone, Shield, Zap, Handshake } from "lucide-react";
 
+type RequestOtpResponse = {
+  message?: string;
+  otp?: string;
+};
+
 export const Route = createFileRoute("/login")({
   component: LoginPage,
   ssr: false,
@@ -25,11 +30,11 @@ function LoginPage() {
     }
     setLoading(true);
     try {
-      await api("/auth/request-otp", {
+      const result = await api<RequestOtpResponse>("/auth/request-otp", {
         method: "POST",
         body: JSON.stringify({ phone: cleaned }),
       });
-      nav({ to: "/verify", search: { phone: cleaned } });
+      nav({ to: "/verify", search: { phone: cleaned, otp: result.otp } });
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "تعذر إرسال الرمز");
     } finally {

@@ -6,7 +6,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { AhoLogo } from "@/components/AhoLogo";
 import { ArrowRight, Loader2 } from "lucide-react";
 
-const searchSchema = z.object({ phone: z.string() });
+const searchSchema = z.object({ phone: z.string(), otp: z.string().optional() });
 
 export const Route = createFileRoute("/verify")({
   component: VerifyPage,
@@ -15,19 +15,26 @@ export const Route = createFileRoute("/verify")({
 });
 
 function VerifyPage() {
-  const { phone } = Route.useSearch();
+  const { phone, otp } = Route.useSearch();
   const nav = useNavigate();
   const qc = useQueryClient();
   const [digits, setDigits] = useState<string[]>(Array(6).fill(""));
+  const [visibleOtp, setVisibleOtp] = useState(otp ?? "");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [resending, setResending] = useState(false);
   const [cooldown, setCooldown] = useState(30);
   const refs = useRef<Array<HTMLInputElement | null>>([]);
+  const displayOtp = visibleOtp.replace(/\D/g, "").slice(0, 6);
 
   useEffect(() => {
     refs.current[0]?.focus();
   }, []);
+
+  useEffect(() => {
+    if (displayOtp.length !== 6) return;
+    setDigits(displayOtp.split(""));
+  }, [displayOtp]);
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -86,10 +93,11 @@ function VerifyPage() {
     if (cooldown > 0) return;
     setResending(true);
     try {
-      await api("/auth/request-otp", {
+      const result = await api<{ message?: string; otp?: string }>("/auth/request-otp", {
         method: "POST",
         body: JSON.stringify({ phone }),
       });
+      setVisibleOtp(result.otp ?? "");
       setCooldown(30);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "تعذر إرسال الرمز");
@@ -115,6 +123,17 @@ function VerifyPage() {
             {phone}
           </span>
         </p>
+
+        {displayOtp && (
+          <div className="mt-5 rounded-2xl border border-[var(--brand)]/20 bg-[var(--brand)]/10 px-4 py-3 text-center">
+            <p className="text-xs font-semibold text-muted-foreground">
+              رمز التحقق
+            </p>
+            <p dir="ltr" className="mt-1 text-2xl font-black tracking-[0.25em] text-[var(--brand)]">
+              {displayOtp}
+            </p>
+          </div>
+        )}
 
         <form onSubmit={submit} className="mt-8">
           <div dir="ltr" className="flex justify-between gap-2" onPaste={onPaste}>
