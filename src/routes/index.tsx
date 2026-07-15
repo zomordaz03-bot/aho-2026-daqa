@@ -13,8 +13,8 @@ function IndexPage() {
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-brand-gradient">
-        <div className="animate-pulse">
-          <AhoLogo size={96} />
+        <div className="animate-pulse bg-white rounded-3xl p-6 shadow-brand">
+          <AhoLogo size={96} showText={false} />
         </div>
       </div>
     );
