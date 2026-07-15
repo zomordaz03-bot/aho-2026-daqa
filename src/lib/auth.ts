@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, ApiError } from "./api";
+import { api, ApiError, clearAuthTokens } from "./api";
 import type { User } from "./types";
 
 export function useMe() {
@@ -28,6 +28,7 @@ export function useLogout() {
     } catch {
       // ignore
     }
+    clearAuthTokens();
     qc.setQueryData(["me"], null);
     qc.invalidateQueries();
   };

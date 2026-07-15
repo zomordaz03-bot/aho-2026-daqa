@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
-import { api, ApiError } from "@/lib/api";
+import { api, ApiError, setAuthTokens } from "@/lib/api";
 import { useQueryClient } from "@tanstack/react-query";
 import { AhoLogo } from "@/components/AhoLogo";
 import { ArrowRight, Loader2 } from "lucide-react";
@@ -83,11 +83,14 @@ function VerifyPage() {
     setError(null);
     setLoading(true);
     try {
-      const result = await api<{ user?: User } | User>("/auth/verify-otp", {
+      const result = await api<{ user?: User; accessToken?: string; refreshToken?: string } | User>("/auth/verify-otp", {
         method: "POST",
-        body: JSON.stringify({ phone, code, client: "web" }),
+        body: JSON.stringify({ phone, code, client: "mobile" }),
       });
       const user = "user" in result ? result.user : result;
+      if ("accessToken" in result) {
+        setAuthTokens({ accessToken: result.accessToken, refreshToken: result.refreshToken });
+      }
       if (user) {
         await qc.cancelQueries({ queryKey: ["me"] });
         qc.setQueryData(["me"], user);
