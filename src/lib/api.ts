@@ -1,10 +1,6 @@
-// API client for AHO backend
-// Base URL configurable via VITE_AHO_API_URL. Sends cookies with credentials.
-
-// Route through same-origin proxy to preserve cookies and avoid CORS issues.
-const BASE_URL =
-  (import.meta as unknown as { env?: Record<string, string> }).env
-    ?.VITE_AHO_API_URL || "/api/proxy";
+// API client for AHO backend.
+// Always route through the same-origin proxy to preserve auth cookies and avoid CORS issues.
+const BASE_URL = "/api/proxy";
 
 export type ApiEnvelope<T> = { data?: T; ok?: boolean; message?: string };
 

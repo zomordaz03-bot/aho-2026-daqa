@@ -7,7 +7,13 @@ import { AhoLogo } from "@/components/AhoLogo";
 import { ArrowRight, Loader2 } from "lucide-react";
 import type { User } from "@/lib/types";
 
-const searchSchema = z.object({ phone: z.string(), otp: z.string().optional() });
+const searchSchema = z.object({
+  phone: z.string(),
+  otp: z
+    .string()
+    .optional()
+    .transform((value) => value?.replace(/\D/g, "").slice(0, 6)),
+});
 
 export const Route = createFileRoute("/verify")({
   component: VerifyPage,
@@ -82,9 +88,11 @@ function VerifyPage() {
         body: JSON.stringify({ phone, code, client: "web" }),
       });
       const user = "user" in result ? result.user : result;
-      if (user) qc.setQueryData(["me"], user);
-      await qc.invalidateQueries({ queryKey: ["me"] });
-      nav({ to: "/home" });
+      if (user) {
+        await qc.cancelQueries({ queryKey: ["me"] });
+        qc.setQueryData(["me"], user);
+      }
+      nav({ to: "/home", replace: true });
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "الرمز غير صحيح");
     } finally {

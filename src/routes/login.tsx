@@ -34,7 +34,8 @@ function LoginPage() {
         method: "POST",
         body: JSON.stringify({ phone: cleaned }),
       });
-      nav({ to: "/verify", search: { phone: cleaned, otp: result.otp } });
+      const otp = String(result.otp ?? "").replace(/\D/g, "").slice(0, 6);
+      nav({ to: "/verify", search: { phone: cleaned, otp: otp || undefined } });
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "تعذر إرسال الرمز");
     } finally {
