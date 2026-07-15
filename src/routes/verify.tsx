@@ -5,6 +5,7 @@ import { api, ApiError } from "@/lib/api";
 import { useQueryClient } from "@tanstack/react-query";
 import { AhoLogo } from "@/components/AhoLogo";
 import { ArrowRight, Loader2 } from "lucide-react";
+import type { User } from "@/lib/types";
 
 const searchSchema = z.object({ phone: z.string(), otp: z.string().optional() });
 
@@ -76,10 +77,12 @@ function VerifyPage() {
     setError(null);
     setLoading(true);
     try {
-      await api("/auth/verify-otp", {
+      const result = await api<{ user?: User } | User>("/auth/verify-otp", {
         method: "POST",
         body: JSON.stringify({ phone, code, client: "web" }),
       });
+      const user = "user" in result ? result.user : result;
+      if (user) qc.setQueryData(["me"], user);
       await qc.invalidateQueries({ queryKey: ["me"] });
       nav({ to: "/home" });
     } catch (err) {
