@@ -44,10 +44,12 @@ function LoginPage() {
         <div className="absolute -top-16 -left-16 w-64 h-64 rounded-full bg-white/10 blur-3xl" />
         <div className="absolute -bottom-20 -right-10 w-72 h-72 rounded-full bg-[var(--brand-accent)]/25 blur-3xl" />
         <div className="relative flex flex-col items-center text-center gap-4">
-          <AhoLogo size={80} showText={false} />
+          <div className="bg-white rounded-3xl p-4 shadow-brand">
+            <AhoLogo size={80} showText={false} />
+          </div>
           <div>
-            <h1 className="text-4xl font-black tracking-tight">AHO</h1>
-            <p className="text-xs font-semibold tracking-[0.25em] text-[var(--brand-accent)] mt-1">
+            <h1 className="text-4xl font-black tracking-tight text-white">AHO</h1>
+            <p className="text-xs font-semibold tracking-[0.25em] text-white/95 mt-1">
               ALL HOME ORDER
             </p>
           </div>
