@@ -2,12 +2,17 @@ import { Link, useLocation } from "@tanstack/react-router";
 import { Home, ShoppingBag, ClipboardList, User as UserIcon } from "lucide-react";
 import { useCart, cartCount } from "@/lib/cart";
 
-const tabs = [
+const tabs: ReadonlyArray<{
+  to: "/home" | "/orders" | "/cart" | "/profile";
+  label: string;
+  icon: typeof Home;
+  isCart?: boolean;
+}> = [
   { to: "/home", label: "الرئيسية", icon: Home },
   { to: "/orders", label: "طلباتي", icon: ClipboardList },
   { to: "/cart", label: "السلة", icon: ShoppingBag, isCart: true },
   { to: "/profile", label: "حسابي", icon: UserIcon },
-] as const;
+];
 
 export function BottomNav() {
   const { pathname } = useLocation();
