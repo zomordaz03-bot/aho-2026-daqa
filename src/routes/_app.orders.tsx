@@ -1,0 +1,123 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { api } from "@/lib/api";
+import type { Order, Store } from "@/lib/types";
+import { formatEGP } from "@/lib/format";
+import { Package, ChevronLeft } from "lucide-react";
+
+export const Route = createFileRoute("/_app/orders")({
+  component: OrdersPage,
+});
+
+const STATUS_LABEL: Record<Order["status"], string> = {
+  pending: "بانتظار التأكيد",
+  accepted: "تم القبول",
+  preparing: "قيد التجهيز",
+  ready: "جاهز للاستلام",
+  picked_up: "في الطريق",
+  delivered: "تم التوصيل",
+  cancelled: "ملغي",
+};
+
+const STATUS_COLOR: Record<Order["status"], string> = {
+  pending: "bg-yellow-100 text-yellow-800",
+  accepted: "bg-blue-100 text-blue-800",
+  preparing: "bg-blue-100 text-blue-800",
+  ready: "bg-purple-100 text-purple-800",
+  picked_up: "bg-indigo-100 text-indigo-800",
+  delivered: "bg-green-100 text-green-800",
+  cancelled: "bg-red-100 text-red-800",
+};
+
+function OrdersPage() {
+  const q = useQuery({
+    queryKey: ["orders"],
+    queryFn: () => api<Order[]>("/customer/orders"),
+    refetchInterval: 15000,
+  });
+
+  const orders = q.data || [];
+
+  return (
+    <div>
+      <header className="bg-brand-gradient text-white px-5 pt-6 pb-6 rounded-b-3xl">
+        <h1 className="text-lg font-bold">طلباتي</h1>
+        <p className="text-sm text-white/85 mt-1">تتبع حالة طلباتك الحالية والسابقة</p>
+      </header>
+
+      <div className="px-5 mt-4">
+        {q.isLoading && (
+          <div className="space-y-3">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="h-24 bg-muted rounded-2xl animate-pulse" />
+            ))}
+          </div>
+        )}
+
+        {!q.isLoading && orders.length === 0 && (
+          <div className="text-center py-16">
+            <div className="h-20 w-20 mx-auto rounded-full bg-[var(--brand)]/10 flex items-center justify-center">
+              <Package className="h-9 w-9 text-[var(--brand)]" />
+            </div>
+            <p className="mt-4 font-bold">لا توجد طلبات بعد</p>
+            <p className="text-sm text-muted-foreground mt-1">ابدأ طلبك الأول الآن!</p>
+            <Link
+              to="/home"
+              className="inline-block mt-5 h-11 px-6 rounded-xl bg-[var(--brand)] text-white font-bold shadow-brand leading-[44px]"
+            >
+              تصفح المتاجر
+            </Link>
+          </div>
+        )}
+
+        <div className="space-y-3">
+          {orders.map((o) => {
+            const store = typeof o.storeId === "object" ? (o.storeId as Store) : null;
+            return (
+              <div key={o._id} className="bg-card border border-border rounded-2xl p-4">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <h3 className="font-bold text-sm">{store?.name || "متجر"}</h3>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      #{o._id.slice(-6).toUpperCase()} ·{" "}
+                      {new Date(o.createdAt).toLocaleDateString("ar-EG", {
+                        day: "numeric",
+                        month: "short",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
+                    </p>
+                  </div>
+                  <span
+                    className={`text-xs font-bold px-2.5 py-1 rounded-full ${STATUS_COLOR[o.status]}`}
+                  >
+                    {STATUS_LABEL[o.status]}
+                  </span>
+                </div>
+
+                <div className="mt-3 text-xs text-muted-foreground">
+                  {o.items.slice(0, 2).map((it, i) => (
+                    <div key={i}>
+                      {it.quantity}× {it.name}
+                    </div>
+                  ))}
+                  {o.items.length > 2 && (
+                    <div>+ {o.items.length - 2} أصناف أخرى</div>
+                  )}
+                </div>
+
+                <div className="mt-3 pt-3 border-t border-border flex items-center justify-between">
+                  <span className="font-bold text-[var(--brand)]">{formatEGP(o.total)}</span>
+                  <button className="text-xs text-[var(--brand)] font-bold flex items-center gap-1">
+                    التفاصيل
+                    <ChevronLeft className="h-3 w-3" />
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}

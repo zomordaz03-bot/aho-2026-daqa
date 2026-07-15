@@ -1,0 +1,124 @@
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
+import { api, ApiError } from "@/lib/api";
+import { AhoLogo } from "@/components/AhoLogo";
+import { Loader2, Phone, Shield, Zap, Handshake } from "lucide-react";
+
+export const Route = createFileRoute("/login")({
+  component: LoginPage,
+  ssr: false,
+});
+
+function LoginPage() {
+  const nav = useNavigate();
+  const [phone, setPhone] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    const cleaned = phone.trim();
+    if (!/^(01\d{9}|\+201\d{9})$/.test(cleaned)) {
+      setError("رقم الهاتف غير صحيح. مثال: 01012345678");
+      return;
+    }
+    setLoading(true);
+    try {
+      await api("/auth/request-otp", {
+        method: "POST",
+        body: JSON.stringify({ phone: cleaned }),
+      });
+      nav({ to: "/verify", search: { phone: cleaned } });
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "تعذر إرسال الرمز");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col bg-background">
+      {/* Hero brand header */}
+      <div className="relative bg-brand-gradient text-white overflow-hidden pt-12 pb-16 px-6">
+        <div className="absolute -top-16 -left-16 w-64 h-64 rounded-full bg-white/10 blur-3xl" />
+        <div className="absolute -bottom-20 -right-10 w-72 h-72 rounded-full bg-[var(--brand-accent)]/25 blur-3xl" />
+        <div className="relative flex flex-col items-center text-center gap-4">
+          <AhoLogo size={80} showText={false} />
+          <div>
+            <h1 className="text-4xl font-black tracking-tight">AHO</h1>
+            <p className="text-xs font-semibold tracking-[0.25em] text-[var(--brand-accent)] mt-1">
+              ALL HOME ORDER
+            </p>
+          </div>
+          <p className="text-white/90 text-sm max-w-xs">
+            اطلب كل احتياجات بيتك من مكان واحد — بسرعة، أمان، وثقة.
+          </p>
+        </div>
+      </div>
+
+      <div className="flex-1 -mt-8 px-5">
+        <form
+          onSubmit={submit}
+          className="bg-card rounded-3xl border border-border p-6 shadow-brand"
+        >
+          <h2 className="text-lg font-bold mb-1">تسجيل الدخول</h2>
+          <p className="text-sm text-muted-foreground mb-5">
+            ادخل رقم هاتفك وهنبعتلك رمز تأكيد
+          </p>
+
+          <label className="block">
+            <span className="text-xs font-semibold text-muted-foreground">
+              رقم الهاتف
+            </span>
+            <div className="mt-1.5 relative">
+              <Phone className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <input
+                type="tel"
+                dir="ltr"
+                inputMode="numeric"
+                placeholder="01012345678"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                className="w-full h-12 rounded-xl border border-input bg-background pr-10 pl-4 text-base focus:outline-none focus:ring-2 focus:ring-[var(--brand)] focus:border-transparent text-right"
+              />
+            </div>
+          </label>
+
+          {error && (
+            <p className="mt-3 text-sm text-destructive font-medium">{error}</p>
+          )}
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="mt-5 w-full h-12 rounded-xl bg-[var(--brand)] text-[var(--brand-foreground)] font-bold text-base shadow-brand hover:opacity-95 active:scale-[0.99] transition disabled:opacity-60 flex items-center justify-center gap-2"
+          >
+            {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+            إرسال رمز التحقق
+          </button>
+        </form>
+
+        {/* value props */}
+        <div className="mt-6 grid grid-cols-3 gap-2 pb-8">
+          {[
+            { icon: Zap, label: "سرعة", color: "var(--brand-accent)" },
+            { icon: Shield, label: "أمان", color: "var(--brand)" },
+            { icon: Handshake, label: "ثقة", color: "var(--brand-accent)" },
+          ].map((f) => (
+            <div
+              key={f.label}
+              className="rounded-2xl border border-border bg-card p-3 text-center"
+            >
+              <f.icon
+                className="h-5 w-5 mx-auto mb-1"
+                style={{ color: f.color }}
+              />
+              <p className="text-xs font-bold">{f.label}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
