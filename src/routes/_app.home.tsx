@@ -58,7 +58,9 @@ function HomePage() {
       {/* Header */}
       <header className="bg-brand-gradient text-white pt-6 pb-8 px-5 rounded-b-3xl shadow-brand">
         <div className="flex items-center justify-between">
-          <AhoLogo size={40} showText={false} />
+          <div className="bg-white rounded-2xl p-1.5 shadow-brand">
+            <AhoLogo size={40} showText={false} />
+          </div>
           <Link
             to="/profile"
             className="flex items-center gap-1.5 text-xs bg-white/15 backdrop-blur px-3 py-1.5 rounded-full"
