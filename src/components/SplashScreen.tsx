@@ -84,7 +84,6 @@ export function SplashScreen({ onDone }: { onDone: () => void }) {
         preload="auto"
         onEnded={finish}
         onError={finish}
-        onStalled={() => {}}
         className="max-w-full max-h-full w-auto h-auto object-contain"
       />
       <button
