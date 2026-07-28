@@ -9,7 +9,10 @@
     "ios": "expo start --ios",
     "build:ios": "eas build --platform ios --profile production",
     "build:android": "eas build --platform android --profile production",
-    "submit:ios": "eas submit --platform ios"
+    "submit:ios": "eas submit --platform ios",
+    "build:tf": "eas build --platform ios --profile testflight",
+    "submit:tf": "eas submit --platform ios --profile testflight --latest",
+    "release:tf": "eas build --platform ios --profile testflight --auto-submit"
   },
   "dependencies": {
     "expo": "~52.0.0",
