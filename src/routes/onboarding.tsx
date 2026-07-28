@@ -38,7 +38,7 @@ const SLIDES = [
   {
     id: "delivery",
     emoji: "🛵",
-    icon: Motorcycle,
+    icon: Bike,
     title: "توصيل سريع لباب بيتك",
     desc: "مندوبينا في كل شوارع الدقهلية عشان طلبك يوصلك ساخن وفي أسرع وقت.",
     color: "var(--brand-accent)",
