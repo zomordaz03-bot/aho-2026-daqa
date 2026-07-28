@@ -290,32 +290,64 @@ function InstallPage() {
               <Check className="h-5 w-5" /> التطبيق متثبّت بالفعل على جهازك
             </div>
           ) : (
-            <div className="mt-5 grid grid-cols-2 gap-3">
-              <button
-                type="button"
-                onClick={() => handle("ios")}
-                className="flex flex-col items-center gap-2 rounded-2xl bg-foreground px-4 py-4 text-background transition-transform active:scale-95"
+            <>
+              {detected && (
+                <p className="mt-5 text-center text-xs font-bold text-primary">
+                  {device.platform === "ios"
+                    ? "اكتشفنا إنك على آيفون — اتبع خطوات التثبيت بالأسفل"
+                    : "اكتشفنا إنك على أندرويد — اضغط الزر لتثبيت التطبيق"}
+                </p>
+              )}
+              {device.platform === "ios" && !device.iosSafari && (
+                <p className="mt-2 rounded-2xl bg-accent/15 px-3 py-2 text-center text-[11px] font-semibold text-foreground">
+                  للتثبيت على iOS لازم تفتح الرابط في متصفح Safari
+                </p>
+              )}
+              <div
+                className={`mt-3 grid gap-3 ${showIos && showAndroid ? "grid-cols-2" : "grid-cols-1"}`}
               >
-                <Apple className="h-7 w-7" />
-                <span className="text-sm font-extrabold">آيفون</span>
-                <span className="text-[11px] opacity-70">iOS / iPadOS</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handle("android")}
-                disabled={busy}
-                className="flex flex-col items-center gap-2 rounded-2xl bg-primary px-4 py-4 text-primary-foreground transition-transform active:scale-95 disabled:opacity-70"
-              >
-                {busy ? (
-                  <Loader2 className="h-7 w-7 animate-spin" />
-                ) : (
-                  <Smartphone className="h-7 w-7" />
+                {showIos && (
+                  <button
+                    type="button"
+                    onClick={() => handle("ios")}
+                    className="flex flex-col items-center gap-2 rounded-2xl bg-foreground px-4 py-4 text-background transition-transform active:scale-95"
+                  >
+                    <Apple className="h-7 w-7" />
+                    <span className="text-sm font-extrabold">آيفون</span>
+                    <span className="text-[11px] opacity-70">iOS / iPadOS</span>
+                  </button>
                 )}
-                <span className="text-sm font-extrabold">أندرويد</span>
-                <span className="text-[11px] opacity-80">Android</span>
-              </button>
-            </div>
+                {showAndroid && (
+                  <button
+                    type="button"
+                    onClick={() => handle("android")}
+                    disabled={busy}
+                    className="flex flex-col items-center gap-2 rounded-2xl bg-primary px-4 py-4 text-primary-foreground transition-transform active:scale-95 disabled:opacity-70"
+                  >
+                    {busy ? (
+                      <Loader2 className="h-7 w-7 animate-spin" />
+                    ) : (
+                      <Smartphone className="h-7 w-7" />
+                    )}
+                    <span className="text-sm font-extrabold">أندرويد</span>
+                    <span className="text-[11px] opacity-80">Android</span>
+                  </button>
+                )}
+              </div>
+              {detected && (
+                <button
+                  type="button"
+                  onClick={() => setShowBoth(true)}
+                  className="mx-auto mt-3 block text-[11px] font-bold text-muted-foreground underline underline-offset-4"
+                >
+                  {device.platform === "ios"
+                    ? "أنا على أندرويد — اعرض خطوات أندرويد"
+                    : "أنا على آيفون — اعرض خطوات الآيفون"}
+                </button>
+              )}
+            </>
           )}
+
 
           <p className="mt-4 text-center text-[11px] leading-5 text-muted-foreground">
             التثبيت مجاني وسريع ولا يستهلك مساحة تقريبًا — التطبيق بيشتغل بنفس أداء تطبيقات المتجر.
