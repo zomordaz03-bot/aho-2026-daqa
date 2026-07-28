@@ -54,7 +54,16 @@ function OrdersPage() {
           </div>
         )}
 
-        {!q.isLoading && orders.length === 0 && (
+        {q.isError && !q.isLoading && (
+          <ErrorState
+            title="تعذر تحميل الطلبات"
+            message={q.error instanceof ApiError ? q.error.message : undefined}
+            retrying={q.isFetching}
+            onRetry={() => q.refetch()}
+          />
+        )}
+
+        {!q.isLoading && !q.isError && orders.length === 0 && (
           <div className="text-center py-16">
             <div className="h-20 w-20 mx-auto rounded-full bg-[var(--brand)]/10 flex items-center justify-center">
               <Package className="h-9 w-9 text-[var(--brand)]" />
