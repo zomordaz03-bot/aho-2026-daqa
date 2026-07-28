@@ -4,11 +4,11 @@ import { api, ApiError } from "@/lib/api";
 import { ErrorState } from "@/components/Skeletons";
 import type { Store, Product } from "@/lib/types";
 import { formatEGP } from "@/lib/format";
-import { ArrowRight, Plus, X, Search, SlidersHorizontal } from "lucide-react";
+import { ArrowRight, Plus, X, Search, SlidersHorizontal, ZoomIn } from "lucide-react";
 import { useState, useMemo } from "react";
 import { cartActions, useCart, cartCount, cartSubtotal } from "@/lib/cart";
 import { toast } from "sonner";
-import { storeCoverUrl, storeLogoUrl, productImageUrl } from "@/lib/images";
+import { storeCoverUrl, storeLogoUrl, smartProductImage, productGallery } from "@/lib/images";
 
 type SortKey = "default" | "price-asc" | "price-desc" | "name";
 type StoreSearch = { q: string; cat: string; sort: SortKey; available: boolean };
@@ -316,7 +316,7 @@ function StorePage() {
                 >
                   <div className="relative h-36 overflow-hidden bg-muted sm:h-40">
                     <img
-                      src={productImageUrl(p)}
+                      src={smartProductImage(p, store as never)}
                       alt={p.name}
                       loading="lazy"
                       className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
@@ -380,6 +380,7 @@ function StorePage() {
       {openProduct && (
         <ProductSheet
           product={openProduct}
+          store={store as never}
           storeId={id}
           onClose={() => setOpenProduct(null)}
         />
@@ -390,14 +391,19 @@ function StorePage() {
 
 function ProductSheet({
   product,
+  store,
   storeId,
   onClose,
 }: {
   product: Product;
+  store?: { name?: string; type?: string };
   storeId: string;
   onClose: () => void;
 }) {
   const [qty, setQty] = useState(1);
+  const gallery = useMemo(() => productGallery(product as never, store), [product, store]);
+  const [activeImg, setActiveImg] = useState(0);
+  const [zoomed, setZoomed] = useState(false);
   const [selected, setSelected] = useState<Record<string, string[]>>({});
   const cart = useCart();
 
@@ -461,14 +467,76 @@ function ProductSheet({
         className="w-full max-w-md mx-auto bg-card rounded-t-3xl overflow-hidden max-h-[90vh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
-        {(
-          <div className="h-52 bg-muted relative">
-            <img src={productImageUrl(product)} alt="" className="w-full h-full object-cover" />
+        <div className="relative bg-muted">
+          <button
+            type="button"
+            onClick={() => setZoomed(true)}
+            className="group relative block h-56 w-full overflow-hidden"
+            aria-label="تكبير الصورة"
+          >
+            <img
+              src={gallery[activeImg]}
+              alt={product.name}
+              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+            <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/45 to-transparent" />
+            <span className="absolute bottom-3 start-3 flex items-center gap-1 rounded-full bg-card/85 px-2.5 py-1 text-[11px] font-bold text-foreground shadow backdrop-blur-md">
+              <ZoomIn className="h-3.5 w-3.5" /> اضغط للتكبير
+            </span>
+          </button>
+          <button
+            onClick={onClose}
+            className="absolute top-3 right-3 h-9 w-9 rounded-full bg-card flex items-center justify-center shadow"
+          >
+            <X className="h-4 w-4" />
+          </button>
+          {gallery.length > 1 && (
+            <div className="flex gap-2 overflow-x-auto bg-card px-4 py-3">
+              {gallery.map((src, i) => (
+                <button
+                  key={src}
+                  onClick={() => setActiveImg(i)}
+                  className={`h-14 w-14 shrink-0 overflow-hidden rounded-xl border-2 transition ${
+                    i === activeImg
+                      ? "border-[var(--brand)] ring-2 ring-[var(--brand)]/25"
+                      : "border-border opacity-75 hover:opacity-100"
+                  }`}
+                >
+                  <img src={src} alt="" loading="lazy" className="h-full w-full object-cover" />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {zoomed && (
+          <div
+            className="fixed inset-0 z-[60] flex flex-col items-center justify-center bg-black/90 p-4"
+            onClick={() => setZoomed(false)}
+          >
+            <img
+              src={gallery[activeImg]}
+              alt={product.name}
+              className="max-h-[80vh] w-auto max-w-full rounded-2xl object-contain shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            />
+            <div className="mt-4 flex gap-2" onClick={(e) => e.stopPropagation()}>
+              {gallery.map((src, i) => (
+                <button
+                  key={src}
+                  onClick={() => setActiveImg(i)}
+                  className={`h-2.5 w-2.5 rounded-full transition ${
+                    i === activeImg ? "bg-[var(--brand-accent)] w-6" : "bg-white/50"
+                  }`}
+                  aria-label={`صورة ${i + 1}`}
+                />
+              ))}
+            </div>
             <button
-              onClick={onClose}
-              className="absolute top-3 right-3 h-9 w-9 rounded-full bg-white flex items-center justify-center shadow"
+              onClick={() => setZoomed(false)}
+              className="absolute top-5 right-5 h-10 w-10 rounded-full bg-card flex items-center justify-center shadow"
             >
-              <X className="h-4 w-4" />
+              <X className="h-5 w-5" />
             </button>
           </div>
         )}
