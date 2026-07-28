@@ -4,18 +4,37 @@ import { api, ApiError } from "@/lib/api";
 import { ErrorState } from "@/components/Skeletons";
 import type { Store, Product } from "@/lib/types";
 import { formatEGP } from "@/lib/format";
-import { ArrowRight, Store as StoreIcon, Plus, X } from "lucide-react";
+import { ArrowRight, Store as StoreIcon, Plus, X, Search, SlidersHorizontal } from "lucide-react";
 import { useState, useMemo } from "react";
 import { cartActions, useCart, cartCount, cartSubtotal } from "@/lib/cart";
 import { toast } from "sonner";
 
+type SortKey = "default" | "price-asc" | "price-desc" | "name";
+type StoreSearch = { q: string; cat: string; sort: SortKey; available: boolean };
+
+const SORTS: { key: SortKey; label: string }[] = [
+  { key: "default", label: "الافتراضي" },
+  { key: "price-asc", label: "الأقل سعراً" },
+  { key: "price-desc", label: "الأعلى سعراً" },
+  { key: "name", label: "الاسم (أ-ي)" },
+];
+
 export const Route = createFileRoute("/_app/store/$id")({
+  validateSearch: (search: Record<string, unknown>): StoreSearch => ({
+    q: typeof search.q === "string" ? search.q : "",
+    cat: typeof search.cat === "string" ? search.cat : "",
+    sort: SORTS.some((s) => s.key === search.sort) ? (search.sort as SortKey) : "default",
+    available: search.available === true || search.available === "true",
+  }),
   component: StorePage,
 });
 
 function StorePage() {
   const { id } = Route.useParams();
   const nav = useNavigate();
+  const { q: query, cat, sort, available } = Route.useSearch();
+  const setSearch = (patch: Partial<StoreSearch>) =>
+    nav({ to: "/store/$id", params: { id }, search: (prev: StoreSearch) => ({ ...prev, ...patch }) });
 
   const q = useQuery({
     queryKey: ["store", id],
@@ -47,6 +66,37 @@ function StorePage() {
     forThisStore: cart.storeId === id,
   }), [cart, id]);
 
+  const allCategories = useMemo(() => Object.keys(q.data?.menu || {}), [q.data]);
+
+  const filteredMenu = useMemo(() => {
+    const menu = q.data?.menu || {};
+    const needle = query.trim().toLowerCase();
+    const result: Record<string, Product[]> = {};
+    for (const c of Object.keys(menu)) {
+      if (cat && c !== cat) continue;
+      let items = menu[c] || [];
+      if (needle) {
+        items = items.filter(
+          (p) =>
+            p.name.toLowerCase().includes(needle) ||
+            (p.description || "").toLowerCase().includes(needle)
+        );
+      }
+      if (available) items = items.filter((p) => p.isAvailable);
+      if (sort === "price-asc") items = [...items].sort((a, b) => a.price - b.price);
+      else if (sort === "price-desc") items = [...items].sort((a, b) => b.price - a.price);
+      else if (sort === "name") items = [...items].sort((a, b) => a.name.localeCompare(b.name, "ar"));
+      if (items.length) result[c] = items;
+    }
+    return result;
+  }, [q.data, query, cat, sort, available]);
+
+  const resultsCount = useMemo(
+    () => Object.values(filteredMenu).reduce((n, arr) => n + arr.length, 0),
+    [filteredMenu]
+  );
+
+
   if (q.isLoading) {
     return (
       <div className="mx-auto w-full max-w-4xl space-y-4 p-5">
@@ -70,8 +120,8 @@ function StorePage() {
     );
   }
 
-  const { store, menu } = q.data;
-  const categories = Object.keys(menu);
+  const { store } = q.data;
+
 
   return (
     <div className="mx-auto w-full max-w-4xl px-0 sm:px-5">
@@ -141,19 +191,98 @@ function StorePage() {
         </div>
       </div>
 
+      {/* Filters */}
+      <div className="mt-6 space-y-3 px-4 sm:px-0">
+        <div className="relative">
+          <Search className="pointer-events-none absolute top-1/2 start-4 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <input
+            value={query}
+            onChange={(e) => setSearch({ q: e.target.value })}
+            placeholder="ابحث داخل قائمة المتجر..."
+            className="h-12 w-full rounded-2xl border border-border bg-card ps-11 pe-4 text-sm outline-none focus:border-[var(--brand)]"
+          />
+        </div>
+
+        {allCategories.length > 0 && (
+          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
+            <button
+              onClick={() => setSearch({ cat: "" })}
+              className={`shrink-0 rounded-full px-4 py-2 text-xs font-bold transition ${
+                cat === "" ? "bg-[var(--brand)] text-white shadow-brand" : "bg-secondary text-foreground"
+              }`}
+            >
+              الكل
+            </button>
+            {allCategories.map((c) => (
+              <button
+                key={c}
+                onClick={() => setSearch({ cat: c })}
+                className={`shrink-0 rounded-full px-4 py-2 text-xs font-bold transition ${
+                  cat === c ? "bg-[var(--brand)] text-white shadow-brand" : "bg-secondary text-foreground"
+                }`}
+              >
+                {c}
+              </button>
+            ))}
+          </div>
+        )}
+
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-2 rounded-2xl border border-border bg-card px-3 py-2">
+            <SlidersHorizontal className="h-4 w-4 text-muted-foreground" />
+            <select
+              value={sort}
+              onChange={(e) => setSearch({ sort: e.target.value as SortKey })}
+              className="bg-transparent text-xs font-bold outline-none"
+              aria-label="ترتيب المنتجات"
+            >
+              {SORTS.map((s) => (
+                <option key={s.key} value={s.key}>{s.label}</option>
+              ))}
+            </select>
+          </div>
+
+          <button
+            onClick={() => setSearch({ available: !available })}
+            className={`rounded-2xl border px-4 py-2.5 text-xs font-bold transition ${
+              available
+                ? "border-[var(--brand)] bg-[var(--brand)]/10 text-[var(--brand)]"
+                : "border-border bg-card text-muted-foreground"
+            }`}
+          >
+            المتاح فقط
+          </button>
+
+          {(query || cat || available || sort !== "default") && (
+            <button
+              onClick={() => setSearch({ q: "", cat: "", sort: "default", available: false })}
+              className="rounded-2xl px-3 py-2.5 text-xs font-bold text-destructive"
+            >
+              مسح الفلاتر
+            </button>
+          )}
+
+          <span className="ms-auto text-xs text-muted-foreground">{resultsCount} منتج</span>
+        </div>
+      </div>
+
       {/* Menu */}
-      <div className="mt-6 px-4 pb-28 sm:px-0">
-        {categories.length === 0 && (
+      <div className="mt-5 px-4 pb-28 sm:px-0">
+        {allCategories.length === 0 && (
           <p className="py-12 text-center text-muted-foreground">القائمة فارغة حالياً.</p>
         )}
-        {categories.map((cat) => (
-          <section key={cat} className="mb-7">
+        {allCategories.length > 0 && resultsCount === 0 && (
+          <p className="py-12 text-center text-muted-foreground">لا توجد منتجات مطابقة لبحثك.</p>
+        )}
+        {Object.keys(filteredMenu).map((c) => (
+          <section key={c} className="mb-7">
             <h2 className="mb-3 flex items-center gap-2 text-base font-bold">
               <span className="h-1.5 w-1.5 rounded-full bg-[var(--brand-accent)]" />
-              {cat}
+              {c}
             </h2>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {menu[cat].map((p) => (
+              {filteredMenu[c].map((p) => (
+
                 <div
                   key={p._id}
                   role="button"
