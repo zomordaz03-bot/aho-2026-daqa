@@ -103,15 +103,15 @@ function HomePage() {
   useEffect(() => {
     if (term === q) return;
     const t = setTimeout(() => {
-      navigate({ search: (prev) => ({ ...prev, q: term }), replace: true });
+      navigate({ search: (prev: HomeSearch) => ({ ...prev, q: term }), replace: true });
     }, 350);
     return () => clearTimeout(t);
   }, [term, q, navigate]);
 
   const setType = (value: string) =>
-    navigate({ search: (prev) => ({ ...prev, type: value }) });
+    navigate({ search: (prev: HomeSearch) => ({ ...prev, type: value }) });
   const setCategory = (value: string) =>
-    navigate({ search: (prev) => ({ ...prev, category: value }) });
+    navigate({ search: (prev: HomeSearch) => ({ ...prev, category: value }) });
   const clearFilters = () => {
     setTerm("");
     navigate({ search: { q: "", type: "all", category: "" } });
