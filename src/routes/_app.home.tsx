@@ -114,10 +114,13 @@ function HomePage() {
     navigate({ search: (prev: HomeSearch) => ({ ...prev, type: value }) });
   const setCategory = (value: string) =>
     navigate({ search: (prev: HomeSearch) => ({ ...prev, category: value }) });
+  const toggleOpen = () =>
+    navigate({ search: (prev: HomeSearch) => ({ ...prev, open: !prev.open }) });
   const clearFilters = () => {
     setTerm("");
-    navigate({ search: { q: "", type: "all", category: "" } });
+    navigate({ search: { q: "", type: "all", category: "", open: false } });
   };
+
 
   const defaultAddr: Address | undefined =
     me?.addresses?.find((a) => a.isDefault) || me?.addresses?.[0];
