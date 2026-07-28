@@ -540,6 +540,7 @@ function ProductSheet({
           >
             أضف للسلة · {formatEGP((product.price + extraPrice) * qty)}
           </button>
+          </div>
         </div>
       </div>
     </div>
