@@ -16,6 +16,9 @@ import {
   ChevronLeft,
   X,
   Loader2,
+  ShoppingBag,
+  SlidersHorizontal,
+  Heart,
 } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { formatEGP } from "@/lib/format";
