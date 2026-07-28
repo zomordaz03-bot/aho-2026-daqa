@@ -6,7 +6,7 @@ import { useMe } from "@/lib/auth";
 import { cartActions, useCart, cartSubtotal, cartCount } from "@/lib/cart";
 import { formatEGP } from "@/lib/format";
 import { Trash2, Minus, Plus, MapPin, ShoppingCart } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 export const Route = createFileRoute("/_app/cart")({
   component: CartPage,
@@ -18,6 +18,22 @@ function CartPage() {
   const nav = useNavigate();
   const [notes, setNotes] = useState("");
   const [addressId, setAddressId] = useState<string | null>(null);
+  const highlightRef = useRef<HTMLDivElement | null>(null);
+  const [highlightKey, setHighlightKey] = useState<string | null>(null);
+
+  // Highlight + scroll to the item that was just added
+  useEffect(() => {
+    if (!cart.lastAddedKey) return;
+    setHighlightKey(cart.lastAddedKey);
+    cartActions.clearHighlight();
+  }, [cart.lastAddedKey]);
+
+  useEffect(() => {
+    if (!highlightKey) return;
+    highlightRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    const t = setTimeout(() => setHighlightKey(null), 3500);
+    return () => clearTimeout(t);
+  }, [highlightKey]);
 
   const storeQ = useQuery({
     queryKey: ["store-cart", cart.storeId],
@@ -90,14 +106,32 @@ function CartPage() {
       </header>
 
       <section className="px-5 mt-4 space-y-2">
-        {cart.items.map((item, i) => (
-          <div key={i} className="flex gap-3 bg-card rounded-2xl border border-border p-3">
+        {cart.items.map((item, i) => {
+          const itemKey = cartActions.keyOf(item);
+          const isNew = itemKey === highlightKey;
+          return (
+          <div
+            key={i}
+            ref={isNew ? highlightRef : undefined}
+            className={`flex gap-3 bg-card rounded-2xl border p-3 transition-all duration-500 ${
+              isNew
+                ? "border-[var(--brand-accent)] ring-2 ring-[var(--brand-accent)]/40 bg-[var(--brand-accent)]/5"
+                : "border-border"
+            }`}
+          >
             <div className="w-16 h-16 rounded-lg bg-muted overflow-hidden shrink-0">
               {item.image && <img src={item.image} className="w-full h-full object-cover" />}
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex justify-between gap-2">
-                <h3 className="font-bold text-sm">{item.name}</h3>
+                <h3 className="font-bold text-sm">
+                  {item.name}
+                  {isNew && (
+                    <span className="ms-2 align-middle text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--brand-accent)] text-white">
+                      تمت الإضافة الآن
+                    </span>
+                  )}
+                </h3>
                 <button
                   onClick={() => cartActions.updateQty(i, 0)}
                   className="text-muted-foreground hover:text-destructive"
@@ -132,7 +166,8 @@ function CartPage() {
               </div>
             </div>
           </div>
-        ))}
+          );
+        })}
       </section>
 
       {/* Address */}

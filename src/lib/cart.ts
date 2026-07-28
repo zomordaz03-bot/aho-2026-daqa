@@ -15,7 +15,19 @@ export interface CartItem {
 interface CartState {
   storeId: string | null;
   items: CartItem[];
+  /** key of the most recently added item (for highlight/undo) */
+  lastAddedKey?: string | null;
+  lastAddedAt?: number | null;
 }
+
+interface LastAdd {
+  key: string;
+  quantity: number;
+  previousQuantity: number | null; // null => item did not exist before
+  storeSnapshot: CartState | null; // full snapshot when the cart was replaced
+}
+
+let lastAdd: LastAdd | null = null;
 
 const KEY = "aho.cart.v1";
 let state: CartState = { storeId: null, items: [] };
@@ -56,12 +68,20 @@ function getServerSnapshot(): CartState {
 export function useCart() {
   const s = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   useEffect(() => {
-    // hydrate from localStorage on mount
+    // hydrate from localStorage on mount (survives reloads, logout & re-login)
     const loaded = load();
     if (loaded !== state) {
       state = loaded;
       emit();
     }
+    // keep other tabs in sync
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== KEY) return;
+      state = load();
+      emit();
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
   }, []);
   return s;
 }
@@ -75,9 +95,12 @@ function keyFor(item: {
 
 export const cartActions = {
   addItem(storeId: string, product: Product, quantity: number, selectedOptions: string[], extraPrice: number) {
+    const before: CartState = { ...state, items: [...state.items] };
+    let replaced = false;
     // If switching stores, clear cart
     if (state.storeId && state.storeId !== storeId) {
       state = { storeId, items: [] };
+      replaced = true;
     } else if (!state.storeId) {
       state = { storeId, items: [] };
     }
@@ -91,19 +114,65 @@ export const cartActions = {
       selectedOptions,
       extraPrice,
     };
-    const idx = state.items.findIndex(
-      (i) => keyFor(i) === keyFor(newItem)
-    );
+    const key = keyFor(newItem);
+    const idx = state.items.findIndex((i) => keyFor(i) === key);
     if (idx >= 0) {
+      lastAdd = {
+        key,
+        quantity,
+        previousQuantity: state.items[idx].quantity,
+        storeSnapshot: replaced ? before : null,
+      };
       state.items[idx] = {
         ...state.items[idx],
         quantity: state.items[idx].quantity + quantity,
       };
     } else {
+      lastAdd = { key, quantity, previousQuantity: null, storeSnapshot: replaced ? before : null };
       state.items = [...state.items, newItem];
     }
+    state.lastAddedKey = key;
+    state.lastAddedAt = Date.now();
     persist();
     emit();
+  },
+  /** Reverts the most recent addItem call (used by the toast "undo" action). */
+  undoLastAdd() {
+    if (!lastAdd) return false;
+    const { key, previousQuantity, storeSnapshot } = lastAdd;
+    if (storeSnapshot) {
+      state = { ...storeSnapshot, lastAddedKey: null, lastAddedAt: null };
+    } else if (previousQuantity === null) {
+      state = {
+        ...state,
+        items: state.items.filter((i) => keyFor(i) !== key),
+        lastAddedKey: null,
+        lastAddedAt: null,
+      };
+      if (state.items.length === 0) state.storeId = null;
+    } else {
+      state = {
+        ...state,
+        items: state.items.map((i) =>
+          keyFor(i) === key ? { ...i, quantity: previousQuantity } : i
+        ),
+        lastAddedKey: null,
+        lastAddedAt: null,
+      };
+    }
+    lastAdd = null;
+    persist();
+    emit();
+    return true;
+  },
+  clearHighlight() {
+    if (!state.lastAddedKey) return;
+    state = { ...state, lastAddedKey: null, lastAddedAt: null };
+    persist();
+    emit();
+  },
+  keyOf(item: { productId: string; selectedOptions: string[] }) {
+    return keyFor(item);
   },
   updateQty(index: number, quantity: number) {
     if (quantity <= 0) {
@@ -118,7 +187,8 @@ export const cartActions = {
     emit();
   },
   clear() {
-    state = { storeId: null, items: [] };
+    lastAdd = null;
+    state = { storeId: null, items: [], lastAddedKey: null, lastAddedAt: null };
     persist();
     emit();
   },
