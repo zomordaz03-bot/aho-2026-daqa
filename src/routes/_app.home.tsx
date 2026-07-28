@@ -399,17 +399,20 @@ function HomePage() {
 
 
           {stores.isError && !showSkeleton && (
-            <ErrorState
-              title="تعذر تحميل المتاجر"
-              message={
-                stores.error instanceof ApiError
-                  ? stores.error.message
-                  : "تأكد من اتصالك بالإنترنت وحاول مرة أخرى."
-              }
-              retrying={stores.isFetching}
-              onRetry={() => stores.refetch()}
-            />
+            <div className="sm:col-span-2 lg:col-span-3">
+              <ErrorState
+                title="تعذر تحميل المتاجر"
+                message={
+                  stores.error instanceof ApiError
+                    ? stores.error.message
+                    : "تأكد من اتصالك بالإنترنت وحاول مرة أخرى."
+                }
+                retrying={stores.isFetching}
+                onRetry={() => stores.refetch()}
+              />
+            </div>
           )}
+
 
           {!showSkeleton && !stores.isError && filtered.length === 0 && (
             <EmptyState
