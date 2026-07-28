@@ -159,10 +159,11 @@ function HomePage() {
       // only apply if the server didn't already narrow it to nothing
       if (next.length !== list.length) list = next;
     }
+    if (openOnly) list = list.filter((st) => st.isOpen);
     return list;
-  }, [stores.data, q, categoryName]);
+  }, [stores.data, q, categoryName, openOnly]);
 
-  const activeFilter = q.trim().length > 0 || type !== "all" || !!category;
+  const activeFilter = q.trim().length > 0 || type !== "all" || !!category || openOnly;
   const featured = filtered.slice(0, 5);
   const showSkeleton = stores.isLoading || (stores.isPending && !stores.data);
   const searching = stores.isFetching && !showSkeleton;
