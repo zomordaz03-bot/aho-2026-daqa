@@ -58,6 +58,14 @@ function StorePage() {
     cartActions.addItem(id, p, 1, [], 0);
     toast.success(`تمت إضافة ${p.name} إلى السلة`, {
       description: formatEGP(p.price),
+      duration: 5000,
+      action: {
+        label: "تراجع",
+        onClick: () => {
+          cartActions.undoLastAdd();
+          toast("تم التراجع عن الإضافة");
+        },
+      },
     });
     nav({ to: "/cart" });
   };
@@ -435,6 +443,14 @@ function ProductSheet({
     cartActions.addItem(storeId, product, qty, allSelectedLabels, extraPrice);
     toast.success(`تمت إضافة ${product.name} إلى السلة`, {
       description: formatEGP((product.price + extraPrice) * qty),
+      duration: 5000,
+      action: {
+        label: "تراجع",
+        onClick: () => {
+          cartActions.undoLastAdd();
+          toast("تم التراجع عن الإضافة");
+        },
+      },
     });
     onClose();
   };
