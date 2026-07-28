@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { api } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
+import { ErrorState } from "@/components/Skeletons";
 import type { Store, Product } from "@/lib/types";
 import { formatEGP } from "@/lib/format";
 import { ArrowRight, Clock, Store as StoreIcon, Plus, X } from "lucide-react";
