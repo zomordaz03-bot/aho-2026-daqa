@@ -47,12 +47,44 @@ export const Route = createFileRoute("/install")({
 const PUBLIC_ORIGIN = "https://aho-2026-daqa.lovable.app";
 const PUBLIC_HOST = "aho-2026-daqa.lovable.app";
 
-type Platform = "ios" | "android";
+type Platform = "ios" | "android" | "desktop";
+
+interface DeviceInfo {
+  platform: Platform;
+  /** iOS only installs from Safari; other engines need a hand-off hint. */
+  iosSafari: boolean;
+  standalone: boolean;
+}
+
+/**
+ * Single source of truth for platform routing on this page. iPadOS reports a
+ * desktop UA, so touch points disambiguate it from a real Mac.
+ */
+function detectDevice(): DeviceInfo {
+  if (typeof navigator === "undefined") {
+    return { platform: "desktop", iosSafari: false, standalone: false };
+  }
+  const ua = navigator.userAgent;
+  const isIOS =
+    /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const isAndroid = /Android/.test(ua);
+  const iosSafari = isIOS && !/CriOS|FxiOS|EdgiOS|OPiOS|Instagram|FBAN|FBAV/.test(ua);
+  const standalone =
+    (typeof window !== "undefined" &&
+      window.matchMedia?.("(display-mode: standalone)").matches) ||
+    (navigator as Navigator & { standalone?: boolean }).standalone === true;
+  return {
+    platform: isIOS ? "ios" : isAndroid ? "android" : "desktop",
+    iosSafari,
+    standalone: Boolean(standalone),
+  };
+}
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 }
+
 
 function useInstallPrompt() {
   const deferred = useRef<BeforeInstallPromptEvent | null>(null);
@@ -72,7 +104,7 @@ function useInstallPrompt() {
     };
     window.addEventListener("beforeinstallprompt", onPrompt);
     window.addEventListener("appinstalled", onInstalled);
-    if (window.matchMedia("(display-mode: standalone)").matches) setInstalled(true);
+    if (detectDevice().standalone) setInstalled(true);
     return () => {
       window.removeEventListener("beforeinstallprompt", onPrompt);
       window.removeEventListener("appinstalled", onInstalled);
@@ -93,10 +125,15 @@ function useInstallPrompt() {
 }
 
 const IOS_STEPS = [
-  { icon: Share, text: "افتح الصفحة في Safari واضغط زر المشاركة بالأسفل" },
+  { icon: Share, text: "اضغط زر المشاركة في شريط Safari بالأسفل" },
   { icon: SquarePlus, text: "اختر «إضافة إلى الشاشة الرئيسية»" },
   { icon: Check, text: "اضغط «إضافة» — هيظهر أيقونة AHO زي أي تطبيق" },
 ];
+
+const IOS_BROWSER_STEP = {
+  icon: Apple,
+  text: "افتح الرابط في متصفح Safari أولاً (التثبيت على iOS من Safari فقط)",
+};
 
 const ANDROID_STEPS = [
   { icon: MoreVertical, text: "افتح القائمة (⋮) في Chrome" },
@@ -107,8 +144,20 @@ const ANDROID_STEPS = [
 function InstallPage() {
   const { ready, installed, promptInstall } = useInstallPrompt();
   const [qr, setQr] = useState<string | null>(null);
-  const [sheet, setSheet] = useState<Platform | null>(null);
+  const [sheet, setSheet] = useState<Exclude<Platform, "desktop"> | null>(null);
   const [busy, setBusy] = useState(false);
+  // Detection runs after mount so the markup matches on hydration.
+  const [device, setDevice] = useState<DeviceInfo>({
+    platform: "desktop",
+    iosSafari: false,
+    standalone: false,
+  });
+  const [showBoth, setShowBoth] = useState(false);
+
+  useEffect(() => {
+    setDevice(detectDevice());
+  }, []);
+
 
   // The QR must always resolve to the public production domain. Preview and
   // sandbox origins are gated behind a login, which is what made scans land on
@@ -138,15 +187,12 @@ function InstallPage() {
   const auto = useRef(false);
   useEffect(() => {
     if (auto.current || installed) return;
-    const ua = navigator.userAgent;
-    const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(ua));
-    const isAndroid = /Android/.test(ua);
-    if (isIOS) {
+    if (device.platform === "ios") {
       auto.current = true;
       const t = setTimeout(() => setSheet("ios"), 600);
       return () => clearTimeout(t);
     }
-    if (isAndroid && ready) {
+    if (device.platform === "android" && ready) {
       auto.current = true;
       setBusy(true);
       promptInstall()
@@ -155,9 +201,9 @@ function InstallPage() {
         })
         .finally(() => setBusy(false));
     }
-  }, [ready, installed, promptInstall]);
+  }, [ready, installed, promptInstall, device.platform]);
 
-  const handle = async (platform: Platform) => {
+  const handle = async (platform: Exclude<Platform, "desktop">) => {
     if (platform === "android" && ready) {
       setBusy(true);
       const outcome = await promptInstall();
@@ -168,7 +214,17 @@ function InstallPage() {
     setSheet(platform);
   };
 
-  const steps = sheet === "ios" ? IOS_STEPS : ANDROID_STEPS;
+  const steps =
+    sheet === "ios"
+      ? device.platform === "ios" && !device.iosSafari
+        ? [IOS_BROWSER_STEP, ...IOS_STEPS]
+        : IOS_STEPS
+      : ANDROID_STEPS;
+
+  const showIos = showBoth || device.platform !== "android";
+  const showAndroid = showBoth || device.platform !== "ios";
+  const detected = !showBoth && device.platform !== "desktop";
+
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-primary">
@@ -234,32 +290,64 @@ function InstallPage() {
               <Check className="h-5 w-5" /> التطبيق متثبّت بالفعل على جهازك
             </div>
           ) : (
-            <div className="mt-5 grid grid-cols-2 gap-3">
-              <button
-                type="button"
-                onClick={() => handle("ios")}
-                className="flex flex-col items-center gap-2 rounded-2xl bg-foreground px-4 py-4 text-background transition-transform active:scale-95"
+            <>
+              {detected && (
+                <p className="mt-5 text-center text-xs font-bold text-primary">
+                  {device.platform === "ios"
+                    ? "اكتشفنا إنك على آيفون — اتبع خطوات التثبيت بالأسفل"
+                    : "اكتشفنا إنك على أندرويد — اضغط الزر لتثبيت التطبيق"}
+                </p>
+              )}
+              {device.platform === "ios" && !device.iosSafari && (
+                <p className="mt-2 rounded-2xl bg-accent/15 px-3 py-2 text-center text-[11px] font-semibold text-foreground">
+                  للتثبيت على iOS لازم تفتح الرابط في متصفح Safari
+                </p>
+              )}
+              <div
+                className={`mt-3 grid gap-3 ${showIos && showAndroid ? "grid-cols-2" : "grid-cols-1"}`}
               >
-                <Apple className="h-7 w-7" />
-                <span className="text-sm font-extrabold">آيفون</span>
-                <span className="text-[11px] opacity-70">iOS / iPadOS</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handle("android")}
-                disabled={busy}
-                className="flex flex-col items-center gap-2 rounded-2xl bg-primary px-4 py-4 text-primary-foreground transition-transform active:scale-95 disabled:opacity-70"
-              >
-                {busy ? (
-                  <Loader2 className="h-7 w-7 animate-spin" />
-                ) : (
-                  <Smartphone className="h-7 w-7" />
+                {showIos && (
+                  <button
+                    type="button"
+                    onClick={() => handle("ios")}
+                    className="flex flex-col items-center gap-2 rounded-2xl bg-foreground px-4 py-4 text-background transition-transform active:scale-95"
+                  >
+                    <Apple className="h-7 w-7" />
+                    <span className="text-sm font-extrabold">آيفون</span>
+                    <span className="text-[11px] opacity-70">iOS / iPadOS</span>
+                  </button>
                 )}
-                <span className="text-sm font-extrabold">أندرويد</span>
-                <span className="text-[11px] opacity-80">Android</span>
-              </button>
-            </div>
+                {showAndroid && (
+                  <button
+                    type="button"
+                    onClick={() => handle("android")}
+                    disabled={busy}
+                    className="flex flex-col items-center gap-2 rounded-2xl bg-primary px-4 py-4 text-primary-foreground transition-transform active:scale-95 disabled:opacity-70"
+                  >
+                    {busy ? (
+                      <Loader2 className="h-7 w-7 animate-spin" />
+                    ) : (
+                      <Smartphone className="h-7 w-7" />
+                    )}
+                    <span className="text-sm font-extrabold">أندرويد</span>
+                    <span className="text-[11px] opacity-80">Android</span>
+                  </button>
+                )}
+              </div>
+              {detected && (
+                <button
+                  type="button"
+                  onClick={() => setShowBoth(true)}
+                  className="mx-auto mt-3 block text-[11px] font-bold text-muted-foreground underline underline-offset-4"
+                >
+                  {device.platform === "ios"
+                    ? "أنا على أندرويد — اعرض خطوات أندرويد"
+                    : "أنا على آيفون — اعرض خطوات الآيفون"}
+                </button>
+              )}
+            </>
           )}
+
 
           <p className="mt-4 text-center text-[11px] leading-5 text-muted-foreground">
             التثبيت مجاني وسريع ولا يستهلك مساحة تقريبًا — التطبيق بيشتغل بنفس أداء تطبيقات المتجر.
