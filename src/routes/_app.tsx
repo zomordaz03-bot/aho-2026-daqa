@@ -1,7 +1,6 @@
 import { createFileRoute, Outlet, Navigate } from "@tanstack/react-router";
 import { useMe } from "@/lib/auth";
 import { BottomNav } from "@/components/BottomNav";
-import { AhoLogo } from "@/components/AhoLogo";
 
 export const Route = createFileRoute("/_app")({
   component: AppLayout,
@@ -11,15 +10,8 @@ export const Route = createFileRoute("/_app")({
 function AppLayout() {
   const { data: me, isLoading } = useMe();
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-pulse">
-          <AhoLogo size={64} />
-        </div>
-      </div>
-    );
-  }
+  if (isLoading) return null;
+
 
   if (!me) return <Navigate to="/login" replace />;
 
