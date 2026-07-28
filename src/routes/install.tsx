@@ -19,6 +19,8 @@ import {
   MoreVertical,
 } from "lucide-react";
 import { AhoLogo } from "@/components/AhoLogo";
+import { downloadQrPng, downloadQrSvg } from "@/lib/qr-poster";
+
 
 export const Route = createFileRoute("/install")({
   component: InstallPage,
