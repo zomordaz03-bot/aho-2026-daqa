@@ -19,6 +19,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppProfileRouteImport } from './routes/_app.profile'
 import { Route as AppOrdersRouteImport } from './routes/_app.orders'
 import { Route as AppHomeRouteImport } from './routes/_app.home'
+import { Route as AppCheckoutRouteImport } from './routes/_app.checkout'
 import { Route as AppCartRouteImport } from './routes/_app.cart'
 import { Route as ApiProxySplatRouteImport } from './routes/api/proxy.$'
 import { Route as AppStoreIdRouteImport } from './routes/_app.store.$id'
@@ -72,6 +73,11 @@ const AppHomeRoute = AppHomeRouteImport.update({
   path: '/home',
   getParentRoute: () => AppRoute,
 } as any)
+const AppCheckoutRoute = AppCheckoutRouteImport.update({
+  id: '/checkout',
+  path: '/checkout',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppCartRoute = AppCartRouteImport.update({
   id: '/cart',
   path: '/cart',
@@ -96,6 +102,7 @@ export interface FileRoutesByFullPath {
   '/onboarding': typeof OnboardingRoute
   '/verify': typeof VerifyRoute
   '/cart': typeof AppCartRoute
+  '/checkout': typeof AppCheckoutRoute
   '/home': typeof AppHomeRoute
   '/orders': typeof AppOrdersRoute
   '/profile': typeof AppProfileRoute
@@ -110,6 +117,7 @@ export interface FileRoutesByTo {
   '/onboarding': typeof OnboardingRoute
   '/verify': typeof VerifyRoute
   '/cart': typeof AppCartRoute
+  '/checkout': typeof AppCheckoutRoute
   '/home': typeof AppHomeRoute
   '/orders': typeof AppOrdersRoute
   '/profile': typeof AppProfileRoute
@@ -126,6 +134,7 @@ export interface FileRoutesById {
   '/onboarding': typeof OnboardingRoute
   '/verify': typeof VerifyRoute
   '/_app/cart': typeof AppCartRoute
+  '/_app/checkout': typeof AppCheckoutRoute
   '/_app/home': typeof AppHomeRoute
   '/_app/orders': typeof AppOrdersRoute
   '/_app/profile': typeof AppProfileRoute
@@ -142,6 +151,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/verify'
     | '/cart'
+    | '/checkout'
     | '/home'
     | '/orders'
     | '/profile'
@@ -156,6 +166,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/verify'
     | '/cart'
+    | '/checkout'
     | '/home'
     | '/orders'
     | '/profile'
@@ -171,6 +182,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/verify'
     | '/_app/cart'
+    | '/_app/checkout'
     | '/_app/home'
     | '/_app/orders'
     | '/_app/profile'
@@ -261,6 +273,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppHomeRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/checkout': {
+      id: '/_app/checkout'
+      path: '/checkout'
+      fullPath: '/checkout'
+      preLoaderRoute: typeof AppCheckoutRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/cart': {
       id: '/_app/cart'
       path: '/cart'
@@ -287,6 +306,7 @@ declare module '@tanstack/react-router' {
 
 interface AppRouteChildren {
   AppCartRoute: typeof AppCartRoute
+  AppCheckoutRoute: typeof AppCheckoutRoute
   AppHomeRoute: typeof AppHomeRoute
   AppOrdersRoute: typeof AppOrdersRoute
   AppProfileRoute: typeof AppProfileRoute
@@ -295,6 +315,7 @@ interface AppRouteChildren {
 
 const AppRouteChildren: AppRouteChildren = {
   AppCartRoute: AppCartRoute,
+  AppCheckoutRoute: AppCheckoutRoute,
   AppHomeRoute: AppHomeRoute,
   AppOrdersRoute: AppOrdersRoute,
   AppProfileRoute: AppProfileRoute,

@@ -1,0 +1,105 @@
+import { useEffect, useSyncExternalStore } from "react";
+
+export interface Promo {
+  code: string;
+  /** percentage off the subtotal (0-100) */
+  percent?: number;
+  /** flat amount off the subtotal */
+  amount?: number;
+  /** free delivery */
+  freeDelivery?: boolean;
+  minSubtotal?: number;
+  label: string;
+}
+
+const CODES: Promo[] = [
+  { code: "AHO10", percent: 10, label: "خصم 10% على الطلب" },
+  { code: "AHO25", percent: 25, minSubtotal: 200, label: "خصم 25% للطلبات فوق 200 ج.م" },
+  { code: "WELCOME", amount: 20, label: "خصم 20 ج.م لأول طلب" },
+  { code: "FREEDELIVERY", freeDelivery: true, label: "توصيل مجاني" },
+];
+
+const KEY = "aho_promo";
+
+let applied: Promo | null = null;
+const listeners = new Set<() => void>();
+
+function emit() {
+  listeners.forEach((l) => l());
+}
+
+function persist() {
+  try {
+    if (applied) localStorage.setItem(KEY, JSON.stringify(applied));
+    else localStorage.removeItem(KEY);
+  } catch {
+    /* ignore */
+  }
+}
+
+function load(): Promo | null {
+  try {
+    const raw = localStorage.getItem(KEY);
+    return raw ? (JSON.parse(raw) as Promo) : null;
+  } catch {
+    return null;
+  }
+}
+
+export const promoActions = {
+  /** Returns the promo or an error message in Arabic. */
+  apply(code: string, subtotal: number): { ok: true; promo: Promo } | { ok: false; error: string } {
+    const normalized = code.trim().toUpperCase();
+    if (!normalized) return { ok: false, error: "اكتب كود الخصم أولاً" };
+    const found = CODES.find((c) => c.code === normalized);
+    if (!found) return { ok: false, error: "كود الخصم غير صحيح" };
+    if (found.minSubtotal && subtotal < found.minSubtotal)
+      return {
+        ok: false,
+        error: `الكود يتطلب حد أدنى ${found.minSubtotal} ج.م`,
+      };
+    applied = found;
+    persist();
+    emit();
+    return { ok: true, promo: found };
+  },
+  remove() {
+    applied = null;
+    persist();
+    emit();
+  },
+};
+
+function subscribe(cb: () => void) {
+  listeners.add(cb);
+  return () => listeners.delete(cb);
+}
+
+export function usePromo() {
+  const p = useSyncExternalStore(
+    subscribe,
+    () => applied,
+    () => null
+  );
+  useEffect(() => {
+    const loaded = load();
+    if (loaded && !applied) {
+      applied = loaded;
+      emit();
+    }
+  }, []);
+  return p;
+}
+
+/** Discount on the subtotal + whether delivery becomes free. */
+export function promoDiscount(promo: Promo | null, subtotal: number, deliveryFee: number) {
+  if (!promo) return { discount: 0, deliveryDiscount: 0 };
+  if (promo.minSubtotal && subtotal < promo.minSubtotal)
+    return { discount: 0, deliveryDiscount: 0 };
+  let discount = 0;
+  if (promo.percent) discount += (subtotal * promo.percent) / 100;
+  if (promo.amount) discount += promo.amount;
+  discount = Math.min(Math.round(discount), subtotal);
+  const deliveryDiscount = promo.freeDelivery ? deliveryFee : 0;
+  return { discount, deliveryDiscount };
+}
