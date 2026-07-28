@@ -24,6 +24,22 @@ function StorePage() {
   const [openProduct, setOpenProduct] = useState<Product | null>(null);
   const cart = useCart();
 
+  const quickAdd = (p: Product) => {
+    if (!p.isAvailable) return;
+    // Products with required option groups need the full sheet
+    if ((p.options || []).some((o) => o.required)) {
+      setOpenProduct(p);
+      return;
+    }
+    if (cart.storeId && cart.storeId !== id && cart.items.length > 0) {
+      if (!confirm("سلتك تحتوي على أصناف من متجر آخر. هل تريد استبدالها بأصناف هذا المتجر؟")) return;
+    }
+    cartActions.addItem(id, p, 1, [], 0);
+    toast.success(`تمت إضافة ${p.name} إلى السلة`, {
+      description: formatEGP(p.price),
+    });
+  };
+
   const cartTotals = useMemo(() => ({
     count: cartCount(cart.items),
     subtotal: cartSubtotal(cart.items),
