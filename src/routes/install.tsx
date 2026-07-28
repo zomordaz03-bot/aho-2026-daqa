@@ -6,7 +6,7 @@
  * underlying web URL flow.
  */
 import { createFileRoute } from "@tanstack/react-router";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
 import {
   Apple,
@@ -45,7 +45,7 @@ export const Route = createFileRoute("/install")({
 });
 
 const PUBLIC_ORIGIN = "https://aho-2026-daqa.lovable.app";
-const PUBLIC_HOST = "aho-2026-daqa.lovable.app";
+
 
 type Platform = "ios" | "android" | "desktop";
 
