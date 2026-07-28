@@ -1,7 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
-import { useMe, useLogout } from "@/lib/auth";
+import { useMe } from "@/lib/auth";
+
 import type { Zone, Address } from "@/lib/types";
 import { User, MapPin, Plus, LogOut, Phone, Trash2, Check } from "lucide-react";
 import { useState } from "react";
