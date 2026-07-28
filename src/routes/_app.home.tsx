@@ -169,28 +169,35 @@ function HomePage() {
   const searching = stores.isFetching && !showSkeleton;
 
   return (
-    <div className="pb-4">
+    <div className="mx-auto w-full max-w-6xl pb-4">
       {/* App bar */}
       <header className="sticky top-0 z-30 bg-background/85 backdrop-blur-xl">
-        <div className="flex items-center justify-between px-4 pt-5 pb-3">
-          <div className="flex items-center gap-3">
-            <div className="rounded-2xl bg-white p-1.5 shadow-brand">
-              <AhoLogo size={38} showText={false} />
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 pt-4 pb-3">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="shrink-0 rounded-2xl bg-white p-1.5 shadow-brand">
+              <AhoLogo size={34} showText={false} />
             </div>
-            <div>
+            <div className="min-w-0">
               <p className="flex items-center gap-1 text-[11px] font-semibold text-muted-foreground">
-                <MapPin className="h-3 w-3 text-[var(--brand-accent)]" /> التوصيل إلى
+                <MapPin className="h-3 w-3 shrink-0 text-[var(--brand-accent)]" /> التوصيل إلى
               </p>
               <Link
                 to="/profile"
-                className="flex items-center gap-1 text-sm font-bold text-foreground"
+                className="flex items-center gap-1 truncate text-sm font-bold text-foreground"
               >
                 {zoneName || (defaultAddr ? "عنوان محفوظ" : "أضف عنوان")}
-                <ChevronDown className="h-4 w-4" />
+                <ChevronDown className="h-4 w-4 shrink-0" />
               </Link>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
+            <Link
+              to="/cart"
+              className="flex h-11 w-11 items-center justify-center rounded-2xl bg-card shadow-sm border border-border"
+              aria-label="السلة"
+            >
+              <ShoppingBag className="h-5 w-5" />
+            </Link>
             <Link
               to="/profile"
               className="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-card shadow-sm border border-border"
@@ -240,8 +247,19 @@ function HomePage() {
               </button>
             );
           })}
+          <button
+            onClick={toggleOpen}
+            className={`flex shrink-0 items-center gap-1 rounded-full px-3.5 py-2 text-xs font-bold transition ${
+              openOnly
+                ? "bg-[var(--brand-accent)] text-white shadow-brand"
+                : "bg-card text-foreground border border-border"
+            }`}
+          >
+            <SlidersHorizontal className="h-3.5 w-3.5" /> المفتوح فقط
+          </button>
         </div>
       </header>
+
 
       {/* Active filters bar */}
       {activeFilter && (
