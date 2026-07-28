@@ -486,8 +486,11 @@ function StoreCard({ s, onOpen }: { s: Store; onOpen: () => void }) {
       onClick={onOpen}
       className="group block w-full overflow-hidden rounded-3xl bg-card border border-border text-start shadow-sm transition-all hover:-translate-y-1 hover:shadow-brand"
     >
-      <div className="relative h-40 overflow-hidden">
+      <div className="relative h-44 overflow-hidden sm:h-56">
         <StoreCover s={s} />
+        <span className="absolute top-3 start-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-[var(--brand)] shadow">
+          <Heart className="h-4 w-4" />
+        </span>
         {s.logo && (
           <img
             src={s.logo}
@@ -495,6 +498,7 @@ function StoreCard({ s, onOpen }: { s: Store; onOpen: () => void }) {
             className="absolute bottom-3 end-3 h-14 w-14 rounded-2xl border-2 border-white/90 object-cover shadow-md bg-white"
           />
         )}
+
         {!s.isOpen && (
           <div className="absolute inset-0 flex items-center justify-center bg-black/45">
             <span className="rounded-full bg-destructive px-3 py-1 text-xs font-black text-destructive-foreground">
