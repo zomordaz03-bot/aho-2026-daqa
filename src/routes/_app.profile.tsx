@@ -13,7 +13,7 @@ export const Route = createFileRoute("/_app/profile")({
 
 function ProfilePage() {
   const { data: me } = useMe();
-  const logout = useLogout();
+  
   const qc = useQueryClient();
   const [showAdd, setShowAdd] = useState(false);
   const [name, setName] = useState(me?.name || "");
