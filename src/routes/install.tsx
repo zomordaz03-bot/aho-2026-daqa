@@ -125,10 +125,15 @@ function useInstallPrompt() {
 }
 
 const IOS_STEPS = [
-  { icon: Share, text: "افتح الصفحة في Safari واضغط زر المشاركة بالأسفل" },
+  { icon: Share, text: "اضغط زر المشاركة في شريط Safari بالأسفل" },
   { icon: SquarePlus, text: "اختر «إضافة إلى الشاشة الرئيسية»" },
   { icon: Check, text: "اضغط «إضافة» — هيظهر أيقونة AHO زي أي تطبيق" },
 ];
+
+const IOS_BROWSER_STEP = {
+  icon: Apple,
+  text: "افتح الرابط في متصفح Safari أولاً (التثبيت على iOS من Safari فقط)",
+};
 
 const ANDROID_STEPS = [
   { icon: MoreVertical, text: "افتح القائمة (⋮) في Chrome" },
@@ -139,8 +144,20 @@ const ANDROID_STEPS = [
 function InstallPage() {
   const { ready, installed, promptInstall } = useInstallPrompt();
   const [qr, setQr] = useState<string | null>(null);
-  const [sheet, setSheet] = useState<Platform | null>(null);
+  const [sheet, setSheet] = useState<Exclude<Platform, "desktop"> | null>(null);
   const [busy, setBusy] = useState(false);
+  // Detection runs after mount so the markup matches on hydration.
+  const [device, setDevice] = useState<DeviceInfo>({
+    platform: "desktop",
+    iosSafari: false,
+    standalone: false,
+  });
+  const [showBoth, setShowBoth] = useState(false);
+
+  useEffect(() => {
+    setDevice(detectDevice());
+  }, []);
+
 
   // The QR must always resolve to the public production domain. Preview and
   // sandbox origins are gated behind a login, which is what made scans land on
