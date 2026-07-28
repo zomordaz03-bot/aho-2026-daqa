@@ -40,7 +40,16 @@ function StorePage() {
   }
 
   if (q.isError || !q.data) {
-    return <p className="p-6 text-destructive">تعذر تحميل بيانات المتجر.</p>;
+    return (
+      <div className="p-5">
+        <ErrorState
+          title="تعذر تحميل بيانات المتجر"
+          message={q.error instanceof ApiError ? q.error.message : undefined}
+          retrying={q.isFetching}
+          onRetry={() => q.refetch()}
+        />
+      </div>
+    );
   }
 
   const { store, menu } = q.data;
