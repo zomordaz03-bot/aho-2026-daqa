@@ -405,6 +405,11 @@ function CartPage() {
       </section>
 
       <div className="px-5 mt-5">
+        {!activeAddress && (
+          <p className="mb-2 text-xs text-muted-foreground text-center">
+            أضف عنوان التوصيل لعرض الرسوم والوقت النهائي
+          </p>
+        )}
         <button
           onClick={() => nav({ to: "/checkout" })}
           className="w-full h-12 rounded-xl bg-[var(--brand)] text-white font-bold shadow-brand"
@@ -412,6 +417,7 @@ function CartPage() {
           متابعة لإتمام الطلب · {formatEGP(total)}
         </button>
       </div>
+
     </div>
   );
 }
