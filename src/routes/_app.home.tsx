@@ -382,7 +382,7 @@ function HomePage() {
             {showSkeleton
               ? [0, 1, 2].map((i) => <StoreCardCompactSkeleton key={i} />)
               : featured.map((s) => (
-                  <StoreCardCompact key={s._id} s={s} onOpen={() => setSelected(s)} />
+                  <StoreCardCompact key={s._id} s={s} onOpen={() => openStore(s)} />
                 ))}
           </div>
         </Section>
@@ -440,12 +440,12 @@ function HomePage() {
           {!showSkeleton &&
             !stores.isError &&
             filtered.map((s) => (
-              <StoreCard key={s._id} s={s} onOpen={() => setSelected(s)} />
+              <StoreCard key={s._id} s={s} onOpen={() => openStore(s)} />
             ))}
         </div>
       </Section>
 
-      <StoreDetailsSheet store={selected} onClose={() => setSelected(null)} />
+      <StoreDetailsSheet store={selected} onClose={closeStore} />
     </div>
   );
 }
