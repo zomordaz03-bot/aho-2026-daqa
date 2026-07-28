@@ -12,6 +12,14 @@ function IndexPage() {
   if (isLoading) return null;
 
   if (me) return <Navigate to="/home" replace />;
+
+  let onboarded = true;
+  try {
+    onboarded = localStorage.getItem("aho_onboarded") === "1";
+  } catch {
+    /* ignore */
+  }
+  if (!onboarded) return <Navigate to="/onboarding" replace />;
   return <Navigate to="/login" replace />;
 }
 
