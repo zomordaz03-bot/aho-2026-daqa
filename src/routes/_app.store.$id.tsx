@@ -305,6 +305,9 @@ function ProductSheet({
       if (!confirm("سلتك تحتوي على أصناف من متجر آخر. هل تريد استبدالها بأصناف هذا المتجر؟")) return;
     }
     cartActions.addItem(storeId, product, qty, allSelectedLabels, extraPrice);
+    toast.success(`تمت إضافة ${product.name} إلى السلة`, {
+      description: formatEGP((product.price + extraPrice) * qty),
+    });
     onClose();
   };
 
