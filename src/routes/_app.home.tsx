@@ -393,14 +393,10 @@ function HomePage() {
         title={activeFilter ? `النتائج (${showSkeleton ? "..." : filtered.length})` : "القريب منك"}
         subtitle={activeFilter ? "متاجر مطابقة لبحثك" : "متاجر يمكن أن تصلك بسرعة"}
       >
-        <div className="space-y-4 px-4">
-          {showSkeleton && (
-            <div className="space-y-4">
-              {[0, 1, 2].map((i) => (
-                <StoreCardSkeleton key={i} />
-              ))}
-            </div>
-          )}
+        <div className="grid gap-4 px-4 sm:grid-cols-2 lg:grid-cols-3">
+          {showSkeleton &&
+            [0, 1, 2].map((i) => <StoreCardSkeleton key={i} />)}
+
 
           {stores.isError && !showSkeleton && (
             <ErrorState
