@@ -30,6 +30,7 @@ import {
 } from "@/components/Skeletons";
 import { StoreDetailsSheet } from "@/components/StoreDetailsSheet";
 import { useCart, cartCount } from "@/lib/cart";
+import { storeCoverUrl, storeLogoUrl } from "@/lib/images";
 
 type HomeSearch = { q: string; type: string; category: string; open: boolean; store?: string };
 
@@ -498,13 +499,16 @@ function Section({
 }
 
 function StoreCover({ s }: { s: Store }) {
-  if (s.cover) {
-    return <img src={s.cover} alt={s.name} className="h-full w-full object-cover" />;
-  }
   return (
-    <div className="h-full w-full bg-brand-gradient flex items-center justify-center text-white/90">
-      <StoreIcon className="h-10 w-10" />
-    </div>
+    <>
+      <img
+        src={storeCoverUrl(s)}
+        alt={s.name}
+        loading="lazy"
+        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+      />
+      <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/45 via-black/5 to-transparent" />
+    </>
   );
 }
 
@@ -514,18 +518,17 @@ function StoreCard({ s, onOpen }: { s: Store; onOpen: () => void }) {
       onClick={onOpen}
       className="group block w-full overflow-hidden rounded-3xl bg-card border border-border text-start shadow-sm transition-all hover:-translate-y-1 hover:shadow-brand"
     >
-      <div className="relative h-40 overflow-hidden sm:h-44">
+      <div className="relative h-44 overflow-hidden sm:h-52">
         <StoreCover s={s} />
         <span className="absolute top-3 start-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-[var(--brand)] shadow">
           <Heart className="h-4 w-4" />
         </span>
-        {s.logo && (
-          <img
-            src={s.logo}
-            alt=""
-            className="absolute bottom-3 end-3 h-14 w-14 rounded-2xl border-2 border-white/90 object-cover shadow-md bg-white"
-          />
-        )}
+        <img
+          src={storeLogoUrl(s)}
+          alt=""
+          loading="lazy"
+          className="absolute -bottom-6 end-4 h-16 w-16 rounded-full border-4 border-card object-cover shadow-md bg-card"
+        />
 
         {!s.isOpen && (
           <div className="absolute inset-0 flex items-center justify-center bg-black/45">
@@ -540,7 +543,7 @@ function StoreCard({ s, onOpen }: { s: Store; onOpen: () => void }) {
           </span>
         )}
       </div>
-      <div className="p-4">
+      <div className="p-4 pt-7">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0 flex-1">
             <h3 className="truncate text-base font-bold text-foreground">{s.name}</h3>
@@ -583,13 +586,12 @@ function StoreCardCompact({ s, onOpen }: { s: Store; onOpen: () => void }) {
     >
       <div className="relative h-28 overflow-hidden">
         <StoreCover s={s} />
-        {s.logo && (
-          <img
-            src={s.logo}
-            alt=""
-            className="absolute bottom-2 end-2 h-10 w-10 rounded-xl border-2 border-white/90 object-cover shadow bg-white"
-          />
-        )}
+        <img
+          src={storeLogoUrl(s, 96)}
+          alt=""
+          loading="lazy"
+          className="absolute bottom-2 end-2 h-10 w-10 rounded-full border-2 border-white object-cover shadow bg-card"
+        />
       </div>
       <div className="p-3">
         <div className="flex items-center justify-between gap-2">
