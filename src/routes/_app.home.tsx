@@ -30,7 +30,7 @@ import {
 } from "@/components/Skeletons";
 import { StoreDetailsSheet } from "@/components/StoreDetailsSheet";
 
-type HomeSearch = { q: string; type: string; category: string; open: boolean };
+type HomeSearch = { q: string; type: string; category: string; open: boolean; store?: string };
 
 export const Route = createFileRoute("/_app/home")({
   validateSearch: (search: Record<string, unknown>): HomeSearch => ({
@@ -38,9 +38,11 @@ export const Route = createFileRoute("/_app/home")({
     type: typeof search.type === "string" ? search.type : "all",
     category: typeof search.category === "string" ? search.category : "",
     open: search.open === true || search.open === "true",
+    store: typeof search.store === "string" && search.store ? search.store : undefined,
   }),
   component: HomePage,
 });
+
 
 
 const TYPE_OPTIONS: { value: string; label: string; emoji: string }[] = [
@@ -94,10 +96,14 @@ const BANNERS = [
 function HomePage() {
   const { data: me } = useMe();
   const navigate = useNavigate({ from: "/home" });
-  const { q, type, category, open: openOnly } = Route.useSearch();
+  const { q, type, category, open: openOnly, store: selectedId } = Route.useSearch();
 
   const [term, setTerm] = useState(q);
-  const [selected, setSelected] = useState<Store | null>(null);
+  const openStore = (s: Store) =>
+    navigate({ search: (prev: HomeSearch) => ({ ...prev, store: s._id }) });
+  const closeStore = () =>
+    navigate({ search: (prev: HomeSearch) => ({ ...prev, store: undefined }), replace: true });
+
 
   // keep local input in sync when URL changes externally
   useEffect(() => {
@@ -150,6 +156,18 @@ function HomePage() {
     },
     placeholderData: keepPreviousData,
   });
+
+  // المتجر المحدد مشتق من الرابط ?store=id عشان يكون قابل للمشاركة والفتح المباشر
+  const fromList = (stores.data || []).find((s) => s._id === selectedId) || null;
+  const detail = useQuery({
+    queryKey: ["store", selectedId],
+    queryFn: () => api<{ store: Store }>(`/customer/stores/${selectedId}`),
+    enabled: !!selectedId && !fromList,
+    staleTime: 5 * 60 * 1000,
+  });
+  const selected: Store | null = fromList ?? detail.data?.store ?? null;
+
+
 
   // Client-side fallback in case the backend ignores q/category params
   const filtered = useMemo(() => {
@@ -364,7 +382,7 @@ function HomePage() {
             {showSkeleton
               ? [0, 1, 2].map((i) => <StoreCardCompactSkeleton key={i} />)
               : featured.map((s) => (
-                  <StoreCardCompact key={s._id} s={s} onOpen={() => setSelected(s)} />
+                  <StoreCardCompact key={s._id} s={s} onOpen={() => openStore(s)} />
                 ))}
           </div>
         </Section>
@@ -422,12 +440,12 @@ function HomePage() {
           {!showSkeleton &&
             !stores.isError &&
             filtered.map((s) => (
-              <StoreCard key={s._id} s={s} onOpen={() => setSelected(s)} />
+              <StoreCard key={s._id} s={s} onOpen={() => openStore(s)} />
             ))}
         </div>
       </Section>
 
-      <StoreDetailsSheet store={selected} onClose={() => setSelected(null)} />
+      <StoreDetailsSheet store={selected} onClose={closeStore} />
     </div>
   );
 }

@@ -8,6 +8,8 @@ import {
   Store as StoreIcon,
   X,
   ShoppingBag,
+  Share2,
+
 } from "lucide-react";
 import type { Store, Zone } from "@/lib/types";
 import { formatEGP } from "@/lib/format";
@@ -135,11 +137,21 @@ export function StoreDetailsSheet({
               <ShoppingBag className="h-4 w-4" /> عرض القائمة
             </Link>
             <button
-              onClick={onClose}
-              className="rounded-2xl border border-border bg-card px-5 py-3 text-sm font-bold text-foreground"
+              onClick={async () => {
+                const url = `${window.location.origin}/store/${store._id}`;
+                try {
+                  if (navigator.share) await navigator.share({ title: store.name, url });
+                  else await navigator.clipboard.writeText(url);
+                } catch {
+                  /* المستخدم ألغى المشاركة */
+                }
+              }}
+              aria-label="مشاركة المتجر"
+              className="flex items-center justify-center rounded-2xl border border-border bg-card px-4 py-3 text-sm font-bold text-foreground"
             >
-              إغلاق
+              <Share2 className="h-4 w-4" />
             </button>
+
           </div>
         </div>
       </div>
