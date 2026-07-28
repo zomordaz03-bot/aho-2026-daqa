@@ -40,7 +40,7 @@
     "extra": {
       "webUrl": "https://aho-2026-daqa.lovable.app",
       "eas": {
-        "projectId": "REPLACE_AFTER_EAS_INIT"
+        "projectId": ""
       }
     },
     "plugins": [
