@@ -197,7 +197,104 @@ function CartPage() {
         })}
       </section>
 
+      {/* Delivery address + dynamic estimate */}
+      <section className="px-5 mt-5">
+        <div className="flex items-center justify-between mb-2">
+          <h2 className="text-sm font-bold flex items-center gap-1.5">
+            <MapPin className="h-4 w-4 text-[var(--brand-accent)]" />
+            التوصيل إلى
+          </h2>
+          {editing === undefined && (
+            <button
+              onClick={() => setEditing(null)}
+              className="text-xs text-[var(--brand)] font-bold flex items-center gap-1"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              عنوان جديد
+            </button>
+          )}
+        </div>
+
+        {addresses.length === 0 && editing === undefined && (
+          <button
+            onClick={() => setEditing(null)}
+            className="w-full p-4 rounded-2xl border-2 border-dashed border-border text-sm text-muted-foreground"
+          >
+            أضف عنوان التوصيل لحساب الشحن والوقت
+          </button>
+        )}
+
+        {addresses.length > 0 && (
+          <div className="space-y-2">
+            {addresses.map((a) => {
+              const active = a._id === activeAddress?._id;
+              const zoneName = zoneNameOf(a.zoneId);
+              return (
+                <div
+                  key={a._id}
+                  className={`flex items-center gap-2 rounded-xl border p-3 transition ${
+                    active
+                      ? "border-[var(--brand)] bg-[var(--brand)]/5 ring-2 ring-[var(--brand)]/20"
+                      : "border-border bg-card"
+                  }`}
+                >
+                  <button
+                    onClick={() => addressSelection.set(a._id)}
+                    className="flex-1 min-w-0 text-right"
+                  >
+                    <div className="font-bold text-sm truncate">
+                      {a.label || "عنوان"}
+                      {zoneName && (
+                        <span className="text-muted-foreground font-normal">
+                          {" "}
+                          · {zoneName}
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-xs text-muted-foreground truncate">{a.line1}</div>
+                  </button>
+                  <button
+                    onClick={() => setEditing(a)}
+                    aria-label="تعديل العنوان"
+                    className="h-8 w-8 shrink-0 rounded-lg bg-muted flex items-center justify-center text-[var(--brand)]"
+                  >
+                    <Pencil className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {editing !== undefined && (
+          <AddressForm
+            address={editing}
+            onCancel={() => setEditing(undefined)}
+            onDone={(saved) => {
+              if (saved?._id) addressSelection.set(saved._id);
+              setEditing(undefined);
+            }}
+          />
+        )}
+
+        {/* Dynamic estimate */}
+        <div className="mt-3 rounded-2xl border border-[var(--brand)]/25 bg-[var(--brand)]/5 p-3">
+          <div className="flex items-center justify-between gap-3 text-sm">
+            <span className="flex items-center gap-1.5 font-bold">
+              <Clock className="h-4 w-4 text-[var(--brand)]" />
+              {storeQ.isLoading ? "جاري الحساب..." : formatEta(est)}
+            </span>
+            <span className="flex items-center gap-1.5 font-bold text-[var(--brand)]">
+              <Bike className="h-4 w-4" />
+              {formatEGP(deliveryFee)}
+            </span>
+          </div>
+          <p className="mt-1.5 text-[11px] text-muted-foreground">{est.note}</p>
+        </div>
+      </section>
+
       {/* Promo code */}
+
       <section className="px-5 mt-5">
         <h2 className="text-sm font-bold mb-2 flex items-center gap-1.5">
           <TicketPercent className="h-4 w-4 text-[var(--brand-accent)]" />
