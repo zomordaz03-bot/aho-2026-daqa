@@ -42,6 +42,9 @@ export const Route = createFileRoute("/install")({
   }),
 });
 
+const PUBLIC_ORIGIN = "https://aho-2026-daqa.lovable.app";
+const PUBLIC_HOST = "aho-2026-daqa.lovable.app";
+
 type Platform = "ios" | "android";
 
 interface BeforeInstallPromptEvent extends Event {
