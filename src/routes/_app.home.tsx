@@ -27,16 +27,18 @@ import {
 } from "@/components/Skeletons";
 import { StoreDetailsSheet } from "@/components/StoreDetailsSheet";
 
-type HomeSearch = { q: string; type: string; category: string };
+type HomeSearch = { q: string; type: string; category: string; open: boolean };
 
 export const Route = createFileRoute("/_app/home")({
   validateSearch: (search: Record<string, unknown>): HomeSearch => ({
     q: typeof search.q === "string" ? search.q : "",
     type: typeof search.type === "string" ? search.type : "all",
     category: typeof search.category === "string" ? search.category : "",
+    open: search.open === true || search.open === "true",
   }),
   component: HomePage,
 });
+
 
 const TYPE_OPTIONS: { value: string; label: string; emoji: string }[] = [
   { value: "all", label: "الكل", emoji: "✨" },
