@@ -454,12 +454,16 @@ function Section({
 }) {
   return (
     <section className="mt-6">
-      <header className="mb-3 flex items-end justify-between gap-3 px-4">
-        <div>
+      <header className="mb-3 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3 px-4">
+        <div className="min-w-0">
           <h2 className="text-lg font-bold text-foreground">{title}</h2>
           {subtitle && <p className="mt-0.5 text-xs text-muted-foreground">{subtitle}</p>}
         </div>
+        <span className="flex shrink-0 items-center gap-0.5 text-xs font-bold text-[var(--brand)]">
+          الكل <ChevronLeft className="h-4 w-4" />
+        </span>
       </header>
+
       {children}
     </section>
   );
