@@ -187,15 +187,12 @@ function InstallPage() {
   const auto = useRef(false);
   useEffect(() => {
     if (auto.current || installed) return;
-    const ua = navigator.userAgent;
-    const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(ua));
-    const isAndroid = /Android/.test(ua);
-    if (isIOS) {
+    if (device.platform === "ios") {
       auto.current = true;
       const t = setTimeout(() => setSheet("ios"), 600);
       return () => clearTimeout(t);
     }
-    if (isAndroid && ready) {
+    if (device.platform === "android" && ready) {
       auto.current = true;
       setBusy(true);
       promptInstall()
@@ -204,9 +201,9 @@ function InstallPage() {
         })
         .finally(() => setBusy(false));
     }
-  }, [ready, installed, promptInstall]);
+  }, [ready, installed, promptInstall, device.platform]);
 
-  const handle = async (platform: Platform) => {
+  const handle = async (platform: Exclude<Platform, "desktop">) => {
     if (platform === "android" && ready) {
       setBusy(true);
       const outcome = await promptInstall();
@@ -217,7 +214,17 @@ function InstallPage() {
     setSheet(platform);
   };
 
-  const steps = sheet === "ios" ? IOS_STEPS : ANDROID_STEPS;
+  const steps =
+    sheet === "ios"
+      ? device.platform === "ios" && !device.iosSafari
+        ? [IOS_BROWSER_STEP, ...IOS_STEPS]
+        : IOS_STEPS
+      : ANDROID_STEPS;
+
+  const showIos = showBoth || device.platform !== "android";
+  const showAndroid = showBoth || device.platform !== "ios";
+  const detected = !showBoth && device.platform !== "desktop";
+
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-primary">
