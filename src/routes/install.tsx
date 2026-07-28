@@ -6,7 +6,7 @@
  * underlying web URL flow.
  */
 import { createFileRoute } from "@tanstack/react-router";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
 import {
   Apple,
@@ -45,7 +45,7 @@ export const Route = createFileRoute("/install")({
 });
 
 const PUBLIC_ORIGIN = "https://aho-2026-daqa.lovable.app";
-const PUBLIC_HOST = "aho-2026-daqa.lovable.app";
+
 
 type Platform = "ios" | "android" | "desktop";
 
@@ -162,12 +162,8 @@ function InstallPage() {
   // The QR must always resolve to the public production domain. Preview and
   // sandbox origins are gated behind a login, which is what made scans land on
   // a "page not found" screen.
-  const installUrl = useMemo(() => {
-    if (typeof window === "undefined") return `${PUBLIC_ORIGIN}/install`;
-    const host = window.location.hostname;
-    const isPublic = host === PUBLIC_HOST || (!host.includes("preview") && !host.includes("localhost") && !host.includes("lovableproject"));
-    return `${isPublic ? window.location.origin : PUBLIC_ORIGIN}/install`;
-  }, []);
+  const installUrl = `${PUBLIC_ORIGIN}/install`;
+
 
   useEffect(() => {
     if (!installUrl) return;
