@@ -20,6 +20,8 @@ export function AddressForm({ address, onDone, onCancel }: Props) {
     staleTime: 10 * 60 * 1000,
   });
 
+  const zones = resolveZones(zonesQ.data);
+
   const [form, setForm] = useState({
     label: address?.label || "المنزل",
     line1: address?.line1 || "",
