@@ -505,9 +505,16 @@ function StoreCover({ s }: { s: Store }) {
         src={storeCoverUrl(s)}
         alt={s.name}
         loading="lazy"
-        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+        className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
       />
-      <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/45 via-black/5 to-transparent" />
+      {/* readability scrim */}
+      <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/70 via-black/20 to-transparent" />
+      {/* warm brand light on hover */}
+      <div className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100 bg-linear-to-tr from-[var(--brand)]/35 via-transparent to-[var(--brand-accent)]/30" />
+      {/* glossy sheen sweep */}
+      <div className="pointer-events-none absolute -inset-y-10 -start-1/2 w-1/2 rotate-12 bg-linear-to-r from-transparent via-white/25 to-transparent opacity-0 transition-all duration-700 group-hover:start-full group-hover:opacity-100" />
+      {/* soft top light */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-1/3 bg-linear-to-b from-white/15 to-transparent" />
     </>
   );
 }
@@ -516,18 +523,18 @@ function StoreCard({ s, onOpen }: { s: Store; onOpen: () => void }) {
   return (
     <button
       onClick={onOpen}
-      className="group block w-full overflow-hidden rounded-3xl bg-card border border-border text-start shadow-sm transition-all hover:-translate-y-1 hover:shadow-brand"
+      className="group relative block w-full overflow-hidden rounded-3xl bg-card border border-border text-start shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-[var(--brand)]/40 hover:shadow-[0_18px_40px_-18px_color-mix(in_oklab,var(--brand)_60%,transparent)]"
     >
       <div className="relative h-44 overflow-hidden sm:h-52">
         <StoreCover s={s} />
-        <span className="absolute top-3 start-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-[var(--brand)] shadow">
+        <span className="absolute top-3 start-3 flex h-9 w-9 items-center justify-center rounded-full bg-card/85 backdrop-blur-md text-[var(--brand)] shadow-md ring-1 ring-white/40 transition-transform duration-300 group-hover:scale-110">
           <Heart className="h-4 w-4" />
         </span>
         <img
           src={storeLogoUrl(s)}
           alt=""
           loading="lazy"
-          className="absolute -bottom-6 end-4 h-16 w-16 rounded-full border-4 border-card object-cover shadow-md bg-card"
+          className="absolute -bottom-6 end-4 h-16 w-16 rounded-full border-4 border-card object-cover shadow-lg bg-card transition-transform duration-300 group-hover:scale-105"
         />
 
         {!s.isOpen && (
@@ -538,10 +545,13 @@ function StoreCard({ s, onOpen }: { s: Store; onOpen: () => void }) {
           </div>
         )}
         {s.isOpen && s.deliveryFee === 0 && (
-          <span className="absolute bottom-3 start-3 flex items-center gap-1 rounded-full bg-emerald-500 px-2.5 py-1 text-[11px] font-bold text-white shadow">
+          <span className="absolute bottom-3 start-3 flex items-center gap-1 rounded-full bg-emerald-500/95 px-2.5 py-1 text-[11px] font-bold text-white shadow-lg ring-1 ring-white/30 backdrop-blur-sm [text-shadow:0_1px_2px_rgba(0,0,0,.35)]">
             <Bike className="h-3 w-3" /> توصيل مجاني
           </span>
         )}
+        <span className="absolute bottom-3 end-24 max-w-[55%] truncate text-sm font-black text-white opacity-0 transition-all duration-300 group-hover:opacity-100 [text-shadow:0_2px_6px_rgba(0,0,0,.6)]">
+          {s.name}
+        </span>
       </div>
       <div className="p-4 pt-7">
         <div className="flex items-start justify-between gap-2">
@@ -582,7 +592,7 @@ function StoreCardCompact({ s, onOpen }: { s: Store; onOpen: () => void }) {
   return (
     <button
       onClick={onOpen}
-      className="group block w-56 shrink-0 overflow-hidden rounded-2xl bg-card border border-border text-start shadow-sm transition-all hover:-translate-y-1 hover:shadow-brand"
+      className="group block w-56 shrink-0 overflow-hidden rounded-2xl bg-card border border-border text-start shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-[var(--brand)]/40 hover:shadow-[0_16px_32px_-16px_color-mix(in_oklab,var(--brand)_55%,transparent)]"
     >
       <div className="relative h-28 overflow-hidden">
         <StoreCover s={s} />
@@ -590,7 +600,7 @@ function StoreCardCompact({ s, onOpen }: { s: Store; onOpen: () => void }) {
           src={storeLogoUrl(s, 96)}
           alt=""
           loading="lazy"
-          className="absolute bottom-2 end-2 h-10 w-10 rounded-full border-2 border-white object-cover shadow bg-card"
+          className="absolute bottom-2 end-2 h-10 w-10 rounded-full border-2 border-card object-cover shadow-lg bg-card transition-transform duration-300 group-hover:scale-110"
         />
       </div>
       <div className="p-3">
