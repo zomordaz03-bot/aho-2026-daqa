@@ -91,7 +91,7 @@ const BANNERS = [
 function HomePage() {
   const { data: me } = useMe();
   const navigate = useNavigate({ from: "/home" });
-  const { q, type, category } = Route.useSearch();
+  const { q, type, category, open: openOnly } = Route.useSearch();
 
   const [term, setTerm] = useState(q);
   const [selected, setSelected] = useState<Store | null>(null);
