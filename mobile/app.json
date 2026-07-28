@@ -13,14 +13,20 @@
       "resizeMode": "contain",
       "backgroundColor": "#1D4ED8"
     },
-    "assetBundlePatterns": ["**/*"],
+    "assetBundlePatterns": [
+      "**/*"
+    ],
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "app.aho.delivery",
       "buildNumber": "1",
       "infoPlist": {
-        "NSAppTransportSecurity": { "NSAllowsArbitraryLoads": false },
-        "ITSAppUsesNonExemptEncryption": false
+        "NSAppTransportSecurity": {
+          "NSAllowsArbitraryLoads": false
+        },
+        "ITSAppUsesNonExemptEncryption": false,
+        "UIViewControllerBasedStatusBarAppearance": false,
+        "UIStatusBarStyle": "UIStatusBarStyleLightContent"
       }
     },
     "android": {
@@ -33,8 +39,17 @@
     },
     "extra": {
       "webUrl": "https://aho-2026-daqa.lovable.app",
-      "eas": { "projectId": "REPLACE_AFTER_EAS_INIT" }
+      "eas": {
+        "projectId": "REPLACE_AFTER_EAS_INIT"
+      }
     },
-    "plugins": ["expo-splash-screen"]
+    "plugins": [
+      "expo-splash-screen"
+    ],
+    "androidStatusBar": {
+      "translucent": true,
+      "backgroundColor": "#00000000",
+      "barStyle": "light-content"
+    }
   }
 }
