@@ -511,15 +511,19 @@ function ProductSheet({
 
         {zoomed && (
           <div
-            className="fixed inset-0 z-[60] flex flex-col items-center justify-center bg-black/90 p-4"
+            className="fixed inset-0 z-[60] flex flex-col items-center justify-center bg-black/90 p-4 overscroll-contain"
             onClick={() => setZoomed(false)}
           >
-            <img
-              src={gallery[activeImg]}
-              alt={product.name}
-              className="max-h-[80vh] w-auto max-w-full rounded-2xl object-contain shadow-2xl"
-              onClick={(e) => e.stopPropagation()}
-            />
+            <div className="w-full max-w-3xl" onClick={(e) => e.stopPropagation()}>
+              <PinchZoomImage
+                src={gallery[activeImg]}
+                alt={product.name}
+                className="mx-auto h-[70vh] w-full rounded-2xl"
+              />
+              <p className="mt-2 text-center text-[11px] text-white/70">
+                قرّب بإصبعين أو اضغط مرتين للتكبير · اسحب للتحريك
+              </p>
+            </div>
             <div className="mt-4 flex gap-2" onClick={(e) => e.stopPropagation()}>
               {gallery.map((src, i) => (
                 <button
@@ -540,6 +544,7 @@ function ProductSheet({
             </button>
           </div>
         )}
+
         <div className="p-5 overflow-y-auto flex-1">
           <h2 className="text-xl font-bold">{product.name}</h2>
           <p className="mt-1 text-lg font-bold text-[var(--brand)]">
