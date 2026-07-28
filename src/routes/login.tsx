@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { AhoLogo } from "@/components/AhoLogo";
@@ -88,8 +88,9 @@ function LoginPage() {
                 inputMode="numeric"
                 placeholder="01012345678"
                 value={phone}
+                disabled={loading}
                 onChange={(e) => setPhone(e.target.value)}
-                className="w-full h-12 rounded-xl border border-input bg-background pr-10 pl-4 text-base focus:outline-none focus:ring-2 focus:ring-[var(--brand)] focus:border-transparent text-right"
+                className="w-full h-12 rounded-xl border border-input bg-background pr-10 pl-4 text-base focus:outline-none focus:ring-2 focus:ring-[var(--brand)] focus:border-transparent text-right disabled:opacity-60"
               />
             </div>
           </label>
@@ -100,13 +101,22 @@ function LoginPage() {
 
           <button
             type="submit"
-            disabled={loading}
-            className="mt-5 w-full h-12 rounded-xl bg-[var(--brand)] text-[var(--brand-foreground)] font-bold text-base shadow-brand hover:opacity-95 active:scale-[0.99] transition disabled:opacity-60 flex items-center justify-center gap-2"
+            disabled={loading || !phone.trim()}
+            aria-busy={loading}
+            className="mt-5 w-full h-12 rounded-xl bg-[var(--brand)] text-[var(--brand-foreground)] font-bold text-base shadow-brand hover:opacity-95 active:scale-[0.99] transition disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >
             {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-            إرسال رمز التحقق
+            {loading ? "جارٍ إرسال الرمز..." : "إرسال رمز التحقق"}
           </button>
+
+          <Link
+            to="/login-help"
+            className="mt-4 block text-center text-sm font-semibold text-[var(--brand)]"
+          >
+            مش عارف تدخل؟ اضغط هنا
+          </Link>
         </form>
+
 
         {/* value props */}
         <div className="mt-6 grid grid-cols-3 gap-2 pb-8">
