@@ -66,6 +66,37 @@ function StorePage() {
     forThisStore: cart.storeId === id,
   }), [cart, id]);
 
+  const allCategories = useMemo(() => Object.keys(q.data?.menu || {}), [q.data]);
+
+  const filteredMenu = useMemo(() => {
+    const menu = q.data?.menu || {};
+    const needle = query.trim().toLowerCase();
+    const result: Record<string, Product[]> = {};
+    for (const c of Object.keys(menu)) {
+      if (cat && c !== cat) continue;
+      let items = menu[c] || [];
+      if (needle) {
+        items = items.filter(
+          (p) =>
+            p.name.toLowerCase().includes(needle) ||
+            (p.description || "").toLowerCase().includes(needle)
+        );
+      }
+      if (available) items = items.filter((p) => p.isAvailable);
+      if (sort === "price-asc") items = [...items].sort((a, b) => a.price - b.price);
+      else if (sort === "price-desc") items = [...items].sort((a, b) => b.price - a.price);
+      else if (sort === "name") items = [...items].sort((a, b) => a.name.localeCompare(b.name, "ar"));
+      if (items.length) result[c] = items;
+    }
+    return result;
+  }, [q.data, query, cat, sort, available]);
+
+  const resultsCount = useMemo(
+    () => Object.values(filteredMenu).reduce((n, arr) => n + arr.length, 0),
+    [filteredMenu]
+  );
+
+
   if (q.isLoading) {
     return (
       <div className="mx-auto w-full max-w-4xl space-y-4 p-5">
