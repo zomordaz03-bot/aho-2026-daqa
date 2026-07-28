@@ -7,6 +7,7 @@ import { formatEGP } from "@/lib/format";
 import { ArrowRight, Store as StoreIcon, Plus, X, ChevronLeft } from "lucide-react";
 import { useState, useMemo } from "react";
 import { cartActions, useCart, cartCount, cartSubtotal } from "@/lib/cart";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/_app/store/$id")({
   component: StorePage,
