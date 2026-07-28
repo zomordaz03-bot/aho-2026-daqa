@@ -218,7 +218,10 @@ function CheckoutPage() {
               </div>
             )}
             <div className="flex justify-between text-muted-foreground">
-              <span>رسوم التوصيل</span>
+              <span>
+                رسوم التوصيل
+                {est.zoneName && <span className="text-[11px]"> · {est.zoneName}</span>}
+              </span>
               {deliveryDiscount > 0 ? (
                 <span>
                   <span className="line-through opacity-60">{formatEGP(deliveryFee)}</span>{" "}
@@ -228,6 +231,17 @@ function CheckoutPage() {
                 <span>{formatEGP(deliveryFee)}</span>
               )}
             </div>
+            <div className="flex justify-between text-muted-foreground">
+              <span>ضريبة القيمة المضافة (14% على التوصيل)</span>
+              <span>{formatEGP(tax)}</span>
+            </div>
+            <div className="flex justify-between text-muted-foreground">
+              <span className="flex items-center gap-1">
+                <Clock className="h-3.5 w-3.5" /> وقت التوصيل المتوقع
+              </span>
+              <span>{formatEta(est)}</span>
+            </div>
+
             <div className="h-px bg-border my-1" />
             <div className="flex justify-between font-bold text-base">
               <span>الإجمالي النهائي</span>
