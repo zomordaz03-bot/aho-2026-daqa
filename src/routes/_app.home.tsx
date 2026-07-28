@@ -30,7 +30,7 @@ import {
 } from "@/components/Skeletons";
 import { StoreDetailsSheet } from "@/components/StoreDetailsSheet";
 
-type HomeSearch = { q: string; type: string; category: string; open: boolean };
+type HomeSearch = { q: string; type: string; category: string; open: boolean; store?: string };
 
 export const Route = createFileRoute("/_app/home")({
   validateSearch: (search: Record<string, unknown>): HomeSearch => ({
@@ -38,9 +38,11 @@ export const Route = createFileRoute("/_app/home")({
     type: typeof search.type === "string" ? search.type : "all",
     category: typeof search.category === "string" ? search.category : "",
     open: search.open === true || search.open === "true",
+    store: typeof search.store === "string" && search.store ? search.store : undefined,
   }),
   component: HomePage,
 });
+
 
 
 const TYPE_OPTIONS: { value: string; label: string; emoji: string }[] = [
