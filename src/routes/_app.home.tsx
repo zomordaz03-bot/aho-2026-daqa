@@ -16,6 +16,9 @@ import {
   ChevronLeft,
   X,
   Loader2,
+  ShoppingBag,
+  SlidersHorizontal,
+  Heart,
 } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { formatEGP } from "@/lib/format";
@@ -27,16 +30,18 @@ import {
 } from "@/components/Skeletons";
 import { StoreDetailsSheet } from "@/components/StoreDetailsSheet";
 
-type HomeSearch = { q: string; type: string; category: string };
+type HomeSearch = { q: string; type: string; category: string; open: boolean };
 
 export const Route = createFileRoute("/_app/home")({
   validateSearch: (search: Record<string, unknown>): HomeSearch => ({
     q: typeof search.q === "string" ? search.q : "",
     type: typeof search.type === "string" ? search.type : "all",
     category: typeof search.category === "string" ? search.category : "",
+    open: search.open === true || search.open === "true",
   }),
   component: HomePage,
 });
+
 
 const TYPE_OPTIONS: { value: string; label: string; emoji: string }[] = [
   { value: "all", label: "الكل", emoji: "✨" },
@@ -89,7 +94,7 @@ const BANNERS = [
 function HomePage() {
   const { data: me } = useMe();
   const navigate = useNavigate({ from: "/home" });
-  const { q, type, category } = Route.useSearch();
+  const { q, type, category, open: openOnly } = Route.useSearch();
 
   const [term, setTerm] = useState(q);
   const [selected, setSelected] = useState<Store | null>(null);
@@ -112,10 +117,13 @@ function HomePage() {
     navigate({ search: (prev: HomeSearch) => ({ ...prev, type: value }) });
   const setCategory = (value: string) =>
     navigate({ search: (prev: HomeSearch) => ({ ...prev, category: value }) });
+  const toggleOpen = () =>
+    navigate({ search: (prev: HomeSearch) => ({ ...prev, open: !prev.open }) });
   const clearFilters = () => {
     setTerm("");
-    navigate({ search: { q: "", type: "all", category: "" } });
+    navigate({ search: { q: "", type: "all", category: "", open: false } });
   };
+
 
   const defaultAddr: Address | undefined =
     me?.addresses?.find((a) => a.isDefault) || me?.addresses?.[0];
@@ -154,37 +162,45 @@ function HomePage() {
       // only apply if the server didn't already narrow it to nothing
       if (next.length !== list.length) list = next;
     }
+    if (openOnly) list = list.filter((st) => st.isOpen);
     return list;
-  }, [stores.data, q, categoryName]);
+  }, [stores.data, q, categoryName, openOnly]);
 
-  const activeFilter = q.trim().length > 0 || type !== "all" || !!category;
+  const activeFilter = q.trim().length > 0 || type !== "all" || !!category || openOnly;
   const featured = filtered.slice(0, 5);
   const showSkeleton = stores.isLoading || (stores.isPending && !stores.data);
   const searching = stores.isFetching && !showSkeleton;
 
   return (
-    <div className="pb-4">
+    <div className="mx-auto w-full max-w-6xl pb-4">
       {/* App bar */}
       <header className="sticky top-0 z-30 bg-background/85 backdrop-blur-xl">
-        <div className="flex items-center justify-between px-4 pt-5 pb-3">
-          <div className="flex items-center gap-3">
-            <div className="rounded-2xl bg-white p-1.5 shadow-brand">
-              <AhoLogo size={38} showText={false} />
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 pt-4 pb-3">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="shrink-0 rounded-2xl bg-white p-1.5 shadow-brand">
+              <AhoLogo size={34} showText={false} />
             </div>
-            <div>
+            <div className="min-w-0">
               <p className="flex items-center gap-1 text-[11px] font-semibold text-muted-foreground">
-                <MapPin className="h-3 w-3 text-[var(--brand-accent)]" /> التوصيل إلى
+                <MapPin className="h-3 w-3 shrink-0 text-[var(--brand-accent)]" /> التوصيل إلى
               </p>
               <Link
                 to="/profile"
-                className="flex items-center gap-1 text-sm font-bold text-foreground"
+                className="flex items-center gap-1 truncate text-sm font-bold text-foreground"
               >
                 {zoneName || (defaultAddr ? "عنوان محفوظ" : "أضف عنوان")}
-                <ChevronDown className="h-4 w-4" />
+                <ChevronDown className="h-4 w-4 shrink-0" />
               </Link>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
+            <Link
+              to="/cart"
+              className="flex h-11 w-11 items-center justify-center rounded-2xl bg-card shadow-sm border border-border"
+              aria-label="السلة"
+            >
+              <ShoppingBag className="h-5 w-5" />
+            </Link>
             <Link
               to="/profile"
               className="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-card shadow-sm border border-border"
@@ -234,8 +250,19 @@ function HomePage() {
               </button>
             );
           })}
+          <button
+            onClick={toggleOpen}
+            className={`flex shrink-0 items-center gap-1 rounded-full px-3.5 py-2 text-xs font-bold transition ${
+              openOnly
+                ? "bg-[var(--brand-accent)] text-white shadow-brand"
+                : "bg-card text-foreground border border-border"
+            }`}
+          >
+            <SlidersHorizontal className="h-3.5 w-3.5" /> المفتوح فقط
+          </button>
         </div>
       </header>
+
 
       {/* Active filters bar */}
       {activeFilter && (
@@ -276,10 +303,12 @@ function HomePage() {
       {/* Banners */}
       {!activeFilter && (
         <div className="scrollbar-hide mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4">
-          {BANNERS.map((b) => (
+          {BANNERS.map((b, i) => (
             <div
               key={b.id}
-              className={`relative min-w-[85%] snap-center overflow-hidden rounded-3xl bg-gradient-to-tr ${b.gradient} p-5 text-white shadow-brand`}
+              className={`relative min-w-[85%] snap-center overflow-hidden rounded-3xl bg-linear-to-tr ${b.gradient} p-5 text-white shadow-brand ${
+                i === 0 ? "sm:min-w-[60%]" : "sm:min-w-[32%]"
+              }`}
             >
               <div className="relative z-10 max-w-[70%]">
                 <p className="text-xs font-bold opacity-90">{b.subtitle}</p>
@@ -296,7 +325,7 @@ function HomePage() {
 
       {/* Categories */}
       <Section title="ماذا تحب أن تأكل اليوم؟" subtitle="اختر من أفضل الأصناف">
-        <div className="scrollbar-hide flex gap-3 overflow-x-auto px-4 pb-1">
+        <div className="scrollbar-hide flex gap-4 overflow-x-auto px-4 pb-1">
           {CATEGORIES.map((c) => {
             const active = category === c.id;
             return (
@@ -306,14 +335,15 @@ function HomePage() {
                 className="group flex w-20 shrink-0 flex-col items-center gap-2"
               >
                 <div
-                  className={`flex h-16 w-16 items-center justify-center rounded-2xl border text-3xl shadow-sm transition-all group-hover:-translate-y-1 ${
+                  className={`flex h-16 w-16 items-center justify-center rounded-full border text-3xl transition-all group-hover:-translate-y-1 ${
                     active
                       ? "border-transparent bg-brand-gradient shadow-brand"
-                      : "border-border bg-card group-hover:shadow-brand"
+                      : "border-border bg-card shadow-sm group-hover:shadow-brand"
                   }`}
                 >
                   {c.emoji}
                 </div>
+
                 <span
                   className={`text-[11px] font-semibold ${
                     active ? "text-[var(--brand)]" : "text-foreground"
@@ -424,12 +454,16 @@ function Section({
 }) {
   return (
     <section className="mt-6">
-      <header className="mb-3 flex items-end justify-between gap-3 px-4">
-        <div>
+      <header className="mb-3 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3 px-4">
+        <div className="min-w-0">
           <h2 className="text-lg font-bold text-foreground">{title}</h2>
           {subtitle && <p className="mt-0.5 text-xs text-muted-foreground">{subtitle}</p>}
         </div>
+        <span className="flex shrink-0 items-center gap-0.5 text-xs font-bold text-[var(--brand)]">
+          الكل <ChevronLeft className="h-4 w-4" />
+        </span>
       </header>
+
       {children}
     </section>
   );
@@ -452,8 +486,11 @@ function StoreCard({ s, onOpen }: { s: Store; onOpen: () => void }) {
       onClick={onOpen}
       className="group block w-full overflow-hidden rounded-3xl bg-card border border-border text-start shadow-sm transition-all hover:-translate-y-1 hover:shadow-brand"
     >
-      <div className="relative h-40 overflow-hidden">
+      <div className="relative h-44 overflow-hidden sm:h-56">
         <StoreCover s={s} />
+        <span className="absolute top-3 start-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-[var(--brand)] shadow">
+          <Heart className="h-4 w-4" />
+        </span>
         {s.logo && (
           <img
             src={s.logo}
@@ -461,6 +498,7 @@ function StoreCard({ s, onOpen }: { s: Store; onOpen: () => void }) {
             className="absolute bottom-3 end-3 h-14 w-14 rounded-2xl border-2 border-white/90 object-cover shadow-md bg-white"
           />
         )}
+
         {!s.isOpen && (
           <div className="absolute inset-0 flex items-center justify-center bg-black/45">
             <span className="rounded-full bg-destructive px-3 py-1 text-xs font-black text-destructive-foreground">
