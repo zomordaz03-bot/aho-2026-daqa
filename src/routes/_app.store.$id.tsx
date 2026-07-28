@@ -4,9 +4,10 @@ import { api, ApiError } from "@/lib/api";
 import { ErrorState } from "@/components/Skeletons";
 import type { Store, Product } from "@/lib/types";
 import { formatEGP } from "@/lib/format";
-import { ArrowRight, Store as StoreIcon, Plus, X, ChevronLeft } from "lucide-react";
+import { ArrowRight, Store as StoreIcon, Plus, X } from "lucide-react";
 import { useState, useMemo } from "react";
 import { cartActions, useCart, cartCount, cartSubtotal } from "@/lib/cart";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/_app/store/$id")({
   component: StorePage,
@@ -23,6 +24,22 @@ function StorePage() {
 
   const [openProduct, setOpenProduct] = useState<Product | null>(null);
   const cart = useCart();
+
+  const quickAdd = (p: Product) => {
+    if (!p.isAvailable) return;
+    // Products with required option groups need the full sheet
+    if ((p.options || []).some((o) => o.required)) {
+      setOpenProduct(p);
+      return;
+    }
+    if (cart.storeId && cart.storeId !== id && cart.items.length > 0) {
+      if (!confirm("سلتك تحتوي على أصناف من متجر آخر. هل تريد استبدالها بأصناف هذا المتجر؟")) return;
+    }
+    cartActions.addItem(id, p, 1, [], 0);
+    toast.success(`تمت إضافة ${p.name} إلى السلة`, {
+      description: formatEGP(p.price),
+    });
+  };
 
   const cartTotals = useMemo(() => ({
     count: cartCount(cart.items),
@@ -137,11 +154,24 @@ function StorePage() {
             </h2>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {menu[cat].map((p) => (
-                <button
+                <div
                   key={p._id}
+                  role="button"
+                  tabIndex={p.isAvailable ? 0 : -1}
+                  aria-disabled={!p.isAvailable}
                   onClick={() => p.isAvailable && setOpenProduct(p)}
-                  disabled={!p.isAvailable}
-                  className="group block w-full overflow-hidden rounded-3xl border border-border bg-card text-start shadow-sm transition-all hover:-translate-y-1 hover:shadow-brand disabled:opacity-60 disabled:hover:translate-y-0 disabled:hover:shadow-sm"
+                  onKeyDown={(e) => {
+                    if (!p.isAvailable) return;
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setOpenProduct(p);
+                    }
+                  }}
+                  className={`group block w-full overflow-hidden rounded-3xl border border-border bg-card text-start shadow-sm transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)] ${
+                    p.isAvailable
+                      ? "cursor-pointer hover:-translate-y-1 hover:shadow-brand"
+                      : "opacity-60"
+                  }`}
                 >
                   <div className="relative h-36 overflow-hidden bg-muted sm:h-40">
                     {p.image ? (
@@ -162,11 +192,6 @@ function StorePage() {
                         </span>
                       </div>
                     )}
-                    {p.isAvailable && (
-                      <span className="absolute bottom-3 end-3 flex h-9 w-9 items-center justify-center rounded-full bg-[var(--brand)] text-white shadow-brand transition group-hover:scale-110">
-                        <Plus className="h-4 w-4" />
-                      </span>
-                    )}
                   </div>
                   <div className="p-4">
                     <h3 className="truncate text-base font-bold text-foreground">{p.name}</h3>
@@ -179,14 +204,23 @@ function StorePage() {
                       <span className="text-sm font-black text-[var(--brand)]">
                         {formatEGP(p.price)}
                       </span>
-                      <span className="flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-[11px] font-bold text-muted-foreground">
-                        أضف
-                        <ChevronLeft className="h-3.5 w-3.5 text-[var(--brand)]" />
-                      </span>
+                      <button
+                        type="button"
+                        disabled={!p.isAvailable}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          quickAdd(p);
+                        }}
+                        className="flex shrink-0 items-center gap-1 rounded-full bg-[var(--brand)] px-3 py-1.5 text-[11px] font-black text-white shadow-brand transition hover:opacity-95 active:scale-95 disabled:opacity-50"
+                      >
+                        <Plus className="h-3.5 w-3.5" />
+                        أضف للسلة
+                      </button>
                     </div>
                   </div>
-                </button>
+                </div>
               ))}
+
             </div>
 
           </section>
@@ -271,6 +305,9 @@ function ProductSheet({
       if (!confirm("سلتك تحتوي على أصناف من متجر آخر. هل تريد استبدالها بأصناف هذا المتجر؟")) return;
     }
     cartActions.addItem(storeId, product, qty, allSelectedLabels, extraPrice);
+    toast.success(`تمت إضافة ${product.name} إلى السلة`, {
+      description: formatEGP((product.price + extraPrice) * qty),
+    });
     onClose();
   };
 
