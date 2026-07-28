@@ -29,15 +29,19 @@ app.aho.delivery
 
 قبل أول رفع كمان جهّز في App Store Connect: **ascAppId** (رقم التطبيق من الـ URL في الصفحة)، و**Apple Team ID** من صفحة Membership.
 
-## 2) ملء بيانات الرفع
+## 2) بيانات الرفع
 
-في `mobile/eas.json` بدّل القيم دي:
+بيانات الرفع بتتقري من البيئة (مش مكتوبة في المستودع). انسخ `.env.example`
+إلى `.env.local` واملأ:
 
-| المفتاح | من فين تجيبه |
+| المتغير | من فين تجيبه |
 | --- | --- |
-| `appleId` | إيميل حساب Apple Developer |
-| `ascAppId` | رقم التطبيق في App Store Connect (من رابط صفحة التطبيق) |
-| `appleTeamId` | من Developer Account → Membership |
+| `APPLE_ID` | إيميل حساب Apple Developer |
+| `ASC_APP_ID` | رقم التطبيق في App Store Connect (من رابط صفحة التطبيق) |
+| `APPLE_TEAM_ID` | من Developer Account → Membership |
+
+`eas.json` بيشاور عليهم بصيغة `$APPLE_ID` وهكذا، فمافيش أي سر داخل الكود.
+
 
 ## 3) البناء والرفع
 
