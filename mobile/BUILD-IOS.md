@@ -20,6 +20,7 @@
 
 ```bash
 cd mobile
+cp .env.example .env.local
 npm install
 npx expo start
 ```
@@ -33,6 +34,7 @@ npx expo start
 
 ```bash
 cd mobile
+cp .env.example .env.local
 npm install
 npx expo start --ios
 ```
