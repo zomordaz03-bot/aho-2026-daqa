@@ -29,7 +29,9 @@ export function useLogout() {
       // ignore
     }
     clearAuthTokens();
+    await qc.cancelQueries();
+    qc.clear();
     qc.setQueryData(["me"], null);
-    qc.invalidateQueries();
   };
 }
+

@@ -1,7 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
-import { useMe, useLogout } from "@/lib/auth";
+import { useMe } from "@/lib/auth";
+
 import type { Zone, Address } from "@/lib/types";
 import { User, MapPin, Plus, LogOut, Phone, Trash2, Check } from "lucide-react";
 import { useState } from "react";
@@ -12,7 +13,7 @@ export const Route = createFileRoute("/_app/profile")({
 
 function ProfilePage() {
   const { data: me } = useMe();
-  const logout = useLogout();
+  
   const qc = useQueryClient();
   const [showAdd, setShowAdd] = useState(false);
   const [name, setName] = useState(me?.name || "");
@@ -149,14 +150,15 @@ function ProfilePage() {
       </section>
 
       <section className="px-5 mt-6 mb-4">
-        <button
-          onClick={() => logout()}
+        <Link
+          to="/logout"
           className="w-full h-12 rounded-2xl border border-destructive/30 text-destructive font-bold flex items-center justify-center gap-2 bg-card"
         >
           <LogOut className="h-4 w-4" />
           تسجيل الخروج
-        </button>
+        </Link>
       </section>
+
     </div>
   );
 }
