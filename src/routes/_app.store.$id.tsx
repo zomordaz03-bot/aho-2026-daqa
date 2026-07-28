@@ -120,8 +120,8 @@ function StorePage() {
     );
   }
 
-  const { store, menu } = q.data;
-  const categories = Object.keys(menu);
+  const { store } = q.data;
+
 
   return (
     <div className="mx-auto w-full max-w-4xl px-0 sm:px-5">
