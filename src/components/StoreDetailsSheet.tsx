@@ -8,6 +8,8 @@ import {
   Store as StoreIcon,
   X,
   ShoppingBag,
+  Share2,
+
 } from "lucide-react";
 import type { Store, Zone } from "@/lib/types";
 import { formatEGP } from "@/lib/format";
