@@ -58,6 +58,7 @@ function StorePage() {
     toast.success(`تمت إضافة ${p.name} إلى السلة`, {
       description: formatEGP(p.price),
     });
+    nav({ to: "/cart" });
   };
 
   const cartTotals = useMemo(() => ({
