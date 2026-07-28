@@ -8,6 +8,7 @@ import { ArrowRight, Store as StoreIcon, Plus, X, Search, SlidersHorizontal } fr
 import { useState, useMemo } from "react";
 import { cartActions, useCart, cartCount, cartSubtotal } from "@/lib/cart";
 import { toast } from "sonner";
+import { storeCoverUrl, storeLogoUrl, productImageUrl } from "@/lib/images";
 
 type SortKey = "default" | "price-asc" | "price-desc" | "name";
 type StoreSearch = { q: string; cat: string; sort: SortKey; available: boolean };
@@ -127,11 +128,19 @@ function StorePage() {
   return (
     <div className="mx-auto w-full max-w-4xl px-0 sm:px-5">
       {/* Cover */}
-      <div className="relative h-44 overflow-hidden bg-brand-gradient sm:mt-5 sm:h-56 sm:rounded-3xl">
-        {store.cover && (
-          <img src={store.cover} alt="" className="h-full w-full object-cover opacity-90" />
-        )}
+      <div className="relative h-52 overflow-hidden bg-brand-gradient sm:mt-5 sm:h-64 sm:rounded-3xl">
+        <img
+          src={storeCoverUrl(store as never, 1600, 700)}
+          alt={store.name}
+          className="h-full w-full object-cover"
+        />
         <div className="absolute inset-0 bg-linear-to-t from-black/60 to-transparent" />
+        {typeof store.rating === "number" && (
+          <div className="absolute bottom-4 start-5 flex items-center gap-1.5 rounded-full bg-card/95 px-3 py-1.5 shadow-brand backdrop-blur">
+            <span className="text-sm font-black text-[var(--brand)]">{store.rating.toFixed(1)}</span>
+            <span className="text-[var(--brand-accent)]">★</span>
+          </div>
+        )}
         <button
           onClick={() => nav({ to: "/home" })}
           className="absolute top-5 end-5 flex h-9 w-9 items-center justify-center rounded-full bg-white/95 shadow"
@@ -146,13 +155,7 @@ function StorePage() {
         <div className="rounded-3xl border border-border bg-card p-4 shadow-brand sm:p-5">
           <div className="flex gap-3">
             <div className="-mt-10 h-20 w-20 shrink-0 overflow-hidden rounded-2xl border-4 border-card bg-muted">
-              {store.logo ? (
-                <img src={store.logo} alt="" className="h-full w-full object-cover" />
-              ) : (
-                <div className="flex h-full w-full items-center justify-center text-[var(--brand)]">
-                  <StoreIcon className="h-6 w-6" />
-                </div>
-              )}
+              <img src={storeLogoUrl(store as never, 200)} alt="" className="h-full w-full object-cover" />
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
@@ -304,17 +307,12 @@ function StorePage() {
                   }`}
                 >
                   <div className="relative h-36 overflow-hidden bg-muted sm:h-40">
-                    {p.image ? (
-                      <img
-                        src={p.image}
-                        alt=""
-                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                      />
-                    ) : (
-                      <div className="flex h-full w-full items-center justify-center bg-brand-gradient text-white/80">
-                        <StoreIcon className="h-7 w-7" />
-                      </div>
-                    )}
+                    <img
+                      src={productImageUrl(p)}
+                      alt={p.name}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
                     {!p.isAvailable && (
                       <div className="absolute inset-0 flex items-center justify-center bg-black/45">
                         <span className="rounded-full bg-destructive px-3 py-1 text-xs font-black text-destructive-foreground">
@@ -447,9 +445,9 @@ function ProductSheet({
         className="w-full max-w-md mx-auto bg-card rounded-t-3xl overflow-hidden max-h-[90vh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
-        {product.image && (
+        {(
           <div className="h-52 bg-muted relative">
-            <img src={product.image} alt="" className="w-full h-full object-cover" />
+            <img src={productImageUrl(product)} alt="" className="w-full h-full object-cover" />
             <button
               onClick={onClose}
               className="absolute top-3 right-3 h-9 w-9 rounded-full bg-white flex items-center justify-center shadow"
