@@ -22,26 +22,45 @@ export function SplashScreen({ onDone }: { onDone: () => void }) {
 
   useEffect(() => {
     const t = setTimeout(finish, MAX_MS);
+    let stallTimer: ReturnType<typeof setTimeout> | undefined;
 
     // iOS/Android: autoplay only allowed when muted + playsinline.
     const v = videoRef.current;
-    if (v) {
-      v.muted = true;
-      v.defaultMuted = true;
-      const tryPlay = () => {
-        const p = v.play();
-        if (p && typeof p.catch === "function") {
-          // If autoplay is blocked (low power mode / strict policies), skip the splash.
-          p.catch(() => finish());
-        }
-      };
-      if (v.readyState >= 2) tryPlay();
-      else v.addEventListener("loadeddata", tryPlay, { once: true });
-    }
+    if (!v) return () => clearTimeout(t);
 
-    return () => clearTimeout(t);
+    v.muted = true;
+    v.defaultMuted = true;
+
+    const tryPlay = () => {
+      const p = v.play();
+      // If autoplay is blocked, the poster stays visible and the max timeout ends the splash.
+      if (p && typeof p.catch === "function") p.catch(() => {});
+    };
+
+    // Guard against buffering hiccups on slow mobile networks.
+    const onStall = () => {
+      clearTimeout(stallTimer);
+      stallTimer = setTimeout(finish, 3000);
+    };
+    const onPlaying = () => clearTimeout(stallTimer);
+
+    if (v.readyState >= 2) tryPlay();
+    else v.addEventListener("loadeddata", tryPlay, { once: true });
+
+    v.addEventListener("stalled", onStall);
+    v.addEventListener("waiting", onStall);
+    v.addEventListener("playing", onPlaying);
+
+    return () => {
+      clearTimeout(t);
+      clearTimeout(stallTimer);
+      v.removeEventListener("stalled", onStall);
+      v.removeEventListener("waiting", onStall);
+      v.removeEventListener("playing", onPlaying);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
 
   return (
     <div
