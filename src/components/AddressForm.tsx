@@ -1,0 +1,105 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { api } from "@/lib/api";
+import type { Address, Zone } from "@/lib/types";
+import { zoneIdOf } from "@/lib/delivery";
+import { useState } from "react";
+
+interface Props {
+  /** when provided, the form edits this address instead of creating a new one */
+  address?: Address | null;
+  onDone: (saved?: Address) => void;
+  onCancel: () => void;
+}
+
+export function AddressForm({ address, onDone, onCancel }: Props) {
+  const qc = useQueryClient();
+  const zonesQ = useQuery({
+    queryKey: ["zones"],
+    queryFn: () => api<Zone[]>("/customer/zones"),
+    staleTime: 10 * 60 * 1000,
+  });
+
+  const [form, setForm] = useState({
+    label: address?.label || "المنزل",
+    line1: address?.line1 || "",
+    line2: address?.line2 || "",
+    zoneId: zoneIdOf(address?.zoneId) || "",
+  });
+
+  const save = useMutation({
+    mutationFn: () =>
+      address
+        ? api<Address>(`/customer/addresses/${address._id}`, {
+            method: "PATCH",
+            body: JSON.stringify(form),
+          })
+        : api<Address>("/customer/addresses", {
+            method: "POST",
+            body: JSON.stringify(form),
+          }),
+    onSuccess: async (saved) => {
+      await qc.invalidateQueries({ queryKey: ["me"] });
+      onDone(saved);
+    },
+  });
+
+  const valid = form.line1.trim().length > 2 && !!form.zoneId;
+
+  return (
+    <div className="mt-3 bg-card border border-[var(--brand)]/30 rounded-2xl p-4 space-y-3">
+      <p className="text-sm font-bold">
+        {address ? "تعديل العنوان" : "عنوان توصيل جديد"}
+      </p>
+      <input
+        placeholder="مسمى العنوان (المنزل، العمل)"
+        value={form.label}
+        onChange={(e) => setForm({ ...form, label: e.target.value })}
+        className="w-full h-10 rounded-xl border border-border px-3 text-sm bg-background focus:outline-none focus:ring-2 focus:ring-[var(--brand)]/40"
+      />
+      <select
+        value={form.zoneId}
+        onChange={(e) => setForm({ ...form, zoneId: e.target.value })}
+        className="w-full h-10 rounded-xl border border-border px-3 text-sm bg-background focus:outline-none focus:ring-2 focus:ring-[var(--brand)]/40"
+      >
+        <option value="">اختر الحي / المنطقة</option>
+        {zonesQ.data?.map((z) => (
+          <option key={z._id} value={z._id}>
+            {z.nameAr}
+          </option>
+        ))}
+      </select>
+      <input
+        placeholder="العنوان بالتفصيل (شارع، مبنى، شقة)"
+        value={form.line1}
+        onChange={(e) => setForm({ ...form, line1: e.target.value })}
+        className="w-full h-10 rounded-xl border border-border px-3 text-sm bg-background focus:outline-none focus:ring-2 focus:ring-[var(--brand)]/40"
+      />
+      <input
+        placeholder="علامة مميزة (اختياري)"
+        value={form.line2}
+        onChange={(e) => setForm({ ...form, line2: e.target.value })}
+        className="w-full h-10 rounded-xl border border-border px-3 text-sm bg-background focus:outline-none focus:ring-2 focus:ring-[var(--brand)]/40"
+      />
+      {save.isError && (
+        <p className="text-xs text-destructive">
+          {(save.error as Error)?.message || "تعذر حفظ العنوان"}
+        </p>
+      )}
+      <div className="flex gap-2">
+        <button
+          onClick={() => save.mutate()}
+          disabled={!valid || save.isPending}
+          className="flex-1 h-10 rounded-xl bg-[var(--brand)] text-white text-sm font-bold shadow-brand disabled:opacity-50"
+        >
+          {save.isPending ? "جاري الحفظ..." : "حفظ العنوان"}
+        </button>
+        <button
+          onClick={onCancel}
+          className="h-10 px-4 rounded-xl border border-border text-sm font-bold bg-background"
+        >
+          إلغاء
+        </button>
+      </div>
+    </div>
+  );
+}
