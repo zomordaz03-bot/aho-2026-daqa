@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import splashVideo from "@/assets/aho-splash.mp4.asset.json";
+import splashPoster from "@/assets/aho-splash-poster.jpg.asset.json";
 
 const MAX_MS = 8000;
 
@@ -53,6 +54,7 @@ export function SplashScreen({ onDone }: { onDone: () => void }) {
       <video
         ref={videoRef}
         src={splashVideo.url}
+        poster={splashPoster.url}
         autoPlay
         muted
         playsInline
