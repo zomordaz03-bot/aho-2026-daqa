@@ -40,7 +40,7 @@ function LogoutPage() {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background px-6 text-center">
       <div className="rounded-3xl bg-card p-6 shadow-brand">
-        <AhoLogo className="h-10 w-auto" />
+        <AhoLogo size={40} />
       </div>
       <div className="flex items-center gap-2 text-sm font-bold text-muted-foreground">
         <LogOut className="h-4 w-4" />
