@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import type { Address, Zone } from "@/lib/types";
 import { zoneIdOf } from "@/lib/delivery";
+import { DAKAHLIA_HUBS, GOVERNORATE_AR, resolveZones } from "@/lib/zones";
 import { useState } from "react";
 
 interface Props {
