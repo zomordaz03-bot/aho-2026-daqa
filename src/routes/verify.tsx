@@ -160,9 +160,10 @@ function VerifyPage() {
                 inputMode="numeric"
                 maxLength={1}
                 value={d}
+                disabled={loading}
                 onChange={(e) => setAt(i, e.target.value)}
                 onKeyDown={(e) => onKey(i, e)}
-                className="w-12 h-14 text-center text-xl font-bold rounded-xl border-2 border-input bg-background focus:border-[var(--brand)] focus:outline-none focus:ring-2 focus:ring-[var(--brand)]/20"
+                className="w-12 h-14 text-center text-xl font-bold rounded-xl border-2 border-input bg-background focus:border-[var(--brand)] focus:outline-none focus:ring-2 focus:ring-[var(--brand)]/20 disabled:opacity-60"
               />
             ))}
           </div>
@@ -175,28 +176,35 @@ function VerifyPage() {
 
           <button
             type="submit"
-            disabled={loading}
-            className="mt-8 w-full h-12 rounded-xl bg-[var(--brand)] text-[var(--brand-foreground)] font-bold shadow-brand hover:opacity-95 active:scale-[0.99] transition disabled:opacity-60 flex items-center justify-center gap-2"
+            disabled={loading || resending || digits.join("").length !== 6}
+            aria-busy={loading}
+            className="mt-8 w-full h-12 rounded-xl bg-[var(--brand)] text-[var(--brand-foreground)] font-bold shadow-brand hover:opacity-95 active:scale-[0.99] transition disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >
             {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-            تأكيد
+            {loading ? "جارٍ التحقق..." : "تأكيد"}
           </button>
 
-          <div className="mt-5 text-center text-sm">
+          <div className="mt-5 flex flex-col items-center gap-2 text-center text-sm">
             <button
               type="button"
               onClick={resend}
-              disabled={cooldown > 0 || resending}
-              className="text-[var(--brand)] font-semibold disabled:text-muted-foreground disabled:cursor-not-allowed"
+              disabled={cooldown > 0 || resending || loading}
+              aria-busy={resending}
+              className="flex items-center gap-2 font-semibold text-[var(--brand)] disabled:cursor-not-allowed disabled:text-muted-foreground"
             >
+              {resending && <Loader2 className="h-4 w-4 animate-spin" />}
               {cooldown > 0
                 ? `إعادة إرسال الرمز خلال ${cooldown} ثانية`
                 : resending
                 ? "جارٍ الإرسال..."
                 : "إعادة إرسال الرمز"}
             </button>
+            <Link to="/login-help" className="text-xs font-semibold text-muted-foreground underline">
+              الرمز مش واصل؟
+            </Link>
           </div>
         </form>
+
       </div>
     </div>
   );

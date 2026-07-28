@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as VerifyRouteImport } from './routes/verify'
+import { Route as LoginHelpRouteImport } from './routes/login-help'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as IndexRouteImport } from './routes/index'
@@ -23,6 +24,11 @@ import { Route as AppStoreIdRouteImport } from './routes/_app.store.$id'
 const VerifyRoute = VerifyRouteImport.update({
   id: '/verify',
   path: '/verify',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginHelpRoute = LoginHelpRouteImport.update({
+  id: '/login-help',
+  path: '/login-help',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -73,6 +79,7 @@ const AppStoreIdRoute = AppStoreIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/login-help': typeof LoginHelpRoute
   '/verify': typeof VerifyRoute
   '/cart': typeof AppCartRoute
   '/home': typeof AppHomeRoute
@@ -84,6 +91,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/login-help': typeof LoginHelpRoute
   '/verify': typeof VerifyRoute
   '/cart': typeof AppCartRoute
   '/home': typeof AppHomeRoute
@@ -97,6 +105,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_app': typeof AppRouteWithChildren
   '/login': typeof LoginRoute
+  '/login-help': typeof LoginHelpRoute
   '/verify': typeof VerifyRoute
   '/_app/cart': typeof AppCartRoute
   '/_app/home': typeof AppHomeRoute
@@ -110,6 +119,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/login'
+    | '/login-help'
     | '/verify'
     | '/cart'
     | '/home'
@@ -121,6 +131,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/login'
+    | '/login-help'
     | '/verify'
     | '/cart'
     | '/home'
@@ -133,6 +144,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_app'
     | '/login'
+    | '/login-help'
     | '/verify'
     | '/_app/cart'
     | '/_app/home'
@@ -146,6 +158,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppRoute: typeof AppRouteWithChildren
   LoginRoute: typeof LoginRoute
+  LoginHelpRoute: typeof LoginHelpRoute
   VerifyRoute: typeof VerifyRoute
   ApiProxySplatRoute: typeof ApiProxySplatRoute
 }
@@ -157,6 +170,13 @@ declare module '@tanstack/react-router' {
       path: '/verify'
       fullPath: '/verify'
       preLoaderRoute: typeof VerifyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login-help': {
+      id: '/login-help'
+      path: '/login-help'
+      fullPath: '/login-help'
+      preLoaderRoute: typeof LoginHelpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -247,6 +267,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppRoute: AppRouteWithChildren,
   LoginRoute: LoginRoute,
+  LoginHelpRoute: LoginHelpRoute,
   VerifyRoute: VerifyRoute,
   ApiProxySplatRoute: ApiProxySplatRoute,
 }
