@@ -4,18 +4,37 @@ import { api, ApiError } from "@/lib/api";
 import { ErrorState } from "@/components/Skeletons";
 import type { Store, Product } from "@/lib/types";
 import { formatEGP } from "@/lib/format";
-import { ArrowRight, Store as StoreIcon, Plus, X } from "lucide-react";
+import { ArrowRight, Store as StoreIcon, Plus, X, Search, SlidersHorizontal } from "lucide-react";
 import { useState, useMemo } from "react";
 import { cartActions, useCart, cartCount, cartSubtotal } from "@/lib/cart";
 import { toast } from "sonner";
 
+type SortKey = "default" | "price-asc" | "price-desc" | "name";
+type StoreSearch = { q: string; cat: string; sort: SortKey; available: boolean };
+
+const SORTS: { key: SortKey; label: string }[] = [
+  { key: "default", label: "الافتراضي" },
+  { key: "price-asc", label: "الأقل سعراً" },
+  { key: "price-desc", label: "الأعلى سعراً" },
+  { key: "name", label: "الاسم (أ-ي)" },
+];
+
 export const Route = createFileRoute("/_app/store/$id")({
+  validateSearch: (search: Record<string, unknown>): StoreSearch => ({
+    q: typeof search.q === "string" ? search.q : "",
+    cat: typeof search.cat === "string" ? search.cat : "",
+    sort: SORTS.some((s) => s.key === search.sort) ? (search.sort as SortKey) : "default",
+    available: search.available === true || search.available === "true",
+  }),
   component: StorePage,
 });
 
 function StorePage() {
   const { id } = Route.useParams();
   const nav = useNavigate();
+  const { q: query, cat, sort, available } = Route.useSearch();
+  const setSearch = (patch: Partial<StoreSearch>) =>
+    nav({ to: "/store/$id", params: { id }, search: (prev) => ({ ...prev, ...patch }) });
 
   const q = useQuery({
     queryKey: ["store", id],
