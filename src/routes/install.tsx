@@ -42,6 +42,9 @@ export const Route = createFileRoute("/install")({
   }),
 });
 
+const PUBLIC_ORIGIN = "https://aho-2026-daqa.lovable.app";
+const PUBLIC_HOST = "aho-2026-daqa.lovable.app";
+
 type Platform = "ios" | "android";
 
 interface BeforeInstallPromptEvent extends Event {
@@ -105,10 +108,15 @@ function InstallPage() {
   const [sheet, setSheet] = useState<Platform | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const installUrl = useMemo(
-    () => (typeof window === "undefined" ? "" : `${window.location.origin}/install`),
-    [],
-  );
+  // The QR must always resolve to the public production domain. Preview and
+  // sandbox origins are gated behind a login, which is what made scans land on
+  // a "page not found" screen.
+  const installUrl = useMemo(() => {
+    if (typeof window === "undefined") return `${PUBLIC_ORIGIN}/install`;
+    const host = window.location.hostname;
+    const isPublic = host === PUBLIC_HOST || (!host.includes("preview") && !host.includes("localhost") && !host.includes("lovableproject"));
+    return `${isPublic ? window.location.origin : PUBLIC_ORIGIN}/install`;
+  }, []);
 
   useEffect(() => {
     if (!installUrl) return;
@@ -121,6 +129,31 @@ function InstallPage() {
       .then(setQr)
       .catch(() => setQr(null));
   }, [installUrl]);
+
+  // Scanning the QR lands here on a phone: start the install automatically.
+  // Android gets the native prompt as soon as the browser offers it; iOS has no
+  // programmatic install API, so the Add-to-Home-Screen steps open by themselves.
+  const auto = useRef(false);
+  useEffect(() => {
+    if (auto.current || installed) return;
+    const ua = navigator.userAgent;
+    const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(ua));
+    const isAndroid = /Android/.test(ua);
+    if (isIOS) {
+      auto.current = true;
+      const t = setTimeout(() => setSheet("ios"), 600);
+      return () => clearTimeout(t);
+    }
+    if (isAndroid && ready) {
+      auto.current = true;
+      setBusy(true);
+      promptInstall()
+        .then((outcome) => {
+          if (outcome !== "accepted") setSheet("android");
+        })
+        .finally(() => setBusy(false));
+    }
+  }, [ready, installed, promptInstall]);
 
   const handle = async (platform: Platform) => {
     if (platform === "android" && ready) {
