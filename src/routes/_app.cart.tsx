@@ -1,10 +1,31 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
+import type { Address, Store } from "@/lib/types";
+import { useMe } from "@/lib/auth";
 import { cartActions, useCart, cartSubtotal, cartCount } from "@/lib/cart";
 import { usePromo, promoActions, promoDiscount } from "@/lib/promo";
+import {
+  addressSelection,
+  useSelectedAddressId,
+  estimateDelivery,
+  formatEta,
+  zoneNameOf,
+} from "@/lib/delivery";
+import { AddressForm } from "@/components/AddressForm";
 import { formatEGP } from "@/lib/format";
-import { Trash2, Minus, Plus, ShoppingCart, TicketPercent, X } from "lucide-react";
+import {
+  Trash2,
+  Minus,
+  Plus,
+  ShoppingCart,
+  TicketPercent,
+  X,
+  MapPin,
+  Clock,
+  Bike,
+  Pencil,
+} from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 export const Route = createFileRoute("/_app/cart")({
@@ -15,10 +36,12 @@ function CartPage() {
   const cart = useCart();
   const nav = useNavigate();
   const promo = usePromo();
+  const { data: me } = useMe();
   const [code, setCode] = useState("");
   const [promoError, setPromoError] = useState<string | null>(null);
   const highlightRef = useRef<HTMLDivElement | null>(null);
   const [highlightKey, setHighlightKey] = useState<string | null>(null);
+  const [editing, setEditing] = useState<Address | null | undefined>(undefined);
 
   // Highlight + scroll to the item that was just added
   useEffect(() => {
@@ -36,17 +59,35 @@ function CartPage() {
 
   const storeQ = useQuery({
     queryKey: ["store-cart", cart.storeId],
-    queryFn: () =>
-      api<{ store: { deliveryFee: number; minOrder?: number; name: string } }>(
-        `/customer/stores/${cart.storeId}`
-      ),
+    queryFn: () => api<{ store: Store }>(`/customer/stores/${cart.storeId}`),
     enabled: !!cart.storeId,
   });
 
+  const addresses = me?.addresses ?? [];
+  const selectedId = useSelectedAddressId();
+  const activeAddress =
+    addresses.find((a) => a._id === selectedId) ||
+    addresses.find((a) => a.isDefault) ||
+    addresses[0] ||
+    null;
+
   const subtotal = useMemo(() => cartSubtotal(cart.items), [cart.items]);
-  const deliveryFee = storeQ.data?.store.deliveryFee ?? 0;
-  const { discount, deliveryDiscount } = promoDiscount(promo, subtotal, deliveryFee);
-  const total = Math.max(0, subtotal - discount + deliveryFee - deliveryDiscount);
+  const store = storeQ.data?.store;
+  const preDiscountEst = estimateDelivery({ store, address: activeAddress, subtotal });
+  const { discount, deliveryDiscount: rawDeliveryDiscount } = promoDiscount(
+    promo,
+    subtotal,
+    preDiscountEst.fee
+  );
+  const est = estimateDelivery({
+    store,
+    address: activeAddress,
+    subtotal: Math.max(0, subtotal - discount),
+  });
+  const deliveryFee = est.fee;
+  const deliveryDiscount = Math.min(rawDeliveryDiscount, deliveryFee);
+  const tax = est.tax;
+  const total = Math.max(0, subtotal - discount + deliveryFee - deliveryDiscount + tax);
   const savings = discount + deliveryDiscount;
 
   const applyPromo = () => {
@@ -58,6 +99,7 @@ function CartPage() {
       setPromoError(res.error);
     }
   };
+
 
   if (cart.items.length === 0) {
     return (
@@ -155,7 +197,104 @@ function CartPage() {
         })}
       </section>
 
+      {/* Delivery address + dynamic estimate */}
+      <section className="px-5 mt-5">
+        <div className="flex items-center justify-between mb-2">
+          <h2 className="text-sm font-bold flex items-center gap-1.5">
+            <MapPin className="h-4 w-4 text-[var(--brand-accent)]" />
+            التوصيل إلى
+          </h2>
+          {editing === undefined && (
+            <button
+              onClick={() => setEditing(null)}
+              className="text-xs text-[var(--brand)] font-bold flex items-center gap-1"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              عنوان جديد
+            </button>
+          )}
+        </div>
+
+        {addresses.length === 0 && editing === undefined && (
+          <button
+            onClick={() => setEditing(null)}
+            className="w-full p-4 rounded-2xl border-2 border-dashed border-border text-sm text-muted-foreground"
+          >
+            أضف عنوان التوصيل لحساب الشحن والوقت
+          </button>
+        )}
+
+        {addresses.length > 0 && (
+          <div className="space-y-2">
+            {addresses.map((a) => {
+              const active = a._id === activeAddress?._id;
+              const zoneName = zoneNameOf(a.zoneId);
+              return (
+                <div
+                  key={a._id}
+                  className={`flex items-center gap-2 rounded-xl border p-3 transition ${
+                    active
+                      ? "border-[var(--brand)] bg-[var(--brand)]/5 ring-2 ring-[var(--brand)]/20"
+                      : "border-border bg-card"
+                  }`}
+                >
+                  <button
+                    onClick={() => addressSelection.set(a._id)}
+                    className="flex-1 min-w-0 text-right"
+                  >
+                    <div className="font-bold text-sm truncate">
+                      {a.label || "عنوان"}
+                      {zoneName && (
+                        <span className="text-muted-foreground font-normal">
+                          {" "}
+                          · {zoneName}
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-xs text-muted-foreground truncate">{a.line1}</div>
+                  </button>
+                  <button
+                    onClick={() => setEditing(a)}
+                    aria-label="تعديل العنوان"
+                    className="h-8 w-8 shrink-0 rounded-lg bg-muted flex items-center justify-center text-[var(--brand)]"
+                  >
+                    <Pencil className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {editing !== undefined && (
+          <AddressForm
+            address={editing}
+            onCancel={() => setEditing(undefined)}
+            onDone={(saved) => {
+              if (saved?._id) addressSelection.set(saved._id);
+              setEditing(undefined);
+            }}
+          />
+        )}
+
+        {/* Dynamic estimate */}
+        <div className="mt-3 rounded-2xl border border-[var(--brand)]/25 bg-[var(--brand)]/5 p-3">
+          <div className="flex items-center justify-between gap-3 text-sm">
+            <span className="flex items-center gap-1.5 font-bold">
+              <Clock className="h-4 w-4 text-[var(--brand)]" />
+              {storeQ.isLoading ? "جاري الحساب..." : formatEta(est)}
+            </span>
+            <span className="flex items-center gap-1.5 font-bold text-[var(--brand)]">
+              <Bike className="h-4 w-4" />
+              {formatEGP(deliveryFee)}
+            </span>
+          </div>
+          <p className="mt-1.5 text-[11px] text-muted-foreground">{est.note}</p>
+        </div>
+      </section>
+
       {/* Promo code */}
+
       <section className="px-5 mt-5">
         <h2 className="text-sm font-bold mb-2 flex items-center gap-1.5">
           <TicketPercent className="h-4 w-4 text-[var(--brand-accent)]" />
@@ -222,7 +361,12 @@ function CartPage() {
             </div>
           )}
           <div className="flex justify-between text-muted-foreground">
-            <span>رسوم التوصيل</span>
+            <span>
+              رسوم التوصيل
+              {est.zoneName && (
+                <span className="text-[11px]"> · {est.zoneName}</span>
+              )}
+            </span>
             {deliveryDiscount > 0 ? (
               <span>
                 <span className="line-through opacity-60">{formatEGP(deliveryFee)}</span>{" "}
@@ -232,7 +376,22 @@ function CartPage() {
               <span>{formatEGP(deliveryFee)}</span>
             )}
           </div>
+          {est.zoneSurcharge > 0 && (
+            <div className="flex justify-between text-[11px] text-muted-foreground">
+              <span>منها رسوم مسافة إضافية</span>
+              <span>{formatEGP(est.zoneSurcharge)}</span>
+            </div>
+          )}
+          <div className="flex justify-between text-muted-foreground">
+            <span>ضريبة القيمة المضافة (14% على التوصيل)</span>
+            <span>{formatEGP(tax)}</span>
+          </div>
+          <div className="flex justify-between text-muted-foreground">
+            <span>وقت التوصيل المتوقع</span>
+            <span>{formatEta(est)}</span>
+          </div>
           <div className="h-px bg-border my-1" />
+
           <div className="flex justify-between font-bold text-base">
             <span>الإجمالي</span>
             <span className="text-[var(--brand)]">{formatEGP(total)}</span>
@@ -246,6 +405,11 @@ function CartPage() {
       </section>
 
       <div className="px-5 mt-5">
+        {!activeAddress && (
+          <p className="mb-2 text-xs text-muted-foreground text-center">
+            أضف عنوان التوصيل لعرض الرسوم والوقت النهائي
+          </p>
+        )}
         <button
           onClick={() => nav({ to: "/checkout" })}
           className="w-full h-12 rounded-xl bg-[var(--brand)] text-white font-bold shadow-brand"
@@ -253,6 +417,7 @@ function CartPage() {
           متابعة لإتمام الطلب · {formatEGP(total)}
         </button>
       </div>
+
     </div>
   );
 }

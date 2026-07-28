@@ -1,12 +1,18 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
-import type { Zone } from "@/lib/types";
+import type { Store, Zone } from "@/lib/types";
 import { useMe } from "@/lib/auth";
 import { cartActions, useCart, cartSubtotal, cartCount } from "@/lib/cart";
 import { usePromo, promoActions, promoDiscount } from "@/lib/promo";
+import {
+  addressSelection,
+  useSelectedAddressId,
+  estimateDelivery,
+  formatEta,
+} from "@/lib/delivery";
 import { formatEGP } from "@/lib/format";
-import { ArrowRight, MapPin, ShoppingCart, TicketPercent, Wallet } from "lucide-react";
+import { ArrowRight, Clock, MapPin, ShoppingCart, TicketPercent, Wallet } from "lucide-react";
 import { useMemo, useState } from "react";
 
 export const Route = createFileRoute("/_app/checkout")({
@@ -19,27 +25,44 @@ function CheckoutPage() {
   const promo = usePromo();
   const nav = useNavigate();
   const [notes, setNotes] = useState("");
-  const [addressId, setAddressId] = useState<string | null>(null);
+  const selectedId = useSelectedAddressId();
 
   const storeQ = useQuery({
     queryKey: ["store-cart", cart.storeId],
-    queryFn: () =>
-      api<{ store: { deliveryFee: number; minOrder?: number; name: string } }>(
-        `/customer/stores/${cart.storeId}`
-      ),
+    queryFn: () => api<{ store: Store }>(`/customer/stores/${cart.storeId}`),
     enabled: !!cart.storeId,
   });
 
+  const addresses = me?.addresses ?? [];
+  const activeAddress =
+    addresses.find((a) => a._id === selectedId) ||
+    addresses.find((a) => a.isDefault) ||
+    addresses[0] ||
+    null;
+  const activeAddrId = activeAddress?._id;
+
   const subtotal = useMemo(() => cartSubtotal(cart.items), [cart.items]);
-  const deliveryFee = storeQ.data?.store.deliveryFee ?? 0;
-  const minOrder = storeQ.data?.store.minOrder ?? 0;
-  const { discount, deliveryDiscount } = promoDiscount(promo, subtotal, deliveryFee);
-  const total = Math.max(0, subtotal - discount + deliveryFee - deliveryDiscount);
+  const store = storeQ.data?.store;
+  const minOrder = store?.minOrder ?? 0;
+  const baseEst = estimateDelivery({ store, address: activeAddress, subtotal });
+  const { discount, deliveryDiscount: rawDeliveryDiscount } = promoDiscount(
+    promo,
+    subtotal,
+    baseEst.fee
+  );
+  const est = estimateDelivery({
+    store,
+    address: activeAddress,
+    subtotal: Math.max(0, subtotal - discount),
+  });
+  const deliveryFee = est.fee;
+  const deliveryDiscount = Math.min(rawDeliveryDiscount, deliveryFee);
+  const tax = est.tax;
+  const total = Math.max(0, subtotal - discount + deliveryFee - deliveryDiscount + tax);
   const savings = discount + deliveryDiscount;
 
-  const defaultAddr = me?.addresses?.find((a) => a.isDefault) || me?.addresses?.[0];
-  const activeAddrId = addressId || defaultAddr?._id;
   const belowMin = minOrder > 0 && subtotal < minOrder;
+
 
   const place = useMutation({
     mutationFn: async () => {
@@ -121,7 +144,7 @@ function CheckoutPage() {
                 return (
                   <button
                     key={a._id}
-                    onClick={() => setAddressId(a._id)}
+                    onClick={() => addressSelection.set(a._id)}
                     className={`w-full text-right p-3 rounded-xl border transition ${
                       active
                         ? "border-[var(--brand)] bg-[var(--brand)]/5 ring-2 ring-[var(--brand)]/20"
@@ -195,7 +218,10 @@ function CheckoutPage() {
               </div>
             )}
             <div className="flex justify-between text-muted-foreground">
-              <span>رسوم التوصيل</span>
+              <span>
+                رسوم التوصيل
+                {est.zoneName && <span className="text-[11px]"> · {est.zoneName}</span>}
+              </span>
               {deliveryDiscount > 0 ? (
                 <span>
                   <span className="line-through opacity-60">{formatEGP(deliveryFee)}</span>{" "}
@@ -205,6 +231,17 @@ function CheckoutPage() {
                 <span>{formatEGP(deliveryFee)}</span>
               )}
             </div>
+            <div className="flex justify-between text-muted-foreground">
+              <span>ضريبة القيمة المضافة (14% على التوصيل)</span>
+              <span>{formatEGP(tax)}</span>
+            </div>
+            <div className="flex justify-between text-muted-foreground">
+              <span className="flex items-center gap-1">
+                <Clock className="h-3.5 w-3.5" /> وقت التوصيل المتوقع
+              </span>
+              <span>{formatEta(est)}</span>
+            </div>
+
             <div className="h-px bg-border my-1" />
             <div className="flex justify-between font-bold text-base">
               <span>الإجمالي النهائي</span>
