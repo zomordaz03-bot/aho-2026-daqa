@@ -130,6 +130,31 @@ function InstallPage() {
       .catch(() => setQr(null));
   }, [installUrl]);
 
+  // Scanning the QR lands here on a phone: start the install automatically.
+  // Android gets the native prompt as soon as the browser offers it; iOS has no
+  // programmatic install API, so the Add-to-Home-Screen steps open by themselves.
+  const auto = useRef(false);
+  useEffect(() => {
+    if (auto.current || installed) return;
+    const ua = navigator.userAgent;
+    const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(ua));
+    const isAndroid = /Android/.test(ua);
+    if (isIOS) {
+      auto.current = true;
+      const t = setTimeout(() => setSheet("ios"), 600);
+      return () => clearTimeout(t);
+    }
+    if (isAndroid && ready) {
+      auto.current = true;
+      setBusy(true);
+      promptInstall()
+        .then((outcome) => {
+          if (outcome !== "accepted") setSheet("android");
+        })
+        .finally(() => setBusy(false));
+    }
+  }, [ready, installed, promptInstall]);
+
   const handle = async (platform: Platform) => {
     if (platform === "android" && ready) {
       setBusy(true);
