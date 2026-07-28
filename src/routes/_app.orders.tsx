@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { api } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
+import { ErrorState } from "@/components/Skeletons";
 import type { Order, Store } from "@/lib/types";
 import { formatEGP } from "@/lib/format";
 import { Package, ChevronLeft } from "lucide-react";
