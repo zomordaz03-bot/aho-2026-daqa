@@ -96,10 +96,14 @@ const BANNERS = [
 function HomePage() {
   const { data: me } = useMe();
   const navigate = useNavigate({ from: "/home" });
-  const { q, type, category, open: openOnly } = Route.useSearch();
+  const { q, type, category, open: openOnly, store: selectedId } = Route.useSearch();
 
   const [term, setTerm] = useState(q);
-  const [selected, setSelected] = useState<Store | null>(null);
+  const openStore = (s: Store) =>
+    navigate({ search: (prev: HomeSearch) => ({ ...prev, store: s._id }) });
+  const closeStore = () =>
+    navigate({ search: (prev: HomeSearch) => ({ ...prev, store: undefined }), replace: true });
+
 
   // keep local input in sync when URL changes externally
   useEffect(() => {
