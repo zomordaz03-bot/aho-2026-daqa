@@ -498,7 +498,30 @@ function ProductSheet({
           ))}
         </div>
 
-        <div className="border-t border-border p-4 flex items-center gap-3">
+        <div className="border-t border-border p-4">
+          <div className="mb-3 space-y-1.5 rounded-2xl bg-secondary/60 p-3 text-xs">
+            <div className="flex items-center justify-between text-muted-foreground">
+              <span>سعر المنتج</span>
+              <span className="font-bold text-foreground">{formatEGP(product.price)}</span>
+            </div>
+            {extraPrice > 0 && (
+              <div className="flex items-center justify-between text-muted-foreground">
+                <span>الإضافات</span>
+                <span className="font-bold text-foreground">+{formatEGP(extraPrice)}</span>
+              </div>
+            )}
+            <div className="flex items-center justify-between text-muted-foreground">
+              <span>الكمية</span>
+              <span className="font-bold text-foreground">×{qty}</span>
+            </div>
+            <div className="mt-1 flex items-center justify-between border-t border-border pt-2 text-sm">
+              <span className="font-bold">الإجمالي النهائي</span>
+              <span className="font-black text-[var(--brand)]">
+                {formatEGP((product.price + extraPrice) * qty)}
+              </span>
+            </div>
+          </div>
+          <div className="flex items-center gap-3">
           <div className="flex items-center bg-muted rounded-full">
             <button
               onClick={() => setQty((q) => Math.max(1, q - 1))}
