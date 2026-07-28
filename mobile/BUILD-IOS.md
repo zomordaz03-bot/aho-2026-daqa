@@ -20,6 +20,7 @@
 
 ```bash
 cd mobile
+cp .env.example .env.local
 npm install
 npx expo start
 ```
@@ -33,6 +34,7 @@ npx expo start
 
 ```bash
 cd mobile
+cp .env.example .env.local
 npm install
 npx expo start --ios
 ```
@@ -74,16 +76,18 @@ npm run release:tf      # build + رفع تلقائي لـ TestFlight
 
 ## 5) إعدادات مهمة قبل أي build
 
-| المفتاح | المكان | القيمة الحالية |
+| الإعداد | المكان | ملاحظة |
 | --- | --- | --- |
-| رابط الويب | `app.json` → `expo.extra.webUrl` | `https://aho-2026-daqa.lovable.app` |
+| origin الواجهة | `.env.local` → `AHO_WEB_URL` | يتحقن وقت البناء عبر `app.config.ts` |
 | Bundle ID (iOS) | `app.json` → `expo.ios.bundleIdentifier` | `app.aho.delivery` |
 | Package (Android) | `app.json` → `expo.android.package` | `app.aho.delivery` |
-| رقم النسخة | `app.json` → `expo.version` | `1.0.0` |
+| رقم النسخة | `app.json` → `expo.version` | `1.0.0` (build number آلي عبر EAS) |
+| بيانات الرفع | `.env.local` | `APPLE_ID` / `ASC_APP_ID` / `APPLE_TEAM_ID` |
 
-> التطبيق بيعرض نسخة الويب المنشورة داخل WebView بسلوك native
-> (رجوع/تقدّم، pull-to-refresh، safe area، خطوط مطابقة).
-> **لازم نسخة الويب تكون منشورة ومحدّثة** قبل أي تجربة، وإلا الشاشة هتظهر فاضية.
+> الحاوية بتعرض واجهة AHO المنشورة بسلوك native (رجوع/تقدّم، pull-to-refresh،
+> safe area، خطوط مطابقة). لازم النسخة المشاورة عليها في `AHO_WEB_URL` تكون
+> شغّالة، وإلا الشاشة هتظهر فاضية.
+
 
 ## 6) حل المشاكل الشائعة
 

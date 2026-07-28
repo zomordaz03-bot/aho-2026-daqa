@@ -1,47 +1,83 @@
-# AHO Mobile (Expo)
+# AHO — Mobile Client Shell
 
-تطبيق موبايل native لـ **AHO — All Home Order** مبني على Expo + React Native،
-يعرض واجهة التطبيق (نفس الـ Web app) داخل WebView مع سلوك native كامل:
-شاشة بداية، زر الرجوع في أندرويد، Pull-to-refresh، شاشة خطأ عند انقطاع الشبكة،
-وكوكيز/تخزين محلي محفوظين بين الجلسات (تسجيل الدخول يفضل شغال).
+حاوية موبايل native لتطبيق **AHO — All Home Order**، مبنية على Expo (React Native).
+الحاوية مسؤولة عن الغلاف الأصلي فقط: دورة حياة التطبيق، التنقل، الـ Safe Area،
+حالات الشبكة، والتوزيع على المتاجر. طبقة العرض هي واجهة AHO نفسها، فمافيش
+ازدواج في المنطق ولا فرق في السلوك بين الويب والموبايل.
 
-> ده أسرع مسار للنشر على App Store / Google Play. لاحقًا ممكن نحوّل الشاشات
-> تدريجيًا إلى شاشات native حقيقية من غير ما نغيّر الباك اند.
+- **Bundle / Package**: `app.aho.delivery`
+- **الحد الأدنى**: iOS 15.1 · Android 8.0
+- **الحالة**: 1.0.0 — جاهز لمرحلة TestFlight / Internal testing
 
-## التشغيل محليًا
+## المعمارية
+
+```text
+┌──────────────────────────────────────────┐
+│  Native shell (Expo / React Native)      │
+│  • lifecycle + history bridge            │
+│  • safe-area & status-bar management     │
+│  • offline / error states                │
+│  ┌────────────────────────────────────┐  │
+│  │  AHO presentation layer (WebView)  │  │
+│  └────────────────────────────────────┘  │
+└──────────────────┬───────────────────────┘
+                   │ HTTPS
+        ┌──────────▼───────────┐
+        │  AHO backend (REST)  │
+        └──────────────────────┘
+```
+
+الجسر بين الطبقتين مُعرّف في `App.tsx`:
+
+| المسؤولية | التنفيذ |
+| --- | --- |
+| مزامنة سجل التنقل | اعتراض `pushState` / `replaceState` / `popstate` وتمريرها للحاوية |
+| زر الرجوع (Android) | `BackHandler` مربوط بنفس سجل الويب |
+| Safe Area | تمرير القياسات الحقيقية كـ CSS custom properties |
+| الخطوط | حقن Cairo + إعدادات text rendering مطابقة للويب |
+| انقطاع الشبكة | شاشة إعادة محاولة + pull-to-refresh |
+
+## الإعداد
 
 ```bash
-cd mobile
+cp .env.example .env.local     # اضبط AHO_WEB_URL
 npm install
-npx expo start        # امسح الـ QR من تطبيق Expo Go على الآيفون
-npx expo start --ios  # أو شغّله على Xcode Simulator (يتطلب Mac)
+npm start
 ```
 
-## تغيير رابط التطبيق
+الإعدادات كلها تُقرأ من البيئة عبر `app.config.ts`، فمافيش قيم بيئة مكتوبة
+داخل الكود. القيم المدعومة موصوفة في `.env.example`.
 
-الرابط متعرّف في `app.json` تحت `expo.extra.webUrl`.
-غيّره لرابط الإنتاج أو النطاق الخاص قبل أي build.
+## التشغيل
 
-## البناء والنشر (EAS)
+| الأمر | الغرض |
+| --- | --- |
+| `npm start` | Metro bundler + QR للتجربة على جهاز حقيقي |
+| `npm run ios` | تشغيل على iOS Simulator |
+| `npm run android` | تشغيل على محاكي Android |
+| `npm run build:tf` | بناء iOS لبروفايل TestFlight |
+| `npm run release:tf` | بناء + رفع تلقائي لـ TestFlight |
+| `npm run build:ios` / `build:android` | بناء إنتاج |
 
-```bash
-npm i -g eas-cli
-eas login
-eas init                                # يملأ extra.eas.projectId
-eas build --platform ios --profile production
-eas submit --platform ios               # رفع على App Store Connect
-eas build --platform android --profile production
-```
-
-متطلبات النشر:
-- **iOS**: حساب Apple Developer ($99/سنة) + App Store Connect app record.
-- **Android**: حساب Google Play Console (رسوم مرة واحدة $25).
-- الأيقونة `assets/icon.png` (1024×1024) وشاشة البداية `assets/splash.png`.
-
-## الهيكل
+## بنية المستودع
 
 | ملف | الغرض |
 | --- | --- |
-| `App.tsx` | الحاوية الرئيسية + WebView + حالات التحميل/الخطأ |
-| `app.json` | إعدادات Expo (الاسم، الأيقونة، bundle id، الرابط) |
-| `eas.json` | بروفايلات البناء (development / preview / production) |
+| `App.tsx` | الحاوية الأساسية وجسر الويب |
+| `app.json` | الإعدادات الثابتة (اسم، أيقونة، معرّفات) |
+| `app.config.ts` | حقن إعدادات البيئة وقت البناء |
+| `eas.json` | بروفايلات البناء والرفع |
+| `assets/` | الأيقونة، شاشة البداية، اللوجو |
+| `BUILD-IOS.md` | تشغيل وبناء على macOS / iPhone |
+| `TESTFLIGHT.md` | إجراءات الرفع على TestFlight |
+| `CHANGELOG.md` | سجل التغييرات |
+
+## اتفاقيات العمل
+
+- TypeScript strict، بدون `any` صريح في كود الحاوية.
+- أي قيمة تختلف بين البيئات تدخل من `.env`، مش من الكود.
+- زيادة `expo.version` مع كل إصدار للمستخدم؛ رقم الـ build يزيد آليًا عبر EAS.
+- الأسرار (شهادات، مفاتيح، بيانات Apple) لا تُرفع للمستودع — راجع `.gitignore`.
+
+---
+© AHO — All Home Order. جميع الحقوق محفوظة. كود خاص وغير مرخّص للاستخدام الخارجي.

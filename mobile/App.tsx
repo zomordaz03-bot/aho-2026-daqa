@@ -1,3 +1,11 @@
+/**
+ * AHO — All Home Order
+ * Native client shell.
+ *
+ * Owns app lifecycle, navigation history parity, safe-area handling and
+ * network failure states. The presentation layer is the AHO interface itself,
+ * so behaviour stays identical across web and mobile by construction.
+ */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
