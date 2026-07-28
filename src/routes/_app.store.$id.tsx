@@ -4,7 +4,7 @@ import { api, ApiError } from "@/lib/api";
 import { ErrorState } from "@/components/Skeletons";
 import type { Store, Product } from "@/lib/types";
 import { formatEGP } from "@/lib/format";
-import { ArrowRight, Clock, Store as StoreIcon, Plus, X } from "lucide-react";
+import { ArrowRight, Store as StoreIcon, Plus, X } from "lucide-react";
 import { useState, useMemo } from "react";
 import { cartActions, useCart, cartCount, cartSubtotal } from "@/lib/cart";
 
@@ -32,17 +32,17 @@ function StorePage() {
 
   if (q.isLoading) {
     return (
-      <div className="p-5 space-y-4">
-        <div className="h-40 bg-muted rounded-2xl animate-pulse" />
-        <div className="h-6 bg-muted rounded w-1/2 animate-pulse" />
-        <div className="h-20 bg-muted rounded-2xl animate-pulse" />
+      <div className="mx-auto w-full max-w-4xl space-y-4 p-5">
+        <div className="h-44 animate-pulse rounded-3xl bg-muted" />
+        <div className="h-6 w-1/2 animate-pulse rounded bg-muted" />
+        <div className="h-20 animate-pulse rounded-2xl bg-muted" />
       </div>
     );
   }
 
   if (q.isError || !q.data) {
     return (
-      <div className="p-5">
+      <div className="mx-auto w-full max-w-4xl p-5">
         <ErrorState
           title="تعذر تحميل بيانات المتجر"
           message={q.error instanceof ApiError ? q.error.message : undefined}
@@ -57,84 +57,107 @@ function StorePage() {
   const categories = Object.keys(menu);
 
   return (
-    <div>
+    <div className="mx-auto w-full max-w-4xl px-0 sm:px-5">
       {/* Cover */}
-      <div className="relative h-44 bg-brand-gradient">
+      <div className="relative h-44 overflow-hidden bg-brand-gradient sm:mt-5 sm:h-56 sm:rounded-3xl">
         {store.cover && (
-          <img src={store.cover} alt="" className="w-full h-full object-cover opacity-90" />
+          <img src={store.cover} alt="" className="h-full w-full object-cover opacity-90" />
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+        <div className="absolute inset-0 bg-linear-to-t from-black/60 to-transparent" />
         <button
           onClick={() => nav({ to: "/home" })}
-          className="absolute top-5 right-5 h-9 w-9 rounded-full bg-white/95 flex items-center justify-center shadow"
+          className="absolute top-5 end-5 flex h-9 w-9 items-center justify-center rounded-full bg-white/95 shadow"
+          aria-label="رجوع"
         >
           <ArrowRight className="h-4 w-4" />
         </button>
       </div>
 
       {/* Store info card */}
-      <div className="px-5 -mt-14 relative z-10">
-        <div className="bg-card border border-border rounded-2xl p-4 shadow-brand">
+      <div className="relative z-10 -mt-14 px-4 sm:px-0">
+        <div className="rounded-3xl border border-border bg-card p-4 shadow-brand sm:p-5">
           <div className="flex gap-3">
-            <div className="w-16 h-16 rounded-xl overflow-hidden bg-muted shrink-0 -mt-8 border-4 border-card">
+            <div className="-mt-10 h-20 w-20 shrink-0 overflow-hidden rounded-2xl border-4 border-card bg-muted">
               {store.logo ? (
-                <img src={store.logo} alt="" className="w-full h-full object-cover" />
+                <img src={store.logo} alt="" className="h-full w-full object-cover" />
               ) : (
-                <div className="w-full h-full flex items-center justify-center text-[var(--brand)]">
+                <div className="flex h-full w-full items-center justify-center text-[var(--brand)]">
                   <StoreIcon className="h-6 w-6" />
                 </div>
               )}
             </div>
-            <div className="flex-1">
-              <h1 className="text-lg font-bold">{store.name}</h1>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="truncate text-xl font-black">{store.name}</h1>
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                    store.isOpen
+                      ? "bg-emerald-100 text-emerald-700"
+                      : "bg-destructive/10 text-destructive"
+                  }`}
+                >
+                  {store.isOpen ? "مفتوح الآن" : "مغلق"}
+                </span>
+              </div>
               {store.description && (
-                <p className="text-xs text-muted-foreground line-clamp-1">{store.description}</p>
+                <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
+                  {store.description}
+                </p>
               )}
             </div>
           </div>
-          <div className="mt-3 flex items-center gap-3 text-xs">
-            <span className={`px-2 py-1 rounded-full font-semibold ${store.isOpen ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`}>
-              {store.isOpen ? "مفتوح" : "مغلق"}
-            </span>
-            <span className="flex items-center gap-1 text-muted-foreground">
-              <Clock className="h-3 w-3" />
-              {store.etaMinutes || 30} دقيقة
-            </span>
-            <span className="text-muted-foreground">توصيل {formatEGP(store.deliveryFee)}</span>
+
+          <div className="mt-4 grid grid-cols-3 gap-2 rounded-2xl bg-secondary/60 p-3 text-center">
+            <div>
+              <p className="text-[11px] text-muted-foreground">التوصيل</p>
+              <p className="text-sm font-bold">{store.etaMinutes || 30} د</p>
+            </div>
+            <div className="border-x border-border">
+              <p className="text-[11px] text-muted-foreground">الرسوم</p>
+              <p className="text-sm font-bold">{formatEGP(store.deliveryFee)}</p>
+            </div>
+            <div>
+              <p className="text-[11px] text-muted-foreground">الحد الأدنى</p>
+              <p className="text-sm font-bold">{formatEGP(store.minOrder || 0)}</p>
+            </div>
           </div>
         </div>
       </div>
 
       {/* Menu */}
-      <div className="px-5 mt-6 pb-24">
+      <div className="mt-6 px-4 pb-28 sm:px-0">
         {categories.length === 0 && (
-          <p className="text-center text-muted-foreground py-12">القائمة فارغة حالياً.</p>
+          <p className="py-12 text-center text-muted-foreground">القائمة فارغة حالياً.</p>
         )}
         {categories.map((cat) => (
-          <section key={cat} className="mb-6">
-            <h2 className="text-base font-bold mb-3 flex items-center gap-2">
+          <section key={cat} className="mb-7">
+            <h2 className="mb-3 flex items-center gap-2 text-base font-bold">
               <span className="h-1.5 w-1.5 rounded-full bg-[var(--brand-accent)]" />
               {cat}
             </h2>
-            <div className="grid gap-3">
+            <div className="grid gap-3 sm:grid-cols-2">
               {menu[cat].map((p) => (
                 <button
                   key={p._id}
                   onClick={() => p.isAvailable && setOpenProduct(p)}
                   disabled={!p.isAvailable}
-                  className="flex gap-3 bg-card rounded-2xl border border-border p-3 text-right disabled:opacity-50 hover:border-[var(--brand)]/40 transition"
+                  className="flex gap-3 rounded-2xl border border-border bg-card p-3 text-right transition hover:-translate-y-0.5 hover:border-[var(--brand)]/40 hover:shadow-brand disabled:opacity-50"
                 >
-                  <div className="flex-1 min-w-0">
-                    <h3 className="font-bold text-sm">{p.name}</h3>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="text-sm font-bold">{p.name}</h3>
                     {p.description && (
-                      <p className="text-xs text-muted-foreground line-clamp-2 mt-1">{p.description}</p>
+                      <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
+                        {p.description}
+                      </p>
                     )}
-                    <p className="mt-2 text-sm font-bold text-[var(--brand)]">{formatEGP(p.price)}</p>
+                    <p className="mt-2 text-sm font-bold text-[var(--brand)]">
+                      {formatEGP(p.price)}
+                    </p>
                   </div>
-                  <div className="relative w-20 h-20 rounded-xl overflow-hidden bg-muted shrink-0">
-                    {p.image && <img src={p.image} alt="" className="w-full h-full object-cover" />}
+                  <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-muted">
+                    {p.image && <img src={p.image} alt="" className="h-full w-full object-cover" />}
                     {p.isAvailable && (
-                      <div className="absolute bottom-1 left-1 h-7 w-7 rounded-full bg-[var(--brand)] text-white flex items-center justify-center shadow-brand">
+                      <div className="absolute bottom-1 start-1 flex h-7 w-7 items-center justify-center rounded-full bg-[var(--brand)] text-white shadow-brand">
                         <Plus className="h-4 w-4" />
                       </div>
                     )}
@@ -145,6 +168,7 @@ function StorePage() {
           </section>
         ))}
       </div>
+
 
       {/* Cart footer */}
       {cartTotals.forThisStore && cartTotals.count > 0 && (

@@ -393,49 +393,51 @@ function HomePage() {
         title={activeFilter ? `النتائج (${showSkeleton ? "..." : filtered.length})` : "القريب منك"}
         subtitle={activeFilter ? "متاجر مطابقة لبحثك" : "متاجر يمكن أن تصلك بسرعة"}
       >
-        <div className="space-y-4 px-4">
-          {showSkeleton && (
-            <div className="space-y-4">
-              {[0, 1, 2].map((i) => (
-                <StoreCardSkeleton key={i} />
-              ))}
+        <div className="grid gap-4 px-4 sm:grid-cols-2 lg:grid-cols-3">
+          {showSkeleton &&
+            [0, 1, 2].map((i) => <StoreCardSkeleton key={i} />)}
+
+
+          {stores.isError && !showSkeleton && (
+            <div className="sm:col-span-2 lg:col-span-3">
+              <ErrorState
+                title="تعذر تحميل المتاجر"
+                message={
+                  stores.error instanceof ApiError
+                    ? stores.error.message
+                    : "تأكد من اتصالك بالإنترنت وحاول مرة أخرى."
+                }
+                retrying={stores.isFetching}
+                onRetry={() => stores.refetch()}
+              />
             </div>
           )}
 
-          {stores.isError && !showSkeleton && (
-            <ErrorState
-              title="تعذر تحميل المتاجر"
-              message={
-                stores.error instanceof ApiError
-                  ? stores.error.message
-                  : "تأكد من اتصالك بالإنترنت وحاول مرة أخرى."
-              }
-              retrying={stores.isFetching}
-              onRetry={() => stores.refetch()}
-            />
-          )}
 
           {!showSkeleton && !stores.isError && filtered.length === 0 && (
-            <EmptyState
-              icon={<StoreIcon className="h-8 w-8" />}
-              title={activeFilter ? "لا توجد نتائج مطابقة" : "لا توجد متاجر متاحة"}
-              message={
-                activeFilter
-                  ? "جرّب كلمة بحث أخرى أو غيّر التصنيف."
-                  : `لا توجد متاجر${zoneName ? ` في ${zoneName}` : ""} حالياً.`
-              }
-              action={
-                activeFilter ? (
-                  <button
-                    onClick={clearFilters}
-                    className="rounded-full bg-brand-gradient px-5 py-2 text-xs font-black text-white shadow-brand"
-                  >
-                    مسح الفلاتر
-                  </button>
-                ) : undefined
-              }
-            />
+            <div className="sm:col-span-2 lg:col-span-3">
+              <EmptyState
+                icon={<StoreIcon className="h-8 w-8" />}
+                title={activeFilter ? "لا توجد نتائج مطابقة" : "لا توجد متاجر متاحة"}
+                message={
+                  activeFilter
+                    ? "جرّب كلمة بحث أخرى أو غيّر التصنيف."
+                    : `لا توجد متاجر${zoneName ? ` في ${zoneName}` : ""} حالياً.`
+                }
+                action={
+                  activeFilter ? (
+                    <button
+                      onClick={clearFilters}
+                      className="rounded-full bg-brand-gradient px-5 py-2 text-xs font-black text-white shadow-brand"
+                    >
+                      مسح الفلاتر
+                    </button>
+                  ) : undefined
+                }
+              />
+            </div>
           )}
+
 
           {!showSkeleton &&
             !stores.isError &&
@@ -504,7 +506,7 @@ function StoreCard({ s, onOpen }: { s: Store; onOpen: () => void }) {
       onClick={onOpen}
       className="group block w-full overflow-hidden rounded-3xl bg-card border border-border text-start shadow-sm transition-all hover:-translate-y-1 hover:shadow-brand"
     >
-      <div className="relative h-44 overflow-hidden sm:h-56">
+      <div className="relative h-40 overflow-hidden sm:h-44">
         <StoreCover s={s} />
         <span className="absolute top-3 start-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-[var(--brand)] shadow">
           <Heart className="h-4 w-4" />
