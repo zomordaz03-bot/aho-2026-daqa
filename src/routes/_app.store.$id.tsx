@@ -4,7 +4,7 @@ import { api, ApiError } from "@/lib/api";
 import { ErrorState } from "@/components/Skeletons";
 import type { Store, Product } from "@/lib/types";
 import { formatEGP } from "@/lib/format";
-import { ArrowRight, Store as StoreIcon, Plus, X } from "lucide-react";
+import { ArrowRight, Store as StoreIcon, Plus, X, ChevronLeft } from "lucide-react";
 import { useState, useMemo } from "react";
 import { cartActions, useCart, cartCount, cartSubtotal } from "@/lib/cart";
 
@@ -135,36 +135,60 @@ function StorePage() {
               <span className="h-1.5 w-1.5 rounded-full bg-[var(--brand-accent)]" />
               {cat}
             </h2>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {menu[cat].map((p) => (
                 <button
                   key={p._id}
                   onClick={() => p.isAvailable && setOpenProduct(p)}
                   disabled={!p.isAvailable}
-                  className="flex gap-3 rounded-2xl border border-border bg-card p-3 text-right transition hover:-translate-y-0.5 hover:border-[var(--brand)]/40 hover:shadow-brand disabled:opacity-50"
+                  className="group block w-full overflow-hidden rounded-3xl border border-border bg-card text-start shadow-sm transition-all hover:-translate-y-1 hover:shadow-brand disabled:opacity-60 disabled:hover:translate-y-0 disabled:hover:shadow-sm"
                 >
-                  <div className="min-w-0 flex-1">
-                    <h3 className="text-sm font-bold">{p.name}</h3>
+                  <div className="relative h-36 overflow-hidden bg-muted sm:h-40">
+                    {p.image ? (
+                      <img
+                        src={p.image}
+                        alt=""
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center bg-brand-gradient text-white/80">
+                        <StoreIcon className="h-7 w-7" />
+                      </div>
+                    )}
+                    {!p.isAvailable && (
+                      <div className="absolute inset-0 flex items-center justify-center bg-black/45">
+                        <span className="rounded-full bg-destructive px-3 py-1 text-xs font-black text-destructive-foreground">
+                          غير متاح
+                        </span>
+                      </div>
+                    )}
+                    {p.isAvailable && (
+                      <span className="absolute bottom-3 end-3 flex h-9 w-9 items-center justify-center rounded-full bg-[var(--brand)] text-white shadow-brand transition group-hover:scale-110">
+                        <Plus className="h-4 w-4" />
+                      </span>
+                    )}
+                  </div>
+                  <div className="p-4">
+                    <h3 className="truncate text-base font-bold text-foreground">{p.name}</h3>
                     {p.description && (
-                      <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
+                      <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
                         {p.description}
                       </p>
                     )}
-                    <p className="mt-2 text-sm font-bold text-[var(--brand)]">
-                      {formatEGP(p.price)}
-                    </p>
-                  </div>
-                  <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-muted">
-                    {p.image && <img src={p.image} alt="" className="h-full w-full object-cover" />}
-                    {p.isAvailable && (
-                      <div className="absolute bottom-1 start-1 flex h-7 w-7 items-center justify-center rounded-full bg-[var(--brand)] text-white shadow-brand">
-                        <Plus className="h-4 w-4" />
-                      </div>
-                    )}
+                    <div className="mt-3 flex items-center justify-between gap-2">
+                      <span className="text-sm font-black text-[var(--brand)]">
+                        {formatEGP(p.price)}
+                      </span>
+                      <span className="flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-[11px] font-bold text-muted-foreground">
+                        أضف
+                        <ChevronLeft className="h-3.5 w-3.5 text-[var(--brand)]" />
+                      </span>
+                    </div>
                   </div>
                 </button>
               ))}
             </div>
+
           </section>
         ))}
       </div>
