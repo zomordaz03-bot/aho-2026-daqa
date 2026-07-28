@@ -9,6 +9,7 @@ import { useState, useMemo } from "react";
 import { cartActions, useCart, cartCount, cartSubtotal } from "@/lib/cart";
 import { toast } from "sonner";
 import { storeCoverUrl, storeLogoUrl, smartProductImage, productGallery } from "@/lib/images";
+import { PinchZoomImage } from "@/components/PinchZoomImage";
 
 type SortKey = "default" | "price-asc" | "price-desc" | "name";
 type StoreSearch = { q: string; cat: string; sort: SortKey; available: boolean };
