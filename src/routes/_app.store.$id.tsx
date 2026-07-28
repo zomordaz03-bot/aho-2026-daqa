@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { api } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
+import { ErrorState } from "@/components/Skeletons";
 import type { Store, Product } from "@/lib/types";
 import { formatEGP } from "@/lib/format";
 import { ArrowRight, Clock, Store as StoreIcon, Plus, X } from "lucide-react";
@@ -40,7 +41,16 @@ function StorePage() {
   }
 
   if (q.isError || !q.data) {
-    return <p className="p-6 text-destructive">تعذر تحميل بيانات المتجر.</p>;
+    return (
+      <div className="p-5">
+        <ErrorState
+          title="تعذر تحميل بيانات المتجر"
+          message={q.error instanceof ApiError ? q.error.message : undefined}
+          retrying={q.isFetching}
+          onRetry={() => q.refetch()}
+        />
+      </div>
+    );
   }
 
   const { store, menu } = q.data;

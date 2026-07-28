@@ -1,6 +1,6 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
-import { api } from "@/lib/api";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useQuery, keepPreviousData } from "@tanstack/react-query";
+import { api, ApiError } from "@/lib/api";
 import { useMe } from "@/lib/auth";
 import type { Store, Zone, Address } from "@/lib/types";
 import { AhoLogo } from "@/components/AhoLogo";
@@ -15,15 +15,30 @@ import {
   Store as StoreIcon,
   ChevronLeft,
   X,
+  Loader2,
 } from "lucide-react";
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { formatEGP } from "@/lib/format";
+import {
+  StoreCardSkeleton,
+  StoreCardCompactSkeleton,
+  ErrorState,
+  EmptyState,
+} from "@/components/Skeletons";
+import { StoreDetailsSheet } from "@/components/StoreDetailsSheet";
+
+type HomeSearch = { q: string; type: string; category: string };
 
 export const Route = createFileRoute("/_app/home")({
+  validateSearch: (search: Record<string, unknown>): HomeSearch => ({
+    q: typeof search.q === "string" ? search.q : "",
+    type: typeof search.type === "string" ? search.type : "all",
+    category: typeof search.category === "string" ? search.category : "",
+  }),
   component: HomePage,
 });
 
-const TYPE_OPTIONS: { value: Store["type"] | "all"; label: string; emoji: string }[] = [
+const TYPE_OPTIONS: { value: string; label: string; emoji: string }[] = [
   { value: "all", label: "الكل", emoji: "✨" },
   { value: "restaurant", label: "مطاعم", emoji: "🍽️" },
   { value: "grocery", label: "بقالة", emoji: "🛒" },
@@ -73,8 +88,34 @@ const BANNERS = [
 
 function HomePage() {
   const { data: me } = useMe();
-  const [type, setType] = useState<Store["type"] | "all">("all");
-  const [q, setQ] = useState("");
+  const navigate = useNavigate({ from: "/home" });
+  const { q, type, category } = Route.useSearch();
+
+  const [term, setTerm] = useState(q);
+  const [selected, setSelected] = useState<Store | null>(null);
+
+  // keep local input in sync when URL changes externally
+  useEffect(() => {
+    setTerm(q);
+  }, [q]);
+
+  // debounce -> URL
+  useEffect(() => {
+    if (term === q) return;
+    const t = setTimeout(() => {
+      navigate({ search: (prev: HomeSearch) => ({ ...prev, q: term }), replace: true });
+    }, 350);
+    return () => clearTimeout(t);
+  }, [term, q, navigate]);
+
+  const setType = (value: string) =>
+    navigate({ search: (prev: HomeSearch) => ({ ...prev, type: value }) });
+  const setCategory = (value: string) =>
+    navigate({ search: (prev: HomeSearch) => ({ ...prev, category: value }) });
+  const clearFilters = () => {
+    setTerm("");
+    navigate({ search: { q: "", type: "all", category: "" } });
+  };
 
   const defaultAddr: Address | undefined =
     me?.addresses?.find((a) => a.isDefault) || me?.addresses?.[0];
@@ -87,25 +128,39 @@ function HomePage() {
       ? (defaultAddr.zoneId as Zone).nameAr
       : undefined;
 
+  const categoryName = CATEGORIES.find((c) => c.id === category)?.name;
+
   const stores = useQuery({
-    queryKey: ["stores", zoneId, type],
+    queryKey: ["stores", zoneId, type, q, category],
     queryFn: () => {
       const params = new URLSearchParams();
       if (zoneId) params.set("zoneId", zoneId);
       if (type !== "all") params.set("type", type);
+      if (q.trim()) params.set("q", q.trim());
+      if (category) params.set("category", category);
       return api<Store[]>(`/customer/stores${params.toString() ? `?${params}` : ""}`);
     },
+    placeholderData: keepPreviousData,
   });
 
+  // Client-side fallback in case the backend ignores q/category params
   const filtered = useMemo(() => {
-    const list = stores.data || [];
-    if (!q.trim()) return list;
-    const s = q.trim();
-    return list.filter((st) => st.name.includes(s) || st.description?.includes(s));
-  }, [stores.data, q]);
+    let list = stores.data || [];
+    const needles = [q.trim(), categoryName].filter(Boolean) as string[];
+    for (const s of needles) {
+      const next = list.filter(
+        (st) => st.name.includes(s) || st.description?.includes(s)
+      );
+      // only apply if the server didn't already narrow it to nothing
+      if (next.length !== list.length) list = next;
+    }
+    return list;
+  }, [stores.data, q, categoryName]);
 
-  const activeFilter = q.trim().length > 0 || type !== "all";
+  const activeFilter = q.trim().length > 0 || type !== "all" || !!category;
   const featured = filtered.slice(0, 5);
+  const showSkeleton = stores.isLoading || (stores.isPending && !stores.data);
+  const searching = stores.isFetching && !showSkeleton;
 
   return (
     <div className="pb-4">
@@ -144,13 +199,18 @@ function HomePage() {
         <div className="mx-4 mb-3 flex h-12 items-center gap-3 rounded-2xl border border-border bg-card px-4 shadow-sm">
           <Search className="h-4 w-4 text-muted-foreground" />
           <input
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
+            value={term}
+            onChange={(e) => setTerm(e.target.value)}
             placeholder="ابحث عن متجر أو قسم..."
             className="min-w-0 flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
           />
-          {q && (
-            <button onClick={() => setQ("")} aria-label="مسح" className="text-muted-foreground">
+          {searching && <Loader2 className="h-4 w-4 animate-spin text-[var(--brand)]" />}
+          {term && !searching && (
+            <button
+              onClick={() => setTerm("")}
+              aria-label="مسح"
+              className="text-muted-foreground"
+            >
               <X className="h-4 w-4" />
             </button>
           )}
@@ -176,6 +236,30 @@ function HomePage() {
           })}
         </div>
       </header>
+
+      {/* Active filters bar */}
+      {activeFilter && (
+        <div className="flex flex-wrap items-center gap-2 px-4 pb-1 pt-1">
+          {q.trim() && (
+            <FilterPill label={`بحث: ${q.trim()}`} onRemove={() => setTerm("")} />
+          )}
+          {type !== "all" && (
+            <FilterPill
+              label={TYPE_OPTIONS.find((t) => t.value === type)?.label || type}
+              onRemove={() => setType("all")}
+            />
+          )}
+          {category && (
+            <FilterPill label={categoryName || category} onRemove={() => setCategory("")} />
+          )}
+          <button
+            onClick={clearFilters}
+            className="text-[11px] font-bold text-[var(--brand)] underline"
+          >
+            مسح الكل
+          </button>
+        </div>
+      )}
 
       {/* Greeting */}
       {!activeFilter && (
@@ -211,86 +295,121 @@ function HomePage() {
       )}
 
       {/* Categories */}
-      {!activeFilter && (
-        <Section title="ماذا تحب أن تأكل اليوم؟" subtitle="اختر من أفضل الأصناف">
-          <div className="scrollbar-hide flex gap-3 overflow-x-auto px-4 pb-1">
-            {CATEGORIES.map((c) => (
+      <Section title="ماذا تحب أن تأكل اليوم؟" subtitle="اختر من أفضل الأصناف">
+        <div className="scrollbar-hide flex gap-3 overflow-x-auto px-4 pb-1">
+          {CATEGORIES.map((c) => {
+            const active = category === c.id;
+            return (
               <button
                 key={c.id}
-                onClick={() => setQ(c.name)}
+                onClick={() => setCategory(active ? "" : c.id)}
                 className="group flex w-20 shrink-0 flex-col items-center gap-2"
               >
-                <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-card border border-border text-3xl shadow-sm transition-all group-hover:-translate-y-1 group-hover:shadow-brand">
+                <div
+                  className={`flex h-16 w-16 items-center justify-center rounded-2xl border text-3xl shadow-sm transition-all group-hover:-translate-y-1 ${
+                    active
+                      ? "border-transparent bg-brand-gradient shadow-brand"
+                      : "border-border bg-card group-hover:shadow-brand"
+                  }`}
+                >
                   {c.emoji}
                 </div>
-                <span className="text-[11px] font-semibold text-foreground">{c.name}</span>
+                <span
+                  className={`text-[11px] font-semibold ${
+                    active ? "text-[var(--brand)]" : "text-foreground"
+                  }`}
+                >
+                  {c.name}
+                </span>
               </button>
-            ))}
-          </div>
-        </Section>
-      )}
+            );
+          })}
+        </div>
+      </Section>
 
       {/* Featured horizontal */}
-      {!activeFilter && featured.length > 0 && (
+      {!activeFilter && (showSkeleton || featured.length > 0) && (
         <Section title="مطاعم مميزة" subtitle="اختيارات AHO لك">
           <div className="scrollbar-hide flex gap-3 overflow-x-auto px-4 pb-2">
-            {featured.map((s) => (
-              <StoreCardCompact key={s._id} s={s} />
-            ))}
+            {showSkeleton
+              ? [0, 1, 2].map((i) => <StoreCardCompactSkeleton key={i} />)
+              : featured.map((s) => (
+                  <StoreCardCompact key={s._id} s={s} onOpen={() => setSelected(s)} />
+                ))}
           </div>
         </Section>
       )}
 
       {/* All / Filtered */}
       <Section
-        title={activeFilter ? `النتائج (${filtered.length})` : "القريب منك"}
+        title={activeFilter ? `النتائج (${showSkeleton ? "..." : filtered.length})` : "القريب منك"}
         subtitle={activeFilter ? "متاجر مطابقة لبحثك" : "متاجر يمكن أن تصلك بسرعة"}
       >
         <div className="space-y-4 px-4">
-          {stores.isLoading && (
+          {showSkeleton && (
             <div className="space-y-4">
               {[0, 1, 2].map((i) => (
-                <div
-                  key={i}
-                  className="animate-pulse overflow-hidden rounded-3xl bg-card border border-border"
-                >
-                  <div className="h-36 bg-muted" />
-                  <div className="space-y-2 p-4">
-                    <div className="h-4 w-1/2 rounded bg-muted" />
-                    <div className="h-3 w-1/3 rounded bg-muted" />
-                  </div>
-                </div>
+                <StoreCardSkeleton key={i} />
               ))}
             </div>
           )}
 
-          {stores.isError && !stores.isLoading && (
-            <div className="rounded-3xl border border-destructive/30 bg-destructive/5 p-6 text-center">
-              <p className="text-sm font-bold">تعذر تحميل المتاجر</p>
-              <button
-                onClick={() => stores.refetch()}
-                className="mt-3 rounded-full bg-brand-gradient px-5 py-2 text-xs font-black text-white shadow-brand"
-              >
-                إعادة المحاولة
-              </button>
-            </div>
+          {stores.isError && !showSkeleton && (
+            <ErrorState
+              title="تعذر تحميل المتاجر"
+              message={
+                stores.error instanceof ApiError
+                  ? stores.error.message
+                  : "تأكد من اتصالك بالإنترنت وحاول مرة أخرى."
+              }
+              retrying={stores.isFetching}
+              onRetry={() => stores.refetch()}
+            />
           )}
 
-          {!stores.isLoading && !stores.isError && filtered.length === 0 && (
-            <div className="rounded-3xl border border-dashed border-border p-8 text-center">
-              <StoreIcon className="mx-auto h-8 w-8 text-muted-foreground" />
-              <p className="mt-2 text-sm text-muted-foreground">
-                لا توجد متاجر متاحة{zoneName ? ` في ${zoneName}` : ""} حالياً.
-              </p>
-            </div>
+          {!showSkeleton && !stores.isError && filtered.length === 0 && (
+            <EmptyState
+              icon={<StoreIcon className="h-8 w-8" />}
+              title={activeFilter ? "لا توجد نتائج مطابقة" : "لا توجد متاجر متاحة"}
+              message={
+                activeFilter
+                  ? "جرّب كلمة بحث أخرى أو غيّر التصنيف."
+                  : `لا توجد متاجر${zoneName ? ` في ${zoneName}` : ""} حالياً.`
+              }
+              action={
+                activeFilter ? (
+                  <button
+                    onClick={clearFilters}
+                    className="rounded-full bg-brand-gradient px-5 py-2 text-xs font-black text-white shadow-brand"
+                  >
+                    مسح الفلاتر
+                  </button>
+                ) : undefined
+              }
+            />
           )}
 
-          {!stores.isLoading &&
+          {!showSkeleton &&
             !stores.isError &&
-            filtered.map((s) => <StoreCard key={s._id} s={s} />)}
+            filtered.map((s) => (
+              <StoreCard key={s._id} s={s} onOpen={() => setSelected(s)} />
+            ))}
         </div>
       </Section>
+
+      <StoreDetailsSheet store={selected} onClose={() => setSelected(null)} />
     </div>
+  );
+}
+
+function FilterPill({ label, onRemove }: { label: string; onRemove: () => void }) {
+  return (
+    <span className="flex items-center gap-1 rounded-full bg-secondary px-3 py-1 text-[11px] font-bold text-foreground">
+      {label}
+      <button onClick={onRemove} aria-label={`إزالة ${label}`}>
+        <X className="h-3 w-3" />
+      </button>
+    </span>
   );
 }
 
@@ -310,9 +429,6 @@ function Section({
           <h2 className="text-lg font-bold text-foreground">{title}</h2>
           {subtitle && <p className="mt-0.5 text-xs text-muted-foreground">{subtitle}</p>}
         </div>
-        <button className="flex items-center gap-0.5 text-xs font-semibold text-[var(--brand)]">
-          الكل <ChevronLeft className="h-4 w-4" />
-        </button>
       </header>
       {children}
     </section>
@@ -321,9 +437,7 @@ function Section({
 
 function StoreCover({ s }: { s: Store }) {
   if (s.cover) {
-    return (
-      <img src={s.cover} alt={s.name} className="h-full w-full object-cover" />
-    );
+    return <img src={s.cover} alt={s.name} className="h-full w-full object-cover" />;
   }
   return (
     <div className="h-full w-full bg-brand-gradient flex items-center justify-center text-white/90">
@@ -332,12 +446,11 @@ function StoreCover({ s }: { s: Store }) {
   );
 }
 
-function StoreCard({ s }: { s: Store }) {
+function StoreCard({ s, onOpen }: { s: Store; onOpen: () => void }) {
   return (
-    <Link
-      to="/store/$id"
-      params={{ id: s._id }}
-      className="group block overflow-hidden rounded-3xl bg-card border border-border shadow-sm transition-all hover:-translate-y-1 hover:shadow-brand"
+    <button
+      onClick={onOpen}
+      className="group block w-full overflow-hidden rounded-3xl bg-card border border-border text-start shadow-sm transition-all hover:-translate-y-1 hover:shadow-brand"
     >
       <div className="relative h-40 overflow-hidden">
         <StoreCover s={s} />
@@ -366,9 +479,7 @@ function StoreCard({ s }: { s: Store }) {
           <div className="min-w-0 flex-1">
             <h3 className="truncate text-base font-bold text-foreground">{s.name}</h3>
             {s.description && (
-              <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                {s.description}
-              </p>
+              <p className="mt-0.5 truncate text-xs text-muted-foreground">{s.description}</p>
             )}
           </div>
           {typeof s.rating === "number" && (
@@ -391,18 +502,18 @@ function StoreCard({ s }: { s: Store }) {
               <span>حد أدنى {formatEGP(s.minOrder)}</span>
             </>
           )}
+          <ChevronLeft className="ms-auto h-4 w-4 text-[var(--brand)]" />
         </div>
       </div>
-    </Link>
+    </button>
   );
 }
 
-function StoreCardCompact({ s }: { s: Store }) {
+function StoreCardCompact({ s, onOpen }: { s: Store; onOpen: () => void }) {
   return (
-    <Link
-      to="/store/$id"
-      params={{ id: s._id }}
-      className="group block w-56 shrink-0 overflow-hidden rounded-2xl bg-card border border-border shadow-sm transition-all hover:-translate-y-1 hover:shadow-brand"
+    <button
+      onClick={onOpen}
+      className="group block w-56 shrink-0 overflow-hidden rounded-2xl bg-card border border-border text-start shadow-sm transition-all hover:-translate-y-1 hover:shadow-brand"
     >
       <div className="relative h-28 overflow-hidden">
         <StoreCover s={s} />
@@ -428,6 +539,6 @@ function StoreCardCompact({ s }: { s: Store }) {
           <Clock className="h-3 w-3" /> {s.etaMinutes || 30} د · {formatEGP(s.deliveryFee)}
         </p>
       </div>
-    </Link>
+    </button>
   );
 }
