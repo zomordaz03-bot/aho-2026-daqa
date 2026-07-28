@@ -415,26 +415,29 @@ function HomePage() {
 
 
           {!showSkeleton && !stores.isError && filtered.length === 0 && (
-            <EmptyState
-              icon={<StoreIcon className="h-8 w-8" />}
-              title={activeFilter ? "لا توجد نتائج مطابقة" : "لا توجد متاجر متاحة"}
-              message={
-                activeFilter
-                  ? "جرّب كلمة بحث أخرى أو غيّر التصنيف."
-                  : `لا توجد متاجر${zoneName ? ` في ${zoneName}` : ""} حالياً.`
-              }
-              action={
-                activeFilter ? (
-                  <button
-                    onClick={clearFilters}
-                    className="rounded-full bg-brand-gradient px-5 py-2 text-xs font-black text-white shadow-brand"
-                  >
-                    مسح الفلاتر
-                  </button>
-                ) : undefined
-              }
-            />
+            <div className="sm:col-span-2 lg:col-span-3">
+              <EmptyState
+                icon={<StoreIcon className="h-8 w-8" />}
+                title={activeFilter ? "لا توجد نتائج مطابقة" : "لا توجد متاجر متاحة"}
+                message={
+                  activeFilter
+                    ? "جرّب كلمة بحث أخرى أو غيّر التصنيف."
+                    : `لا توجد متاجر${zoneName ? ` في ${zoneName}` : ""} حالياً.`
+                }
+                action={
+                  activeFilter ? (
+                    <button
+                      onClick={clearFilters}
+                      className="rounded-full bg-brand-gradient px-5 py-2 text-xs font-black text-white shadow-brand"
+                    >
+                      مسح الفلاتر
+                    </button>
+                  ) : undefined
+                }
+              />
+            </div>
           )}
+
 
           {!showSkeleton &&
             !stores.isError &&
