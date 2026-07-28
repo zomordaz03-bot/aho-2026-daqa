@@ -303,10 +303,12 @@ function HomePage() {
       {/* Banners */}
       {!activeFilter && (
         <div className="scrollbar-hide mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4">
-          {BANNERS.map((b) => (
+          {BANNERS.map((b, i) => (
             <div
               key={b.id}
-              className={`relative min-w-[85%] snap-center overflow-hidden rounded-3xl bg-gradient-to-tr ${b.gradient} p-5 text-white shadow-brand`}
+              className={`relative min-w-[85%] snap-center overflow-hidden rounded-3xl bg-linear-to-tr ${b.gradient} p-5 text-white shadow-brand ${
+                i === 0 ? "sm:min-w-[60%]" : "sm:min-w-[32%]"
+              }`}
             >
               <div className="relative z-10 max-w-[70%]">
                 <p className="text-xs font-bold opacity-90">{b.subtitle}</p>
@@ -323,7 +325,7 @@ function HomePage() {
 
       {/* Categories */}
       <Section title="ماذا تحب أن تأكل اليوم؟" subtitle="اختر من أفضل الأصناف">
-        <div className="scrollbar-hide flex gap-3 overflow-x-auto px-4 pb-1">
+        <div className="scrollbar-hide flex gap-4 overflow-x-auto px-4 pb-1">
           {CATEGORIES.map((c) => {
             const active = category === c.id;
             return (
@@ -333,14 +335,15 @@ function HomePage() {
                 className="group flex w-20 shrink-0 flex-col items-center gap-2"
               >
                 <div
-                  className={`flex h-16 w-16 items-center justify-center rounded-2xl border text-3xl shadow-sm transition-all group-hover:-translate-y-1 ${
+                  className={`flex h-16 w-16 items-center justify-center rounded-full border text-3xl transition-all group-hover:-translate-y-1 ${
                     active
                       ? "border-transparent bg-brand-gradient shadow-brand"
-                      : "border-border bg-card group-hover:shadow-brand"
+                      : "border-border bg-card shadow-sm group-hover:shadow-brand"
                   }`}
                 >
                   {c.emoji}
                 </div>
+
                 <span
                   className={`text-[11px] font-semibold ${
                     active ? "text-[var(--brand)]" : "text-foreground"
