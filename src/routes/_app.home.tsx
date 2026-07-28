@@ -506,7 +506,7 @@ function StoreCard({ s, onOpen }: { s: Store; onOpen: () => void }) {
       onClick={onOpen}
       className="group block w-full overflow-hidden rounded-3xl bg-card border border-border text-start shadow-sm transition-all hover:-translate-y-1 hover:shadow-brand"
     >
-      <div className="relative h-44 overflow-hidden sm:h-56">
+      <div className="relative h-40 overflow-hidden sm:h-44">
         <StoreCover s={s} />
         <span className="absolute top-3 start-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-[var(--brand)] shadow">
           <Heart className="h-4 w-4" />
