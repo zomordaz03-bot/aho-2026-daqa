@@ -105,10 +105,15 @@ function InstallPage() {
   const [sheet, setSheet] = useState<Platform | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const installUrl = useMemo(
-    () => (typeof window === "undefined" ? "" : `${window.location.origin}/install`),
-    [],
-  );
+  // The QR must always resolve to the public production domain. Preview and
+  // sandbox origins are gated behind a login, which is what made scans land on
+  // a "page not found" screen.
+  const installUrl = useMemo(() => {
+    if (typeof window === "undefined") return `${PUBLIC_ORIGIN}/install`;
+    const host = window.location.hostname;
+    const isPublic = host === PUBLIC_HOST || (!host.includes("preview") && !host.includes("localhost") && !host.includes("lovableproject"));
+    return `${isPublic ? window.location.origin : PUBLIC_ORIGIN}/install`;
+  }, []);
 
   useEffect(() => {
     if (!installUrl) return;
