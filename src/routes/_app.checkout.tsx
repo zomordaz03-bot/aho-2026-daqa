@@ -144,7 +144,7 @@ function CheckoutPage() {
                 return (
                   <button
                     key={a._id}
-                    onClick={() => setAddressId(a._id)}
+                    onClick={() => addressSelection.set(a._id)}
                     className={`w-full text-right p-3 rounded-xl border transition ${
                       active
                         ? "border-[var(--brand)] bg-[var(--brand)]/5 ring-2 ring-[var(--brand)]/20"
