@@ -205,7 +205,27 @@ function InstallPage() {
             <p className="mt-3 text-center text-xs font-semibold text-muted-foreground">
               امسح الكود بكاميرا موبايلك ثم اختر نظامك
             </p>
+            <div className="mt-4 grid w-full grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => downloadQrPng(installUrl)}
+                className="flex items-center justify-center gap-2 rounded-xl border border-border bg-background px-3 py-2.5 text-xs font-bold text-foreground transition hover:bg-muted"
+              >
+                <Download className="h-4 w-4" /> تحميل PNG
+              </button>
+              <button
+                type="button"
+                onClick={() => downloadQrSvg(installUrl)}
+                className="flex items-center justify-center gap-2 rounded-xl border border-border bg-background px-3 py-2.5 text-xs font-bold text-foreground transition hover:bg-muted"
+              >
+                <Download className="h-4 w-4" /> تحميل SVG
+              </button>
+            </div>
+            <p className="mt-2 text-center text-[11px] text-muted-foreground">
+              الملف بإطار AHO وعليه علامتَي iPhone وAndroid — جاهز للطباعة
+            </p>
           </div>
+
 
           {installed ? (
             <div className="mt-5 flex items-center justify-center gap-2 rounded-2xl bg-primary/10 px-4 py-4 text-sm font-bold text-primary">
