@@ -46,10 +46,10 @@ function LoginPage() {
   return (
     <div className="min-h-screen flex flex-col bg-background">
       {/* Hero brand header */}
-      <div className="relative bg-brand-gradient text-white overflow-hidden pt-12 pb-16 px-6">
+      <div className="relative bg-brand-gradient text-white overflow-hidden pt-12 pb-24 px-6">
         <div className="absolute -top-16 -left-16 w-64 h-64 rounded-full bg-white/10 blur-3xl" />
         <div className="absolute -bottom-20 -right-10 w-72 h-72 rounded-full bg-[var(--brand-accent)]/25 blur-3xl" />
-        <div className="relative flex flex-col items-center text-center gap-4">
+        <div className="relative mx-auto flex max-w-md flex-col items-center text-center gap-4">
           <div className="bg-white rounded-3xl p-4 shadow-brand">
             <AhoLogo size={80} showText={false} />
           </div>
@@ -65,12 +65,13 @@ function LoginPage() {
         </div>
       </div>
 
-      <div className="flex-1 -mt-8 px-5">
+      <div className="relative z-10 mx-auto w-full max-w-md flex-1 -mt-12 px-5">
         <form
           onSubmit={submit}
-          className="bg-card rounded-3xl border border-border p-6 shadow-brand"
+          className="bg-card rounded-3xl border border-border p-6 pt-7 shadow-brand"
         >
           <h2 className="text-lg font-bold mb-1">تسجيل الدخول</h2>
+
           <p className="text-sm text-muted-foreground mb-5">
             ادخل رقم هاتفك وهنبعتلك رمز تأكيد
           </p>
