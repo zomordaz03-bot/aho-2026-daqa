@@ -191,19 +191,98 @@ function StorePage() {
         </div>
       </div>
 
+      {/* Filters */}
+      <div className="mt-6 space-y-3 px-4 sm:px-0">
+        <div className="relative">
+          <Search className="pointer-events-none absolute top-1/2 start-4 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <input
+            value={query}
+            onChange={(e) => setSearch({ q: e.target.value })}
+            placeholder="ابحث داخل قائمة المتجر..."
+            className="h-12 w-full rounded-2xl border border-border bg-card ps-11 pe-4 text-sm outline-none focus:border-[var(--brand)]"
+          />
+        </div>
+
+        {allCategories.length > 0 && (
+          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
+            <button
+              onClick={() => setSearch({ cat: "" })}
+              className={`shrink-0 rounded-full px-4 py-2 text-xs font-bold transition ${
+                cat === "" ? "bg-[var(--brand)] text-white shadow-brand" : "bg-secondary text-foreground"
+              }`}
+            >
+              الكل
+            </button>
+            {allCategories.map((c) => (
+              <button
+                key={c}
+                onClick={() => setSearch({ cat: c })}
+                className={`shrink-0 rounded-full px-4 py-2 text-xs font-bold transition ${
+                  cat === c ? "bg-[var(--brand)] text-white shadow-brand" : "bg-secondary text-foreground"
+                }`}
+              >
+                {c}
+              </button>
+            ))}
+          </div>
+        )}
+
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-2 rounded-2xl border border-border bg-card px-3 py-2">
+            <SlidersHorizontal className="h-4 w-4 text-muted-foreground" />
+            <select
+              value={sort}
+              onChange={(e) => setSearch({ sort: e.target.value as SortKey })}
+              className="bg-transparent text-xs font-bold outline-none"
+              aria-label="ترتيب المنتجات"
+            >
+              {SORTS.map((s) => (
+                <option key={s.key} value={s.key}>{s.label}</option>
+              ))}
+            </select>
+          </div>
+
+          <button
+            onClick={() => setSearch({ available: !available })}
+            className={`rounded-2xl border px-4 py-2.5 text-xs font-bold transition ${
+              available
+                ? "border-[var(--brand)] bg-[var(--brand)]/10 text-[var(--brand)]"
+                : "border-border bg-card text-muted-foreground"
+            }`}
+          >
+            المتاح فقط
+          </button>
+
+          {(query || cat || available || sort !== "default") && (
+            <button
+              onClick={() => setSearch({ q: "", cat: "", sort: "default", available: false })}
+              className="rounded-2xl px-3 py-2.5 text-xs font-bold text-destructive"
+            >
+              مسح الفلاتر
+            </button>
+          )}
+
+          <span className="ms-auto text-xs text-muted-foreground">{resultsCount} منتج</span>
+        </div>
+      </div>
+
       {/* Menu */}
-      <div className="mt-6 px-4 pb-28 sm:px-0">
-        {categories.length === 0 && (
+      <div className="mt-5 px-4 pb-28 sm:px-0">
+        {allCategories.length === 0 && (
           <p className="py-12 text-center text-muted-foreground">القائمة فارغة حالياً.</p>
         )}
-        {categories.map((cat) => (
-          <section key={cat} className="mb-7">
+        {allCategories.length > 0 && resultsCount === 0 && (
+          <p className="py-12 text-center text-muted-foreground">لا توجد منتجات مطابقة لبحثك.</p>
+        )}
+        {Object.keys(filteredMenu).map((c) => (
+          <section key={c} className="mb-7">
             <h2 className="mb-3 flex items-center gap-2 text-base font-bold">
               <span className="h-1.5 w-1.5 rounded-full bg-[var(--brand-accent)]" />
-              {cat}
+              {c}
             </h2>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {menu[cat].map((p) => (
+              {filteredMenu[c].map((p) => (
+
                 <div
                   key={p._id}
                   role="button"
