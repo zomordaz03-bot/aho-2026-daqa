@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import type { Address, Zone } from "@/lib/types";
 import { zoneIdOf } from "@/lib/delivery";
+import { DAKAHLIA_HUBS, GOVERNORATE_AR, resolveZones } from "@/lib/zones";
 import { useState } from "react";
 
 interface Props {
@@ -18,6 +19,8 @@ export function AddressForm({ address, onDone, onCancel }: Props) {
     queryFn: () => api<Zone[]>("/customer/zones"),
     staleTime: 10 * 60 * 1000,
   });
+
+  const zones = resolveZones(zonesQ.data);
 
   const [form, setForm] = useState({
     label: address?.label || "المنزل",
@@ -61,13 +64,17 @@ export function AddressForm({ address, onDone, onCancel }: Props) {
         onChange={(e) => setForm({ ...form, zoneId: e.target.value })}
         className="w-full h-10 rounded-xl border border-border px-3 text-sm bg-background focus:outline-none focus:ring-2 focus:ring-[var(--brand)]/40"
       >
-        <option value="">اختر الحي / المنطقة</option>
-        {zonesQ.data?.map((z) => (
+        <option value="">اختر المركز / المنطقة</option>
+        {zones.map((z) => (
           <option key={z._id} value={z._id}>
             {z.nameAr}
           </option>
         ))}
       </select>
+      <p className="text-[11px] text-muted-foreground">
+        نخدم حالياً {DAKAHLIA_HUBS.length} مركز داخل محافظة {GOVERNORATE_AR}
+      </p>
+
       <input
         placeholder="العنوان بالتفصيل (شارع، مبنى، شقة)"
         value={form.line1}
