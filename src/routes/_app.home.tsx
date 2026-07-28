@@ -157,6 +157,18 @@ function HomePage() {
     placeholderData: keepPreviousData,
   });
 
+  // المتجر المحدد مشتق من الرابط ?store=id عشان يكون قابل للمشاركة والفتح المباشر
+  const fromList = (stores.data || []).find((s) => s._id === selectedId) || null;
+  const detail = useQuery({
+    queryKey: ["store", selectedId],
+    queryFn: () => api<{ store: Store }>(`/customer/stores/${selectedId}`),
+    enabled: !!selectedId && !fromList,
+    staleTime: 5 * 60 * 1000,
+  });
+  const selected: Store | null = fromList ?? detail.data?.store ?? null;
+
+
+
   // Client-side fallback in case the backend ignores q/category params
   const filtered = useMemo(() => {
     let list = stores.data || [];
