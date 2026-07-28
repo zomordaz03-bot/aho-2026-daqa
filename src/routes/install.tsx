@@ -47,12 +47,44 @@ export const Route = createFileRoute("/install")({
 const PUBLIC_ORIGIN = "https://aho-2026-daqa.lovable.app";
 const PUBLIC_HOST = "aho-2026-daqa.lovable.app";
 
-type Platform = "ios" | "android";
+type Platform = "ios" | "android" | "desktop";
+
+interface DeviceInfo {
+  platform: Platform;
+  /** iOS only installs from Safari; other engines need a hand-off hint. */
+  iosSafari: boolean;
+  standalone: boolean;
+}
+
+/**
+ * Single source of truth for platform routing on this page. iPadOS reports a
+ * desktop UA, so touch points disambiguate it from a real Mac.
+ */
+function detectDevice(): DeviceInfo {
+  if (typeof navigator === "undefined") {
+    return { platform: "desktop", iosSafari: false, standalone: false };
+  }
+  const ua = navigator.userAgent;
+  const isIOS =
+    /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const isAndroid = /Android/.test(ua);
+  const iosSafari = isIOS && !/CriOS|FxiOS|EdgiOS|OPiOS|Instagram|FBAN|FBAV/.test(ua);
+  const standalone =
+    (typeof window !== "undefined" &&
+      window.matchMedia?.("(display-mode: standalone)").matches) ||
+    (navigator as Navigator & { standalone?: boolean }).standalone === true;
+  return {
+    platform: isIOS ? "ios" : isAndroid ? "android" : "desktop",
+    iosSafari,
+    standalone: Boolean(standalone),
+  };
+}
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 }
+
 
 function useInstallPrompt() {
   const deferred = useRef<BeforeInstallPromptEvent | null>(null);
