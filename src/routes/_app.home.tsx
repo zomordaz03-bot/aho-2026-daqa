@@ -29,6 +29,7 @@ import {
   EmptyState,
 } from "@/components/Skeletons";
 import { StoreDetailsSheet } from "@/components/StoreDetailsSheet";
+import { useCart, cartCount } from "@/lib/cart";
 
 type HomeSearch = { q: string; type: string; category: string; open: boolean; store?: string };
 
@@ -95,6 +96,8 @@ const BANNERS = [
 
 function HomePage() {
   const { data: me } = useMe();
+  const cart = useCart();
+  const cartItemsCount = cartCount(cart.items);
   const navigate = useNavigate({ from: "/home" });
   const { q, type, category, open: openOnly, store: selectedId } = Route.useSearch();
 
@@ -214,10 +217,15 @@ function HomePage() {
           <div className="flex shrink-0 items-center gap-2">
             <Link
               to="/cart"
-              className="flex h-11 w-11 items-center justify-center rounded-2xl bg-card shadow-sm border border-border"
+              className="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-card shadow-sm border border-border"
               aria-label="السلة"
             >
               <ShoppingBag className="h-5 w-5" />
+              {cartItemsCount > 0 && (
+                <span className="absolute -top-1 -end-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--brand-accent)] px-1 text-[10px] font-black text-white shadow">
+                  {cartItemsCount}
+                </span>
+              )}
             </Link>
             <Link
               to="/profile"
