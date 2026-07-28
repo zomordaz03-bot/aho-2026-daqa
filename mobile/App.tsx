@@ -4,6 +4,7 @@ import {
   BackHandler,
   Platform,
   RefreshControl,
+  Image,
   ScrollView,
   StyleSheet,
   Text,
@@ -69,6 +70,11 @@ export default function App() {
               <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
             }
           >
+            <Image
+              source={require("./assets/logo-white.png")}
+              style={styles.errorLogo}
+              resizeMode="contain"
+            />
             <Text style={styles.errorTitle}>تعذّر الاتصال</Text>
             <Text style={styles.errorBody}>
               تأكد من اتصالك بالإنترنت ثم أعد المحاولة.
@@ -105,8 +111,12 @@ export default function App() {
 
         {loading && !failed && (
           <View style={styles.loader} pointerEvents="none">
-            <ActivityIndicator size="large" color={ACCENT} />
-            <Text style={styles.loaderText}>AHO — All Home Order</Text>
+            <Image
+              source={require("./assets/logo-white.png")}
+              style={styles.loaderLogo}
+              resizeMode="contain"
+            />
+            <ActivityIndicator size="small" color={ACCENT} />
           </View>
         )}
       </SafeAreaView>
@@ -124,7 +134,7 @@ const styles = StyleSheet.create({
     backgroundColor: BRAND,
     gap: 12,
   },
-  loaderText: { color: "#fff", fontSize: 16, fontWeight: "600" },
+  loaderLogo: { width: 240, height: 240 },
   errorWrap: {
     flexGrow: 1,
     alignItems: "center",
@@ -133,6 +143,7 @@ const styles = StyleSheet.create({
     padding: 24,
     gap: 10,
   },
+  errorLogo: { width: 180, height: 180, tintColor: BRAND },
   errorTitle: { fontSize: 20, fontWeight: "700", color: BRAND },
   errorBody: { fontSize: 15, color: "#475569", textAlign: "center" },
   retryBtn: {

@@ -27,7 +27,7 @@
       "package": "app.aho.delivery",
       "versionCode": 1,
       "adaptiveIcon": {
-        "foregroundImage": "./assets/icon.png",
+        "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#1D4ED8"
       }
     },
