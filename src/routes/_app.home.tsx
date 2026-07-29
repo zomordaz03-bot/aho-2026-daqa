@@ -227,7 +227,7 @@ function HomePage() {
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 pt-4 pb-3">
           <div className="flex min-w-0 items-center gap-3">
             <div className="shrink-0 rounded-2xl bg-white p-1.5 shadow-brand">
-              <AhoLogo size={34} showText={false} />
+              <AhoLogo size={40} minSize={28} showText={false} />
             </div>
             <div className="min-w-0">
               <p className="flex items-center gap-1 text-[11px] font-semibold text-muted-foreground">
