@@ -1,5 +1,6 @@
 import { useEffect, useSyncExternalStore } from "react";
 import type { Product } from "./types";
+import { fetchRemoteCart, hasSession, pushRemoteCart } from "./cart-remote";
 
 export interface CartItem {
   productId: string;
@@ -18,6 +19,8 @@ interface CartState {
   /** key of the most recently added item (for highlight/undo) */
   lastAddedKey?: string | null;
   lastAddedAt?: number | null;
+  /** last local mutation time, used to reconcile with the server copy */
+  updatedAt?: number;
 }
 
 interface LastAdd {
@@ -46,7 +49,38 @@ function load(): CartState {
 
 function persist() {
   if (typeof window === "undefined") return;
+  state.updatedAt = Date.now();
   localStorage.setItem(KEY, JSON.stringify(state));
+  // write-through to the server so the cart survives logout / device change
+  pushRemoteCart({ storeId: state.storeId, items: state.items, updatedAt: state.updatedAt });
+}
+
+/** Pulls the server cart and keeps whichever copy is newer. */
+export async function syncCartFromServer() {
+  if (typeof window === "undefined" || !hasSession()) return;
+  const remote = await fetchRemoteCart();
+  if (!remote) {
+    // first sync for this account: seed the server with the local cart
+    if (state.items.length) {
+      pushRemoteCart({ storeId: state.storeId, items: state.items, updatedAt: state.updatedAt });
+    }
+    return;
+  }
+  const localAt = state.updatedAt ?? 0;
+  const remoteAt = remote.updatedAt ?? 0;
+  if (remoteAt >= localAt) {
+    state = {
+      storeId: remote.storeId ?? null,
+      items: (remote.items as CartItem[]) ?? [],
+      lastAddedKey: null,
+      lastAddedAt: null,
+      updatedAt: remoteAt,
+    };
+    if (typeof window !== "undefined") localStorage.setItem(KEY, JSON.stringify(state));
+    emit();
+  } else {
+    pushRemoteCart({ storeId: state.storeId, items: state.items, updatedAt: localAt });
+  }
 }
 
 function emit() {
@@ -81,6 +115,7 @@ export function useCart() {
       emit();
     };
     window.addEventListener("storage", onStorage);
+    void syncCartFromServer();
     return () => window.removeEventListener("storage", onStorage);
   }, []);
   return s;
