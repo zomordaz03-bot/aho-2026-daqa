@@ -93,15 +93,35 @@ function CheckoutPage() {
   const savings = discount + deliveryDiscount;
 
   const belowMin = minOrder > 0 && subtotal < minOrder;
-  const walletBalance = walletQ.data?.balance ?? 0;
+  const walletBalance = availableBalance(walletQ.data?.balance ?? 0);
   const walletEnough = walletBalance >= total;
   const usingWallet = payMethod === "wallet" && walletEnough;
 
-
+  const holdRef = useRef<WalletHold | null>(null);
 
   const place = useMutation({
     mutationFn: async () => {
       if (!cart.storeId || !activeAddrId) throw new Error("بيانات ناقصة");
+
+      // قفل مؤقت للمبلغ قبل ما نبدأ الدفع علشان منخصمش مرتين
+      if (usingWallet && !holdRef.current) {
+        const reference = `chk-${cart.storeId}-${total}`;
+        const { hold, duplicate } = await holdWalletAmount(total, reference);
+        holdRef.current = hold;
+        if (!duplicate) {
+          notifications.push(
+            {
+              kind: "wallet",
+              status: "pending",
+              title: "تم حجز مبلغ الطلب من AHO Pay",
+              body: `${formatEGP(total)} محجوزة مؤقتًا لحد ما الدفع يكتمل`,
+              href: "/wallet",
+            },
+            { toast: false },
+          );
+        }
+      }
+
       return api("/customer/orders", {
         method: "POST",
         body: JSON.stringify({
@@ -118,18 +138,56 @@ function CheckoutPage() {
         }),
       });
     },
-    onSuccess: () => {
-      if (usingWallet && walletQ.data?.source === "local") {
-        recordLocalPayment(total, `دفع طلب من ${store?.name ?? "متجر"}`);
-      }
+    onSuccess: async () => {
       const paidTotal = total;
+      const title = `دفع طلب من ${store?.name ?? "متجر"}`;
+
+      if (usingWallet && holdRef.current) {
+        await captureHold(holdRef.current, title);
+        holdRef.current = null;
+      }
+
+      notifications.push({
+        kind: "payment",
+        status: "success",
+        title: usingWallet ? "تم الدفع من AHO Pay بنجاح" : "تم تأكيد طلبك",
+        body: `${formatEGP(paidTotal)} — ${title}`,
+        href: "/orders",
+      });
+      requestEmailNotification({
+        event: usingWallet ? "wallet_payment_succeeded" : "order_placed",
+        amount: paidTotal,
+        status: "completed",
+      });
+
       cartActions.clear();
       promoActions.remove();
       walletQ.refetch();
+      qc.invalidateQueries({ queryKey: ["wallet-transactions"] });
       setSuccessInfo({ total: paidTotal, wallet: usingWallet });
       setTimeout(() => nav({ to: "/orders" }), 1800);
     },
+    onError: async () => {
+      if (holdRef.current) {
+        await releaseHold(holdRef.current);
+        holdRef.current = null;
+      }
+      notifications.push({
+        kind: "payment",
+        status: "error",
+        title: "فشل الدفع",
+        body: "رجّعنا المبلغ المحجوز لرصيد AHO Pay، جرّب تاني.",
+        href: "/wallet",
+      });
+      requestEmailNotification({
+        event: "wallet_payment_failed",
+        amount: total,
+        status: "failed",
+      });
+      walletQ.refetch();
+    },
   });
+
 
   if (cart.items.length === 0) {
     return (
