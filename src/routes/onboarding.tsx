@@ -138,7 +138,8 @@ function OnboardingPage() {
       </div>
 
       {/* Content */}
-      <div className="absolute bottom-0 start-0 end-0 z-10 px-6 pb-8">
+      <div className="absolute bottom-0 start-0 end-0 z-10 mx-auto w-full max-w-lg px-6 pb-8">
+
         {/* Dots */}
         <div className="mb-6 flex justify-end gap-2.5">
           {SLIDES.map((s, idx) => (

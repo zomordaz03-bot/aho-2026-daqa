@@ -2,7 +2,7 @@ import { createFileRoute, Outlet, Navigate, useRouterState } from "@tanstack/rea
 import { useEffect } from "react";
 import { useMe } from "@/lib/auth";
 import { BottomNav } from "@/components/BottomNav";
-import { rememberRedirect, peekRedirect } from "@/lib/redirect";
+import { rememberRedirect, peekRedirect, isSafeRedirect } from "@/lib/redirect";
 import { isOnboarded } from "@/lib/onboarding";
 
 export const Route = createFileRoute("/_app")({
@@ -27,7 +27,9 @@ function AppLayout() {
 
 
   if (!me) {
-    const target = href || peekRedirect() || "/home";
+    // `href` can already be the /login URL while the redirect is settling —
+    // never feed that back in, otherwise the query string nests infinitely.
+    const target = (isSafeRedirect(href) ? href : peekRedirect()) || "/home";
     rememberRedirect(target);
     return <Navigate to="/login" search={{ redirect: target }} replace />;
   }
