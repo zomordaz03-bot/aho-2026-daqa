@@ -91,18 +91,24 @@ function CartPage() {
   const savings = discount + deliveryDiscount;
 
   const [promoLoading, setPromoLoading] = useState(false);
+  const [promoSuccess, setPromoSuccess] = useState<string | null>(null);
   const applyPromo = async () => {
     if (promoLoading) return;
     setPromoLoading(true);
+    setPromoError(null);
+    setPromoSuccess(null);
     const res = await promoActions.applyRemote(code, subtotal, deliveryFee);
     setPromoLoading(false);
     if (res.ok) {
       setPromoError(null);
+      setPromoSuccess(`تم تطبيق ${res.promo.code} · ${res.promo.label}`);
       setCode("");
     } else {
+      setPromoSuccess(null);
       setPromoError(res.error);
     }
   };
+
 
 
 
