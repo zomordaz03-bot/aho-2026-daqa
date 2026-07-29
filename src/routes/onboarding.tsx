@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { AhoLogo } from "@/components/AhoLogo";
 import { getAccessToken } from "@/lib/api";
 import { markOnboarded } from "@/lib/onboarding";
+import riderImage from "@/assets/onboarding-rider.jpg";
 
 export const Route = createFileRoute("/onboarding")({
   component: OnboardingPage,
@@ -45,7 +46,7 @@ const SLIDES = [
   },
   {
     id: "delivery",
-    image: P("1526367790999-0150786686a2"),
+    image: riderImage,
     title: "توصيل سريع\nوتتبع لحظة بلحظة",
     desc: "مندوبينا منتشرين في كل مراكز المحافظة، وهتعرف طلبك فين بالظبط لحد ما يوصل عندك.",
   },
