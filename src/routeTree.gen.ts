@@ -19,12 +19,17 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApiCartRouteImport } from './routes/api/cart'
 import { Route as AppWalletRouteImport } from './routes/_app.wallet'
+import { Route as AppRewardsRouteImport } from './routes/_app.rewards'
 import { Route as AppProfileRouteImport } from './routes/_app.profile'
+import { Route as AppPartnerRouteImport } from './routes/_app.partner'
 import { Route as AppOrdersRouteImport } from './routes/_app.orders'
 import { Route as AppHomeRouteImport } from './routes/_app.home'
+import { Route as AppHelpRouteImport } from './routes/_app.help'
+import { Route as AppCouponsRouteImport } from './routes/_app.coupons'
 import { Route as AppCheckoutRouteImport } from './routes/_app.checkout'
 import { Route as AppCartRouteImport } from './routes/_app.cart'
 import { Route as AppAhoPlusRouteImport } from './routes/_app.aho-plus'
+import { Route as AppAboutRouteImport } from './routes/_app.about'
 import { Route as ApiProxySplatRouteImport } from './routes/api/proxy.$'
 import { Route as ApiCustomerStoresRouteImport } from './routes/api/customer/stores'
 import { Route as AppStoreIdRouteImport } from './routes/_app.store.$id'
@@ -80,9 +85,19 @@ const AppWalletRoute = AppWalletRouteImport.update({
   path: '/wallet',
   getParentRoute: () => AppRoute,
 } as any)
+const AppRewardsRoute = AppRewardsRouteImport.update({
+  id: '/rewards',
+  path: '/rewards',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppProfileRoute = AppProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPartnerRoute = AppPartnerRouteImport.update({
+  id: '/partner',
+  path: '/partner',
   getParentRoute: () => AppRoute,
 } as any)
 const AppOrdersRoute = AppOrdersRouteImport.update({
@@ -93,6 +108,16 @@ const AppOrdersRoute = AppOrdersRouteImport.update({
 const AppHomeRoute = AppHomeRouteImport.update({
   id: '/home',
   path: '/home',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppHelpRoute = AppHelpRouteImport.update({
+  id: '/help',
+  path: '/help',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCouponsRoute = AppCouponsRouteImport.update({
+  id: '/coupons',
+  path: '/coupons',
   getParentRoute: () => AppRoute,
 } as any)
 const AppCheckoutRoute = AppCheckoutRouteImport.update({
@@ -108,6 +133,11 @@ const AppCartRoute = AppCartRouteImport.update({
 const AppAhoPlusRoute = AppAhoPlusRouteImport.update({
   id: '/aho-plus',
   path: '/aho-plus',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAboutRoute = AppAboutRouteImport.update({
+  id: '/about',
+  path: '/about',
   getParentRoute: () => AppRoute,
 } as any)
 const ApiProxySplatRoute = ApiProxySplatRouteImport.update({
@@ -145,12 +175,17 @@ export interface FileRoutesByFullPath {
   '/logout': typeof LogoutRoute
   '/onboarding': typeof OnboardingRoute
   '/verify': typeof VerifyRoute
+  '/about': typeof AppAboutRoute
   '/aho-plus': typeof AppAhoPlusRoute
   '/cart': typeof AppCartRoute
   '/checkout': typeof AppCheckoutRoute
+  '/coupons': typeof AppCouponsRoute
+  '/help': typeof AppHelpRoute
   '/home': typeof AppHomeRoute
   '/orders': typeof AppOrdersRoute
+  '/partner': typeof AppPartnerRoute
   '/profile': typeof AppProfileRoute
+  '/rewards': typeof AppRewardsRoute
   '/wallet': typeof AppWalletRoute
   '/api/cart': typeof ApiCartRoute
   '/store/$id': typeof AppStoreIdRoute
@@ -167,12 +202,17 @@ export interface FileRoutesByTo {
   '/logout': typeof LogoutRoute
   '/onboarding': typeof OnboardingRoute
   '/verify': typeof VerifyRoute
+  '/about': typeof AppAboutRoute
   '/aho-plus': typeof AppAhoPlusRoute
   '/cart': typeof AppCartRoute
   '/checkout': typeof AppCheckoutRoute
+  '/coupons': typeof AppCouponsRoute
+  '/help': typeof AppHelpRoute
   '/home': typeof AppHomeRoute
   '/orders': typeof AppOrdersRoute
+  '/partner': typeof AppPartnerRoute
   '/profile': typeof AppProfileRoute
+  '/rewards': typeof AppRewardsRoute
   '/wallet': typeof AppWalletRoute
   '/api/cart': typeof ApiCartRoute
   '/store/$id': typeof AppStoreIdRoute
@@ -191,12 +231,17 @@ export interface FileRoutesById {
   '/logout': typeof LogoutRoute
   '/onboarding': typeof OnboardingRoute
   '/verify': typeof VerifyRoute
+  '/_app/about': typeof AppAboutRoute
   '/_app/aho-plus': typeof AppAhoPlusRoute
   '/_app/cart': typeof AppCartRoute
   '/_app/checkout': typeof AppCheckoutRoute
+  '/_app/coupons': typeof AppCouponsRoute
+  '/_app/help': typeof AppHelpRoute
   '/_app/home': typeof AppHomeRoute
   '/_app/orders': typeof AppOrdersRoute
+  '/_app/partner': typeof AppPartnerRoute
   '/_app/profile': typeof AppProfileRoute
+  '/_app/rewards': typeof AppRewardsRoute
   '/_app/wallet': typeof AppWalletRoute
   '/api/cart': typeof ApiCartRoute
   '/_app/store/$id': typeof AppStoreIdRoute
@@ -215,12 +260,17 @@ export interface FileRouteTypes {
     | '/logout'
     | '/onboarding'
     | '/verify'
+    | '/about'
     | '/aho-plus'
     | '/cart'
     | '/checkout'
+    | '/coupons'
+    | '/help'
     | '/home'
     | '/orders'
+    | '/partner'
     | '/profile'
+    | '/rewards'
     | '/wallet'
     | '/api/cart'
     | '/store/$id'
@@ -237,12 +287,17 @@ export interface FileRouteTypes {
     | '/logout'
     | '/onboarding'
     | '/verify'
+    | '/about'
     | '/aho-plus'
     | '/cart'
     | '/checkout'
+    | '/coupons'
+    | '/help'
     | '/home'
     | '/orders'
+    | '/partner'
     | '/profile'
+    | '/rewards'
     | '/wallet'
     | '/api/cart'
     | '/store/$id'
@@ -260,12 +315,17 @@ export interface FileRouteTypes {
     | '/logout'
     | '/onboarding'
     | '/verify'
+    | '/_app/about'
     | '/_app/aho-plus'
     | '/_app/cart'
     | '/_app/checkout'
+    | '/_app/coupons'
+    | '/_app/help'
     | '/_app/home'
     | '/_app/orders'
+    | '/_app/partner'
     | '/_app/profile'
+    | '/_app/rewards'
     | '/_app/wallet'
     | '/api/cart'
     | '/_app/store/$id'
@@ -363,11 +423,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppWalletRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/rewards': {
+      id: '/_app/rewards'
+      path: '/rewards'
+      fullPath: '/rewards'
+      preLoaderRoute: typeof AppRewardsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/profile': {
       id: '/_app/profile'
       path: '/profile'
       fullPath: '/profile'
       preLoaderRoute: typeof AppProfileRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/partner': {
+      id: '/_app/partner'
+      path: '/partner'
+      fullPath: '/partner'
+      preLoaderRoute: typeof AppPartnerRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/orders': {
@@ -382,6 +456,20 @@ declare module '@tanstack/react-router' {
       path: '/home'
       fullPath: '/home'
       preLoaderRoute: typeof AppHomeRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/help': {
+      id: '/_app/help'
+      path: '/help'
+      fullPath: '/help'
+      preLoaderRoute: typeof AppHelpRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/coupons': {
+      id: '/_app/coupons'
+      path: '/coupons'
+      fullPath: '/coupons'
+      preLoaderRoute: typeof AppCouponsRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/checkout': {
@@ -403,6 +491,13 @@ declare module '@tanstack/react-router' {
       path: '/aho-plus'
       fullPath: '/aho-plus'
       preLoaderRoute: typeof AppAhoPlusRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/about': {
+      id: '/_app/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AppAboutRouteImport
       parentRoute: typeof AppRoute
     }
     '/api/proxy/$': {
@@ -444,23 +539,33 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppRouteChildren {
+  AppAboutRoute: typeof AppAboutRoute
   AppAhoPlusRoute: typeof AppAhoPlusRoute
   AppCartRoute: typeof AppCartRoute
   AppCheckoutRoute: typeof AppCheckoutRoute
+  AppCouponsRoute: typeof AppCouponsRoute
+  AppHelpRoute: typeof AppHelpRoute
   AppHomeRoute: typeof AppHomeRoute
   AppOrdersRoute: typeof AppOrdersRoute
+  AppPartnerRoute: typeof AppPartnerRoute
   AppProfileRoute: typeof AppProfileRoute
+  AppRewardsRoute: typeof AppRewardsRoute
   AppWalletRoute: typeof AppWalletRoute
   AppStoreIdRoute: typeof AppStoreIdRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppAboutRoute: AppAboutRoute,
   AppAhoPlusRoute: AppAhoPlusRoute,
   AppCartRoute: AppCartRoute,
   AppCheckoutRoute: AppCheckoutRoute,
+  AppCouponsRoute: AppCouponsRoute,
+  AppHelpRoute: AppHelpRoute,
   AppHomeRoute: AppHomeRoute,
   AppOrdersRoute: AppOrdersRoute,
+  AppPartnerRoute: AppPartnerRoute,
   AppProfileRoute: AppProfileRoute,
+  AppRewardsRoute: AppRewardsRoute,
   AppWalletRoute: AppWalletRoute,
   AppStoreIdRoute: AppStoreIdRoute,
 }

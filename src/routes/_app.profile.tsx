@@ -117,14 +117,14 @@ function ProfilePage() {
       {/* Menu list */}
       <section className="mt-3 bg-card">
         <MenuRow to="/aho-plus" icon={Crown} label="AHO Plus" badge="مزايا" />
-        <MenuRow to="/wallet" icon={Gift} label="مكافآت AHO" trailing="نقاطك" />
+        <MenuRow to="/rewards" icon={Gift} label="مكافآت AHO" trailing="نقاطك" />
 
         <MenuRow to="/orders" icon={ClipboardList} label="طلباتي السابقة" />
-        <MenuRow to="/cart" icon={Ticket} label="القسائم والكوبونات" />
+        <MenuRow to="/coupons" icon={Ticket} label="القسائم والكوبونات" />
         <MenuRow to="/wallet" icon={Wallet} label="AHO Pay" badge="جديد" />
-        <MenuRow to="/login-help" icon={HelpCircle} label="احصل على المساعدة" />
-        <MenuRow to="/install" icon={Info} label="حول التطبيق" />
-        <MenuRow to="/onboarding" icon={Store} label="انضم كشريك" />
+        <MenuRow to="/help" icon={HelpCircle} label="احصل على المساعدة" />
+        <MenuRow to="/about" icon={Info} label="حول التطبيق" />
+        <MenuRow to="/partner" icon={Store} label="انضم كشريك" />
       </section>
 
 
