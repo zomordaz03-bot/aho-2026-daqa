@@ -81,37 +81,30 @@ export const Route = createFileRoute("/api/customer/stores")({
             );
           }
 
-          let items: unknown[] = [];
-          if (Array.isArray(body)) {
-            items = body;
-          } else if (typeof body === "object" && body) {
-            if ("data" in body && Array.isArray(body.data)) {
-              items = body.data;
-            } else if ("items" in body && Array.isArray(body.items)) {
-              items = body.items;
-            } else if ("stores" in body && Array.isArray(body.stores)) {
-              items = body.stores;
-            } else {
-              return Response.json(
-                { ok: false, error: "شكل استجابة المتاجر غير متوقع" },
-                { status: 502, headers: CORS }
-              );
-            }
-          } else {
+          // Contract: { ok, data: { stores, page, limit, total } }.
+          // Older shapes (bare array / data array / items) stay supported.
+          type Bag = Record<string, unknown>;
+          const root = (typeof body === "object" && body ? (body as Bag) : {}) as Bag;
+          const dataBag = (typeof root.data === "object" && root.data ? (root.data as Bag) : {}) as Bag;
+
+          const pickArray = (...vals: unknown[]) =>
+            vals.find((v): v is unknown[] => Array.isArray(v));
+
+          const items = pickArray(dataBag.stores, root.stores, root.data, dataBag.items, root.items);
+
+          if (!items) {
             return Response.json(
-              { ok: false, error: "شكل استجابة المتاجر غير متوقع" },
+              { ok: false, message: "شكل استجابة المتاجر غير متوقع" },
               { status: 502, headers: CORS }
             );
           }
 
-          const total =
-            typeof body === "object" && body && "total" in body && typeof body.total === "number"
-              ? body.total
-              : items.length;
+          const num = (...vals: unknown[]) =>
+            vals.find((v): v is number => typeof v === "number");
 
-          const page = parsed.data.page || 1;
-          const limit = parsed.data.limit || 20;
-          const safeItems = items.slice(0, limit); // upstream already filters; slice for safety
+          const total = num(dataBag.total, root.total) ?? items.length;
+          const page = num(dataBag.page, root.page) ?? parsed.data.page ?? 1;
+          const limit = num(dataBag.limit, root.limit) ?? parsed.data.limit ?? 20;
 
           return Response.json(
             {
@@ -120,7 +113,8 @@ export const Route = createFileRoute("/api/customer/stores")({
                 total,
                 page,
                 limit,
-                items: safeItems,
+                items,
+                stores: items,
               },
             },
             { status: 200, headers: CORS }
