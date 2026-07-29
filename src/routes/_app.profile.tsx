@@ -41,44 +41,94 @@ function ProfilePage() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["me"] }),
   });
 
+  const [editName, setEditName] = useState(false);
+  const initial = (me?.name || "A").trim().charAt(0).toUpperCase();
+
   return (
-    <div>
-      <header className="bg-brand-gradient text-white px-5 pt-6 pb-8 rounded-b-3xl">
-        <div className="flex items-center gap-4">
-          <div className="h-16 w-16 rounded-full bg-white/20 backdrop-blur flex items-center justify-center">
-            <User className="h-8 w-8" />
-          </div>
-          <div className="flex-1">
-            <h1 className="text-lg font-bold">{me?.name || "أهلاً بك"}</h1>
-            <p className="text-sm text-white/85 flex items-center gap-1 mt-1">
-              <Phone className="h-3 w-3" />
-              {me?.phone}
+    <div className="pb-4">
+      {/* Header */}
+      <header className="bg-card px-5 pt-6 pb-5">
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => setEditName((v) => !v)}
+            className="flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted"
+            aria-label="تعديل الحساب"
+          >
+            <Settings className="h-5 w-5" />
+          </button>
+
+          <div className="flex-1 text-center">
+            <h1 className="text-xl font-extrabold text-foreground">
+              {me?.name || "أهلاً بيك"}
+            </h1>
+            <p className="mt-0.5 flex items-center justify-center gap-1.5 text-sm text-muted-foreground">
+              <span>🇪🇬</span>
+              <span>الدقهلية، مصر</span>
             </p>
+          </div>
+
+          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--brand)]/10 text-xl font-extrabold text-[var(--brand)]">
+            {initial}
+          </div>
+        </div>
+
+        {/* Promo banner */}
+        <div className="mt-5 overflow-hidden rounded-2xl bg-brand-gradient p-4 text-primary-foreground shadow-brand">
+          <div className="flex items-center gap-3">
+            <div className="flex-1 text-right">
+              <h2 className="text-base font-extrabold">توصيل بلا حدود مع AHO Plus</h2>
+              <p className="mt-1 text-xs leading-relaxed text-primary-foreground/85">
+                شهر مجاني + خصم 15% على كل طلباتك من متاجر الدقهلية
+              </p>
+              <Link
+                to="/wallet"
+                className="mt-2 inline-block border-b border-primary-foreground/70 text-sm font-bold"
+              >
+                جرّب مجانًا
+              </Link>
+            </div>
+            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-background/20 text-3xl backdrop-blur-sm">
+              🚀
+            </div>
           </div>
         </div>
       </header>
 
-      {/* Name */}
-      <section className="px-5 mt-4">
-        <div className="bg-card rounded-2xl border border-border p-4">
-          <label className="text-xs font-bold text-muted-foreground">الاسم</label>
-          <div className="mt-2 flex gap-2">
-            <input
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="flex-1 h-10 rounded-xl bg-background border border-border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand)]/40"
-              placeholder="اكتب اسمك"
-            />
-            <button
-              onClick={() => updateProfile.mutate(name)}
-              disabled={!name || name === me?.name || updateProfile.isPending}
-              className="h-10 px-4 rounded-xl bg-[var(--brand)] text-white text-sm font-bold disabled:opacity-50"
-            >
-              حفظ
-            </button>
+      {/* Name edit */}
+      {editName && (
+        <section className="mt-3 px-5">
+          <div className="rounded-2xl border border-border bg-card p-4">
+            <label className="text-xs font-bold text-muted-foreground">الاسم</label>
+            <div className="mt-2 flex gap-2">
+              <input
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="h-10 flex-1 rounded-xl border border-border bg-background px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand)]/40"
+                placeholder="اكتب اسمك"
+              />
+              <button
+                onClick={() => updateProfile.mutate(name)}
+                disabled={!name || name === me?.name || updateProfile.isPending}
+                className="h-10 rounded-xl bg-[var(--brand)] px-4 text-sm font-bold text-primary-foreground disabled:opacity-50"
+              >
+                حفظ
+              </button>
+            </div>
           </div>
-        </div>
+        </section>
+      )}
+
+      {/* Menu list */}
+      <section className="mt-3 bg-card">
+        <MenuRow to="/wallet" icon={Gift} label="مكافآت AHO" trailing="نقاطك" />
+        <MenuRow to="/orders" icon={ClipboardList} label="طلباتي السابقة" />
+        <MenuRow to="/cart" icon={Ticket} label="القسائم والكوبونات" />
+        <MenuRow to="/wallet" icon={Wallet} label="AHO Pay" badge="جديد" />
+        <MenuRow to="/login-help" icon={HelpCircle} label="احصل على المساعدة" />
+        <MenuRow to="/install" icon={Info} label="حول التطبيق" />
+        <MenuRow to="/onboarding" icon={Store} label="انضم كشريك" />
       </section>
+
 
       {/* Addresses */}
       <section className="px-5 mt-4">
