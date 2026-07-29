@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
-import { ArrowLeft, Gift, Star, Trophy, Zap } from "lucide-react";
+import { Gift, Star, Trophy, Zap } from "lucide-react";
+import { PageHeader } from "@/components/PageHeader";
 
 export const Route = createFileRoute("/_app/rewards")({
   head: () => ({
@@ -131,20 +132,5 @@ function RewardsPage() {
         </Link>
       </div>
     </div>
-  );
-}
-
-export function PageHeader({ title }: { title: string }) {
-  return (
-    <header className="sticky top-0 z-20 mb-4 flex items-center gap-3 border-b border-border bg-card/95 px-5 py-4 backdrop-blur">
-      <Link
-        to="/profile"
-        className="flex h-9 w-9 items-center justify-center rounded-full bg-muted"
-        aria-label="رجوع"
-      >
-        <ArrowLeft className="h-4 w-4 rotate-180" />
-      </Link>
-      <h1 className="text-lg font-extrabold">{title}</h1>
-    </header>
   );
 }
