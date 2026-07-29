@@ -35,14 +35,18 @@ function IndexPage() {
   const { data: me, isLoading } = useMe();
 
   // First launch always shows the onboarding story, even before we know
-  // anything about the session.
+  // anything about the session. If storage is unavailable (some WebViews),
+  // fail OPEN: showing the intro is better than silently skipping it.
   let onboarded = false;
   try {
-    onboarded = localStorage.getItem("aho_onboarded") === "1";
+    onboarded =
+      localStorage.getItem("aho_onboarded") === "1" ||
+      document.cookie.includes("aho_onboarded=1");
   } catch {
-    onboarded = true;
+    onboarded = false;
   }
   if (!onboarded) return <Navigate to="/onboarding" replace />;
+
 
   if (hasToken) return <Navigate to="/home" replace />;
   if (isLoading) return <BrandBoot />;
