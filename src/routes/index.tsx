@@ -1,6 +1,6 @@
 import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { useMe } from "@/lib/auth";
-import { getAuthTokens } from "@/lib/api";
+import { getAccessToken } from "@/lib/api";
 
 export const Route = createFileRoute("/")({
   component: IndexPage,
