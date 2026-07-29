@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import type { Store, Zone } from "@/lib/types";
 import { useMe } from "@/lib/auth";
@@ -12,7 +12,15 @@ import {
   formatEta,
 } from "@/lib/delivery";
 import { formatEGP } from "@/lib/format";
-import { fetchWallet, recordLocalPayment } from "@/lib/wallet";
+import {
+  fetchWallet,
+  availableBalance,
+  holdWalletAmount,
+  captureHold,
+  releaseHold,
+  type WalletHold,
+} from "@/lib/wallet";
+import { notifications, requestEmailNotification } from "@/lib/notifications";
 import {
   ArrowRight,
   Clock,
@@ -26,7 +34,7 @@ import {
   Banknote,
   CheckCircle2,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 
 export const Route = createFileRoute("/_app/checkout")({
   component: CheckoutPage,
@@ -37,6 +45,7 @@ function CheckoutPage() {
   const { data: me } = useMe();
   const promo = usePromo();
   const nav = useNavigate();
+  const qc = useQueryClient();
   const [notes, setNotes] = useState("");
   const [payMethod, setPayMethod] = useState<"cash" | "wallet">("cash");
   const [successInfo, setSuccessInfo] = useState<{ total: number; wallet: boolean } | null>(
