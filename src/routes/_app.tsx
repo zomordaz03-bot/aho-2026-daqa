@@ -2,7 +2,7 @@ import { createFileRoute, Outlet, Navigate, useRouterState } from "@tanstack/rea
 import { useEffect } from "react";
 import { useMe } from "@/lib/auth";
 import { BottomNav } from "@/components/BottomNav";
-import { rememberRedirect, peekRedirect } from "@/lib/redirect";
+import { rememberRedirect, peekRedirect, isSafeRedirect } from "@/lib/redirect";
 import { isOnboarded } from "@/lib/onboarding";
 
 export const Route = createFileRoute("/_app")({
