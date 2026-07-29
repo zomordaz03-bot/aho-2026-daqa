@@ -139,3 +139,36 @@ export function promoDiscount(promo: Promo | null, subtotal: number, deliveryFee
   const deliveryDiscount = promo.freeDelivery ? deliveryFee : 0;
   return { discount, deliveryDiscount };
 }
+
+export interface CouponQuote {
+  code: string;
+  label: string;
+  discount: number;
+  deliveryDiscount: number;
+  freeDelivery: boolean;
+  total: number;
+}
+
+/**
+ * Server-side quote for an already applied coupon. Used by checkout to show the
+ * final discount breakdown (deliveryDiscount + total) right before confirming.
+ */
+export async function quoteCoupon(
+  code: string,
+  subtotal: number,
+  deliveryFee = 0
+): Promise<{ ok: true; quote: CouponQuote } | { ok: false; error: string }> {
+  const normalized = (code || "").trim().toUpperCase();
+  if (!normalized) return { ok: false, error: "اكتب كود الخصم أولاً" };
+  const res = await fetch("/api/public/coupons/validate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ code: normalized, subtotal, deliveryFee }),
+  });
+  const body = (await res.json()) as
+    | ({ ok: true } & CouponQuote)
+    | { ok: false; error: string };
+  if (!body.ok) return { ok: false, error: body.error || "كود الخصم غير صحيح" };
+  const { ok: _ok, ...quote } = body;
+  return { ok: true, quote };
+}
