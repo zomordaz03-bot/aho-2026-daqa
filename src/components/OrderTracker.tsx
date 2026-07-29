@@ -1,0 +1,126 @@
+import { useQuery } from "@tanstack/react-query";
+import { getAccessToken } from "@/lib/api";
+import { Check, Clock, Loader2, XCircle } from "lucide-react";
+
+interface TrackEvent {
+  status: string;
+  label: string;
+  description: string;
+  at: string | null;
+  done: boolean;
+  current: boolean;
+}
+
+interface Tracking {
+  orderId: string;
+  status: string;
+  cancelled: boolean;
+  delivered: boolean;
+  progress: number;
+  etaMinutes: number | null;
+  events: TrackEvent[];
+}
+
+async function fetchTracking(id: string): Promise<Tracking> {
+  const token = getAccessToken();
+  const res = await fetch(`/api/orders/${id}/track`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+    credentials: "include",
+  });
+  if (!res.ok) throw new Error("تعذر تتبع الطلب");
+  return (await res.json()) as Tracking;
+}
+
+function timeOf(at: string | null) {
+  if (!at) return "";
+  return new Date(at).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+}
+
+export function OrderTracker({ orderId }: { orderId: string }) {
+  const q = useQuery({
+    queryKey: ["order-tracking", orderId],
+    queryFn: () => fetchTracking(orderId),
+    refetchInterval: (query) => (query.state.data?.delivered ? false : 5000),
+    refetchOnWindowFocus: true,
+    staleTime: 0,
+  });
+
+  if (q.isLoading) {
+    return (
+      <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
+        <Loader2 className="h-3.5 w-3.5 animate-spin" /> جاري تحميل حالة الطلب...
+      </div>
+    );
+  }
+
+  if (q.isError || !q.data) {
+    return (
+      <div className="mt-3 flex items-center justify-between text-xs text-muted-foreground">
+        <span>تعذر تحميل تتبع الطلب</span>
+        <button onClick={() => q.refetch()} className="font-bold text-[var(--brand)]">
+          إعادة المحاولة
+        </button>
+      </div>
+    );
+  }
+
+  const t = q.data;
+
+  return (
+    <div className="mt-3 rounded-2xl bg-muted/50 p-3">
+      <div className="flex items-center justify-between text-xs font-bold">
+        <span className="flex items-center gap-1.5">
+          {t.cancelled ? (
+            <XCircle className="h-3.5 w-3.5 text-destructive" />
+          ) : (
+            <Clock className="h-3.5 w-3.5 text-[var(--brand)]" />
+          )}
+          تتبع الطلب
+        </span>
+        {!t.cancelled && !t.delivered && t.etaMinutes != null && (
+          <span className="text-[var(--brand)]">الوصول خلال ~{t.etaMinutes} دقيقة</span>
+        )}
+      </div>
+
+      {!t.cancelled && (
+        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-border">
+          <div
+            className="h-full rounded-full bg-brand-gradient transition-all duration-500"
+            style={{ width: `${t.progress}%` }}
+          />
+        </div>
+      )}
+
+      <ol className="mt-3 space-y-2.5">
+        {t.events.map((e) => (
+          <li key={e.status} className="flex items-start gap-2.5">
+            <span
+              className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] ${
+                e.done
+                  ? "bg-[var(--brand)] text-white"
+                  : "border border-border bg-card text-muted-foreground"
+              }`}
+            >
+              {e.done ? <Check className="h-3 w-3" /> : "•"}
+            </span>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center justify-between gap-2">
+                <p
+                  className={`text-xs font-bold ${
+                    e.current ? "text-[var(--brand)]" : e.done ? "" : "text-muted-foreground"
+                  }`}
+                >
+                  {e.label}
+                </p>
+                <span className="text-[10px] text-muted-foreground">{timeOf(e.at)}</span>
+              </div>
+              {(e.current || e.done) && (
+                <p className="text-[11px] text-muted-foreground">{e.description}</p>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
