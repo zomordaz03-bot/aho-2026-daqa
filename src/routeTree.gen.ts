@@ -23,6 +23,7 @@ import { Route as AppRewardsRouteImport } from './routes/_app.rewards'
 import { Route as AppProfileRouteImport } from './routes/_app.profile'
 import { Route as AppPartnerRouteImport } from './routes/_app.partner'
 import { Route as AppOrdersRouteImport } from './routes/_app.orders'
+import { Route as AppNotificationsRouteImport } from './routes/_app.notifications'
 import { Route as AppHomeRouteImport } from './routes/_app.home'
 import { Route as AppHelpRouteImport } from './routes/_app.help'
 import { Route as AppCouponsRouteImport } from './routes/_app.coupons'
@@ -32,6 +33,7 @@ import { Route as AppAhoPlusRouteImport } from './routes/_app.aho-plus'
 import { Route as AppAboutRouteImport } from './routes/_app.about'
 import { Route as ApiProxySplatRouteImport } from './routes/api/proxy.$'
 import { Route as ApiCustomerStoresRouteImport } from './routes/api/customer/stores'
+import { Route as AppTransactionIdRouteImport } from './routes/_app.transaction.$id'
 import { Route as AppStoreIdRouteImport } from './routes/_app.store.$id'
 import { Route as ApiPublicCouponsValidateRouteImport } from './routes/api/public/coupons/validate'
 import { Route as ApiOrdersIdTrackRouteImport } from './routes/api/orders.$id.track'
@@ -105,6 +107,11 @@ const AppOrdersRoute = AppOrdersRouteImport.update({
   path: '/orders',
   getParentRoute: () => AppRoute,
 } as any)
+const AppNotificationsRoute = AppNotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppHomeRoute = AppHomeRouteImport.update({
   id: '/home',
   path: '/home',
@@ -150,6 +157,11 @@ const ApiCustomerStoresRoute = ApiCustomerStoresRouteImport.update({
   path: '/api/customer/stores',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppTransactionIdRoute = AppTransactionIdRouteImport.update({
+  id: '/transaction/$id',
+  path: '/transaction/$id',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppStoreIdRoute = AppStoreIdRouteImport.update({
   id: '/store/$id',
   path: '/store/$id',
@@ -182,6 +194,7 @@ export interface FileRoutesByFullPath {
   '/coupons': typeof AppCouponsRoute
   '/help': typeof AppHelpRoute
   '/home': typeof AppHomeRoute
+  '/notifications': typeof AppNotificationsRoute
   '/orders': typeof AppOrdersRoute
   '/partner': typeof AppPartnerRoute
   '/profile': typeof AppProfileRoute
@@ -189,6 +202,7 @@ export interface FileRoutesByFullPath {
   '/wallet': typeof AppWalletRoute
   '/api/cart': typeof ApiCartRoute
   '/store/$id': typeof AppStoreIdRoute
+  '/transaction/$id': typeof AppTransactionIdRoute
   '/api/customer/stores': typeof ApiCustomerStoresRoute
   '/api/proxy/$': typeof ApiProxySplatRoute
   '/api/orders/$id/track': typeof ApiOrdersIdTrackRoute
@@ -209,6 +223,7 @@ export interface FileRoutesByTo {
   '/coupons': typeof AppCouponsRoute
   '/help': typeof AppHelpRoute
   '/home': typeof AppHomeRoute
+  '/notifications': typeof AppNotificationsRoute
   '/orders': typeof AppOrdersRoute
   '/partner': typeof AppPartnerRoute
   '/profile': typeof AppProfileRoute
@@ -216,6 +231,7 @@ export interface FileRoutesByTo {
   '/wallet': typeof AppWalletRoute
   '/api/cart': typeof ApiCartRoute
   '/store/$id': typeof AppStoreIdRoute
+  '/transaction/$id': typeof AppTransactionIdRoute
   '/api/customer/stores': typeof ApiCustomerStoresRoute
   '/api/proxy/$': typeof ApiProxySplatRoute
   '/api/orders/$id/track': typeof ApiOrdersIdTrackRoute
@@ -238,6 +254,7 @@ export interface FileRoutesById {
   '/_app/coupons': typeof AppCouponsRoute
   '/_app/help': typeof AppHelpRoute
   '/_app/home': typeof AppHomeRoute
+  '/_app/notifications': typeof AppNotificationsRoute
   '/_app/orders': typeof AppOrdersRoute
   '/_app/partner': typeof AppPartnerRoute
   '/_app/profile': typeof AppProfileRoute
@@ -245,6 +262,7 @@ export interface FileRoutesById {
   '/_app/wallet': typeof AppWalletRoute
   '/api/cart': typeof ApiCartRoute
   '/_app/store/$id': typeof AppStoreIdRoute
+  '/_app/transaction/$id': typeof AppTransactionIdRoute
   '/api/customer/stores': typeof ApiCustomerStoresRoute
   '/api/proxy/$': typeof ApiProxySplatRoute
   '/api/orders/$id/track': typeof ApiOrdersIdTrackRoute
@@ -267,6 +285,7 @@ export interface FileRouteTypes {
     | '/coupons'
     | '/help'
     | '/home'
+    | '/notifications'
     | '/orders'
     | '/partner'
     | '/profile'
@@ -274,6 +293,7 @@ export interface FileRouteTypes {
     | '/wallet'
     | '/api/cart'
     | '/store/$id'
+    | '/transaction/$id'
     | '/api/customer/stores'
     | '/api/proxy/$'
     | '/api/orders/$id/track'
@@ -294,6 +314,7 @@ export interface FileRouteTypes {
     | '/coupons'
     | '/help'
     | '/home'
+    | '/notifications'
     | '/orders'
     | '/partner'
     | '/profile'
@@ -301,6 +322,7 @@ export interface FileRouteTypes {
     | '/wallet'
     | '/api/cart'
     | '/store/$id'
+    | '/transaction/$id'
     | '/api/customer/stores'
     | '/api/proxy/$'
     | '/api/orders/$id/track'
@@ -322,6 +344,7 @@ export interface FileRouteTypes {
     | '/_app/coupons'
     | '/_app/help'
     | '/_app/home'
+    | '/_app/notifications'
     | '/_app/orders'
     | '/_app/partner'
     | '/_app/profile'
@@ -329,6 +352,7 @@ export interface FileRouteTypes {
     | '/_app/wallet'
     | '/api/cart'
     | '/_app/store/$id'
+    | '/_app/transaction/$id'
     | '/api/customer/stores'
     | '/api/proxy/$'
     | '/api/orders/$id/track'
@@ -451,6 +475,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppOrdersRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/notifications': {
+      id: '/_app/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof AppNotificationsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/home': {
       id: '/_app/home'
       path: '/home'
@@ -514,6 +545,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiCustomerStoresRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app/transaction/$id': {
+      id: '/_app/transaction/$id'
+      path: '/transaction/$id'
+      fullPath: '/transaction/$id'
+      preLoaderRoute: typeof AppTransactionIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/store/$id': {
       id: '/_app/store/$id'
       path: '/store/$id'
@@ -546,12 +584,14 @@ interface AppRouteChildren {
   AppCouponsRoute: typeof AppCouponsRoute
   AppHelpRoute: typeof AppHelpRoute
   AppHomeRoute: typeof AppHomeRoute
+  AppNotificationsRoute: typeof AppNotificationsRoute
   AppOrdersRoute: typeof AppOrdersRoute
   AppPartnerRoute: typeof AppPartnerRoute
   AppProfileRoute: typeof AppProfileRoute
   AppRewardsRoute: typeof AppRewardsRoute
   AppWalletRoute: typeof AppWalletRoute
   AppStoreIdRoute: typeof AppStoreIdRoute
+  AppTransactionIdRoute: typeof AppTransactionIdRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -562,12 +602,14 @@ const AppRouteChildren: AppRouteChildren = {
   AppCouponsRoute: AppCouponsRoute,
   AppHelpRoute: AppHelpRoute,
   AppHomeRoute: AppHomeRoute,
+  AppNotificationsRoute: AppNotificationsRoute,
   AppOrdersRoute: AppOrdersRoute,
   AppPartnerRoute: AppPartnerRoute,
   AppProfileRoute: AppProfileRoute,
   AppRewardsRoute: AppRewardsRoute,
   AppWalletRoute: AppWalletRoute,
   AppStoreIdRoute: AppStoreIdRoute,
+  AppTransactionIdRoute: AppTransactionIdRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

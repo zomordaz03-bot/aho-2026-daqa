@@ -235,3 +235,132 @@ export function recordLocalPayment(amount: number, title: string) {
     ],
   });
 }
+
+/* ------------------------------------------------------------------ */
+/* Holds: reserve the amount the moment payment starts so a retry or a  */
+/* double click can't deduct the balance twice.                         */
+/* ------------------------------------------------------------------ */
+
+const HOLDS_KEY = "aho_wallet_holds_v1";
+const HOLD_TTL_MS = 10 * 60 * 1000;
+
+export type WalletHold = {
+  id: string;
+  amount: number;
+  reference: string;
+  createdAt: string;
+  expiresAt: string;
+};
+
+function readHolds(): WalletHold[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(HOLDS_KEY);
+    const list = raw ? (JSON.parse(raw) as WalletHold[]) : [];
+    const now = Date.now();
+    return Array.isArray(list) ? list.filter((h) => +new Date(h.expiresAt) > now) : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeHolds(list: WalletHold[]) {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(HOLDS_KEY, JSON.stringify(list));
+  } catch {
+    /* ignore */
+  }
+}
+
+export function activeHolds(): WalletHold[] {
+  return readHolds();
+}
+
+/** Balance usable by the customer = balance - amounts on hold. */
+export function availableBalance(balance: number) {
+  return Math.max(0, balance - readHolds().reduce((s, h) => s + h.amount, 0));
+}
+
+/**
+ * Reserve `amount` piasters for `reference`. Idempotent: calling twice with the
+ * same reference returns the same hold instead of reserving twice.
+ */
+export async function holdWalletAmount(
+  amount: number,
+  reference: string,
+): Promise<{ hold: WalletHold; duplicate: boolean }> {
+  const existing = readHolds().find((h) => h.reference === reference);
+  if (existing) return { hold: existing, duplicate: true };
+
+  const now = Date.now();
+  let hold: WalletHold = {
+    id: `hold-${now}`,
+    amount,
+    reference,
+    createdAt: new Date(now).toISOString(),
+    expiresAt: new Date(now + HOLD_TTL_MS).toISOString(),
+  };
+
+  try {
+    const res = await api<any>("/customer/wallet/hold", {
+      method: "POST",
+      body: JSON.stringify({ amount, reference }),
+    });
+    const h = res?.data?.hold ?? res?.data ?? res?.hold ?? res;
+    if (h?._id || h?.id) {
+      hold = {
+        ...hold,
+        id: String(h._id ?? h.id),
+        expiresAt: h.expiresAt ?? hold.expiresAt,
+      };
+    }
+  } catch {
+    /* local hold is enough until the endpoint ships */
+  }
+
+  writeHolds([hold, ...readHolds()]);
+  return { hold, duplicate: false };
+}
+
+/** Payment succeeded: turn the hold into a real deduction. */
+export async function captureHold(hold: WalletHold, title: string) {
+  try {
+    await api("/customer/wallet/hold/capture", {
+      method: "POST",
+      body: JSON.stringify({ holdId: hold.id, reference: hold.reference }),
+    });
+  } catch {
+    /* fall back to the local ledger */
+  }
+  writeHolds(readHolds().filter((h) => h.id !== hold.id));
+  recordLocalPayment(hold.amount, title);
+}
+
+/** Payment failed or cancelled: give the reserved amount back. */
+export async function releaseHold(hold: WalletHold) {
+  try {
+    await api("/customer/wallet/hold/release", {
+      method: "POST",
+      body: JSON.stringify({ holdId: hold.id, reference: hold.reference }),
+    });
+  } catch {
+    /* ignore */
+  }
+  writeHolds(readHolds().filter((h) => h.id !== hold.id));
+}
+
+/** One transaction by id (server first, local ledger fallback). */
+export async function fetchWalletTransaction(
+  id: string,
+): Promise<WalletTransaction | null> {
+  try {
+    const res = await api<any>(`/customer/wallet/transactions/${id}`);
+    const raw = res?.data?.transaction ?? res?.data ?? res?.transaction ?? res;
+    if (raw && (raw._id || raw.id)) return normalizeTx(raw, 0);
+  } catch {
+    /* fall back */
+  }
+  const all = await fetchWalletTransactions();
+  return all.find((t) => t.id === id) ?? null;
+}

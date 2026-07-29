@@ -22,6 +22,7 @@ import {
   Store,
   ChevronLeft,
   Crown,
+  Bell,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useState } from "react";
@@ -117,6 +118,7 @@ function ProfilePage() {
       {/* Menu list */}
       <section className="mt-3 bg-card">
         <MenuRow to="/aho-plus" icon={Crown} label="AHO Plus" badge="مزايا" />
+        <MenuRow to="/notifications" icon={Bell} label="الإشعارات" />
         <MenuRow to="/rewards" icon={Gift} label="مكافآت AHO" trailing="نقاطك" />
 
         <MenuRow to="/orders" icon={ClipboardList} label="طلباتي السابقة" />
