@@ -101,7 +101,7 @@ function CartPage() {
     setPromoLoading(true);
     setPromoError(null);
     setPromoSuccess(null);
-    const res = await promoActions.applyRemote(code, subtotal, deliveryFee);
+    const res = await promoActions.applyRemote(code, subtotal, deliveryFee, cart.storeId);
     setPromoLoading(false);
     if (res.ok) {
       setPromoError(null);

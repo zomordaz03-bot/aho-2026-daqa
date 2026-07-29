@@ -70,7 +70,8 @@ export const promoActions = {
   async applyRemote(
     code: string,
     subtotal: number,
-    deliveryFee = 0
+    deliveryFee = 0,
+    storeId?: string | null
   ): Promise<{ ok: true; promo: Promo } | { ok: false; error: string }> {
     const normalized = code.trim().toUpperCase();
     if (!normalized) return { ok: false, error: "اكتب كود الخصم أولاً" };
@@ -78,7 +79,7 @@ export const promoActions = {
       const res = await fetch("/api/public/coupons/validate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code: normalized, subtotal, deliveryFee }),
+        body: JSON.stringify({ code: normalized, subtotal, deliveryFee, storeId: storeId || undefined }),
       });
       const body = (await res.json()) as
         | { ok: true; code: string; label: string; discount: number; freeDelivery: boolean }
@@ -156,14 +157,15 @@ export interface CouponQuote {
 export async function quoteCoupon(
   code: string,
   subtotal: number,
-  deliveryFee = 0
+  deliveryFee = 0,
+  storeId?: string | null
 ): Promise<{ ok: true; quote: CouponQuote } | { ok: false; error: string }> {
   const normalized = (code || "").trim().toUpperCase();
   if (!normalized) return { ok: false, error: "اكتب كود الخصم أولاً" };
   const res = await fetch("/api/public/coupons/validate", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ code: normalized, subtotal, deliveryFee }),
+    body: JSON.stringify({ code: normalized, subtotal, deliveryFee, storeId: storeId || undefined }),
   });
   const body = (await res.json()) as
     | ({ ok: true } & CouponQuote)
