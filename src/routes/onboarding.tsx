@@ -124,17 +124,17 @@ function OnboardingPage() {
 
       {/* Brand pin */}
       <div className="relative z-10 flex flex-col items-center pt-10">
-        <div className="flex h-20 w-16 items-end justify-center">
-          <div className="relative flex h-16 w-16 items-center justify-center rounded-full rounded-bl-none bg-[var(--brand)] shadow-brand -rotate-45">
-            <div className="rotate-45">
-              <AhoLogo size={34} />
+        <div className="flex h-28 w-24 items-end justify-center">
+          <div className="relative flex h-24 w-24 items-center justify-center rounded-full rounded-bl-none bg-[var(--brand)] shadow-2xl ring-4 ring-white/25 -rotate-45">
+            <div className="flex h-[74px] w-[74px] rotate-45 items-center justify-center overflow-hidden rounded-full bg-white shadow-inner">
+              <AhoLogo size={44} />
             </div>
           </div>
         </div>
-        <p className="mt-1 text-lg font-black text-white drop-shadow">
+        <p className="mt-2 text-2xl font-black tracking-wide text-white drop-shadow-lg">
           <span className="text-[var(--brand-accent)]">A</span>HO
         </p>
-        <p className="text-[11px] font-bold text-white/75">All Home Order</p>
+        <p className="text-xs font-bold tracking-wide text-white/85 drop-shadow">All Home Order</p>
       </div>
 
       {/* Content */}
