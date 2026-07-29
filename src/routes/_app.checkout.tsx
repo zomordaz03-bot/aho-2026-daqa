@@ -96,7 +96,7 @@ function CheckoutPage() {
           storeId: cart.storeId,
           addressId: activeAddrId,
           notes: notes || undefined,
-          couponCode: promo?.code,
+          couponCode: couponError ? undefined : promo?.code,
           items: cart.items.map((i) => ({
             productId: i.productId,
             quantity: i.quantity,
@@ -301,6 +301,17 @@ function CheckoutPage() {
           </div>
         </section>
 
+        {couponError && (
+          <div className="mx-5 mt-3 flex items-center justify-between gap-2 rounded-xl border border-destructive/40 bg-destructive/5 p-3 text-xs text-destructive">
+            <span>{couponError}</span>
+            <button
+              onClick={() => promoActions.remove()}
+              className="shrink-0 font-bold underline"
+            >
+              إزالة الكود
+            </button>
+          </div>
+        )}
         {belowMin && (
           <p className="mx-5 mt-3 text-sm text-destructive">
             الحد الأدنى للطلب من هذا المتجر {formatEGP(minOrder)}
@@ -315,7 +326,9 @@ function CheckoutPage() {
         <div className="px-5 mt-5">
           <button
             onClick={() => place.mutate()}
-            disabled={place.isPending || !activeAddrId || belowMin}
+            disabled={
+              place.isPending || !activeAddrId || belowMin || Boolean(couponError)
+            }
             className="w-full h-12 rounded-xl bg-[var(--brand)] text-white font-bold shadow-brand disabled:opacity-50"
           >
             {place.isPending ? "جاري إرسال الطلب..." : `أكد الطلب · ${formatEGP(total)}`}
