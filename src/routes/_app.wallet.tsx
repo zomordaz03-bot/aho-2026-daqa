@@ -24,7 +24,6 @@ import {
   Gift,
   CreditCard,
   ShieldCheck,
-  CircleHelp,
   Loader2,
   CheckCircle2,
   X,
