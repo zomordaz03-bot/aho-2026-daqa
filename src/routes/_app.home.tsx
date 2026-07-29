@@ -632,3 +632,156 @@ function StoreCardCompact({ s, onOpen }: { s: Store; onOpen: () => void }) {
     </button>
   );
 }
+
+/* ---------------- Hero carousel (عروض + متاجر) ---------------- */
+
+type HeroSlide =
+  | { kind: "promo"; id: string; title: string; subtitle: string; cta: string; gradient: string; emoji: string }
+  | { kind: "store"; id: string; store: Store };
+
+function HeroCarousel({ stores, onOpenStore }: { stores: Store[]; onOpenStore: (s: Store) => void }) {
+  const slides: HeroSlide[] = useMemo(() => {
+    const promos: HeroSlide[] = BANNERS.map((b) => ({ kind: "promo" as const, ...b }));
+    const storeSlides: HeroSlide[] = stores.slice(0, 5).map((s) => ({
+      kind: "store" as const,
+      id: `s-${s._id}`,
+      store: s,
+    }));
+    // تبديل: عرض ثم متجر ثم عرض...
+    const out: HeroSlide[] = [];
+    const max = Math.max(promos.length, storeSlides.length);
+    for (let i = 0; i < max; i++) {
+      if (promos[i]) out.push(promos[i]);
+      if (storeSlides[i]) out.push(storeSlides[i]);
+    }
+    return out;
+  }, [stores]);
+
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const count = slides.length;
+
+  useEffect(() => {
+    if (index >= count) setIndex(0);
+  }, [count, index]);
+
+  useEffect(() => {
+    if (paused || count < 2) return;
+    const t = setInterval(() => setIndex((i) => (i + 1) % count), 4000);
+    return () => clearInterval(t);
+  }, [paused, count]);
+
+  const touch = useState<{ x: number } | null>(null);
+  const [start, setStart] = touch;
+
+  if (!count) return null;
+
+  const go = (dir: 1 | -1) => setIndex((i) => (i + dir + count) % count);
+
+  return (
+    <div
+      className="mt-4 px-4"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+    >
+      <div
+        className="relative h-44 overflow-hidden rounded-3xl shadow-brand sm:h-56"
+        onTouchStart={(e) => setStart({ x: e.touches[0].clientX })}
+        onTouchEnd={(e) => {
+          if (!start) return;
+          const dx = e.changedTouches[0].clientX - start.x;
+          if (Math.abs(dx) > 40) go(dx > 0 ? -1 : 1);
+          setStart(null);
+        }}
+      >
+        {slides.map((s, i) => (
+          <div
+            key={s.id}
+            className={`absolute inset-0 transition-all duration-700 ease-out ${
+              i === index
+                ? "opacity-100 scale-100 pointer-events-auto"
+                : "opacity-0 scale-105 pointer-events-none"
+            }`}
+            aria-hidden={i !== index}
+          >
+            {s.kind === "promo" ? (
+              <div
+                className={`relative h-full w-full bg-linear-to-tr ${s.gradient} p-5 text-white`}
+              >
+                <div className="relative z-10 max-w-[70%]">
+                  <p className="text-xs font-bold opacity-90">{s.subtitle}</p>
+                  <h3 className="mt-1 text-xl font-black leading-tight">{s.title}</h3>
+                  <span className="mt-3 inline-block rounded-full bg-white/95 px-4 py-1.5 text-xs font-black text-[var(--brand)] shadow">
+                    {s.cta}
+                  </span>
+                </div>
+                <div className="absolute -bottom-3 -end-3 text-8xl opacity-90">{s.emoji}</div>
+              </div>
+            ) : (
+              <button
+                onClick={() => onOpenStore(s.store)}
+                className="group relative block h-full w-full text-start"
+              >
+                <img
+                  src={storeCoverUrl(s.store, 1200, 600)}
+                  alt={s.store.name}
+                  loading="lazy"
+                  className="h-full w-full object-cover"
+                />
+                <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/80 via-black/25 to-transparent" />
+                <div className="absolute bottom-4 start-4 end-4 flex items-center gap-3 text-white">
+                  <img
+                    src={storeLogoUrl(s.store, 96)}
+                    alt=""
+                    className="h-12 w-12 shrink-0 rounded-2xl border-2 border-white/80 object-cover shadow-lg"
+                  />
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-bold text-white/85">متجر مميز</p>
+                    <h3 className="truncate text-lg font-black">{s.store.name}</h3>
+                    <p className="flex items-center gap-2 text-[11px] font-semibold text-white/85">
+                      <Star className="h-3 w-3 fill-current text-[var(--brand-accent)]" />
+                      {s.store.rating?.toFixed(1) || "4.7"}
+                      <span className="opacity-70">•</span>
+                      <Bike className="h-3 w-3" /> توصيل سريع
+                    </p>
+                  </div>
+                </div>
+              </button>
+            )}
+          </div>
+        ))}
+
+        {count > 1 && (
+          <>
+            <button
+              onClick={() => go(-1)}
+              aria-label="السابق"
+              className="absolute top-1/2 start-2 z-20 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-md transition hover:bg-black/55 sm:flex"
+            >
+              <ChevronLeft className="h-5 w-5 rotate-180" />
+            </button>
+            <button
+              onClick={() => go(1)}
+              aria-label="التالي"
+              className="absolute top-1/2 end-2 z-20 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-md transition hover:bg-black/55 sm:flex"
+            >
+              <ChevronLeft className="h-5 w-5" />
+            </button>
+            <div className="absolute bottom-2 start-0 end-0 z-20 flex justify-center gap-1.5">
+              {slides.map((s, i) => (
+                <button
+                  key={s.id}
+                  onClick={() => setIndex(i)}
+                  aria-label={`شريحة ${i + 1}`}
+                  className={`h-1.5 rounded-full transition-all duration-300 ${
+                    i === index ? "w-6 bg-white" : "w-1.5 bg-white/55"
+                  }`}
+                />
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
