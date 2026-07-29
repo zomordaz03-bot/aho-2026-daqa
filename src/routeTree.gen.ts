@@ -21,6 +21,7 @@ import { Route as ApiCartRouteImport } from './routes/api/cart'
 import { Route as AppWalletRouteImport } from './routes/_app.wallet'
 import { Route as AppRewardsRouteImport } from './routes/_app.rewards'
 import { Route as AppProfileRouteImport } from './routes/_app.profile'
+import { Route as AppPartnerRouteImport } from './routes/_app.partner'
 import { Route as AppOrdersRouteImport } from './routes/_app.orders'
 import { Route as AppHomeRouteImport } from './routes/_app.home'
 import { Route as AppHelpRouteImport } from './routes/_app.help'
@@ -92,6 +93,11 @@ const AppRewardsRoute = AppRewardsRouteImport.update({
 const AppProfileRoute = AppProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPartnerRoute = AppPartnerRouteImport.update({
+  id: '/partner',
+  path: '/partner',
   getParentRoute: () => AppRoute,
 } as any)
 const AppOrdersRoute = AppOrdersRouteImport.update({
@@ -177,6 +183,7 @@ export interface FileRoutesByFullPath {
   '/help': typeof AppHelpRoute
   '/home': typeof AppHomeRoute
   '/orders': typeof AppOrdersRoute
+  '/partner': typeof AppPartnerRoute
   '/profile': typeof AppProfileRoute
   '/rewards': typeof AppRewardsRoute
   '/wallet': typeof AppWalletRoute
@@ -203,6 +210,7 @@ export interface FileRoutesByTo {
   '/help': typeof AppHelpRoute
   '/home': typeof AppHomeRoute
   '/orders': typeof AppOrdersRoute
+  '/partner': typeof AppPartnerRoute
   '/profile': typeof AppProfileRoute
   '/rewards': typeof AppRewardsRoute
   '/wallet': typeof AppWalletRoute
@@ -231,6 +239,7 @@ export interface FileRoutesById {
   '/_app/help': typeof AppHelpRoute
   '/_app/home': typeof AppHomeRoute
   '/_app/orders': typeof AppOrdersRoute
+  '/_app/partner': typeof AppPartnerRoute
   '/_app/profile': typeof AppProfileRoute
   '/_app/rewards': typeof AppRewardsRoute
   '/_app/wallet': typeof AppWalletRoute
@@ -259,6 +268,7 @@ export interface FileRouteTypes {
     | '/help'
     | '/home'
     | '/orders'
+    | '/partner'
     | '/profile'
     | '/rewards'
     | '/wallet'
@@ -285,6 +295,7 @@ export interface FileRouteTypes {
     | '/help'
     | '/home'
     | '/orders'
+    | '/partner'
     | '/profile'
     | '/rewards'
     | '/wallet'
@@ -312,6 +323,7 @@ export interface FileRouteTypes {
     | '/_app/help'
     | '/_app/home'
     | '/_app/orders'
+    | '/_app/partner'
     | '/_app/profile'
     | '/_app/rewards'
     | '/_app/wallet'
@@ -425,6 +437,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppProfileRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/partner': {
+      id: '/_app/partner'
+      path: '/partner'
+      fullPath: '/partner'
+      preLoaderRoute: typeof AppPartnerRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/orders': {
       id: '/_app/orders'
       path: '/orders'
@@ -528,6 +547,7 @@ interface AppRouteChildren {
   AppHelpRoute: typeof AppHelpRoute
   AppHomeRoute: typeof AppHomeRoute
   AppOrdersRoute: typeof AppOrdersRoute
+  AppPartnerRoute: typeof AppPartnerRoute
   AppProfileRoute: typeof AppProfileRoute
   AppRewardsRoute: typeof AppRewardsRoute
   AppWalletRoute: typeof AppWalletRoute
@@ -543,6 +563,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppHelpRoute: AppHelpRoute,
   AppHomeRoute: AppHomeRoute,
   AppOrdersRoute: AppOrdersRoute,
+  AppPartnerRoute: AppPartnerRoute,
   AppProfileRoute: AppProfileRoute,
   AppRewardsRoute: AppRewardsRoute,
   AppWalletRoute: AppWalletRoute,
