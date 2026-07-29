@@ -90,11 +90,12 @@ function ProfilePage() {
                 شهر مجاني + خصم 15% على كل طلباتك من متاجر الدقهلية
               </p>
               <Link
-                to="/wallet"
+                to="/aho-plus"
                 className="mt-2 inline-block border-b border-primary-foreground/70 text-sm font-bold"
               >
                 جرّب مجانًا
               </Link>
+
             </div>
             <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-background/20 text-3xl backdrop-blur-sm">
               🚀
