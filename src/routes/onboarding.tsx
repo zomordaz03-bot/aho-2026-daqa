@@ -134,6 +134,14 @@ function OnboardingPage() {
         <AhoLogo size={36} />
       </header>
 
+      <div className="px-5">
+        <div className="mx-auto flex w-fit items-center gap-2 rounded-full border border-[var(--brand)]/20 bg-[var(--brand)]/10 px-3.5 py-1.5 text-[11px] font-bold text-[var(--brand)]">
+          <MapPin className="h-3.5 w-3.5" />
+          أول أبليكيشن توصيل في محافظة الدقهلية
+        </div>
+      </div>
+
+
       <main className="flex-1 flex flex-col items-center justify-center px-6 text-center relative">
         {/* Progress line */}
         <div className="absolute top-4 left-6 right-6 h-1 bg-muted rounded-full overflow-hidden">
