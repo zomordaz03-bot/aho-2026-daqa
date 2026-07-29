@@ -171,12 +171,13 @@ function HomePage() {
       const body = (await res.json()) as {
         ok: boolean;
         error?: string;
+        message?: string;
         data?: { total: number; items: Store[]; page: number; limit: number };
         details?: Record<string, string[]>;
       };
       if (!res.ok || !body.ok) {
         throw new ApiError(
-          body.error || "فشل تحميل المتاجر",
+          body.message || body.error || "فشل تحميل المتاجر",
           res.status
         );
       }

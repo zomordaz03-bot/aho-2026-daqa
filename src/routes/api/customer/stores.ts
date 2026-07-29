@@ -32,7 +32,7 @@ export const Route = createFileRoute("/api/customer/stores")({
           return Response.json(
             {
               ok: false,
-              error: "طلب غير صالح",
+              message: "طلب غير صالح",
               details: parsed.error.flatten().fieldErrors,
             },
             { status: 400, headers: CORS }
@@ -45,6 +45,8 @@ export const Route = createFileRoute("/api/customer/stores")({
         if (parsed.data.type && parsed.data.type !== "all") params.set("type", parsed.data.type);
         if (parsed.data.zoneId) params.set("zoneId", parsed.data.zoneId);
         if (parsed.data.open) params.set("open", "true");
+        params.set("page", String(parsed.data.page ?? 1));
+        params.set("limit", String(parsed.data.limit ?? 20));
 
         const target = `${UPSTREAM}/customer/stores?${params.toString()}`;
 
@@ -65,7 +67,7 @@ export const Route = createFileRoute("/api/customer/stores")({
             body = JSON.parse(text);
           } catch {
             return Response.json(
-              { ok: false, error: "الخادم الخلفي أرجع استجابة غير صالحة" },
+              { ok: false, message: "الخادم الخلفي أرجع استجابة غير صالحة" },
               { status: 502, headers: CORS }
             );
           }
@@ -76,42 +78,35 @@ export const Route = createFileRoute("/api/customer/stores")({
                 ? body.message
                 : "فشل جلب المتاجر من الخادم الخلفي";
             return Response.json(
-              { ok: false, error: message, upstreamStatus: upstream.status },
+              { ok: false, message, upstreamStatus: upstream.status },
               { status: upstream.status, headers: CORS }
             );
           }
 
-          let items: unknown[] = [];
-          if (Array.isArray(body)) {
-            items = body;
-          } else if (typeof body === "object" && body) {
-            if ("data" in body && Array.isArray(body.data)) {
-              items = body.data;
-            } else if ("items" in body && Array.isArray(body.items)) {
-              items = body.items;
-            } else if ("stores" in body && Array.isArray(body.stores)) {
-              items = body.stores;
-            } else {
-              return Response.json(
-                { ok: false, error: "شكل استجابة المتاجر غير متوقع" },
-                { status: 502, headers: CORS }
-              );
-            }
-          } else {
+          // Contract: { ok, data: { stores, page, limit, total } }.
+          // Older shapes (bare array / data array / items) stay supported.
+          type Bag = Record<string, unknown>;
+          const root = (typeof body === "object" && body ? (body as Bag) : {}) as Bag;
+          const dataBag = (typeof root.data === "object" && root.data ? (root.data as Bag) : {}) as Bag;
+
+          const pickArray = (...vals: unknown[]) =>
+            vals.find((v): v is unknown[] => Array.isArray(v));
+
+          const items = pickArray(dataBag.stores, root.stores, root.data, dataBag.items, root.items);
+
+          if (!items) {
             return Response.json(
-              { ok: false, error: "شكل استجابة المتاجر غير متوقع" },
+              { ok: false, message: "شكل استجابة المتاجر غير متوقع" },
               { status: 502, headers: CORS }
             );
           }
 
-          const total =
-            typeof body === "object" && body && "total" in body && typeof body.total === "number"
-              ? body.total
-              : items.length;
+          const num = (...vals: unknown[]) =>
+            vals.find((v): v is number => typeof v === "number");
 
-          const page = parsed.data.page || 1;
-          const limit = parsed.data.limit || 20;
-          const safeItems = items.slice(0, limit); // upstream already filters; slice for safety
+          const total = num(dataBag.total, root.total) ?? items.length;
+          const page = num(dataBag.page, root.page) ?? parsed.data.page ?? 1;
+          const limit = num(dataBag.limit, root.limit) ?? parsed.data.limit ?? 20;
 
           return Response.json(
             {
@@ -120,7 +115,8 @@ export const Route = createFileRoute("/api/customer/stores")({
                 total,
                 page,
                 limit,
-                items: safeItems,
+                items,
+                stores: items,
               },
             },
             { status: 200, headers: CORS }
@@ -129,8 +125,8 @@ export const Route = createFileRoute("/api/customer/stores")({
           return Response.json(
             {
               ok: false,
-              error: "تعذر الاتصال بخادم المتاجر",
-              message: err instanceof Error ? err.message : "خطأ غير معروف",
+              message: "تعذر الاتصال بخادم المتاجر",
+              detail: err instanceof Error ? err.message : "خطأ غير معروف",
             },
             { status: 503, headers: CORS }
           );

@@ -59,8 +59,8 @@ function CheckoutPage() {
 
   // Final server-side re-check of the coupon against the current cart value.
   const quoteQ = useQuery({
-    queryKey: ["coupon-quote", promo?.code, subtotal, baseEst.fee],
-    queryFn: () => quoteCoupon(promo!.code, subtotal, baseEst.fee),
+    queryKey: ["coupon-quote", promo?.code, subtotal, baseEst.fee, cart.storeId],
+    queryFn: () => quoteCoupon(promo!.code, subtotal, baseEst.fee, cart.storeId),
     enabled: Boolean(promo?.code) && subtotal > 0,
     staleTime: 30_000,
     retry: 1,
@@ -95,6 +95,7 @@ function CheckoutPage() {
         body: JSON.stringify({
           storeId: cart.storeId,
           addressId: activeAddrId,
+          paymentMethod: "cash",
           notes: notes || undefined,
           couponCode: couponError ? undefined : promo?.code,
           items: cart.items.map((i) => ({
