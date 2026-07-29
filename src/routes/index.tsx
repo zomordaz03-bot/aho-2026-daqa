@@ -11,7 +11,7 @@ function IndexPage() {
   // Cold start: if a session token is already on the device we redirect
   // immediately instead of waiting for /auth/me to answer. This removes a full
   // network round-trip from the launch path (WebView/APK included).
-  const hasToken = Boolean(getAuthTokens()?.accessToken);
+  const hasToken = Boolean(getAccessToken());
   const { data: me, isLoading } = useMe();
 
   if (hasToken) return <Navigate to="/home" replace />;
