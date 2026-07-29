@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/_app/wallet/tx/$id")({
+export const Route = createFileRoute("/_app/transaction/$id")({
   head: () => ({
     meta: [
       { title: "تفاصيل معاملة AHO Pay" },
@@ -39,7 +39,7 @@ export const Route = createFileRoute("/_app/wallet/tx/$id")({
 });
 
 function TxDetailsPage() {
-  const { id } = useParams({ from: "/_app/wallet/tx/$id" });
+  const { id } = useParams({ from: "/_app/transaction/$id" });
   const q = useQuery({
     queryKey: ["wallet-tx", id],
     queryFn: () => fetchWalletTransaction(id),

@@ -35,6 +35,7 @@ import { Route as ApiCustomerStoresRouteImport } from './routes/api/customer/sto
 import { Route as AppStoreIdRouteImport } from './routes/_app.store.$id'
 import { Route as ApiPublicCouponsValidateRouteImport } from './routes/api/public/coupons/validate'
 import { Route as ApiOrdersIdTrackRouteImport } from './routes/api/orders.$id.track'
+import { Route as AppWalletTxIdRouteImport } from './routes/_app.wallet.tx.$id'
 
 const VerifyRoute = VerifyRouteImport.update({
   id: '/verify',
@@ -166,6 +167,11 @@ const ApiOrdersIdTrackRoute = ApiOrdersIdTrackRouteImport.update({
   path: '/api/orders/$id/track',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppWalletTxIdRoute = AppWalletTxIdRouteImport.update({
+  id: '/tx/$id',
+  path: '/tx/$id',
+  getParentRoute: () => AppWalletRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -186,11 +192,12 @@ export interface FileRoutesByFullPath {
   '/partner': typeof AppPartnerRoute
   '/profile': typeof AppProfileRoute
   '/rewards': typeof AppRewardsRoute
-  '/wallet': typeof AppWalletRoute
+  '/wallet': typeof AppWalletRouteWithChildren
   '/api/cart': typeof ApiCartRoute
   '/store/$id': typeof AppStoreIdRoute
   '/api/customer/stores': typeof ApiCustomerStoresRoute
   '/api/proxy/$': typeof ApiProxySplatRoute
+  '/wallet/tx/$id': typeof AppWalletTxIdRoute
   '/api/orders/$id/track': typeof ApiOrdersIdTrackRoute
   '/api/public/coupons/validate': typeof ApiPublicCouponsValidateRoute
 }
@@ -213,11 +220,12 @@ export interface FileRoutesByTo {
   '/partner': typeof AppPartnerRoute
   '/profile': typeof AppProfileRoute
   '/rewards': typeof AppRewardsRoute
-  '/wallet': typeof AppWalletRoute
+  '/wallet': typeof AppWalletRouteWithChildren
   '/api/cart': typeof ApiCartRoute
   '/store/$id': typeof AppStoreIdRoute
   '/api/customer/stores': typeof ApiCustomerStoresRoute
   '/api/proxy/$': typeof ApiProxySplatRoute
+  '/wallet/tx/$id': typeof AppWalletTxIdRoute
   '/api/orders/$id/track': typeof ApiOrdersIdTrackRoute
   '/api/public/coupons/validate': typeof ApiPublicCouponsValidateRoute
 }
@@ -242,11 +250,12 @@ export interface FileRoutesById {
   '/_app/partner': typeof AppPartnerRoute
   '/_app/profile': typeof AppProfileRoute
   '/_app/rewards': typeof AppRewardsRoute
-  '/_app/wallet': typeof AppWalletRoute
+  '/_app/wallet': typeof AppWalletRouteWithChildren
   '/api/cart': typeof ApiCartRoute
   '/_app/store/$id': typeof AppStoreIdRoute
   '/api/customer/stores': typeof ApiCustomerStoresRoute
   '/api/proxy/$': typeof ApiProxySplatRoute
+  '/_app/wallet/tx/$id': typeof AppWalletTxIdRoute
   '/api/orders/$id/track': typeof ApiOrdersIdTrackRoute
   '/api/public/coupons/validate': typeof ApiPublicCouponsValidateRoute
 }
@@ -276,6 +285,7 @@ export interface FileRouteTypes {
     | '/store/$id'
     | '/api/customer/stores'
     | '/api/proxy/$'
+    | '/wallet/tx/$id'
     | '/api/orders/$id/track'
     | '/api/public/coupons/validate'
   fileRoutesByTo: FileRoutesByTo
@@ -303,6 +313,7 @@ export interface FileRouteTypes {
     | '/store/$id'
     | '/api/customer/stores'
     | '/api/proxy/$'
+    | '/wallet/tx/$id'
     | '/api/orders/$id/track'
     | '/api/public/coupons/validate'
   id:
@@ -331,6 +342,7 @@ export interface FileRouteTypes {
     | '/_app/store/$id'
     | '/api/customer/stores'
     | '/api/proxy/$'
+    | '/_app/wallet/tx/$id'
     | '/api/orders/$id/track'
     | '/api/public/coupons/validate'
   fileRoutesById: FileRoutesById
@@ -535,8 +547,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiOrdersIdTrackRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app/wallet/tx/$id': {
+      id: '/_app/wallet/tx/$id'
+      path: '/tx/$id'
+      fullPath: '/wallet/tx/$id'
+      preLoaderRoute: typeof AppWalletTxIdRouteImport
+      parentRoute: typeof AppWalletRoute
+    }
   }
 }
+
+interface AppWalletRouteChildren {
+  AppWalletTxIdRoute: typeof AppWalletTxIdRoute
+}
+
+const AppWalletRouteChildren: AppWalletRouteChildren = {
+  AppWalletTxIdRoute: AppWalletTxIdRoute,
+}
+
+const AppWalletRouteWithChildren = AppWalletRoute._addFileChildren(
+  AppWalletRouteChildren,
+)
 
 interface AppRouteChildren {
   AppAboutRoute: typeof AppAboutRoute
@@ -550,7 +581,7 @@ interface AppRouteChildren {
   AppPartnerRoute: typeof AppPartnerRoute
   AppProfileRoute: typeof AppProfileRoute
   AppRewardsRoute: typeof AppRewardsRoute
-  AppWalletRoute: typeof AppWalletRoute
+  AppWalletRoute: typeof AppWalletRouteWithChildren
   AppStoreIdRoute: typeof AppStoreIdRoute
 }
 
@@ -566,7 +597,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppPartnerRoute: AppPartnerRoute,
   AppProfileRoute: AppProfileRoute,
   AppRewardsRoute: AppRewardsRoute,
-  AppWalletRoute: AppWalletRoute,
+  AppWalletRoute: AppWalletRouteWithChildren,
   AppStoreIdRoute: AppStoreIdRoute,
 }
 
