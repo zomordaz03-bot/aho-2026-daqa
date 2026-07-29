@@ -5,6 +5,14 @@
  * Owns app lifecycle, navigation history parity, safe-area handling and
  * network failure states. The presentation layer is the AHO interface itself,
  * so behaviour stays identical across web and mobile by construction.
+ *
+ * Cold-start strategy:
+ *  1. The native splash stays visible until the web app reports first paint,
+ *     so the user never sees a white WebView or a double loading screen.
+ *  2. The WebView keeps its HTTP cache warm (`cacheEnabled` + `LOAD_DEFAULT`),
+ *     so repeat launches serve the shell from disk.
+ *  3. Web fonts load non-blocking, so text paints immediately instead of
+ *     waiting on Google Fonts.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -24,6 +32,7 @@ import {
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
+import * as SplashScreen from "expo-splash-screen";
 import Constants from "expo-constants";
 import { WebView, type WebViewNavigation } from "react-native-webview";
 
@@ -33,6 +42,12 @@ const WEB_URL =
 
 const BRAND = "#1D4ED8";
 const ACCENT = "#F59E0B";
+
+/** Hard ceiling for the splash, so a dead network never traps the user. */
+const SPLASH_TIMEOUT_MS = 6000;
+
+SplashScreen.preventAutoHideAsync().catch(() => {});
+SplashScreen.setOptions?.({ duration: 250, fade: true });
 
 /**
  * Runs before the page scripts. Keeps the WebView visually identical to the
@@ -46,26 +61,33 @@ function buildInjectedJS(insets: {
   right: number;
 }) {
   return `(function () {
+  if (window.__ahoBridge) { return true; }
+  window.__ahoBridge = true;
   var d = document;
+
+  function post(payload) {
+    try { window.ReactNativeWebView.postMessage(JSON.stringify(payload)); } catch (e) {}
+  }
 
   // 1) Viewport: full-screen, notch aware, no zoom-on-focus.
   var vp = d.querySelector('meta[name="viewport"]');
   if (!vp) { vp = d.createElement('meta'); vp.setAttribute('name','viewport'); d.head.appendChild(vp); }
   vp.setAttribute('content','width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover');
 
-  // 2) Fonts: preconnect + the exact family the website uses (Cairo).
-  var links = [
-    ['preconnect','https://fonts.googleapis.com',null],
-    ['preconnect','https://fonts.gstatic.com','anonymous'],
-    ['stylesheet','https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap',null]
-  ];
-  links.forEach(function (l) {
-    if (d.querySelector('link[href="' + l[1] + '"]')) return;
+  // 2) Fonts: preconnect early, load the stylesheet non-blocking so the first
+  //    paint is never held back by the font request.
+  [['https://fonts.googleapis.com', null], ['https://fonts.gstatic.com', 'anonymous']].forEach(function (p) {
     var el = d.createElement('link');
-    el.rel = l[0]; el.href = l[1];
-    if (l[2]) el.crossOrigin = l[2];
+    el.rel = 'preconnect'; el.href = p[0];
+    if (p[1]) el.crossOrigin = p[1];
     d.head.appendChild(el);
   });
+  var font = d.createElement('link');
+  font.rel = 'stylesheet';
+  font.href = 'https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap';
+  font.media = 'print';
+  font.onload = function () { this.media = 'all'; };
+  d.head.appendChild(font);
 
   // 3) Native-parity CSS: text rendering + safe-area padding variables.
   var css = d.createElement('style');
@@ -79,7 +101,7 @@ function buildInjectedJS(insets: {
       '--safe-area-inset-top:${insets.top}px;',
       '--safe-area-inset-bottom:${insets.bottom}px;',
     '}',
-    'html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}',
+    'html{-webkit-text-size-adjust:100%;text-size-adjust:100%;background:#ffffff;}',
     'body{',
       '-webkit-font-smoothing:antialiased;',
       '-moz-osx-font-smoothing:grayscale;',
@@ -97,22 +119,33 @@ function buildInjectedJS(insets: {
   ].join('');
   d.head.appendChild(css);
 
-  // 4) Mirror the web history stack to the native shell (back/forward parity).
+  // 4) First paint signal: the shell keeps the native splash up until the
+  //    interface actually has pixels on screen.
+  var painted = false;
+  function reportPaint() {
+    if (painted) return;
+    var root = d.getElementById('root') || d.body;
+    if (!root || root.childElementCount === 0) return;
+    painted = true;
+    post({ type: 'ready' });
+  }
+  var paintTimer = setInterval(function () {
+    reportPaint();
+    if (painted) clearInterval(paintTimer);
+  }, 60);
+  setTimeout(function () { clearInterval(paintTimer); post({ type: 'ready' }); }, ${SPLASH_TIMEOUT_MS});
+  if (window.requestAnimationFrame) requestAnimationFrame(function () { requestAnimationFrame(reportPaint); });
+
+  // 5) Mirror the web history stack to the native shell (back/forward parity).
   function report() {
-    try {
-      window.ReactNativeWebView.postMessage(JSON.stringify({
-        type: 'history',
-        length: history.length,
-        url: location.href
-      }));
-    } catch (e) {}
+    post({ type: 'history', length: history.length, url: location.href });
   }
   ['pushState','replaceState'].forEach(function (m) {
     var orig = history[m];
     history[m] = function () { var r = orig.apply(this, arguments); report(); return r; };
   });
   window.addEventListener('popstate', report);
-  window.addEventListener('load', report);
+  window.addEventListener('load', function () { report(); reportPaint(); });
   report();
   true;
 })();`;
@@ -121,7 +154,7 @@ function buildInjectedJS(insets: {
 function Shell() {
   const insets = useSafeAreaInsets();
   const webRef = useRef<WebView>(null);
-  const [loading, setLoading] = useState(true);
+  const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const [canGoBack, setCanGoBack] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -136,6 +169,27 @@ function Shell() {
       }),
     [insets.top, insets.bottom, insets.left, insets.right],
   );
+
+  // Warm DNS/TLS to the origin while React Native is still mounting, so the
+  // WebView's first request skips the handshake cost.
+  useEffect(() => {
+    fetch(WEB_URL, { method: "GET", cache: "force-cache" }).catch(() => {});
+  }, []);
+
+  const finishSplash = useCallback(() => {
+    setReady(true);
+    SplashScreen.hideAsync().catch(() => {});
+  }, []);
+
+  // Safety net: never keep the splash longer than the ceiling.
+  useEffect(() => {
+    const t = setTimeout(finishSplash, SPLASH_TIMEOUT_MS);
+    return () => clearTimeout(t);
+  }, [finishSplash]);
+
+  useEffect(() => {
+    if (failed) finishSplash();
+  }, [failed, finishSplash]);
 
   // Android hardware back mirrors the web history stack exactly.
   useEffect(() => {
@@ -154,9 +208,20 @@ function Shell() {
     setCanGoBack(nav.canGoBack);
   }, []);
 
+  const onMessage = useCallback(
+    (event: { nativeEvent: { data: string } }) => {
+      try {
+        const msg = JSON.parse(event.nativeEvent.data) as { type?: string };
+        if (msg.type === "ready") finishSplash();
+      } catch {
+        /* non-JSON messages are ignored */
+      }
+    },
+    [finishSplash],
+  );
+
   const reload = useCallback(() => {
     setFailed(false);
-    setLoading(true);
     webRef.current?.reload();
   }, []);
 
@@ -206,27 +271,31 @@ function Shell() {
           domStorageEnabled
           sharedCookiesEnabled
           thirdPartyCookiesEnabled
+          // Disk cache keeps warm launches near-instant.
+          cacheEnabled
+          cacheMode="LOAD_DEFAULT"
+          incognito={false}
+          androidLayerType="hardware"
+          renderToHardwareTextureAndroid
           setSupportMultipleWindows={false}
           mediaPlaybackRequiresUserAction={false}
+          allowsInlineMediaPlayback
           contentInsetAdjustmentBehavior="never"
           automaticallyAdjustContentInsets={false}
           allowsFullscreenVideo
           textZoom={100}
           injectedJavaScriptBeforeContentLoaded={injectedJS}
-          injectedJavaScript={injectedJS}
+          onMessage={onMessage}
           onNavigationStateChange={onNavStateChange}
-          onLoadEnd={() => setLoading(false)}
-          onError={() => {
-            setLoading(false);
-            setFailed(true);
-          }}
+          onError={() => setFailed(true)}
           onHttpError={({ nativeEvent }) => {
             if (nativeEvent.statusCode >= 500) setFailed(true);
           }}
         />
       )}
 
-      {loading && !failed && (
+      {/* Branded bridge between the native splash and the first web paint. */}
+      {!ready && !failed && (
         <View style={styles.loader} pointerEvents="none">
           <Image
             source={require("./assets/logo-white.png")}
