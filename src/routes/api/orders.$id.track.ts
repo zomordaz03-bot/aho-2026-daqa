@@ -19,23 +19,61 @@ export const Route = createFileRoute("/api/orders/$id/track")({
         if (cookie) headers.set("cookie", cookie);
 
         let order: TrackingSource | null = null;
+
+        // Preferred: the backend tracking endpoint (status + events + ETA).
         try {
-          const res = await fetch(`${UPSTREAM}/customer/orders/${id}`, { headers });
+          const res = await fetch(`${UPSTREAM}/customer/orders/${id}/track`, { headers });
           if (res.status === 401 || res.status === 403) {
             return Response.json({ error: "غير مصرح" }, { status: res.status });
           }
           if (res.ok) {
-            const body = (await res.json()) as unknown;
-            const b = body as { data?: TrackingSource } & TrackingSource;
-            order = (b?.data ?? b) || null;
+            const body = (await res.json()) as {
+              ok?: boolean;
+              data?: {
+                orderId?: string;
+                status?: string;
+                etaMinutes?: number;
+                updatedAt?: string;
+                events?: Array<{ status?: string; at?: string }>;
+              };
+            };
+            const t = body?.data;
+            if (t?.status) {
+              order = {
+                _id: t.orderId ?? id,
+                status: t.status,
+                updatedAt: t.updatedAt,
+                etaMinutes: t.etaMinutes,
+                createdAt: t.events?.[0]?.at,
+                statusHistory: (t.events ?? []).map((e) => ({ status: e.status, at: e.at })),
+              };
+            }
           }
         } catch {
           order = null;
         }
 
+        // Fallback: derive tracking from the order document.
+        if (!order) {
+          try {
+            const res = await fetch(`${UPSTREAM}/customer/orders/${id}`, { headers });
+            if (res.status === 401 || res.status === 403) {
+              return Response.json({ error: "غير مصرح" }, { status: res.status });
+            }
+            if (res.ok) {
+              const body = (await res.json()) as unknown;
+              const b = body as { data?: TrackingSource } & TrackingSource;
+              order = (b?.data ?? b) || null;
+            }
+          } catch {
+            order = null;
+          }
+        }
+
         if (!order || !order.status) {
           return Response.json({ error: "الطلب غير موجود" }, { status: 404 });
         }
+
 
         const tracking = buildTracking({ ...order, _id: order._id ?? id });
         return Response.json(tracking, {
