@@ -1,7 +1,9 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ChevronLeft, MapPin, Bike, Star, Utensils } from "lucide-react";
 import { AhoLogo } from "@/components/AhoLogo";
+import { getAccessToken } from "@/lib/api";
+
 
 export const Route = createFileRoute("/onboarding")({
   component: OnboardingPage,
