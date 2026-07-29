@@ -32,7 +32,7 @@ export const Route = createFileRoute("/api/customer/stores")({
           return Response.json(
             {
               ok: false,
-              error: "طلب غير صالح",
+              message: "طلب غير صالح",
               details: parsed.error.flatten().fieldErrors,
             },
             { status: 400, headers: CORS }
@@ -45,6 +45,8 @@ export const Route = createFileRoute("/api/customer/stores")({
         if (parsed.data.type && parsed.data.type !== "all") params.set("type", parsed.data.type);
         if (parsed.data.zoneId) params.set("zoneId", parsed.data.zoneId);
         if (parsed.data.open) params.set("open", "true");
+        params.set("page", String(parsed.data.page ?? 1));
+        params.set("limit", String(parsed.data.limit ?? 20));
 
         const target = `${UPSTREAM}/customer/stores?${params.toString()}`;
 
@@ -65,7 +67,7 @@ export const Route = createFileRoute("/api/customer/stores")({
             body = JSON.parse(text);
           } catch {
             return Response.json(
-              { ok: false, error: "الخادم الخلفي أرجع استجابة غير صالحة" },
+              { ok: false, message: "الخادم الخلفي أرجع استجابة غير صالحة" },
               { status: 502, headers: CORS }
             );
           }
@@ -76,7 +78,7 @@ export const Route = createFileRoute("/api/customer/stores")({
                 ? body.message
                 : "فشل جلب المتاجر من الخادم الخلفي";
             return Response.json(
-              { ok: false, error: message, upstreamStatus: upstream.status },
+              { ok: false, message: message, upstreamStatus: upstream.status },
               { status: upstream.status, headers: CORS }
             );
           }
@@ -123,7 +125,7 @@ export const Route = createFileRoute("/api/customer/stores")({
           return Response.json(
             {
               ok: false,
-              error: "تعذر الاتصال بخادم المتاجر",
+              message: "تعذر الاتصال بخادم المتاجر",
               message: err instanceof Error ? err.message : "خطأ غير معروف",
             },
             { status: 503, headers: CORS }
