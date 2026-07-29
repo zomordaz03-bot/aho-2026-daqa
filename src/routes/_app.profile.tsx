@@ -149,7 +149,7 @@ function ProfilePage() {
         )}
       </section>
 
-      <section className="px-5 mt-6 mb-4">
+      <section className="px-5 mt-6 mb-4 space-y-3">
         <Link
           to="/logout"
           className="w-full h-12 rounded-2xl border border-destructive/30 text-destructive font-bold flex items-center justify-center gap-2 bg-card"
@@ -157,11 +157,108 @@ function ProfilePage() {
           <LogOut className="h-4 w-4" />
           تسجيل الخروج
         </Link>
+
+        <DeleteAccountSection />
       </section>
 
     </div>
   );
 }
+
+function DeleteAccountSection() {
+  const [open, setOpen] = useState(false);
+  const [confirm, setConfirm] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const remove = async () => {
+    setBusy(true);
+    setError("");
+    try {
+      await api("/customer/profile", { method: "DELETE" });
+      try {
+        cartActions.clear();
+      } catch {
+        /* ignore */
+      }
+      clearAuthTokens();
+      window.location.replace("/login");
+    } catch (e) {
+      setError(
+        e instanceof Error && e.message
+          ? e.message
+          : "تعذّر حذف الحساب دلوقتي، حاول تاني بعد شوية.",
+      );
+      setBusy(false);
+    }
+  };
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => {
+          setConfirm("");
+          setError("");
+          setOpen(true);
+        }}
+        className="w-full h-12 rounded-2xl bg-destructive/10 text-destructive font-bold flex items-center justify-center gap-2"
+      >
+        <Trash2 className="h-4 w-4" />
+        حذف الحساب نهائيًا
+      </button>
+
+      {open && (
+        <div className="fixed inset-0 z-101 flex items-end justify-center bg-black/60 p-4 backdrop-blur-sm sm:items-center">
+          <div className="w-full max-w-sm rounded-3xl bg-card p-6 text-center shadow-2xl">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-destructive/10">
+              <Trash2 className="h-7 w-7 text-destructive" />
+            </div>
+            <p className="mt-4 text-base font-black text-foreground">
+              متأكد إنك عايز تحذف حسابك؟
+            </p>
+            <p className="mt-1 text-xs font-semibold leading-relaxed text-muted-foreground">
+              هيتم حذف بياناتك وعناوينك وسلة مشترياتك نهائيًا، والخطوة دي مش
+              ممكن التراجع عنها.
+            </p>
+
+            <p className="mt-4 text-start text-xs font-bold text-muted-foreground">
+              اكتب كلمة <span className="text-destructive">حذف</span> للتأكيد
+            </p>
+            <input
+              value={confirm}
+              onChange={(e) => setConfirm(e.target.value)}
+              placeholder="حذف"
+              className="mt-1 w-full rounded-2xl border border-border bg-background px-4 py-3 text-sm font-bold outline-hidden focus:border-destructive"
+            />
+
+            {error && (
+              <p className="mt-2 text-xs font-bold text-destructive">{error}</p>
+            )}
+
+            <button
+              type="button"
+              disabled={busy || confirm.trim() !== "حذف"}
+              onClick={remove}
+              className="mt-4 w-full rounded-2xl bg-destructive py-3.5 text-sm font-black text-white transition active:scale-[0.98] disabled:opacity-50"
+            >
+              {busy ? "جارٍ الحذف..." : "تأكيد الحذف"}
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => setOpen(false)}
+              className="mt-2 w-full rounded-2xl bg-muted py-3.5 text-sm font-black text-muted-foreground"
+            >
+              إلغاء
+            </button>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
 
 function AddAddressForm({ onDone }: { onDone: () => void }) {
   const qc = useQueryClient();
