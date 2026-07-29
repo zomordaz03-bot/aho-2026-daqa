@@ -70,14 +70,6 @@ const CATEGORIES = [
   { id: "healthy", name: "صحي", emoji: "🥗" },
 ];
 
-// Bottom category strip matching the reference image (RTL visual order)
-const BOTTOM_CATEGORIES = [
-  { id: "chicken", name: "دجاج", emoji: "🍗" },
-  { id: "drinks", name: "مشروبات", emoji: "🥤", mapsTo: "juice" },
-  { id: "sweets", name: "حلويات", emoji: "🍰" },
-  { id: "coffee", name: "قهوة", emoji: "☕" },
-  { id: "juice", name: "عصائر", emoji: "🧃" },
-];
 
 const BANNERS = [
   {
