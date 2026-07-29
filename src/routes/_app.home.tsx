@@ -365,7 +365,7 @@ function HomePage() {
       {!activeFilter && <HeroCarousel stores={featured} onOpenStore={openStore} />}
 
       {/* فلاش سيل */}
-      {!activeFilter && <FlashSale stores={featured.length ? featured : filtered} onOpenStore={openStore} />}
+      {!activeFilter && <FlashSale stores={featured.length ? featured : filtered} />}
 
       {/* إعلانات المتاجر المنبثقة */}
       <StoreAdPopup stores={filtered} onOpenStore={openStore} />
