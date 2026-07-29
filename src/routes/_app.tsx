@@ -27,7 +27,9 @@ function AppLayout() {
 
 
   if (!me) {
-    const target = href || peekRedirect() || "/home";
+    // `href` can already be the /login URL while the redirect is settling —
+    // never feed that back in, otherwise the query string nests infinitely.
+    const target = (isSafeRedirect(href) ? href : peekRedirect()) || "/home";
     rememberRedirect(target);
     return <Navigate to="/login" search={{ redirect: target }} replace />;
   }
