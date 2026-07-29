@@ -103,27 +103,12 @@ function ProfilePage() {
 
       {/* Name edit */}
       {editName && (
-        <section className="mt-3 px-5">
-          <div className="rounded-2xl border border-border bg-card p-4">
-            <label className="text-xs font-bold text-muted-foreground">الاسم</label>
-            <div className="mt-2 flex gap-2">
-              <input
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="h-10 flex-1 rounded-xl border border-border bg-background px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand)]/40"
-                placeholder="اكتب اسمك"
-              />
-              <button
-                onClick={() => updateProfile.mutate(name)}
-                disabled={!name || name === me?.name || updateProfile.isPending}
-                className="h-10 rounded-xl bg-[var(--brand)] px-4 text-sm font-bold text-primary-foreground disabled:opacity-50"
-              >
-                حفظ
-              </button>
-            </div>
-          </div>
-        </section>
+        <EditNameSheet
+          currentName={me?.name || ""}
+          onClose={() => setEditName(false)}
+        />
       )}
+
 
       {/* Menu list */}
       <section className="mt-3 bg-card">
