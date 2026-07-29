@@ -25,6 +25,10 @@ import {
   Clock,
   Bike,
   Pencil,
+  CheckCircle2,
+  AlertCircle,
+  Loader2,
+
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
@@ -91,18 +95,24 @@ function CartPage() {
   const savings = discount + deliveryDiscount;
 
   const [promoLoading, setPromoLoading] = useState(false);
+  const [promoSuccess, setPromoSuccess] = useState<string | null>(null);
   const applyPromo = async () => {
     if (promoLoading) return;
     setPromoLoading(true);
+    setPromoError(null);
+    setPromoSuccess(null);
     const res = await promoActions.applyRemote(code, subtotal, deliveryFee);
     setPromoLoading(false);
     if (res.ok) {
       setPromoError(null);
+      setPromoSuccess(`تم تطبيق ${res.promo.code} · ${res.promo.label}`);
       setCode("");
     } else {
+      setPromoSuccess(null);
       setPromoError(res.error);
     }
   };
+
 
 
 
@@ -306,22 +316,42 @@ function CartPage() {
           كود الخصم
         </h2>
         {promo ? (
-          <div className="flex items-center justify-between gap-3 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-3">
-            <div className="min-w-0">
-              <p className="text-sm font-bold text-emerald-600">{promo.code}</p>
-              <p className="text-xs text-muted-foreground truncate">{promo.label}</p>
+          <div className="rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-3">
+            <div className="flex items-center justify-between gap-3">
+              <div className="min-w-0 flex items-start gap-2">
+                <CheckCircle2 className="h-4 w-4 mt-0.5 shrink-0 text-emerald-600" />
+                <div className="min-w-0">
+                  <p className="text-sm font-bold text-emerald-600">{promo.code}</p>
+                  <p className="text-xs text-muted-foreground truncate">{promo.label}</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <span className="text-sm font-bold text-emerald-600">
+                  - {formatEGP(savings)}
+                </span>
+                <button
+                  onClick={() => {
+                    promoActions.remove();
+                    setPromoSuccess(null);
+                  }}
+                  className="h-7 w-7 rounded-full bg-card border border-border flex items-center justify-center text-muted-foreground"
+                  aria-label="إزالة الكود"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
             </div>
-            <div className="flex items-center gap-2 shrink-0">
-              <span className="text-sm font-bold text-emerald-600">
-                - {formatEGP(savings)}
-              </span>
-              <button
-                onClick={() => promoActions.remove()}
-                className="h-7 w-7 rounded-full bg-card border border-border flex items-center justify-center text-muted-foreground"
-                aria-label="إزالة الكود"
-              >
-                <X className="h-3.5 w-3.5" />
-              </button>
+            <div className="mt-2 pt-2 border-t border-emerald-500/20 space-y-1 text-[11px] text-muted-foreground">
+              <div className="flex justify-between">
+                <span>خصم على الأصناف</span>
+                <span className="font-bold text-emerald-600">- {formatEGP(discount)}</span>
+              </div>
+              <div className="flex justify-between">
+                <span>خصم التوصيل</span>
+                <span className="font-bold text-emerald-600">
+                  - {formatEGP(deliveryDiscount)}
+                </span>
+              </div>
             </div>
           </div>
         ) : (
@@ -332,26 +362,52 @@ function CartPage() {
                 onChange={(e) => {
                   setCode(e.target.value);
                   setPromoError(null);
+                  setPromoSuccess(null);
                 }}
                 onKeyDown={(e) => e.key === "Enter" && applyPromo()}
                 placeholder="مثال: AHO10"
-                className="flex-1 h-11 bg-card border border-border rounded-xl px-3 text-sm tracking-wider uppercase focus:outline-none focus:ring-2 focus:ring-[var(--brand)]/40"
+                aria-label="كود الخصم"
+                aria-invalid={Boolean(promoError)}
+                disabled={promoLoading}
+                className={`flex-1 h-11 bg-card border rounded-xl px-3 text-sm tracking-wider uppercase focus:outline-none focus:ring-2 disabled:opacity-60 ${
+                  promoError
+                    ? "border-destructive focus:ring-destructive/30"
+                    : "border-border focus:ring-[var(--brand)]/40"
+                }`}
               />
               <button
                 onClick={applyPromo}
-                disabled={promoLoading}
-                className="h-11 px-5 rounded-xl bg-[var(--brand)] text-white text-sm font-bold shadow-brand disabled:opacity-60"
+                disabled={promoLoading || !code.trim()}
+                className="h-11 px-5 rounded-xl bg-[var(--brand)] text-white text-sm font-bold shadow-brand disabled:opacity-60 flex items-center gap-1.5"
               >
+                {promoLoading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                 {promoLoading ? "جارٍ التحقق..." : "تطبيق"}
               </button>
             </div>
-            {promoError && <p className="mt-2 text-xs text-destructive">{promoError}</p>}
+            {promoError && (
+              <p
+                role="alert"
+                className="mt-2 flex items-center gap-1.5 text-xs text-destructive"
+              >
+                <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                {promoError}
+              </p>
+            )}
+            {promoSuccess && (
+              <p
+                role="status"
+                className="mt-2 flex items-center gap-1.5 text-xs font-bold text-emerald-600"
+              >
+                <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                {promoSuccess}
+              </p>
+            )}
             <p className="mt-2 text-[11px] text-muted-foreground">
               أكواد متاحة: AHO10 · WELCOME · FREEDELIVERY
-
             </p>
           </>
         )}
+
       </section>
 
       {/* Summary */}

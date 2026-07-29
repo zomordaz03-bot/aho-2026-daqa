@@ -4,7 +4,7 @@ import { api } from "@/lib/api";
 import type { Store, Zone } from "@/lib/types";
 import { useMe } from "@/lib/auth";
 import { cartActions, useCart, cartSubtotal, cartCount } from "@/lib/cart";
-import { usePromo, promoActions, promoDiscount } from "@/lib/promo";
+import { usePromo, promoActions, promoDiscount, quoteCoupon } from "@/lib/promo";
 import {
   addressSelection,
   useSelectedAddressId,
@@ -12,7 +12,17 @@ import {
   formatEta,
 } from "@/lib/delivery";
 import { formatEGP } from "@/lib/format";
-import { ArrowRight, Clock, MapPin, ShoppingCart, TicketPercent, Wallet } from "lucide-react";
+import {
+  ArrowRight,
+  Clock,
+  MapPin,
+  ShoppingCart,
+  TicketPercent,
+  Wallet,
+  AlertCircle,
+  Loader2,
+  Bike,
+} from "lucide-react";
 import { useMemo, useState } from "react";
 
 export const Route = createFileRoute("/_app/checkout")({
@@ -45,11 +55,23 @@ function CheckoutPage() {
   const store = storeQ.data?.store;
   const minOrder = store?.minOrder ?? 0;
   const baseEst = estimateDelivery({ store, address: activeAddress, subtotal });
-  const { discount, deliveryDiscount: rawDeliveryDiscount } = promoDiscount(
-    promo,
-    subtotal,
-    baseEst.fee
-  );
+  const localQuote = promoDiscount(promo, subtotal, baseEst.fee);
+
+  // Final server-side re-check of the coupon against the current cart value.
+  const quoteQ = useQuery({
+    queryKey: ["coupon-quote", promo?.code, subtotal, baseEst.fee],
+    queryFn: () => quoteCoupon(promo!.code, subtotal, baseEst.fee),
+    enabled: Boolean(promo?.code) && subtotal > 0,
+    staleTime: 30_000,
+    retry: 1,
+  });
+  const serverQuote = quoteQ.data?.ok ? quoteQ.data.quote : null;
+  const couponError = quoteQ.data && !quoteQ.data.ok ? quoteQ.data.error : null;
+
+  const discount = serverQuote ? serverQuote.discount : localQuote.discount;
+  const rawDeliveryDiscount = serverQuote
+    ? serverQuote.deliveryDiscount
+    : localQuote.deliveryDiscount;
   const est = estimateDelivery({
     store,
     address: activeAddress,
@@ -64,6 +86,7 @@ function CheckoutPage() {
   const belowMin = minOrder > 0 && subtotal < minOrder;
 
 
+
   const place = useMutation({
     mutationFn: async () => {
       if (!cart.storeId || !activeAddrId) throw new Error("بيانات ناقصة");
@@ -73,7 +96,7 @@ function CheckoutPage() {
           storeId: cart.storeId,
           addressId: activeAddrId,
           notes: notes || undefined,
-          couponCode: promo?.code,
+          couponCode: couponError ? undefined : promo?.code,
           items: cart.items.map((i) => ({
             productId: i.productId,
             quantity: i.quantity,
@@ -209,12 +232,35 @@ function CheckoutPage() {
               <span>الإجمالي الفرعي</span>
               <span>{formatEGP(subtotal)}</span>
             </div>
+            {promo && quoteQ.isFetching && (
+              <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                <Loader2 className="h-3 w-3 animate-spin" /> جارٍ التحقق النهائي من كود
+                الخصم...
+              </div>
+            )}
+            {couponError && (
+              <div
+                role="alert"
+                className="flex items-center gap-1.5 text-xs text-destructive"
+              >
+                <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                {couponError}
+              </div>
+            )}
             {discount > 0 && (
               <div className="flex justify-between text-emerald-600 font-bold">
                 <span className="flex items-center gap-1">
-                  <TicketPercent className="h-3.5 w-3.5" /> خصم ({promo?.code})
+                  <TicketPercent className="h-3.5 w-3.5" /> خصم الأصناف ({promo?.code})
                 </span>
                 <span>- {formatEGP(discount)}</span>
+              </div>
+            )}
+            {deliveryDiscount > 0 && (
+              <div className="flex justify-between text-emerald-600 font-bold">
+                <span className="flex items-center gap-1">
+                  <Bike className="h-3.5 w-3.5" /> خصم التوصيل
+                </span>
+                <span>- {formatEGP(deliveryDiscount)}</span>
               </div>
             )}
             <div className="flex justify-between text-muted-foreground">
@@ -255,6 +301,17 @@ function CheckoutPage() {
           </div>
         </section>
 
+        {couponError && (
+          <div className="mx-5 mt-3 flex items-center justify-between gap-2 rounded-xl border border-destructive/40 bg-destructive/5 p-3 text-xs text-destructive">
+            <span>{couponError}</span>
+            <button
+              onClick={() => promoActions.remove()}
+              className="shrink-0 font-bold underline"
+            >
+              إزالة الكود
+            </button>
+          </div>
+        )}
         {belowMin && (
           <p className="mx-5 mt-3 text-sm text-destructive">
             الحد الأدنى للطلب من هذا المتجر {formatEGP(minOrder)}
@@ -269,7 +326,9 @@ function CheckoutPage() {
         <div className="px-5 mt-5">
           <button
             onClick={() => place.mutate()}
-            disabled={place.isPending || !activeAddrId || belowMin}
+            disabled={
+              place.isPending || !activeAddrId || belowMin || Boolean(couponError)
+            }
             className="w-full h-12 rounded-xl bg-[var(--brand)] text-white font-bold shadow-brand disabled:opacity-50"
           >
             {place.isPending ? "جاري إرسال الطلب..." : `أكد الطلب · ${formatEGP(total)}`}
