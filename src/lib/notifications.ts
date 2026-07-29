@@ -42,7 +42,9 @@ export const notifications = {
   unread: () => read().filter((n) => !n.read).length,
   subscribe(fn: (n: AppNotification[]) => void) {
     listeners.add(fn);
-    return () => listeners.delete(fn);
+    return () => {
+      listeners.delete(fn);
+    };
   },
   push(
     input: Omit<AppNotification, "id" | "createdAt" | "read">,
