@@ -25,6 +25,7 @@ import { Route as AppCheckoutRouteImport } from './routes/_app.checkout'
 import { Route as AppCartRouteImport } from './routes/_app.cart'
 import { Route as ApiProxySplatRouteImport } from './routes/api/proxy.$'
 import { Route as AppStoreIdRouteImport } from './routes/_app.store.$id'
+import { Route as ApiPublicCouponsValidateRouteImport } from './routes/api/public/coupons/validate'
 
 const VerifyRoute = VerifyRouteImport.update({
   id: '/verify',
@@ -105,6 +106,12 @@ const AppStoreIdRoute = AppStoreIdRouteImport.update({
   path: '/store/$id',
   getParentRoute: () => AppRoute,
 } as any)
+const ApiPublicCouponsValidateRoute =
+  ApiPublicCouponsValidateRouteImport.update({
+    id: '/api/public/coupons/validate',
+    path: '/api/public/coupons/validate',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -122,6 +129,7 @@ export interface FileRoutesByFullPath {
   '/wallet': typeof AppWalletRoute
   '/store/$id': typeof AppStoreIdRoute
   '/api/proxy/$': typeof ApiProxySplatRoute
+  '/api/public/coupons/validate': typeof ApiPublicCouponsValidateRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -139,6 +147,7 @@ export interface FileRoutesByTo {
   '/wallet': typeof AppWalletRoute
   '/store/$id': typeof AppStoreIdRoute
   '/api/proxy/$': typeof ApiProxySplatRoute
+  '/api/public/coupons/validate': typeof ApiPublicCouponsValidateRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -158,6 +167,7 @@ export interface FileRoutesById {
   '/_app/wallet': typeof AppWalletRoute
   '/_app/store/$id': typeof AppStoreIdRoute
   '/api/proxy/$': typeof ApiProxySplatRoute
+  '/api/public/coupons/validate': typeof ApiPublicCouponsValidateRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -177,6 +187,7 @@ export interface FileRouteTypes {
     | '/wallet'
     | '/store/$id'
     | '/api/proxy/$'
+    | '/api/public/coupons/validate'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -194,6 +205,7 @@ export interface FileRouteTypes {
     | '/wallet'
     | '/store/$id'
     | '/api/proxy/$'
+    | '/api/public/coupons/validate'
   id:
     | '__root__'
     | '/'
@@ -212,6 +224,7 @@ export interface FileRouteTypes {
     | '/_app/wallet'
     | '/_app/store/$id'
     | '/api/proxy/$'
+    | '/api/public/coupons/validate'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -224,6 +237,7 @@ export interface RootRouteChildren {
   OnboardingRoute: typeof OnboardingRoute
   VerifyRoute: typeof VerifyRoute
   ApiProxySplatRoute: typeof ApiProxySplatRoute
+  ApiPublicCouponsValidateRoute: typeof ApiPublicCouponsValidateRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -340,6 +354,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppStoreIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/api/public/coupons/validate': {
+      id: '/api/public/coupons/validate'
+      path: '/api/public/coupons/validate'
+      fullPath: '/api/public/coupons/validate'
+      preLoaderRoute: typeof ApiPublicCouponsValidateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -375,6 +396,7 @@ const rootRouteChildren: RootRouteChildren = {
   OnboardingRoute: OnboardingRoute,
   VerifyRoute: VerifyRoute,
   ApiProxySplatRoute: ApiProxySplatRoute,
+  ApiPublicCouponsValidateRoute: ApiPublicCouponsValidateRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
