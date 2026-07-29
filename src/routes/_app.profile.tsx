@@ -240,7 +240,108 @@ function MenuRow({
   );
 }
 
+function EditNameSheet({
+  currentName,
+  onClose,
+}: {
+  currentName: string;
+  onClose: () => void;
+}) {
+  const qc = useQueryClient();
+  const [name, setName] = useState(currentName);
+  const [error, setError] = useState<string | null>(null);
+
+  const trimmed = name.trim();
+  const invalid =
+    trimmed.length === 0
+      ? "الاسم مطلوب"
+      : trimmed.length < 2
+        ? "الاسم قصير أوي"
+        : trimmed.length > 60
+          ? "الاسم طويل أوي (60 حرف كحد أقصى)"
+          : null;
+
+  const save = useMutation({
+    mutationFn: async (n: string) => {
+      await api("/customer/profile", {
+        method: "PATCH",
+        body: JSON.stringify({ name: n }),
+      });
+      return n;
+    },
+    onSuccess: (n) => {
+      // تحديث فوري للواجهة
+      qc.setQueryData(["me"], (old: unknown) =>
+        old && typeof old === "object" ? { ...(old as object), name: n } : old,
+      );
+      qc.invalidateQueries({ queryKey: ["me"] });
+      toast.success("تم حفظ الاسم بنجاح");
+      onClose();
+    },
+    onError: () => setError("مقدرناش نحفظ الاسم، جرّب تاني"),
+  });
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-end justify-center bg-foreground/40 backdrop-blur-sm sm:items-center"
+      onClick={onClose}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-md rounded-t-3xl border border-border bg-card p-5 shadow-2xl sm:rounded-3xl"
+      >
+        <div className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-muted sm:hidden" />
+        <h3 className="text-lg font-extrabold text-foreground">تعديل الاسم</h3>
+        <p className="mt-1 text-xs text-muted-foreground">
+          الاسم ده هيظهر في طلباتك وفي التواصل مع الكابتن
+        </p>
+
+        <label className="mt-4 block text-xs font-bold text-muted-foreground">
+          الاسم بالكامل
+        </label>
+        <input
+          value={name}
+          autoFocus
+          maxLength={60}
+          onChange={(e) => {
+            setName(e.target.value);
+            setError(null);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !invalid && !save.isPending)
+              save.mutate(trimmed);
+          }}
+          className="mt-2 h-12 w-full rounded-2xl border border-border bg-background px-4 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand)]/40"
+          placeholder="اكتب اسمك"
+        />
+        {(error || (name.length > 0 && invalid)) && (
+          <p className="mt-2 text-xs font-semibold text-destructive">
+            {error || invalid}
+          </p>
+        )}
+
+        <div className="mt-5 flex gap-2">
+          <button
+            onClick={onClose}
+            className="h-12 flex-1 rounded-2xl border border-border bg-background text-sm font-bold text-foreground"
+          >
+            إلغاء
+          </button>
+          <button
+            onClick={() => save.mutate(trimmed)}
+            disabled={!!invalid || trimmed === currentName || save.isPending}
+            className="h-12 flex-1 rounded-2xl bg-[var(--brand)] text-sm font-bold text-primary-foreground disabled:opacity-50"
+          >
+            {save.isPending ? "جاري الحفظ..." : "حفظ التغييرات"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function DeleteAccountSection() {
+
   const [open, setOpen] = useState(false);
   const [confirm, setConfirm] = useState("");
   const [error, setError] = useState("");
