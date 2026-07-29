@@ -91,14 +91,6 @@ const BANNERS = [
     gradient: "from-[var(--brand-accent)] to-[oklch(0.72_0.18_45)]",
     emoji: "🚀",
   },
-  {
-    id: "b3",
-    title: "عروض حصرية للأعضاء",
-    subtitle: "انضم لعائلة AHO Plus",
-    cta: "اشترك",
-    gradient: "from-[var(--brand)] via-[oklch(0.6_0.2_290)] to-[var(--brand-accent)]",
-    emoji: "👑",
-  },
 ];
 
 function HomePage() {

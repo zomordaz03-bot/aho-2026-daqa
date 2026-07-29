@@ -21,7 +21,6 @@ import {
   Info,
   Store,
   ChevronLeft,
-  Crown,
   Bell,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -83,28 +82,6 @@ function ProfilePage() {
           </div>
         </div>
 
-        {/* Promo banner */}
-        <div className="mt-5 overflow-hidden rounded-2xl bg-brand-gradient p-4 text-primary-foreground shadow-brand">
-          <div className="flex items-center gap-3">
-            <div className="flex-1 text-right">
-              <h2 className="text-base font-extrabold">توصيل بلا حدود مع AHO Plus</h2>
-              <p className="mt-1 text-xs leading-relaxed text-primary-foreground/85">
-                شهر مجاني + خصم 15% على كل طلباتك من متاجر الدقهلية
-              </p>
-              <Link
-                to="/aho-plus"
-                className="mt-2 inline-block border-b border-primary-foreground/70 text-sm font-bold"
-              >
-                جرّب مجانًا
-              </Link>
-
-            </div>
-            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-background/20 text-3xl backdrop-blur-sm">
-              🚀
-            </div>
-          </div>
-        </div>
-      </header>
 
       {/* Name edit */}
       {editName && (
@@ -117,7 +94,6 @@ function ProfilePage() {
 
       {/* Menu list */}
       <section className="mt-3 bg-card">
-        <MenuRow to="/aho-plus" icon={Crown} label="AHO Plus" badge="مزايا" />
         <MenuRow to="/notifications" icon={Bell} label="الإشعارات" />
         <MenuRow to="/rewards" icon={Gift} label="مكافآت AHO" trailing="نقاطك" />
 
