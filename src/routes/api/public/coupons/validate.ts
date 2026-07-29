@@ -77,7 +77,9 @@ export const Route = createFileRoute("/api/public/coupons/validate")({
             | { ok?: boolean; data?: UpstreamOk; message?: string; reason?: string }
             | null;
 
-          if (body && body.ok === false) {
+          // Only a real business rejection (422 / stable reason) is final;
+          // auth or infrastructure errors fall through to the local rules.
+          if (body && body.ok === false && (res.status === 422 || body.reason)) {
             return Response.json(
               {
                 ok: false,
