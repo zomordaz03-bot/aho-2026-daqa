@@ -2,6 +2,8 @@ import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import { api, ApiError, setAuthTokens } from "@/lib/api";
+import { syncCartFromServer } from "@/lib/cart";
+
 import { useQueryClient } from "@tanstack/react-query";
 import { AhoLogo } from "@/components/AhoLogo";
 import { ArrowRight, Loader2 } from "lucide-react";
