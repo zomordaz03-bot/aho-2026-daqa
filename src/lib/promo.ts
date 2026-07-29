@@ -47,7 +47,7 @@ function load(): Promo | null {
 }
 
 export const promoActions = {
-  /** Returns the promo or an error message in Arabic. */
+  /** Local (offline) validation. Returns the promo or an error message in Arabic. */
   apply(code: string, subtotal: number): { ok: true; promo: Promo } | { ok: false; error: string } {
     const normalized = code.trim().toUpperCase();
     if (!normalized) return { ok: false, error: "اكتب كود الخصم أولاً" };
@@ -63,11 +63,47 @@ export const promoActions = {
     emit();
     return { ok: true, promo: found };
   },
+  /**
+   * Server-validated apply: dates, minimums and discount caps are enforced by
+   * `/api/public/coupons/validate`. Falls back to local rules if offline.
+   */
+  async applyRemote(
+    code: string,
+    subtotal: number,
+    deliveryFee = 0
+  ): Promise<{ ok: true; promo: Promo } | { ok: false; error: string }> {
+    const normalized = code.trim().toUpperCase();
+    if (!normalized) return { ok: false, error: "اكتب كود الخصم أولاً" };
+    try {
+      const res = await fetch("/api/public/coupons/validate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: normalized, subtotal, deliveryFee }),
+      });
+      const body = (await res.json()) as
+        | { ok: true; code: string; label: string; discount: number; freeDelivery: boolean }
+        | { ok: false; error: string };
+      if (!body.ok) return { ok: false, error: body.error || "كود الخصم غير صحيح" };
+      const promo: Promo = {
+        code: body.code,
+        label: body.label,
+        amount: body.discount > 0 ? body.discount : undefined,
+        freeDelivery: body.freeDelivery,
+      };
+      applied = promo;
+      persist();
+      emit();
+      return { ok: true, promo };
+    } catch {
+      return promoActions.apply(normalized, subtotal);
+    }
+  },
   remove() {
     applied = null;
     persist();
     emit();
   },
+
 };
 
 function subscribe(cb: () => void) {
