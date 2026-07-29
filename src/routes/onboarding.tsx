@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router"
 import { useEffect, useState } from "react";
 import { AhoLogo } from "@/components/AhoLogo";
 import { getAccessToken } from "@/lib/api";
+import { markOnboarded } from "@/lib/onboarding";
 
 export const Route = createFileRoute("/onboarding")({
   component: OnboardingPage,
@@ -66,17 +67,7 @@ function OnboardingPage() {
 
   const finish = () => {
     if (exiting) return;
-    try {
-      localStorage.setItem("aho_onboarded", "1");
-    } catch {
-      /* ignore */
-    }
-    try {
-      // Cookie fallback for WebViews where localStorage writes are blocked.
-      document.cookie = "aho_onboarded=1; path=/; max-age=31536000; samesite=lax";
-    } catch {
-      /* ignore */
-    }
+    markOnboarded();
     const to = target();
     setExiting(true);
     void router.preloadRoute({ to }).catch(() => {});

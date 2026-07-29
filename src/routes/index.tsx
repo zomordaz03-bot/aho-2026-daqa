@@ -1,6 +1,7 @@
 import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { useMe } from "@/lib/auth";
 import { getAccessToken } from "@/lib/api";
+import { isOnboarded } from "@/lib/onboarding";
 import { AhoLogo } from "@/components/AhoLogo";
 
 export const Route = createFileRoute("/")({
@@ -29,23 +30,13 @@ function BrandBoot() {
 
 function IndexPage() {
   // Cold start: if a session token is already on the device we redirect
-  // immediately instead of waiting for /auth/me to answer. This removes a full
-  // network round-trip from the launch path (WebView/APK included).
+  // immediately instead of waiting for /auth/me to answer.
   const hasToken = Boolean(getAccessToken());
   const { data: me, isLoading } = useMe();
 
-  // First launch always shows the onboarding story, even before we know
-  // anything about the session. If storage is unavailable (some WebViews),
-  // fail OPEN: showing the intro is better than silently skipping it.
-  let onboarded = false;
-  try {
-    onboarded =
-      localStorage.getItem("aho_onboarded") === "1" ||
-      document.cookie.includes("aho_onboarded=1");
-  } catch {
-    onboarded = false;
-  }
-  if (!onboarded) return <Navigate to="/onboarding" replace />;
+  // First launch always shows the onboarding story.
+  if (!isOnboarded()) return <Navigate to="/onboarding" replace />;
+
 
 
   if (hasToken) return <Navigate to="/home" replace />;

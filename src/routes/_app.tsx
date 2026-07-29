@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { useMe } from "@/lib/auth";
 import { BottomNav } from "@/components/BottomNav";
 import { rememberRedirect, peekRedirect } from "@/lib/redirect";
+import { isOnboarded } from "@/lib/onboarding";
 
 export const Route = createFileRoute("/_app")({
   component: AppLayout,
@@ -19,7 +20,11 @@ function AppLayout() {
     if (me) rememberRedirect(href);
   }, [me, href]);
 
+  // First launch always shows the welcome story, even on a deep link.
+  if (!isOnboarded()) return <Navigate to="/onboarding" replace />;
+
   if (isLoading) return null;
+
 
   if (!me) {
     const target = href || peekRedirect() || "/home";
