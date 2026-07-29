@@ -6,7 +6,23 @@ import { useMe } from "@/lib/auth";
 
 
 import type { Zone, Address } from "@/lib/types";
-import { User, MapPin, Plus, LogOut, Phone, Trash2, Check } from "lucide-react";
+import {
+  MapPin,
+  Plus,
+  LogOut,
+  Trash2,
+  Check,
+  Settings,
+  Gift,
+  ClipboardList,
+  Ticket,
+  Wallet,
+  HelpCircle,
+  Info,
+  Store,
+  ChevronLeft,
+} from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { useState } from "react";
 
 export const Route = createFileRoute("/_app/profile")({
@@ -214,6 +230,37 @@ function ProfilePage() {
       </section>
 
     </div>
+  );
+}
+
+function MenuRow({
+  to,
+  icon: Icon,
+  label,
+  trailing,
+  badge,
+}: {
+  to: string;
+  icon: LucideIcon;
+  label: string;
+  trailing?: string;
+  badge?: string;
+}) {
+  return (
+    <Link
+      to={to}
+      className="flex items-center gap-3 border-b border-border/60 px-5 py-4 transition-colors last:border-b-0 active:bg-muted/60"
+    >
+      <Icon className="h-5 w-5 shrink-0 text-[var(--brand)]" />
+      <span className="flex-1 text-[15px] font-semibold text-foreground">{label}</span>
+      {badge && (
+        <span className="rounded-full bg-[var(--brand-accent)]/15 px-2 py-0.5 text-[10px] font-extrabold text-[var(--brand-accent)]">
+          {badge}
+        </span>
+      )}
+      {trailing && <span className="text-xs text-muted-foreground">{trailing}</span>}
+      <ChevronLeft className="h-4 w-4 text-muted-foreground" />
+    </Link>
   );
 }
 
