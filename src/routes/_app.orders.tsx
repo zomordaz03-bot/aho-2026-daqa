@@ -31,11 +31,15 @@ const STATUS_COLOR: Record<Order["status"], string> = {
 };
 
 function OrdersPage() {
+  const [openId, setOpenId] = useState<string | null>(null);
   const q = useQuery({
     queryKey: ["orders"],
     queryFn: () => api<Order[]>("/customer/orders"),
-    refetchInterval: 15000,
+    refetchInterval: 8000,
+    refetchOnWindowFocus: true,
+    staleTime: 0,
   });
+
 
   const orders = q.data || [];
 
