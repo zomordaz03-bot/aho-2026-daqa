@@ -81,6 +81,9 @@ function ProfilePage() {
             {initial}
           </div>
         </div>
+      </header>
+
+
 
 
       {/* Name edit */}
