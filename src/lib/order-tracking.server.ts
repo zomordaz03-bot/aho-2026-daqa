@@ -1,0 +1,130 @@
+// Server-side order tracking helpers: turns an order document into an
+// ordered list of status events + a live ETA for the tracking endpoint.
+
+export type TrackStatus =
+  | "pending"
+  | "accepted"
+  | "preparing"
+  | "ready"
+  | "picked_up"
+  | "delivered"
+  | "cancelled";
+
+export interface TrackEvent {
+  status: TrackStatus;
+  label: string;
+  description: string;
+  at: string | null;
+  done: boolean;
+  current: boolean;
+}
+
+const FLOW: TrackStatus[] = [
+  "pending",
+  "accepted",
+  "preparing",
+  "ready",
+  "picked_up",
+  "delivered",
+];
+
+const LABELS: Record<TrackStatus, { label: string; description: string; offsetMin: number }> = {
+  pending: { label: "تم استلام الطلب", description: "طلبك وصل للمتجر وبانتظار التأكيد", offsetMin: 0 },
+  accepted: { label: "تم قبول الطلب", description: "المتجر أكد الطلب وبدأ التحضير", offsetMin: 3 },
+  preparing: { label: "جاري التجهيز", description: "الطلب بيتجهز دلوقتي", offsetMin: 8 },
+  ready: { label: "جاهز للاستلام", description: "الطلب جاهز وبانتظار المندوب", offsetMin: 20 },
+  picked_up: { label: "في الطريق إليك", description: "المندوب استلم الطلب وفي الطريق", offsetMin: 26 },
+  delivered: { label: "تم التوصيل", description: "استمتع بطلبك من AHO", offsetMin: 40 },
+  cancelled: { label: "تم الإلغاء", description: "تم إلغاء هذا الطلب", offsetMin: 0 },
+};
+
+export interface TrackingSource {
+  _id?: string;
+  status?: string;
+  createdAt?: string;
+  updatedAt?: string;
+  statusHistory?: Array<{ status?: string; at?: string; createdAt?: string }>;
+  etaMinutes?: number;
+}
+
+export interface TrackingResult {
+  orderId: string;
+  status: TrackStatus;
+  cancelled: boolean;
+  delivered: boolean;
+  progress: number;
+  etaMinutes: number | null;
+  etaAt: string | null;
+  updatedAt: string;
+  events: TrackEvent[];
+}
+
+function normalizeStatus(value: unknown): TrackStatus {
+  const s = String(value || "pending").toLowerCase().replace(/[\s-]/g, "_");
+  return (FLOW as string[]).includes(s) || s === "cancelled" ? (s as TrackStatus) : "pending";
+}
+
+export function buildTracking(order: TrackingSource, now = new Date()): TrackingResult {
+  const status = normalizeStatus(order.status);
+  const createdAt = order.createdAt ? new Date(order.createdAt) : now;
+  const cancelled = status === "cancelled";
+
+  const history = new Map<TrackStatus, string>();
+  for (const entry of order.statusHistory ?? []) {
+    const s = normalizeStatus(entry?.status);
+    const at = entry?.at || entry?.createdAt;
+    if (at && !history.has(s)) history.set(s, new Date(at).toISOString());
+  }
+
+  const currentIndex = cancelled ? -1 : FLOW.indexOf(status);
+
+  const events: TrackEvent[] = FLOW.map((s, i) => {
+    const meta = LABELS[s];
+    const done = !cancelled && i <= currentIndex;
+    const at =
+      history.get(s) ??
+      (done ? new Date(createdAt.getTime() + meta.offsetMin * 60_000).toISOString() : null);
+    return {
+      status: s,
+      label: meta.label,
+      description: meta.description,
+      at,
+      done,
+      current: !cancelled && i === currentIndex,
+    };
+  });
+
+  if (cancelled) {
+    events.push({
+      status: "cancelled",
+      label: LABELS.cancelled.label,
+      description: LABELS.cancelled.description,
+      at: history.get("cancelled") ?? order.updatedAt ?? now.toISOString(),
+      done: true,
+      current: true,
+    });
+  }
+
+  const delivered = status === "delivered";
+  let etaMinutes: number | null = null;
+  let etaAt: string | null = null;
+  if (!cancelled && !delivered) {
+    const target = new Date(
+      createdAt.getTime() + (order.etaMinutes ?? LABELS.delivered.offsetMin) * 60_000
+    );
+    etaAt = target.toISOString();
+    etaMinutes = Math.max(1, Math.round((target.getTime() - now.getTime()) / 60_000));
+  }
+
+  return {
+    orderId: String(order._id ?? ""),
+    status,
+    cancelled,
+    delivered,
+    progress: cancelled ? 0 : Math.round(((currentIndex + 1) / FLOW.length) * 100),
+    etaMinutes,
+    etaAt,
+    updatedAt: order.updatedAt ?? now.toISOString(),
+    events,
+  };
+}
