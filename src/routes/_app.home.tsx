@@ -32,6 +32,7 @@ import {
 } from "@/components/Skeletons";
 import { StoreDetailsSheet } from "@/components/StoreDetailsSheet";
 import { StoreAdPopup } from "@/components/StoreAdPopup";
+import { NotifyPermissionPrompt } from "@/components/NotifyPermissionPrompt";
 import { useCart, cartCount } from "@/lib/cart";
 import { storeCoverUrl, storeLogoUrl } from "@/lib/images";
 
