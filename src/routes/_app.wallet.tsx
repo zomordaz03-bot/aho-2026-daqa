@@ -53,7 +53,7 @@ function WalletPage() {
             <p className="text-sm font-medium text-white/85">الرصيد المتاح</p>
             <div className="mt-1 flex items-baseline gap-2">
               <span className="text-4xl font-black tracking-tight">{formatEGP(balance)}</span>
-              <span className="text-sm font-bold opacity-80">ج.م</span>
+
             </div>
             <p className="mt-2 text-xs font-medium text-white/80">
               {me?.name ? `مرحباً ${me.name}` : "مرحباً بك في محفظة AHO"}
