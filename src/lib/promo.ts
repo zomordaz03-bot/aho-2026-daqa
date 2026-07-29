@@ -14,8 +14,8 @@ export interface Promo {
 
 const CODES: Promo[] = [
   { code: "AHO10", percent: 10, label: "خصم 10% على الطلب" },
-  { code: "AHO25", percent: 25, minSubtotal: 200, label: "خصم 25% للطلبات فوق 200 ج.م" },
-  { code: "WELCOME", amount: 20, label: "خصم 20 ج.م لأول طلب" },
+  { code: "AHO25", percent: 25, minSubtotal: 20000, label: "خصم 25% للطلبات فوق 200 ج.م" },
+  { code: "WELCOME", amount: 2000, label: "خصم 20 ج.م لأول طلب" },
   { code: "FREEDELIVERY", freeDelivery: true, label: "توصيل مجاني" },
 ];
 
@@ -56,7 +56,7 @@ export const promoActions = {
     if (found.minSubtotal && subtotal < found.minSubtotal)
       return {
         ok: false,
-        error: `الكود يتطلب حد أدنى ${found.minSubtotal} ج.م`,
+        error: `الكود يتطلب حد أدنى ${(found.minSubtotal / 100).toFixed(2)} ج.م`,
       };
     applied = found;
     persist();

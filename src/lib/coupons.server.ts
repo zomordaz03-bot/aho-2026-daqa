@@ -6,39 +6,39 @@ export interface CouponRule {
   code: string;
   label: string;
   percent?: number;
-  amount?: number; // EGP
+  amount?: number; // piasters (قرش)
   freeDelivery?: boolean;
-  minSubtotal?: number; // EGP
-  maxDiscount?: number; // EGP cap for percentage coupons
+  minSubtotal?: number; // piasters (قرش)
+  maxDiscount?: number; // piasters cap for percentage coupons
   startsAt?: string; // ISO
   endsAt?: string; // ISO
   active?: boolean;
 }
 
 export const COUPONS: CouponRule[] = [
-  { code: "AHO10", label: "خصم 10% على الطلب", percent: 10, maxDiscount: 50, active: true },
+  { code: "AHO10", label: "خصم 10% على الطلب", percent: 10, maxDiscount: 5000, active: true },
   {
     code: "AHO25",
     label: "خصم 25% للطلبات فوق 200 ج.م",
     percent: 25,
-    minSubtotal: 200,
-    maxDiscount: 120,
+    minSubtotal: 20000,
+    maxDiscount: 12000,
     active: true,
   },
-  { code: "WELCOME", label: "خصم 20 ج.م لأول طلب", amount: 20, active: true },
+  { code: "WELCOME", label: "خصم 20 ج.م لأول طلب", amount: 2000, active: true },
   {
     code: "FREEDELIVERY",
     label: "توصيل مجاني",
     freeDelivery: true,
-    minSubtotal: 100,
+    minSubtotal: 10000,
     active: true,
   },
   {
     code: "DAKAHLIA",
     label: "خصم 15% لأهالي الدقهلية",
     percent: 15,
-    minSubtotal: 120,
-    maxDiscount: 75,
+    minSubtotal: 12000,
+    maxDiscount: 7500,
     active: true,
   },
 ];
@@ -81,7 +81,7 @@ export function validateCoupon(input: {
   if (coupon.minSubtotal && subtotal < coupon.minSubtotal)
     return {
       ok: false,
-      error: `الكود يتطلب حد أدنى ${coupon.minSubtotal} ج.م`,
+      error: `الكود يتطلب حد أدنى ${(coupon.minSubtotal / 100).toFixed(2)} ج.م`,
       code: normalized,
     };
 
