@@ -28,6 +28,7 @@ export function getAccessToken(): string | null {
   return getStoredTokens()?.accessToken ?? null;
 }
 
+
 export function setAuthTokens(tokens: AuthTokens) {
   if (typeof window === "undefined") return;
   if (!tokens.accessToken && !tokens.refreshToken) return;

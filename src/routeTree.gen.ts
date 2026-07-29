@@ -24,6 +24,7 @@ import { Route as AppHomeRouteImport } from './routes/_app.home'
 import { Route as AppCheckoutRouteImport } from './routes/_app.checkout'
 import { Route as AppCartRouteImport } from './routes/_app.cart'
 import { Route as ApiProxySplatRouteImport } from './routes/api/proxy.$'
+import { Route as ApiCustomerStoresRouteImport } from './routes/api/customer/stores'
 import { Route as AppStoreIdRouteImport } from './routes/_app.store.$id'
 import { Route as ApiPublicCouponsValidateRouteImport } from './routes/api/public/coupons/validate'
 import { Route as ApiOrdersIdTrackRouteImport } from './routes/api/orders.$id.track'
@@ -102,6 +103,11 @@ const ApiProxySplatRoute = ApiProxySplatRouteImport.update({
   path: '/api/proxy/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiCustomerStoresRoute = ApiCustomerStoresRouteImport.update({
+  id: '/api/customer/stores',
+  path: '/api/customer/stores',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppStoreIdRoute = AppStoreIdRouteImport.update({
   id: '/store/$id',
   path: '/store/$id',
@@ -134,6 +140,7 @@ export interface FileRoutesByFullPath {
   '/profile': typeof AppProfileRoute
   '/wallet': typeof AppWalletRoute
   '/store/$id': typeof AppStoreIdRoute
+  '/api/customer/stores': typeof ApiCustomerStoresRoute
   '/api/proxy/$': typeof ApiProxySplatRoute
   '/api/orders/$id/track': typeof ApiOrdersIdTrackRoute
   '/api/public/coupons/validate': typeof ApiPublicCouponsValidateRoute
@@ -153,6 +160,7 @@ export interface FileRoutesByTo {
   '/profile': typeof AppProfileRoute
   '/wallet': typeof AppWalletRoute
   '/store/$id': typeof AppStoreIdRoute
+  '/api/customer/stores': typeof ApiCustomerStoresRoute
   '/api/proxy/$': typeof ApiProxySplatRoute
   '/api/orders/$id/track': typeof ApiOrdersIdTrackRoute
   '/api/public/coupons/validate': typeof ApiPublicCouponsValidateRoute
@@ -174,6 +182,7 @@ export interface FileRoutesById {
   '/_app/profile': typeof AppProfileRoute
   '/_app/wallet': typeof AppWalletRoute
   '/_app/store/$id': typeof AppStoreIdRoute
+  '/api/customer/stores': typeof ApiCustomerStoresRoute
   '/api/proxy/$': typeof ApiProxySplatRoute
   '/api/orders/$id/track': typeof ApiOrdersIdTrackRoute
   '/api/public/coupons/validate': typeof ApiPublicCouponsValidateRoute
@@ -195,6 +204,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/wallet'
     | '/store/$id'
+    | '/api/customer/stores'
     | '/api/proxy/$'
     | '/api/orders/$id/track'
     | '/api/public/coupons/validate'
@@ -214,6 +224,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/wallet'
     | '/store/$id'
+    | '/api/customer/stores'
     | '/api/proxy/$'
     | '/api/orders/$id/track'
     | '/api/public/coupons/validate'
@@ -234,6 +245,7 @@ export interface FileRouteTypes {
     | '/_app/profile'
     | '/_app/wallet'
     | '/_app/store/$id'
+    | '/api/customer/stores'
     | '/api/proxy/$'
     | '/api/orders/$id/track'
     | '/api/public/coupons/validate'
@@ -248,6 +260,7 @@ export interface RootRouteChildren {
   LogoutRoute: typeof LogoutRoute
   OnboardingRoute: typeof OnboardingRoute
   VerifyRoute: typeof VerifyRoute
+  ApiCustomerStoresRoute: typeof ApiCustomerStoresRoute
   ApiProxySplatRoute: typeof ApiProxySplatRoute
   ApiOrdersIdTrackRoute: typeof ApiOrdersIdTrackRoute
   ApiPublicCouponsValidateRoute: typeof ApiPublicCouponsValidateRoute
@@ -360,6 +373,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiProxySplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/customer/stores': {
+      id: '/api/customer/stores'
+      path: '/api/customer/stores'
+      fullPath: '/api/customer/stores'
+      preLoaderRoute: typeof ApiCustomerStoresRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_app/store/$id': {
       id: '/_app/store/$id'
       path: '/store/$id'
@@ -415,6 +435,7 @@ const rootRouteChildren: RootRouteChildren = {
   LogoutRoute: LogoutRoute,
   OnboardingRoute: OnboardingRoute,
   VerifyRoute: VerifyRoute,
+  ApiCustomerStoresRoute: ApiCustomerStoresRoute,
   ApiProxySplatRoute: ApiProxySplatRoute,
   ApiOrdersIdTrackRoute: ApiOrdersIdTrackRoute,
   ApiPublicCouponsValidateRoute: ApiPublicCouponsValidateRoute,
