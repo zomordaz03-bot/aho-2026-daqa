@@ -78,7 +78,7 @@ export const Route = createFileRoute("/api/customer/stores")({
                 ? body.message
                 : "فشل جلب المتاجر من الخادم الخلفي";
             return Response.json(
-              { ok: false, message: message, upstreamStatus: upstream.status },
+              { ok: false, message, upstreamStatus: upstream.status },
               { status: upstream.status, headers: CORS }
             );
           }
@@ -126,7 +126,7 @@ export const Route = createFileRoute("/api/customer/stores")({
             {
               ok: false,
               message: "تعذر الاتصال بخادم المتاجر",
-              message: err instanceof Error ? err.message : "خطأ غير معروف",
+              detail: err instanceof Error ? err.message : "خطأ غير معروف",
             },
             { status: 503, headers: CORS }
           );
