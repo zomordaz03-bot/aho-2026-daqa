@@ -19,6 +19,7 @@ import {
   ShoppingBag,
   SlidersHorizontal,
   Heart,
+  Wallet,
 } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { formatEGP } from "@/lib/format";
