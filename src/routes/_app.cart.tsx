@@ -90,8 +90,12 @@ function CartPage() {
   const total = Math.max(0, subtotal - discount + deliveryFee - deliveryDiscount + tax);
   const savings = discount + deliveryDiscount;
 
-  const applyPromo = () => {
-    const res = promoActions.apply(code, subtotal);
+  const [promoLoading, setPromoLoading] = useState(false);
+  const applyPromo = async () => {
+    if (promoLoading) return;
+    setPromoLoading(true);
+    const res = await promoActions.applyRemote(code, subtotal, deliveryFee);
+    setPromoLoading(false);
     if (res.ok) {
       setPromoError(null);
       setCode("");
@@ -99,6 +103,7 @@ function CartPage() {
       setPromoError(res.error);
     }
   };
+
 
 
   if (cart.items.length === 0) {
