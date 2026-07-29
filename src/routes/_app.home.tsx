@@ -31,6 +31,7 @@ import {
   EmptyState,
 } from "@/components/Skeletons";
 import { StoreDetailsSheet } from "@/components/StoreDetailsSheet";
+import { StoreAdPopup } from "@/components/StoreAdPopup";
 import { useCart, cartCount } from "@/lib/cart";
 import { storeCoverUrl, storeLogoUrl } from "@/lib/images";
 
