@@ -69,40 +69,87 @@ export function storeCategory(store: { name?: string; type?: string }) {
   return "other";
 }
 
+// Locally-rendered pack shots for common grocery / household items so a
+// product never shows an unrelated photo (e.g. rice showing potatoes).
+import imgRice from "@/assets/prod-rice.jpg";
+import imgOil from "@/assets/prod-oil.jpg";
+import imgDishSoap from "@/assets/prod-dishsoap.jpg";
+import imgDetergent from "@/assets/prod-detergent.jpg";
+import imgSugar from "@/assets/prod-sugar.jpg";
+import imgPasta from "@/assets/prod-pasta.jpg";
+import imgMilk from "@/assets/prod-milk.jpg";
+import imgWater from "@/assets/prod-water.jpg";
+import imgTea from "@/assets/prod-tea.jpg";
+import imgEggs from "@/assets/prod-eggs.jpg";
+import imgFlour from "@/assets/prod-flour.jpg";
+import imgTissue from "@/assets/prod-tissue.jpg";
+import imgCare from "@/assets/prod-care.jpg";
+import imgSnacks from "@/assets/prod-snacks.jpg";
+import imgDairy from "@/assets/prod-dairy.jpg";
+import imgCanned from "@/assets/prod-canned.jpg";
+
 // Product photo sets per store category, so a pharmacy never shows a burger.
 const PRODUCTS_BY_CAT: Record<string, string[]> = {
-  restaurant: PRODUCTS,
-  grocery: ["1542838132-92c53300491e", "1610832958506-aa56368176cf", "1518977676601-b53f82aba655", "1590779033100-9f60a05a013d"],
-  pharmacy: ["1584308666744-24d5c474f2ae", "1471864190281-a93a3070b6de", "1550572017-edd951b55104", "1587854692152-cbe660dbde88"],
-  bakery: ["1509440159596-0249088772ff", "1555507036-ab1f4038808a", "1486427944299-d1955d23e34d", "1517433670267-08bbd4be890f"],
-  coffee: ["1495474472287-4d71bcdd2085", "1461023058943-07fcbe16d735", "1447933601403-0c6688de566e", "1442512595331-e89e73853f31"],
-  other: PRODUCTS,
+  restaurant: PRODUCTS.map((id) => U(id, 800, 800)),
+  grocery: [imgRice, imgOil, imgSugar, imgPasta, imgMilk, imgWater, imgTea, imgEggs, imgFlour, imgCanned, imgDairy, imgSnacks],
+  pharmacy: [imgCare, imgTissue, U("1584308666744-24d5c474f2ae", 800, 800), U("1471864190281-a93a3070b6de", 800, 800), U("1550572017-edd951b55104", 800, 800)],
+  bakery: [U("1509440159596-0249088772ff", 800, 800), U("1555507036-ab1f4038808a", 800, 800), U("1486427944299-d1955d23e34d", 800, 800), U("1517433670267-08bbd4be890f", 800, 800)],
+  coffee: [U("1495474472287-4d71bcdd2085", 800, 800), U("1461023058943-07fcbe16d735", 800, 800), U("1447933601403-0c6688de566e", 800, 800), imgTea],
+  other: [imgRice, imgOil, imgSugar, imgPasta, imgMilk, imgWater, imgTea, imgEggs, imgTissue, imgCare, imgSnacks, imgCanned],
 };
 
+// Name → exact image. Ordered: the most specific keywords come first.
 const PRODUCT_NAME_HINTS: Array<[RegExp, string]> = [
-  [/برجر|burger/i, "1568901346375-23c9450c58cd"],
-  [/بيتزا|pizza/i, "1513104890138-7c749659a591"],
-  [/شاورما|سندوت|sandwich/i, "1553909489-cd47e0907980"],
-  [/دجاج|فراخ|chicken/i, "1562967914-608f82629710"],
-  [/سلطة|salad/i, "1512621776951-a57141f2eefd"],
-  [/عصير|juice|مشروب/i, "1600271886742-f049cd451bba"],
-  [/قهوة|coffee|لاتيه/i, "1495474472287-4d71bcdd2085"],
-  [/كيك|حلو|dessert|cake/i, "1486427944299-d1955d23e34d"],
+  // grocery staples
+  [/أرز|ارز|رز\b|rice/i, imgRice],
+  [/زيت|oil/i, imgOil],
+  [/سكر|sugar/i, imgSugar],
+  [/مكرون|معكرون|شعري|pasta|spaghetti|macaroni/i, imgPasta],
+  [/دقيق|طحين|flour/i, imgFlour],
+  [/لبن|حليب|milk/i, imgMilk],
+  [/جبن|زبادي|قشط|زبد|cheese|yogurt|butter/i, imgDairy],
+  [/بيض|egg/i, imgEggs],
+  [/مياه|ماء|مية|water/i, imgWater],
+  [/شاي|tea/i, imgTea],
+  [/تون|صلصة|معلب|طماطم معلب|tuna|canned|paste/i, imgCanned],
+  [/بسكوت|بسكويت|شيبس|سناك|شوكولات|biscuit|chips|snack|chocolate|wafer/i, imgSnacks],
+  // household & care
+  [/جلي|صحون|dish|washing[- ]?up/i, imgDishSoap],
+  [/مسحوق|منظف|غسيل|كلور|مطهر|detergent|bleach|cleaner/i, imgDetergent],
+  [/مناديل|مندي|ورق تواليت|تواليت|tissue|toilet paper|napkin/i, imgTissue],
+  [/شامبو|صابون|شاور|معجون|فرشاة|shampoo|soap|shower|toothpaste/i, imgCare],
+  // prepared food
+  [/برجر|burger/i, U("1568901346375-23c9450c58cd", 800, 800)],
+  [/بيتزا|pizza/i, U("1513104890138-7c749659a591", 800, 800)],
+  [/شاورما|سندوت|سندويتش|sandwich/i, U("1553909489-cd47e0907980", 800, 800)],
+  [/دجاج|فراخ|chicken/i, U("1562967914-608f82629710", 800, 800)],
+  [/سلطة|salad/i, U("1512621776951-a57141f2eefd", 800, 800)],
+  [/عصير|juice|مشروب|صودا|كولا/i, U("1600271886742-f049cd451bba", 800, 800)],
+  [/قهوة|coffee|لاتيه|كابتشينو/i, U("1495474472287-4d71bcdd2085", 800, 800)],
+  [/كيك|حلو|تحلية|dessert|cake/i, U("1486427944299-d1955d23e34d", 800, 800)],
 ];
 
-/** Smart single image: server image → name match → category set → generic. */
+function hintFor(name?: string) {
+  if (!name) return undefined;
+  for (const [re, url] of PRODUCT_NAME_HINTS) if (re.test(name)) return url;
+  return undefined;
+}
+
+/** Smart single image: server image → name match → category set → generic.
+ *  Falls back on a hash of id + name so two different products in the same
+ *  category don't land on the same photo. */
 export function smartProductImage(
   product: { _id: string; image?: string; name?: string },
   store?: { name?: string; type?: string },
-  w = 600,
-  h = 600
+  _w = 600,
+  _h = 600
 ) {
   if (product.image) return product.image;
-  for (const [re, id] of PRODUCT_NAME_HINTS)
-    if (re.test(product.name || "")) return U(id, w, h);
+  const hinted = hintFor(product.name);
+  if (hinted) return hinted;
   const cat = store ? storeCategory(store) : "other";
-  const list = PRODUCTS_BY_CAT[cat] || PRODUCTS;
-  return U(pick(list, product._id), w, h);
+  const list = PRODUCTS_BY_CAT[cat] || PRODUCTS_BY_CAT.other;
+  return pick(list, `${product._id}|${product.name || ""}`);
 }
 
 /** A small realistic gallery for a product (server image first, then fallbacks). */
@@ -114,14 +161,17 @@ export function productGallery(
   const out: string[] = [];
   if (Array.isArray(product.images)) out.push(...product.images.filter(Boolean));
   if (product.image && !out.includes(product.image)) out.unshift(product.image);
+  if (out.length) return out.slice(0, count);
+
+  const primary = smartProductImage(product, store);
+  out.push(primary);
   const cat = store ? storeCategory(store) : "other";
-  const list = PRODUCTS_BY_CAT[cat] || PRODUCTS;
-  const start = hash(product._id) % list.length;
-  const hinted = PRODUCT_NAME_HINTS.find(([re]) => re.test(product.name || ""))?.[1];
-  if (hinted && out.length === 0) out.push(U(hinted, 1000, 1000));
+  const list = PRODUCTS_BY_CAT[cat] || PRODUCTS_BY_CAT.other;
+  const start = hash(`${product._id}|${product.name || ""}`) % list.length;
   for (let i = 0; out.length < count && i < list.length; i++) {
-    const url = U(list[(start + i) % list.length], 1000, 1000);
+    const url = list[(start + i) % list.length];
     if (!out.includes(url)) out.push(url);
   }
   return out.slice(0, count);
 }
+
