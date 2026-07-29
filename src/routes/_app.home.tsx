@@ -473,6 +473,32 @@ function HomePage() {
         </div>
       </Section>
 
+      {/* Sticky bottom category bar — matches the reference image */}
+      <div
+        className="fixed bottom-[72px] inset-x-0 z-40 border-t border-border bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/90"
+        dir="rtl"
+      >
+        <div className="scrollbar-hide flex gap-2 overflow-x-auto px-4 py-2.5">
+          {BOTTOM_CATEGORIES.map((c) => {
+            const value = c.mapsTo || c.id;
+            const active = category === value;
+            return (
+              <button
+                key={c.id}
+                onClick={() => setCategory(active ? "" : value)}
+                className={`shrink-0 rounded-full px-4 py-2 text-xs font-bold transition ${
+                  active
+                    ? "bg-brand-gradient text-white shadow-brand"
+                    : "bg-background text-foreground border border-border hover:bg-accent"
+                }`}
+              >
+                <span className="ms-1">{c.emoji}</span> {c.name}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       <StoreDetailsSheet store={selected} onClose={closeStore} />
     </div>
   );
