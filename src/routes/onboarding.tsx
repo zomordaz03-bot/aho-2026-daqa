@@ -65,18 +65,34 @@ const SLIDES = [
 
 function OnboardingPage() {
   const navigate = useNavigate();
+  const router = useRouter();
   const [i, setI] = useState(0);
   const [direction, setDirection] = useState(1);
+  const [exiting, setExiting] = useState(false);
   const slide = SLIDES[i];
   const last = i === SLIDES.length - 1;
 
+  const target = () => (getAccessToken() ? "/home" : "/login");
+
+  // Warm the next screen (route chunk + data) while the user is still reading,
+  // so the transition lands on a painted page instead of an empty one.
+  useEffect(() => {
+    void router.preloadRoute({ to: target() }).catch(() => {});
+  }, [router]);
+
   const finish = () => {
+    if (exiting) return;
     try {
       localStorage.setItem("aho_onboarded", "1");
     } catch {
       /* ignore */
     }
-    navigate({ to: "/login", replace: true });
+    const to = target();
+    setExiting(true);
+    void router.preloadRoute({ to }).catch(() => {});
+    window.setTimeout(() => {
+      navigate({ to, replace: true });
+    }, 260);
   };
 
   const goTo = (idx: number) => {
@@ -101,7 +117,12 @@ function OnboardingPage() {
   }, [i, last]);
 
   return (
-    <div className="min-h-dvh flex flex-col bg-background overflow-hidden">
+    <div
+      className={`min-h-dvh flex flex-col bg-background overflow-hidden onboarding-root${
+        exiting ? " is-leaving" : ""
+      }`}
+    >
+
       <style>{`
         @keyframes float {
           0%, 100% { transform: translateY(0) rotate(0deg); }
