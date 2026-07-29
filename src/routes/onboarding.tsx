@@ -71,11 +71,18 @@ function OnboardingPage() {
     } catch {
       /* ignore */
     }
+    try {
+      // Cookie fallback for WebViews where localStorage writes are blocked.
+      document.cookie = "aho_onboarded=1; path=/; max-age=31536000; samesite=lax";
+    } catch {
+      /* ignore */
+    }
     const to = target();
     setExiting(true);
     void router.preloadRoute({ to }).catch(() => {});
     window.setTimeout(() => navigate({ to, replace: true }), 260);
   };
+
 
   const next = () => (last ? finish() : setI(i + 1));
 
