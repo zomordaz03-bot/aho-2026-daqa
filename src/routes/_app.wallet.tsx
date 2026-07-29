@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useMe } from "@/lib/auth";
 import { formatEGP } from "@/lib/format";
 import {
@@ -11,6 +11,8 @@ import {
   topUpWallet,
   txStatusLabel,
   txTypeLabel,
+  availableBalance,
+  activeHolds,
   type TxFilters,
   type WalletTxStatus,
 } from "@/lib/wallet";
@@ -27,7 +29,11 @@ import {
   CheckCircle2,
   X,
   RefreshCw,
+  Bell,
+  Lock,
+  ChevronLeft,
 } from "lucide-react";
+import { notifications, requestEmailNotification } from "@/lib/notifications";
 
 export const Route = createFileRoute("/_app/wallet")({
   component: WalletPage,
@@ -58,6 +64,14 @@ function WalletPage() {
   );
 
   const balance = walletQ.data?.balance ?? 0;
+  const held = balance - availableBalance(balance);
+  const holds = activeHolds();
+  const [unread, setUnread] = useState(0);
+
+  useEffect(() => {
+    setUnread(notifications.unread());
+    return notifications.subscribe((list) => setUnread(list.filter((n) => !n.read).length));
+  }, []);
 
   return (
     <div className="mx-auto w-full max-w-6xl pb-24">
@@ -71,9 +85,18 @@ function WalletPage() {
             <ArrowLeft className="h-5 w-5" />
           </Link>
           <h1 className="text-center text-lg font-black text-foreground">AHO Pay</h1>
-          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-card border border-border shadow-sm">
-            <CircleHelp className="h-5 w-5 text-muted-foreground" />
-          </div>
+          <Link
+            to="/notifications"
+            className="relative flex h-10 w-10 items-center justify-center rounded-2xl bg-card border border-border shadow-sm"
+            aria-label="الإشعارات"
+          >
+            <Bell className="h-5 w-5 text-muted-foreground" />
+            {unread > 0 && (
+              <span className="absolute -top-1 -end-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--brand-accent)] px-1 text-[10px] font-black text-white">
+                {unread}
+              </span>
+            )}
+          </Link>
         </div>
       </header>
 
@@ -89,6 +112,13 @@ function WalletPage() {
                 <span className="text-4xl font-black tracking-tight">{formatEGP(balance)}</span>
               )}
             </div>
+            {held > 0 && (
+              <p className="mt-2 flex items-center gap-1.5 rounded-xl bg-white/15 px-2.5 py-1.5 text-[11px] font-bold">
+                <Lock className="h-3.5 w-3.5" />
+                {formatEGP(held)} محجوزة مؤقتًا لطلب قيد الدفع
+                {holds.length > 1 ? ` (${holds.length} عمليات)` : ""}
+              </p>
+            )}
             <div className="mt-2 flex items-center gap-2 text-xs font-medium text-white/85">
               <span>
                 آخر تحديث:{" "}
@@ -254,9 +284,11 @@ function WalletPage() {
           {txs.map((tx) => {
             const credit = isCredit(tx.type);
             return (
-              <div
+              <Link
                 key={tx.id}
-                className="flex items-center justify-between rounded-2xl border border-border bg-card p-4"
+                to="/transaction/$id"
+                params={{ id: tx.id }}
+                className="flex items-center justify-between rounded-2xl border border-border bg-card p-4 transition active:scale-[0.99]"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div
@@ -298,7 +330,8 @@ function WalletPage() {
                     {txStatusLabel(tx.status)}
                   </span>
                 </div>
-              </div>
+                <ChevronLeft className="ms-1 h-4 w-4 shrink-0 text-muted-foreground" />
+              </Link>
             );
           })}
         </div>
@@ -321,6 +354,24 @@ function TopUpSheet({ onClose }: { onClose: () => void }) {
       setDone(w.balance);
       qc.invalidateQueries({ queryKey: ["wallet"] });
       qc.invalidateQueries({ queryKey: ["wallet-transactions"] });
+      notifications.push({
+        kind: "wallet",
+        status: "success",
+        title: "تم شحن رصيد AHO Pay",
+        body: `اتضاف ${formatEGP(amount)} لمحفظتك`,
+        href: "/wallet",
+      });
+      requestEmailNotification({ event: "wallet_topup_succeeded", amount, status: "completed" });
+    },
+    onError: () => {
+      notifications.push({
+        kind: "wallet",
+        status: "error",
+        title: "فشل شحن الرصيد",
+        body: "مقدرناش نكمل عملية الشحن، جرّب تاني.",
+        href: "/wallet",
+      });
+      requestEmailNotification({ event: "wallet_topup_failed", amount, status: "failed" });
     },
   });
 
