@@ -1,8 +1,8 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
+import { useState } from "react";
 import { useLogout } from "@/lib/auth";
 import { AhoLogo } from "@/components/AhoLogo";
-import { LogOut } from "lucide-react";
+import { LogOut, Loader2, CheckCircle2, AlertTriangle } from "lucide-react";
 
 export const Route = createFileRoute("/logout")({
   head: () => ({
@@ -18,34 +18,80 @@ export const Route = createFileRoute("/logout")({
   component: LogoutPage,
 });
 
+type Phase = "confirm" | "working" | "done";
+
 function LogoutPage() {
   const logout = useLogout();
   const nav = useNavigate();
-  const [done, setDone] = useState(false);
+  const router = useRouter();
+  const [phase, setPhase] = useState<Phase>("confirm");
 
-  useEffect(() => {
-    let active = true;
-    (async () => {
-      await logout();
-      if (!active) return;
-      setDone(true);
-      nav({ to: "/login", replace: true });
-    })();
-    return () => {
-      active = false;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  async function confirmLogout() {
+    setPhase("working");
+    await logout();
+    // wipe any remaining session artifacts from this device
+    try {
+      window.localStorage.removeItem("aho_auth_tokens");
+      window.sessionStorage.clear();
+      document.cookie = "aho_token=; Max-Age=0; path=/";
+    } catch {
+      /* ignore */
+    }
+    await router.invalidate();
+    setPhase("done");
+    setTimeout(() => nav({ to: "/login", replace: true }), 900);
+  }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background px-6 text-center">
+    <div className="flex min-h-screen flex-col items-center justify-center gap-5 bg-background px-6 text-center">
       <div className="rounded-3xl bg-card p-6 shadow-brand">
         <AhoLogo size={40} />
       </div>
-      <div className="flex items-center gap-2 text-sm font-bold text-muted-foreground">
-        <LogOut className="h-4 w-4" />
-        {done ? "تم تسجيل الخروج بنجاح" : "جارٍ تسجيل الخروج..."}
-      </div>
+
+      {phase === "confirm" && (
+        <div className="w-full max-w-sm rounded-3xl border border-border bg-card p-6">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-destructive/10">
+            <AlertTriangle className="h-7 w-7 text-destructive" />
+          </div>
+          <h1 className="mt-4 text-lg font-black text-foreground">
+            متأكد إنك عايز تسجّل الخروج؟
+          </h1>
+          <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
+            هنقفل الجلسة ونمسح بيانات الدخول من الجهاز، وهتحتاج تسجّل دخول تاني علشان
+            تكمل طلباتك.
+          </p>
+          <div className="mt-6 space-y-2">
+            <button
+              onClick={confirmLogout}
+              className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-destructive font-bold text-white"
+            >
+              <LogOut className="h-4 w-4" />
+              أيوه، سجّل خروج
+            </button>
+            <button
+              onClick={() => router.history.back()}
+              className="h-12 w-full rounded-2xl border border-border bg-background font-bold text-foreground"
+            >
+              رجوع
+            </button>
+          </div>
+        </div>
+      )}
+
+      {phase === "working" && (
+        <div className="flex items-center gap-2 text-sm font-bold text-muted-foreground">
+          <Loader2 className="h-4 w-4 animate-spin" />
+          جارٍ تسجيل الخروج...
+        </div>
+      )}
+
+      {phase === "done" && (
+        <div className="flex flex-col items-center gap-2">
+          <CheckCircle2 className="h-10 w-10 text-emerald-500" />
+          <p className="text-sm font-bold text-foreground">تم تسجيل الخروج بنجاح</p>
+          <p className="text-xs text-muted-foreground">جارٍ تحويلك لصفحة الدخول...</p>
+        </div>
+      )}
     </div>
   );
 }
