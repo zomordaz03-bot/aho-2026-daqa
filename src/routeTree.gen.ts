@@ -23,6 +23,7 @@ import { Route as AppRewardsRouteImport } from './routes/_app.rewards'
 import { Route as AppProfileRouteImport } from './routes/_app.profile'
 import { Route as AppOrdersRouteImport } from './routes/_app.orders'
 import { Route as AppHomeRouteImport } from './routes/_app.home'
+import { Route as AppHelpRouteImport } from './routes/_app.help'
 import { Route as AppCouponsRouteImport } from './routes/_app.coupons'
 import { Route as AppCheckoutRouteImport } from './routes/_app.checkout'
 import { Route as AppCartRouteImport } from './routes/_app.cart'
@@ -102,6 +103,11 @@ const AppHomeRoute = AppHomeRouteImport.update({
   path: '/home',
   getParentRoute: () => AppRoute,
 } as any)
+const AppHelpRoute = AppHelpRouteImport.update({
+  id: '/help',
+  path: '/help',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppCouponsRoute = AppCouponsRouteImport.update({
   id: '/coupons',
   path: '/coupons',
@@ -161,6 +167,7 @@ export interface FileRoutesByFullPath {
   '/cart': typeof AppCartRoute
   '/checkout': typeof AppCheckoutRoute
   '/coupons': typeof AppCouponsRoute
+  '/help': typeof AppHelpRoute
   '/home': typeof AppHomeRoute
   '/orders': typeof AppOrdersRoute
   '/profile': typeof AppProfileRoute
@@ -185,6 +192,7 @@ export interface FileRoutesByTo {
   '/cart': typeof AppCartRoute
   '/checkout': typeof AppCheckoutRoute
   '/coupons': typeof AppCouponsRoute
+  '/help': typeof AppHelpRoute
   '/home': typeof AppHomeRoute
   '/orders': typeof AppOrdersRoute
   '/profile': typeof AppProfileRoute
@@ -211,6 +219,7 @@ export interface FileRoutesById {
   '/_app/cart': typeof AppCartRoute
   '/_app/checkout': typeof AppCheckoutRoute
   '/_app/coupons': typeof AppCouponsRoute
+  '/_app/help': typeof AppHelpRoute
   '/_app/home': typeof AppHomeRoute
   '/_app/orders': typeof AppOrdersRoute
   '/_app/profile': typeof AppProfileRoute
@@ -237,6 +246,7 @@ export interface FileRouteTypes {
     | '/cart'
     | '/checkout'
     | '/coupons'
+    | '/help'
     | '/home'
     | '/orders'
     | '/profile'
@@ -261,6 +271,7 @@ export interface FileRouteTypes {
     | '/cart'
     | '/checkout'
     | '/coupons'
+    | '/help'
     | '/home'
     | '/orders'
     | '/profile'
@@ -286,6 +297,7 @@ export interface FileRouteTypes {
     | '/_app/cart'
     | '/_app/checkout'
     | '/_app/coupons'
+    | '/_app/help'
     | '/_app/home'
     | '/_app/orders'
     | '/_app/profile'
@@ -415,6 +427,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppHomeRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/help': {
+      id: '/_app/help'
+      path: '/help'
+      fullPath: '/help'
+      preLoaderRoute: typeof AppHelpRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/coupons': {
       id: '/_app/coupons'
       path: '/coupons'
@@ -486,6 +505,7 @@ interface AppRouteChildren {
   AppCartRoute: typeof AppCartRoute
   AppCheckoutRoute: typeof AppCheckoutRoute
   AppCouponsRoute: typeof AppCouponsRoute
+  AppHelpRoute: typeof AppHelpRoute
   AppHomeRoute: typeof AppHomeRoute
   AppOrdersRoute: typeof AppOrdersRoute
   AppProfileRoute: typeof AppProfileRoute
@@ -499,6 +519,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppCartRoute: AppCartRoute,
   AppCheckoutRoute: AppCheckoutRoute,
   AppCouponsRoute: AppCouponsRoute,
+  AppHelpRoute: AppHelpRoute,
   AppHomeRoute: AppHomeRoute,
   AppOrdersRoute: AppOrdersRoute,
   AppProfileRoute: AppProfileRoute,
