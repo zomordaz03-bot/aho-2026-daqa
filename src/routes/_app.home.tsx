@@ -357,28 +357,9 @@ function HomePage() {
         </div>
       )}
 
-      {/* Banners */}
-      {!activeFilter && (
-        <div className="scrollbar-hide mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4">
-          {BANNERS.map((b, i) => (
-            <div
-              key={b.id}
-              className={`relative min-w-[85%] snap-center overflow-hidden rounded-3xl bg-linear-to-tr ${b.gradient} p-5 text-white shadow-brand ${
-                i === 0 ? "sm:min-w-[60%]" : "sm:min-w-[32%]"
-              }`}
-            >
-              <div className="relative z-10 max-w-[70%]">
-                <p className="text-xs font-bold opacity-90">{b.subtitle}</p>
-                <h3 className="mt-1 text-lg font-black leading-tight">{b.title}</h3>
-                <button className="mt-3 rounded-full bg-white/95 px-4 py-1.5 text-xs font-black text-[var(--brand)] shadow">
-                  {b.cta}
-                </button>
-              </div>
-              <div className="absolute -bottom-2 -end-2 text-8xl opacity-90">{b.emoji}</div>
-            </div>
-          ))}
-        </div>
-      )}
+      {/* Hero carousel: عروض + متاجر */}
+      {!activeFilter && <HeroCarousel stores={featured} onOpenStore={openStore} />}
+
 
       {/* Categories */}
       <Section title="ماذا تحب أن تأكل اليوم؟" subtitle="اختر من أفضل الأصناف">
