@@ -280,10 +280,21 @@ function OnboardingPage() {
           <ChevronLeft className="h-5 w-5" />
         </button>
 
+        {!last && (
+          <button
+            type="button"
+            onClick={finish}
+            className="mt-3 w-full rounded-full py-2 text-sm font-bold text-muted-foreground transition-colors hover:text-[var(--brand)]"
+          >
+            تخطي المقدمة والدخول على طول
+          </button>
+        )}
+
         <p className="mt-3 text-xs text-center text-muted-foreground">
           {last ? "جاهزين نوصلك كل حاجة تخص بيتك" : `الخطوة ${i + 1} من ${SLIDES.length}`}
         </p>
       </footer>
+
     </div>
   );
 }
