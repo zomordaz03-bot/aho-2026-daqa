@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { AhoLogo } from "@/components/AhoLogo";
 import { getAccessToken } from "@/lib/api";
 import { markOnboarded } from "@/lib/onboarding";
+import riderImage from "@/assets/onboarding-rider.jpg";
 
 export const Route = createFileRoute("/onboarding")({
   component: OnboardingPage,
