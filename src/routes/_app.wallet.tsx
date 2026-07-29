@@ -1,6 +1,19 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMemo, useState } from "react";
 import { useMe } from "@/lib/auth";
 import { formatEGP } from "@/lib/format";
+import {
+  fetchWallet,
+  fetchWalletTransactions,
+  filterTransactions,
+  isCredit,
+  topUpWallet,
+  txStatusLabel,
+  txTypeLabel,
+  type TxFilters,
+  type WalletTxStatus,
+} from "@/lib/wallet";
 import {
   Wallet,
   ArrowLeft,
@@ -10,26 +23,44 @@ import {
   CreditCard,
   ShieldCheck,
   CircleHelp,
+  Loader2,
+  CheckCircle2,
+  X,
+  RefreshCw,
 } from "lucide-react";
 
 export const Route = createFileRoute("/_app/wallet")({
   component: WalletPage,
 });
 
-const TRANSACTIONS = [
-  { id: "t1", title: "استرداد نقدي — طلب #1024", amount: 12_500, date: "اليوم", type: "in" as const },
-  { id: "t2", title: "دفع — طلب #1020", amount: 89_000, date: "أمس", type: "out" as const },
-  { id: "t3", title: "إضافة رصيد", amount: 200_000, date: "15 يوليو", type: "in" as const },
-  { id: "t4", title: "خصم كوبون AHO50", amount: 44_500, date: "10 يوليو", type: "out" as const },
-];
+const QUICK_AMOUNTS = [50, 100, 200, 500]; // in EGP
 
 function WalletPage() {
   const { data: me } = useMe();
-  const balance = 124_750; // demo until backend exposes /customer/wallet
+  const qc = useQueryClient();
+  const [topupOpen, setTopupOpen] = useState(false);
+  const [filters, setFilters] = useState<TxFilters>({ status: "all", type: "all" });
+
+  const walletQ = useQuery({
+    queryKey: ["wallet"],
+    queryFn: fetchWallet,
+    staleTime: 30_000,
+  });
+  const txQ = useQuery({
+    queryKey: ["wallet-transactions"],
+    queryFn: fetchWalletTransactions,
+    staleTime: 30_000,
+  });
+
+  const txs = useMemo(
+    () => filterTransactions(txQ.data ?? [], filters),
+    [txQ.data, filters],
+  );
+
+  const balance = walletQ.data?.balance ?? 0;
 
   return (
     <div className="mx-auto w-full max-w-6xl pb-24">
-      {/* Header */}
       <header className="sticky top-0 z-30 bg-background/85 backdrop-blur-xl">
         <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 pt-4 pb-3">
           <Link
@@ -39,7 +70,7 @@ function WalletPage() {
           >
             <ArrowLeft className="h-5 w-5" />
           </Link>
-          <h1 className="text-center text-lg font-black text-foreground">محفظة AHO</h1>
+          <h1 className="text-center text-lg font-black text-foreground">AHO Pay</h1>
           <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-card border border-border shadow-sm">
             <CircleHelp className="h-5 w-5 text-muted-foreground" />
           </div>
@@ -52,11 +83,38 @@ function WalletPage() {
           <div className="relative z-10">
             <p className="text-sm font-medium text-white/85">الرصيد المتاح</p>
             <div className="mt-1 flex items-baseline gap-2">
-              <span className="text-4xl font-black tracking-tight">{formatEGP(balance)}</span>
-
+              {walletQ.isLoading ? (
+                <div className="h-9 w-40 rounded-xl bg-white/20 animate-pulse" />
+              ) : (
+                <span className="text-4xl font-black tracking-tight">{formatEGP(balance)}</span>
+              )}
             </div>
-            <p className="mt-2 text-xs font-medium text-white/80">
-              {me?.name ? `مرحباً ${me.name}` : "مرحباً بك في محفظة AHO"}
+            <div className="mt-2 flex items-center gap-2 text-xs font-medium text-white/85">
+              <span>
+                آخر تحديث:{" "}
+                {walletQ.data
+                  ? new Date(walletQ.data.updatedAt).toLocaleString("ar-EG", {
+                      dateStyle: "medium",
+                      timeStyle: "short",
+                    })
+                  : "—"}
+              </span>
+              <button
+                onClick={() => {
+                  qc.invalidateQueries({ queryKey: ["wallet"] });
+                  qc.invalidateQueries({ queryKey: ["wallet-transactions"] });
+                }}
+                className="flex items-center gap-1 rounded-full bg-white/15 px-2 py-0.5"
+                aria-label="تحديث الرصيد"
+              >
+                <RefreshCw
+                  className={`h-3 w-3 ${walletQ.isFetching ? "animate-spin" : ""}`}
+                />
+                تحديث
+              </button>
+            </div>
+            <p className="mt-2 text-xs font-medium text-white/75">
+              {me?.name ? `مرحباً ${me.name}` : "مرحباً بك في AHO Pay"}
             </p>
           </div>
           <div className="absolute -bottom-6 -start-6 h-32 w-32 rounded-full bg-white/10" />
@@ -67,8 +125,14 @@ function WalletPage() {
       {/* Quick actions */}
       <section className="px-4 mt-4">
         <div className="grid grid-cols-3 gap-3">
-          <ActionButton icon={Plus} label="إضافة رصيد" />
-          <ActionButton icon={History} label="الحركات" />
+          <ActionButton icon={Plus} label="شحن رصيد" onClick={() => setTopupOpen(true)} />
+          <ActionButton
+            icon={History}
+            label="الحركات"
+            onClick={() =>
+              document.getElementById("wallet-txs")?.scrollIntoView({ behavior: "smooth" })
+            }
+          />
           <ActionButton icon={Gift} label="المكافآت" />
         </div>
       </section>
@@ -77,7 +141,6 @@ function WalletPage() {
       <section className="px-4 mt-6">
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-base font-black text-foreground">طرق الدفع</h2>
-          <button className="text-xs font-bold text-[var(--brand)]">إدارة</button>
         </div>
         <div className="rounded-2xl border border-border bg-card p-4">
           <div className="flex items-center gap-3">
@@ -85,68 +148,265 @@ function WalletPage() {
               <CreditCard className="h-5 w-5 text-[var(--brand)]" />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-bold text-foreground">محفظة AHO</p>
-              <p className="text-xs text-muted-foreground">الطريقة المفضلة للدفع السريع</p>
+              <p className="text-sm font-bold text-foreground">AHO Pay</p>
+              <p className="text-xs text-muted-foreground">
+                ادفع من رصيدك مباشرة عند إتمام الطلب
+              </p>
             </div>
             <div className="flex items-center gap-1 text-xs font-bold text-[var(--brand-accent)]">
-              <ShieldCheck className="h-4 w-4" /> افتراضي
+              <ShieldCheck className="h-4 w-4" /> مفعّلة
             </div>
           </div>
         </div>
       </section>
 
       {/* Transactions */}
-      <section className="px-4 mt-6">
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="text-base font-black text-foreground">آخر الحركات</h2>
-          <button className="text-xs font-bold text-muted-foreground">عرض الكل</button>
-        </div>
-        <div className="space-y-2">
-          {TRANSACTIONS.map((tx) => (
-            <div
-              key={tx.id}
-              className="flex items-center justify-between rounded-2xl border border-border bg-card p-4"
-            >
-              <div className="flex items-center gap-3 min-w-0">
-                <div
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
-                    tx.type === "in"
-                      ? "bg-emerald-500/10 text-emerald-600"
-                      : "bg-rose-500/10 text-rose-600"
-                  }`}
-                >
-                  <Wallet className="h-5 w-5" />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-sm font-bold text-foreground truncate">{tx.title}</p>
-                  <p className="text-xs text-muted-foreground">{tx.date}</p>
-                </div>
-              </div>
-              <span
-                className={`text-sm font-black shrink-0 ${
-                  tx.type === "in" ? "text-emerald-600" : "text-rose-600"
+      <section id="wallet-txs" className="px-4 mt-6 scroll-mt-20">
+        <h2 className="text-base font-black text-foreground mb-3">سجل المعاملات</h2>
+
+        {/* Filters */}
+        <div className="rounded-2xl border border-border bg-card p-3 space-y-3">
+          <div className="flex flex-wrap gap-2">
+            {(
+              [
+                ["all", "الكل"],
+                ["completed", "مكتملة"],
+                ["pending", "قيد التنفيذ"],
+                ["failed", "فشلت"],
+              ] as [WalletTxStatus | "all", string][]
+            ).map(([value, label]) => (
+              <button
+                key={value}
+                onClick={() => setFilters((f) => ({ ...f, status: value }))}
+                className={`h-8 rounded-full px-3 text-xs font-bold transition ${
+                  (filters.status ?? "all") === value
+                    ? "bg-[var(--brand)] text-white"
+                    : "bg-muted text-muted-foreground"
                 }`}
               >
-                {tx.type === "in" ? "+" : "-"} {formatEGP(tx.amount)}
-              </span>
-            </div>
-          ))}
+                {label}
+              </button>
+            ))}
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {(
+              [
+                ["all", "كل الأنواع"],
+                ["topup", "إيداع"],
+                ["withdraw", "سحب"],
+                ["payment", "مدفوعات"],
+                ["refund", "استرداد"],
+              ] as const
+            ).map(([value, label]) => (
+              <button
+                key={value}
+                onClick={() => setFilters((f) => ({ ...f, type: value }))}
+                className={`h-8 rounded-full px-3 text-xs font-bold transition ${
+                  (filters.type ?? "all") === value
+                    ? "bg-[var(--brand-accent)] text-white"
+                    : "bg-muted text-muted-foreground"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <label className="text-[11px] font-bold text-muted-foreground">
+              من تاريخ
+              <input
+                type="date"
+                value={filters.from ?? ""}
+                onChange={(e) => setFilters((f) => ({ ...f, from: e.target.value }))}
+                className="mt-1 w-full h-9 rounded-xl border border-border bg-background px-2 text-xs text-foreground"
+              />
+            </label>
+            <label className="text-[11px] font-bold text-muted-foreground">
+              إلى تاريخ
+              <input
+                type="date"
+                value={filters.to ?? ""}
+                onChange={(e) => setFilters((f) => ({ ...f, to: e.target.value }))}
+                className="mt-1 w-full h-9 rounded-xl border border-border bg-background px-2 text-xs text-foreground"
+              />
+            </label>
+          </div>
+          {(filters.from || filters.to || filters.status !== "all" || filters.type !== "all") && (
+            <button
+              onClick={() => setFilters({ status: "all", type: "all" })}
+              className="text-xs font-bold text-[var(--brand)]"
+            >
+              مسح الفلاتر
+            </button>
+          )}
+        </div>
+
+        <div className="mt-3 space-y-2">
+          {txQ.isLoading &&
+            [0, 1, 2].map((i) => (
+              <div key={i} className="h-16 rounded-2xl bg-muted animate-pulse" />
+            ))}
+          {!txQ.isLoading && txs.length === 0 && (
+            <p className="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
+              لا توجد معاملات مطابقة للفلاتر
+            </p>
+          )}
+          {txs.map((tx) => {
+            const credit = isCredit(tx.type);
+            return (
+              <div
+                key={tx.id}
+                className="flex items-center justify-between rounded-2xl border border-border bg-card p-4"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <div
+                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
+                      credit
+                        ? "bg-emerald-500/10 text-emerald-600"
+                        : "bg-rose-500/10 text-rose-600"
+                    }`}
+                  >
+                    <Wallet className="h-5 w-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-foreground truncate">{tx.title}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {new Date(tx.createdAt).toLocaleDateString("ar-EG", {
+                        dateStyle: "medium",
+                      })}{" "}
+                      · {txTypeLabel(tx.type)}
+                    </p>
+                  </div>
+                </div>
+                <div className="shrink-0 text-end">
+                  <span
+                    className={`block text-sm font-black ${
+                      credit ? "text-emerald-600" : "text-rose-600"
+                    }`}
+                  >
+                    {credit ? "+" : "-"} {formatEGP(tx.amount)}
+                  </span>
+                  <span
+                    className={`text-[10px] font-bold ${
+                      tx.status === "completed"
+                        ? "text-emerald-600"
+                        : tx.status === "pending"
+                          ? "text-amber-600"
+                          : "text-destructive"
+                    }`}
+                  >
+                    {txStatusLabel(tx.status)}
+                  </span>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </section>
 
-      {/* Backend note */}
-      <div className="mx-4 mt-6 rounded-2xl border border-dashed border-border bg-card/50 p-4 text-center">
-        <p className="text-xs text-muted-foreground leading-relaxed">
-          المحفظة تعمل بشكل تجريبي. ربط الرصيد والمعاملات الحقيقية يتم من الباك إند عند توفير endpoint <code>/customer/wallet</code>.
-        </p>
+      {topupOpen && <TopUpSheet onClose={() => setTopupOpen(false)} />}
+    </div>
+  );
+}
+
+function TopUpSheet({ onClose }: { onClose: () => void }) {
+  const qc = useQueryClient();
+  const [pounds, setPounds] = useState("");
+  const [done, setDone] = useState<number | null>(null);
+  const amount = Math.round((Number(pounds) || 0) * 100);
+
+  const topup = useMutation({
+    mutationFn: () => topUpWallet(amount),
+    onSuccess: (w) => {
+      setDone(w.balance);
+      qc.invalidateQueries({ queryKey: ["wallet"] });
+      qc.invalidateQueries({ queryKey: ["wallet-transactions"] });
+    },
+  });
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center">
+      <div className="w-full max-w-md rounded-t-3xl bg-background p-5 sm:rounded-3xl">
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="text-base font-black">شحن رصيد AHO Pay</h3>
+          <button onClick={onClose} aria-label="إغلاق" className="p-1">
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        {done !== null ? (
+          <div className="py-6 text-center">
+            <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-500" />
+            <p className="mt-3 text-sm font-bold">تم شحن الرصيد بنجاح</p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              رصيدك الحالي {formatEGP(done)}
+            </p>
+            <button
+              onClick={onClose}
+              className="mt-5 h-11 w-full rounded-xl bg-[var(--brand)] font-bold text-white"
+            >
+              تمام
+            </button>
+          </div>
+        ) : (
+          <>
+            <label className="text-xs font-bold text-muted-foreground">المبلغ بالجنيه</label>
+            <div className="mt-1 flex items-center gap-2 rounded-xl border border-border bg-card px-3">
+              <input
+                inputMode="decimal"
+                value={pounds}
+                onChange={(e) => setPounds(e.target.value.replace(/[^\d.]/g, ""))}
+                placeholder="0.00"
+                className="h-12 flex-1 bg-transparent text-lg font-black focus:outline-none"
+              />
+              <span className="text-sm font-bold text-muted-foreground">ج.م</span>
+            </div>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {QUICK_AMOUNTS.map((a) => (
+                <button
+                  key={a}
+                  onClick={() => setPounds(String(a))}
+                  className="h-9 rounded-full border border-border px-4 text-xs font-bold"
+                >
+                  {a} ج.م
+                </button>
+              ))}
+            </div>
+            {topup.isError && (
+              <p className="mt-3 text-xs text-destructive">تعذر إتمام الشحن، حاول مرة أخرى</p>
+            )}
+            <button
+              disabled={amount < 1000 || topup.isPending}
+              onClick={() => topup.mutate()}
+              className="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--brand)] font-bold text-white shadow-brand disabled:opacity-50"
+            >
+              {topup.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
+              {amount > 0 ? `اشحن ${formatEGP(amount)}` : "اشحن الآن"}
+            </button>
+            <p className="mt-2 text-center text-[11px] text-muted-foreground">
+              الحد الأدنى للشحن 10 ج.م
+            </p>
+          </>
+        )}
       </div>
     </div>
   );
 }
 
-function ActionButton({ icon: Icon, label }: { icon: typeof Plus; label: string }) {
+function ActionButton({
+  icon: Icon,
+  label,
+  onClick,
+}: {
+  icon: typeof Plus;
+  label: string;
+  onClick?: () => void;
+}) {
   return (
-    <button className="flex flex-col items-center gap-2 rounded-2xl border border-border bg-card p-3 shadow-sm transition hover:bg-accent">
+    <button
+      onClick={onClick}
+      className="flex flex-col items-center gap-2 rounded-2xl border border-border bg-card p-3 shadow-sm transition hover:bg-accent"
+    >
       <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--brand)]/10">
         <Icon className="h-5 w-5 text-[var(--brand)]" />
       </div>

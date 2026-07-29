@@ -12,6 +12,7 @@ import {
   formatEta,
 } from "@/lib/delivery";
 import { formatEGP } from "@/lib/format";
+import { fetchWallet, recordLocalPayment } from "@/lib/wallet";
 import {
   ArrowRight,
   Clock,
@@ -22,6 +23,8 @@ import {
   AlertCircle,
   Loader2,
   Bike,
+  Banknote,
+  CheckCircle2,
 } from "lucide-react";
 import { useMemo, useState } from "react";
 
@@ -35,6 +38,12 @@ function CheckoutPage() {
   const promo = usePromo();
   const nav = useNavigate();
   const [notes, setNotes] = useState("");
+  const [payMethod, setPayMethod] = useState<"cash" | "wallet">("cash");
+  const [successInfo, setSuccessInfo] = useState<{ total: number; wallet: boolean } | null>(
+    null,
+  );
+
+  const walletQ = useQuery({ queryKey: ["wallet"], queryFn: fetchWallet, staleTime: 30_000 });
   const selectedId = useSelectedAddressId();
 
   const storeQ = useQuery({
@@ -84,6 +93,9 @@ function CheckoutPage() {
   const savings = discount + deliveryDiscount;
 
   const belowMin = minOrder > 0 && subtotal < minOrder;
+  const walletBalance = walletQ.data?.balance ?? 0;
+  const walletEnough = walletBalance >= total;
+  const usingWallet = payMethod === "wallet" && walletEnough;
 
 
 
@@ -95,7 +107,7 @@ function CheckoutPage() {
         body: JSON.stringify({
           storeId: cart.storeId,
           addressId: activeAddrId,
-          paymentMethod: "cash",
+          paymentMethod: usingWallet ? "wallet" : "cash",
           notes: notes || undefined,
           couponCode: couponError ? undefined : promo?.code,
           items: cart.items.map((i) => ({
@@ -107,9 +119,15 @@ function CheckoutPage() {
       });
     },
     onSuccess: () => {
+      if (usingWallet && walletQ.data?.source === "local") {
+        recordLocalPayment(total, `دفع طلب من ${store?.name ?? "متجر"}`);
+      }
+      const paidTotal = total;
       cartActions.clear();
       promoActions.remove();
-      nav({ to: "/orders" });
+      walletQ.refetch();
+      setSuccessInfo({ total: paidTotal, wallet: usingWallet });
+      setTimeout(() => nav({ to: "/orders" }), 1800);
     },
   });
 
@@ -209,10 +227,48 @@ function CheckoutPage() {
         {/* Payment */}
         <section className="px-5 mt-5">
           <h2 className="text-sm font-bold mb-2">طريقة الدفع</h2>
-          <div className="flex items-center gap-2 rounded-2xl border border-border bg-card p-3 text-sm">
-            <Wallet className="h-4 w-4 text-[var(--brand)]" />
-            الدفع عند الاستلام (كاش)
+          <div className="space-y-2">
+            <button
+              onClick={() => setPayMethod("cash")}
+              className={`w-full flex items-center gap-3 rounded-2xl border p-3 text-sm text-right transition ${
+                payMethod === "cash"
+                  ? "border-[var(--brand)] bg-[var(--brand)]/5 ring-2 ring-[var(--brand)]/20"
+                  : "border-border bg-card"
+              }`}
+            >
+              <Banknote className="h-5 w-5 text-[var(--brand)]" />
+              <span className="flex-1 font-bold">الدفع عند الاستلام (كاش)</span>
+            </button>
+            <button
+              onClick={() => setPayMethod("wallet")}
+              disabled={!walletEnough}
+              className={`w-full flex items-center gap-3 rounded-2xl border p-3 text-sm text-right transition disabled:opacity-60 ${
+                payMethod === "wallet" && walletEnough
+                  ? "border-[var(--brand)] bg-[var(--brand)]/5 ring-2 ring-[var(--brand)]/20"
+                  : "border-border bg-card"
+              }`}
+            >
+              <Wallet className="h-5 w-5 text-[var(--brand-accent)]" />
+              <span className="flex-1">
+                <span className="block font-bold">AHO Pay</span>
+                <span className="block text-xs text-muted-foreground">
+                  الرصيد المتاح {formatEGP(walletBalance)}
+                  {!walletEnough && " · الرصيد غير كافٍ"}
+                </span>
+              </span>
+              {!walletEnough && (
+                <Link to="/wallet" className="shrink-0 text-xs font-bold text-[var(--brand)]">
+                  اشحن
+                </Link>
+              )}
+            </button>
           </div>
+          {usingWallet && (
+            <p className="mt-2 text-xs font-bold text-emerald-600">
+              هيتخصم {formatEGP(total)} من رصيد AHO Pay · المتبقي{" "}
+              {formatEGP(Math.max(0, walletBalance - total))}
+            </p>
+          )}
         </section>
 
         {/* Notes */}
@@ -332,10 +388,32 @@ function CheckoutPage() {
             }
             className="w-full h-12 rounded-xl bg-[var(--brand)] text-white font-bold shadow-brand disabled:opacity-50"
           >
-            {place.isPending ? "جاري إرسال الطلب..." : `أكد الطلب · ${formatEGP(total)}`}
+            {place.isPending
+              ? "جاري إرسال الطلب..."
+              : `${usingWallet ? "ادفع بـ AHO Pay" : "أكد الطلب"} · ${formatEGP(total)}`}
           </button>
         </div>
       </div>
+
+      {successInfo && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-6">
+          <div className="w-full max-w-sm rounded-3xl bg-background p-6 text-center">
+            <CheckCircle2 className="mx-auto h-14 w-14 text-emerald-500" />
+            <h3 className="mt-3 text-lg font-black">تم تأكيد الطلب بنجاح</h3>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {successInfo.wallet
+                ? `تم خصم ${formatEGP(successInfo.total)} من رصيد AHO Pay`
+                : `الدفع عند الاستلام · ${formatEGP(successInfo.total)}`}
+            </p>
+            <button
+              onClick={() => nav({ to: "/orders" })}
+              className="mt-5 h-11 w-full rounded-xl bg-[var(--brand)] font-bold text-white"
+            >
+              تتبع الطلب
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
