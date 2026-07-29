@@ -28,19 +28,28 @@ export const Route = createFileRoute("/onboarding")({
 
 const SLIDES = [
   {
+    id: "dakahlia",
+    emoji: "🏠",
+    icon: Star,
+    title: "أول أبليكيشن توصيل في الدقهلية",
+    desc: "AHO أول أبليكيشن توصيل اتعمل مخصوص لأهل الدقهلية. أي حاجة تخص بيتك تطلبها من مكان واحد وتوصلك لحد باب البيت.",
+    badge: "19 مركز ومدينة | خدمة 24/7",
+    color: "var(--brand-accent)",
+  },
+  {
     id: "restaurants",
     emoji: "🍔",
     icon: Utensils,
     title: "آلاف المطاعم بين يديك",
-    desc: "اكتشف ألذ المطاعم والكافيهات القريبة منك، واطلب اللي نفسك فيه ببضع نقرات فقط.",
+    desc: "أحلى مطاعم وكافيهات المنصورة وطلخا وميت غمر وكل المراكز.. اختار اللي نفسك فيه واطلبه في ثواني.",
     color: "var(--brand)",
   },
   {
     id: "delivery",
     emoji: "🛵",
     icon: Bike,
-    title: "توصيل سريع لباب بيتك",
-    desc: "مندوبينا في كل شوارع الدقهلية عشان طلبك يوصلك ساخن وفي أسرع وقت.",
+    title: "توصيل سريع لحد باب بيتك",
+    desc: "مندوبينا منتشرين في شوارع الدقهلية، عشان طلبك يوصلك سخن وفي أسرع وقت.",
     color: "var(--brand-accent)",
   },
   {
@@ -48,19 +57,11 @@ const SLIDES = [
     emoji: "📍",
     icon: MapPin,
     title: "تابع طلبك لحظة بلحظة",
-    desc: "اعرف طلبك فين بالظبط من لحظة التحضير لحد ما يوصل عندك على الخريطة.",
+    desc: "هتعرف طلبك فين بالظبط من وهو بيتحضّر لحد ما المندوب يوصل عندك.",
     color: "var(--brand)",
   },
-  {
-    id: "dakahlia",
-    emoji: "🏠",
-    icon: Star,
-    title: "أول أبليكيشن طلبات في الدقهلية",
-    desc: "AHO جاي يغيّر قواعد اللعبة في محافظة الدقهلية. كل اللي بيتطلب من بيتك في مكان واحد.",
-    badge: "19 مركز | 24/7",
-    color: "var(--brand-accent)",
-  },
 ];
+
 
 function OnboardingPage() {
   const navigate = useNavigate();
@@ -132,6 +133,14 @@ function OnboardingPage() {
         </button>
         <AhoLogo size={36} />
       </header>
+
+      <div className="px-5">
+        <div className="mx-auto flex w-fit items-center gap-2 rounded-full border border-[var(--brand)]/20 bg-[var(--brand)]/10 px-3.5 py-1.5 text-[11px] font-bold text-[var(--brand)]">
+          <MapPin className="h-3.5 w-3.5" />
+          أول أبليكيشن توصيل في محافظة الدقهلية
+        </div>
+      </div>
+
 
       <main className="flex-1 flex flex-col items-center justify-center px-6 text-center relative">
         {/* Progress line */}

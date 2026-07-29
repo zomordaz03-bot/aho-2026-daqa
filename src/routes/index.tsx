@@ -14,16 +14,19 @@ function IndexPage() {
   const hasToken = Boolean(getAccessToken());
   const { data: me, isLoading } = useMe();
 
-  if (hasToken) return <Navigate to="/home" replace />;
-  if (isLoading) return null;
-  if (me) return <Navigate to="/home" replace />;
-
-  let onboarded = true;
+  // First launch always shows the onboarding story, even before we know
+  // anything about the session.
+  let onboarded = false;
   try {
     onboarded = localStorage.getItem("aho_onboarded") === "1";
   } catch {
-    /* ignore */
+    onboarded = true;
   }
   if (!onboarded) return <Navigate to="/onboarding" replace />;
+
+  if (hasToken) return <Navigate to="/home" replace />;
+  if (isLoading) return null;
+  if (me) return <Navigate to="/home" replace />;
   return <Navigate to="/login" replace />;
+
 }
