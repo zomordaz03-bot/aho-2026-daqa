@@ -225,7 +225,7 @@ function HomePage() {
   const searching = stores.isFetching && !showSkeleton;
 
   return (
-    <div className="mx-auto w-full max-w-6xl pb-28">
+    <div className="mx-auto w-full max-w-6xl pb-20">
       {/* App bar */}
       <header className="sticky top-0 z-30 bg-background/85 backdrop-blur-xl">
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 pt-4 pb-3">
