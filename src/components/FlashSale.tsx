@@ -1,27 +1,31 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { Zap, Timer, ChevronLeft } from "lucide-react";
 import type { Store } from "@/lib/types";
-import { storeCoverUrl } from "@/lib/images";
+import { smartProductImage } from "@/lib/images";
 import { formatEGP } from "@/lib/format";
+import { flashDealsQueryOptions, type FlashDeal } from "@/lib/offers";
 
-function hash(id: string) {
-  let h = 0;
-  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
-  return h;
-}
-
-/** نهاية العرض: أقرب حد زمني كل 3 ساعات */
-function nextDeadline() {
+/** نهاية العرض: تاريخ من الـ API لو موجود، وإلا أقرب حد زمني كل 3 ساعات */
+function nextDeadline(fromApi?: string) {
+  if (fromApi) {
+    const t = new Date(fromApi).getTime();
+    if (!Number.isNaN(t) && t > Date.now()) return t;
+  }
   const now = new Date();
   const end = new Date(now);
-  const block = Math.floor(now.getHours() / 3) * 3 + 3;
-  end.setHours(block, 0, 0, 0);
+  end.setHours(Math.floor(now.getHours() / 3) * 3 + 3, 0, 0, 0);
   return end.getTime();
 }
 
-function useCountdown() {
-  const [deadline, setDeadline] = useState(() => nextDeadline());
+function useCountdown(endsAt?: string) {
+  const [deadline, setDeadline] = useState(() => nextDeadline(endsAt));
   const [left, setLeft] = useState(() => deadline - Date.now());
+
+  useEffect(() => {
+    setDeadline(nextDeadline(endsAt));
+  }, [endsAt]);
 
   useEffect(() => {
     const t = setInterval(() => {
@@ -45,25 +49,6 @@ function useCountdown() {
   };
 }
 
-type Deal = {
-  store: Store;
-  discount: number;
-  price: number;
-  oldPrice: number;
-  sold: number;
-  total: number;
-  title: string;
-};
-
-const DEAL_TITLES = [
-  "وجبة اليوم",
-  "كومبو التوفير",
-  "عرض الساعة",
-  "أوردر العيلة",
-  "الأكثر طلبًا",
-  "خصم الافتتاح",
-];
-
 function TimeBox({ value }: { value: string }) {
   return (
     <span className="min-w-8 rounded-lg bg-background/25 px-2 py-1 text-center text-sm font-extrabold tabular-nums text-primary-foreground backdrop-blur-sm">
@@ -72,36 +57,86 @@ function TimeBox({ value }: { value: string }) {
   );
 }
 
-export function FlashSale({
-  stores,
-  onOpenStore,
-}: {
-  stores: Store[];
-  onOpenStore: (s: Store) => void;
-}) {
-  const { h, m, s } = useCountdown();
+function DealSkeleton() {
+  return (
+    <div className="w-40 shrink-0 overflow-hidden rounded-2xl bg-card">
+      <div className="h-24 w-full animate-pulse bg-muted" />
+      <div className="space-y-2 p-2.5">
+        <div className="h-3 w-3/4 animate-pulse rounded bg-muted" />
+        <div className="h-2.5 w-1/2 animate-pulse rounded bg-muted" />
+        <div className="h-3 w-2/3 animate-pulse rounded bg-muted" />
+      </div>
+    </div>
+  );
+}
 
-  const deals = useMemo<Deal[]>(() => {
-    return stores.slice(0, 8).map((store, i) => {
-      const seed = hash(store._id || String(i));
-      const discount = 20 + (seed % 5) * 10; // 20..60
-      const oldPrice = 6500 + (seed % 18) * 1500; // قروش
-      const price = Math.round((oldPrice * (100 - discount)) / 100 / 50) * 50;
-      const total = 20 + (seed % 40);
-      const sold = Math.max(3, Math.round(total * (0.35 + ((seed >> 3) % 50) / 100)));
-      return {
-        store,
-        discount,
-        price,
-        oldPrice,
-        sold: Math.min(sold, total - 1),
-        total,
-        title: DEAL_TITLES[seed % DEAL_TITLES.length],
-      };
-    });
-  }, [stores]);
+function DealCard({ deal }: { deal: FlashDeal }) {
+  const pct = Math.round((deal.sold / Math.max(1, deal.total)) * 100);
+  const img = smartProductImage(
+    { _id: deal.id, image: deal.image, name: deal.title },
+    { name: deal.storeName },
+  );
 
-  if (deals.length === 0) return null;
+  return (
+    <Link
+      to="/store/$id"
+      params={{ id: deal.storeId }}
+      search={{ q: "", cat: "", sort: "default", available: false }}
+      className="group w-40 shrink-0 overflow-hidden rounded-2xl bg-card text-right shadow-sm transition-transform active:scale-[0.98]"
+    >
+      <div className="relative h-24 w-full overflow-hidden">
+        <img
+          src={img}
+          alt={deal.title}
+          loading="lazy"
+          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+        />
+        {deal.discount > 0 && (
+          <span className="absolute right-2 top-2 rounded-full bg-[var(--brand-accent)] px-2 py-0.5 text-[11px] font-extrabold text-primary-foreground shadow">
+            -{deal.discount}%
+          </span>
+        )}
+      </div>
+
+      <div className="space-y-1.5 p-2.5">
+        <p className="truncate text-[13px] font-bold text-foreground">{deal.title}</p>
+        {deal.storeName && (
+          <p className="truncate text-[11px] text-muted-foreground">{deal.storeName}</p>
+        )}
+
+        <div className="flex items-baseline gap-1.5">
+          <span className="text-sm font-extrabold text-[var(--brand)]">
+            {formatEGP(deal.price)}
+          </span>
+          {deal.oldPrice > deal.price && (
+            <span className="text-[11px] text-muted-foreground line-through">
+              {formatEGP(deal.oldPrice)}
+            </span>
+          )}
+        </div>
+
+        <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+          <div
+            className="h-full rounded-full bg-[var(--brand-accent)]"
+            style={{ width: `${pct}%` }}
+          />
+        </div>
+        <p className="text-[10px] font-semibold text-muted-foreground">
+          اتباع {deal.sold} من {deal.total}
+        </p>
+      </div>
+    </Link>
+  );
+}
+
+export function FlashSale({ stores }: { stores: Store[] }) {
+  const storeIds = stores.map((s) => s._id).filter(Boolean);
+  const { data, isLoading, isError } = useQuery(flashDealsQueryOptions(storeIds));
+  const deals = data ?? [];
+  const { h, m, s } = useCountdown(deals[0]?.endsAt);
+
+  if (storeIds.length === 0) return null;
+  if (isError || (!isLoading && deals.length === 0)) return null;
 
   return (
     <section className="mt-6">
@@ -113,9 +148,7 @@ export function FlashSale({
               <Zap className="h-5 w-5 fill-current text-primary-foreground" />
             </span>
             <div>
-              <h2 className="text-base font-extrabold text-primary-foreground">
-                فلاش سيل ⚡
-              </h2>
+              <h2 className="text-base font-extrabold text-primary-foreground">فلاش سيل ⚡</h2>
               <p className="text-[11px] font-medium text-primary-foreground/80">
                 عروض محدودة تنتهي قريب
               </p>
@@ -134,63 +167,18 @@ export function FlashSale({
 
         {/* Deals */}
         <div className="scrollbar-hide mt-4 flex gap-3 overflow-x-auto px-4 pb-4">
-          {deals.map((d) => {
-            const pct = Math.round((d.sold / d.total) * 100);
-            return (
-              <button
-                key={d.store._id}
-                onClick={() => onOpenStore(d.store)}
-                className="group w-40 shrink-0 overflow-hidden rounded-2xl bg-card text-right shadow-sm transition-transform active:scale-[0.98]"
-              >
-                <div className="relative h-24 w-full overflow-hidden">
-                  <img
-                    src={storeCoverUrl(d.store, 400, 300)}
-                    alt={d.store.name}
-                    loading="lazy"
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                  <span className="absolute right-2 top-2 rounded-full bg-[var(--brand-accent)] px-2 py-0.5 text-[11px] font-extrabold text-primary-foreground shadow">
-                    -{d.discount}%
-                  </span>
-                </div>
+          {isLoading
+            ? [0, 1, 2].map((i) => <DealSkeleton key={i} />)
+            : deals.map((d) => <DealCard key={`${d.storeId}-${d.id}`} deal={d} />)}
 
-                <div className="space-y-1.5 p-2.5">
-                  <p className="truncate text-[13px] font-bold text-foreground">
-                    {d.title}
-                  </p>
-                  <p className="truncate text-[11px] text-muted-foreground">
-                    {d.store.name}
-                  </p>
-
-                  <div className="flex items-baseline gap-1.5">
-                    <span className="text-sm font-extrabold text-[var(--brand)]">
-                      {formatEGP(d.price)}
-                    </span>
-                    <span className="text-[11px] text-muted-foreground line-through">
-                      {formatEGP(d.oldPrice)}
-                    </span>
-                  </div>
-
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
-                    <div
-                      className="h-full rounded-full bg-[var(--brand-accent)]"
-                      style={{ width: `${pct}%` }}
-                    />
-                  </div>
-                  <p className="text-[10px] font-semibold text-muted-foreground">
-                    اتباع {d.sold} من {d.total}
-                  </p>
-                </div>
-              </button>
-            );
-          })}
-
-          <div className="flex w-24 shrink-0 items-center justify-center">
-            <span className="flex flex-col items-center gap-1 text-[11px] font-bold text-primary-foreground/90">
-              <ChevronLeft className="h-6 w-6" />
-              مرّر للمزيد
-            </span>
-          </div>
+          {!isLoading && deals.length > 2 && (
+            <div className="flex w-24 shrink-0 items-center justify-center">
+              <span className="flex flex-col items-center gap-1 text-[11px] font-bold text-primary-foreground/90">
+                <ChevronLeft className="h-6 w-6" />
+                مرّر للمزيد
+              </span>
+            </div>
+          )}
         </div>
       </div>
     </section>
