@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import { api, ApiError, setAuthTokens } from "@/lib/api";
 import { syncCartFromServer } from "@/lib/cart";
+import { resolveRedirect } from "@/lib/redirect";
 
 import { useQueryClient } from "@tanstack/react-query";
 import { AhoLogo } from "@/components/AhoLogo";
@@ -15,6 +16,7 @@ const searchSchema = z.object({
     .string()
     .optional()
     .transform((value) => value?.replace(/\D/g, "").slice(0, 6)),
+  redirect: z.string().optional(),
 });
 
 export const Route = createFileRoute("/verify")({
@@ -24,7 +26,7 @@ export const Route = createFileRoute("/verify")({
 });
 
 function VerifyPage() {
-  const { phone, otp } = Route.useSearch();
+  const { phone, otp, redirect } = Route.useSearch();
   const nav = useNavigate();
   const qc = useQueryClient();
   const [digits, setDigits] = useState<string[]>(Array(6).fill(""));
@@ -99,7 +101,7 @@ function VerifyPage() {
       }
       // pull the account's saved cart (or push the guest cart up) right after login
       await syncCartFromServer();
-      nav({ to: "/home", replace: true });
+      nav({ href: resolveRedirect(redirect), replace: true });
 
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "الرمز غير صحيح");
