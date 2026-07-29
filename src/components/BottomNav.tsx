@@ -1,9 +1,9 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { Home, ShoppingBag, ClipboardList, User as UserIcon } from "lucide-react";
+import { Home, ShoppingBag, ClipboardList, User as UserIcon, Wallet } from "lucide-react";
 import { useCart, cartCount } from "@/lib/cart";
 
 const tabs: ReadonlyArray<{
-  to: "/home" | "/orders" | "/cart" | "/profile";
+  to: "/home" | "/orders" | "/cart" | "/wallet" | "/profile";
   label: string;
   icon: typeof Home;
   isCart?: boolean;
@@ -11,6 +11,7 @@ const tabs: ReadonlyArray<{
   { to: "/home", label: "الرئيسية", icon: Home },
   { to: "/orders", label: "طلباتي", icon: ClipboardList },
   { to: "/cart", label: "السلة", icon: ShoppingBag, isCart: true },
+  { to: "/wallet", label: "AHO Pay", icon: Wallet },
   { to: "/profile", label: "حسابي", icon: UserIcon },
 ];
 
@@ -24,7 +25,7 @@ export function BottomNav() {
       className="fixed bottom-0 inset-x-0 z-40 border-t border-border bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/80"
       dir="rtl"
     >
-      <ul className="mx-auto grid max-w-md grid-cols-4">
+      <ul className="mx-auto grid max-w-md grid-cols-5">
         {tabs.map((t) => {
           const active = pathname === t.to || pathname.startsWith(t.to + "/");
           const Icon = t.icon;
