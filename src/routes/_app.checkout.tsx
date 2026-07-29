@@ -45,11 +45,23 @@ function CheckoutPage() {
   const store = storeQ.data?.store;
   const minOrder = store?.minOrder ?? 0;
   const baseEst = estimateDelivery({ store, address: activeAddress, subtotal });
-  const { discount, deliveryDiscount: rawDeliveryDiscount } = promoDiscount(
-    promo,
-    subtotal,
-    baseEst.fee
-  );
+  const localQuote = promoDiscount(promo, subtotal, baseEst.fee);
+
+  // Final server-side re-check of the coupon against the current cart value.
+  const quoteQ = useQuery({
+    queryKey: ["coupon-quote", promo?.code, subtotal, baseEst.fee],
+    queryFn: () => quoteCoupon(promo!.code, subtotal, baseEst.fee),
+    enabled: Boolean(promo?.code) && subtotal > 0,
+    staleTime: 30_000,
+    retry: 1,
+  });
+  const serverQuote = quoteQ.data?.ok ? quoteQ.data.quote : null;
+  const couponError = quoteQ.data && !quoteQ.data.ok ? quoteQ.data.error : null;
+
+  const discount = serverQuote ? serverQuote.discount : localQuote.discount;
+  const rawDeliveryDiscount = serverQuote
+    ? serverQuote.deliveryDiscount
+    : localQuote.deliveryDiscount;
   const est = estimateDelivery({
     store,
     address: activeAddress,
@@ -62,6 +74,7 @@ function CheckoutPage() {
   const savings = discount + deliveryDiscount;
 
   const belowMin = minOrder > 0 && subtotal < minOrder;
+
 
 
   const place = useMutation({
