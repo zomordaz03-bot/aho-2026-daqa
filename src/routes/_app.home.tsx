@@ -218,6 +218,13 @@ function HomePage() {
           </div>
           <div className="flex shrink-0 items-center gap-2">
             <Link
+              to="/wallet"
+              className="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-card shadow-sm border border-border"
+              aria-label="المحفظة"
+            >
+              <Wallet className="h-5 w-5" />
+            </Link>
+            <Link
               to="/cart"
               className="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-card shadow-sm border border-border"
               aria-label="السلة"
