@@ -24,6 +24,7 @@ import { Route as AppOrdersRouteImport } from './routes/_app.orders'
 import { Route as AppHomeRouteImport } from './routes/_app.home'
 import { Route as AppCheckoutRouteImport } from './routes/_app.checkout'
 import { Route as AppCartRouteImport } from './routes/_app.cart'
+import { Route as AppAhoPlusRouteImport } from './routes/_app.aho-plus'
 import { Route as ApiProxySplatRouteImport } from './routes/api/proxy.$'
 import { Route as ApiCustomerStoresRouteImport } from './routes/api/customer/stores'
 import { Route as AppStoreIdRouteImport } from './routes/_app.store.$id'
@@ -104,6 +105,11 @@ const AppCartRoute = AppCartRouteImport.update({
   path: '/cart',
   getParentRoute: () => AppRoute,
 } as any)
+const AppAhoPlusRoute = AppAhoPlusRouteImport.update({
+  id: '/aho-plus',
+  path: '/aho-plus',
+  getParentRoute: () => AppRoute,
+} as any)
 const ApiProxySplatRoute = ApiProxySplatRouteImport.update({
   id: '/api/proxy/$',
   path: '/api/proxy/$',
@@ -139,6 +145,7 @@ export interface FileRoutesByFullPath {
   '/logout': typeof LogoutRoute
   '/onboarding': typeof OnboardingRoute
   '/verify': typeof VerifyRoute
+  '/aho-plus': typeof AppAhoPlusRoute
   '/cart': typeof AppCartRoute
   '/checkout': typeof AppCheckoutRoute
   '/home': typeof AppHomeRoute
@@ -160,6 +167,7 @@ export interface FileRoutesByTo {
   '/logout': typeof LogoutRoute
   '/onboarding': typeof OnboardingRoute
   '/verify': typeof VerifyRoute
+  '/aho-plus': typeof AppAhoPlusRoute
   '/cart': typeof AppCartRoute
   '/checkout': typeof AppCheckoutRoute
   '/home': typeof AppHomeRoute
@@ -183,6 +191,7 @@ export interface FileRoutesById {
   '/logout': typeof LogoutRoute
   '/onboarding': typeof OnboardingRoute
   '/verify': typeof VerifyRoute
+  '/_app/aho-plus': typeof AppAhoPlusRoute
   '/_app/cart': typeof AppCartRoute
   '/_app/checkout': typeof AppCheckoutRoute
   '/_app/home': typeof AppHomeRoute
@@ -206,6 +215,7 @@ export interface FileRouteTypes {
     | '/logout'
     | '/onboarding'
     | '/verify'
+    | '/aho-plus'
     | '/cart'
     | '/checkout'
     | '/home'
@@ -227,6 +237,7 @@ export interface FileRouteTypes {
     | '/logout'
     | '/onboarding'
     | '/verify'
+    | '/aho-plus'
     | '/cart'
     | '/checkout'
     | '/home'
@@ -249,6 +260,7 @@ export interface FileRouteTypes {
     | '/logout'
     | '/onboarding'
     | '/verify'
+    | '/_app/aho-plus'
     | '/_app/cart'
     | '/_app/checkout'
     | '/_app/home'
@@ -386,6 +398,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppCartRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/aho-plus': {
+      id: '/_app/aho-plus'
+      path: '/aho-plus'
+      fullPath: '/aho-plus'
+      preLoaderRoute: typeof AppAhoPlusRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/api/proxy/$': {
       id: '/api/proxy/$'
       path: '/api/proxy/$'
@@ -425,6 +444,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppRouteChildren {
+  AppAhoPlusRoute: typeof AppAhoPlusRoute
   AppCartRoute: typeof AppCartRoute
   AppCheckoutRoute: typeof AppCheckoutRoute
   AppHomeRoute: typeof AppHomeRoute
@@ -435,6 +455,7 @@ interface AppRouteChildren {
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppAhoPlusRoute: AppAhoPlusRoute,
   AppCartRoute: AppCartRoute,
   AppCheckoutRoute: AppCheckoutRoute,
   AppHomeRoute: AppHomeRoute,
