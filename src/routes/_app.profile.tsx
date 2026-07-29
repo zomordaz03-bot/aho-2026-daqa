@@ -31,19 +31,10 @@ export const Route = createFileRoute("/_app/profile")({
 
 function ProfilePage() {
   const { data: me } = useMe();
-  
+
   const qc = useQueryClient();
   const [showAdd, setShowAdd] = useState(false);
-  const [name, setName] = useState(me?.name || "");
 
-  const updateProfile = useMutation({
-    mutationFn: (n: string) =>
-      api("/customer/profile", {
-        method: "PATCH",
-        body: JSON.stringify({ name: n }),
-      }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["me"] }),
-  });
 
   const deleteAddress = useMutation({
     mutationFn: (id: string) =>
