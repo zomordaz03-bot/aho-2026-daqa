@@ -125,12 +125,20 @@ function OrdersPage() {
 
                 <div className="mt-3 pt-3 border-t border-border flex items-center justify-between">
                   <span className="font-bold text-[var(--brand)]">{formatEGP(o.total)}</span>
-                  <button className="text-xs text-[var(--brand)] font-bold flex items-center gap-1">
-                    التفاصيل
-                    <ChevronLeft className="h-3 w-3" />
+                  <button
+                    onClick={() => setOpenId(openId === o._id ? null : o._id)}
+                    className="text-xs text-[var(--brand)] font-bold flex items-center gap-1"
+                  >
+                    {openId === o._id ? "إخفاء التتبع" : "تتبع الطلب"}
+                    <ChevronLeft
+                      className={`h-3 w-3 transition-transform ${openId === o._id ? "-rotate-90" : ""}`}
+                    />
                   </button>
                 </div>
+
+                {openId === o._id && <OrderTracker orderId={o._id} />}
               </div>
+
             );
           })}
         </div>
