@@ -70,14 +70,6 @@ const CATEGORIES = [
   { id: "healthy", name: "صحي", emoji: "🥗" },
 ];
 
-// Bottom category strip matching the reference image (RTL visual order)
-const BOTTOM_CATEGORIES = [
-  { id: "chicken", name: "دجاج", emoji: "🍗" },
-  { id: "drinks", name: "مشروبات", emoji: "🥤", mapsTo: "juice" },
-  { id: "sweets", name: "حلويات", emoji: "🍰" },
-  { id: "coffee", name: "قهوة", emoji: "☕" },
-  { id: "juice", name: "عصائر", emoji: "🧃" },
-];
 
 const BANNERS = [
   {
@@ -225,7 +217,7 @@ function HomePage() {
   const searching = stores.isFetching && !showSkeleton;
 
   return (
-    <div className="mx-auto w-full max-w-6xl pb-28">
+    <div className="mx-auto w-full max-w-6xl pb-20">
       {/* App bar */}
       <header className="sticky top-0 z-30 bg-background/85 backdrop-blur-xl">
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 pt-4 pb-3">
@@ -494,33 +486,6 @@ function HomePage() {
         </div>
       </Section>
 
-      {/* Sticky bottom category bar — matches the reference image */}
-      <div
-        className="fixed bottom-[72px] inset-x-0 z-40 border-t border-border bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/90"
-        dir="rtl"
-      >
-        <div className="scrollbar-hide flex gap-2 overflow-x-auto px-4 py-2.5">
-          {BOTTOM_CATEGORIES.map((c) => {
-            const value = c.mapsTo || c.id;
-            const active = category === value;
-            return (
-              <button
-                key={c.id}
-                onClick={() => setCategory(active ? "" : value)}
-                className={`shrink-0 rounded-full px-4 py-2 text-xs font-bold transition ${
-                  active
-                    ? "bg-brand-gradient text-white shadow-brand"
-                    : "bg-background text-foreground border border-border hover:bg-accent"
-                }`}
-              >
-                <span className="ms-1">{c.emoji}</span> {c.name}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      <StoreDetailsSheet store={selected} onClose={closeStore} />
     </div>
   );
 }
