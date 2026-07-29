@@ -1,8 +1,9 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
-import { api, ApiError } from "@/lib/api";
+import { api, ApiError, getAccessToken } from "@/lib/api";
 import { useMe } from "@/lib/auth";
 import type { Store, Zone, Address } from "@/lib/types";
+
 import { AhoLogo } from "@/components/AhoLogo";
 import {
   MapPin,
@@ -160,19 +161,38 @@ function HomePage() {
 
   const stores = useQuery({
     queryKey: ["stores", zoneId, type, q, category],
-    queryFn: () => {
+    queryFn: async () => {
       const params = new URLSearchParams();
       if (zoneId) params.set("zoneId", zoneId);
       if (type !== "all") params.set("type", type);
       if (q.trim()) params.set("q", q.trim());
       if (category) params.set("category", category);
-      return api<Store[]>(`/customer/stores${params.toString() ? `?${params}` : ""}`);
+
+      const res = await fetch(`/api/customer/stores?${params}`, {
+        headers: {
+          Accept: "application/json",
+          ...(getAccessToken() ? { Authorization: `Bearer ${getAccessToken()}` } : {}),
+        },
+      });
+      const body = (await res.json()) as {
+        ok: boolean;
+        error?: string;
+        data?: { total: number; items: Store[]; page: number; limit: number };
+        details?: Record<string, string[]>;
+      };
+      if (!res.ok || !body.ok) {
+        throw new ApiError(
+          body.error || "فشل تحميل المتاجر",
+          res.status
+        );
+      }
+      return body.data!;
     },
     placeholderData: keepPreviousData,
   });
 
   // المتجر المحدد مشتق من الرابط ?store=id عشان يكون قابل للمشاركة والفتح المباشر
-  const fromList = (stores.data || []).find((s) => s._id === selectedId) || null;
+  const fromList = (stores.data?.items || []).find((s) => s._id === selectedId) || null;
   const detail = useQuery({
     queryKey: ["store", selectedId],
     queryFn: () => api<{ store: Store }>(`/customer/stores/${selectedId}`),
@@ -185,7 +205,7 @@ function HomePage() {
 
   // Client-side fallback in case the backend ignores q/category params
   const filtered = useMemo(() => {
-    let list = stores.data || [];
+    let list = stores.data?.items || [];
     const needles = [q.trim(), categoryName].filter(Boolean) as string[];
     for (const s of needles) {
       const next = list.filter(
@@ -197,6 +217,7 @@ function HomePage() {
     if (openOnly) list = list.filter((st) => st.isOpen);
     return list;
   }, [stores.data, q, categoryName, openOnly]);
+
 
   const activeFilter = q.trim().length > 0 || type !== "all" || !!category || openOnly;
   const featured = filtered.slice(0, 5);
