@@ -24,6 +24,8 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useState } from "react";
+import { toast } from "sonner";
+
 
 export const Route = createFileRoute("/_app/profile")({
   component: ProfilePage,
