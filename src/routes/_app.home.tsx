@@ -360,6 +360,11 @@ function HomePage() {
       {/* Hero carousel: عروض + متاجر */}
       {!activeFilter && <HeroCarousel stores={featured} onOpenStore={openStore} />}
 
+      {/* إعلانات المتاجر المنبثقة */}
+      <StoreAdPopup stores={filtered} onOpenStore={openStore} />
+
+
+
 
       {/* Categories */}
       <Section title="ماذا تحب أن تأكل اليوم؟" subtitle="اختر من أفضل الأصناف">
