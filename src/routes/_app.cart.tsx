@@ -339,14 +339,16 @@ function CartPage() {
               />
               <button
                 onClick={applyPromo}
-                className="h-11 px-5 rounded-xl bg-[var(--brand)] text-white text-sm font-bold shadow-brand"
+                disabled={promoLoading}
+                className="h-11 px-5 rounded-xl bg-[var(--brand)] text-white text-sm font-bold shadow-brand disabled:opacity-60"
               >
-                تطبيق
+                {promoLoading ? "جارٍ التحقق..." : "تطبيق"}
               </button>
             </div>
             {promoError && <p className="mt-2 text-xs text-destructive">{promoError}</p>}
             <p className="mt-2 text-[11px] text-muted-foreground">
               أكواد متاحة: AHO10 · WELCOME · FREEDELIVERY
+
             </p>
           </>
         )}
