@@ -4,7 +4,7 @@ import { api } from "@/lib/api";
 import type { Store, Zone } from "@/lib/types";
 import { useMe } from "@/lib/auth";
 import { cartActions, useCart, cartSubtotal, cartCount } from "@/lib/cart";
-import { usePromo, promoActions, promoDiscount } from "@/lib/promo";
+import { usePromo, promoActions, promoDiscount, quoteCoupon } from "@/lib/promo";
 import {
   addressSelection,
   useSelectedAddressId,
@@ -12,7 +12,17 @@ import {
   formatEta,
 } from "@/lib/delivery";
 import { formatEGP } from "@/lib/format";
-import { ArrowRight, Clock, MapPin, ShoppingCart, TicketPercent, Wallet } from "lucide-react";
+import {
+  ArrowRight,
+  Clock,
+  MapPin,
+  ShoppingCart,
+  TicketPercent,
+  Wallet,
+  AlertCircle,
+  Loader2,
+  Bike,
+} from "lucide-react";
 import { useMemo, useState } from "react";
 
 export const Route = createFileRoute("/_app/checkout")({
@@ -222,12 +232,35 @@ function CheckoutPage() {
               <span>الإجمالي الفرعي</span>
               <span>{formatEGP(subtotal)}</span>
             </div>
+            {promo && quoteQ.isFetching && (
+              <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                <Loader2 className="h-3 w-3 animate-spin" /> جارٍ التحقق النهائي من كود
+                الخصم...
+              </div>
+            )}
+            {couponError && (
+              <div
+                role="alert"
+                className="flex items-center gap-1.5 text-xs text-destructive"
+              >
+                <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                {couponError}
+              </div>
+            )}
             {discount > 0 && (
               <div className="flex justify-between text-emerald-600 font-bold">
                 <span className="flex items-center gap-1">
-                  <TicketPercent className="h-3.5 w-3.5" /> خصم ({promo?.code})
+                  <TicketPercent className="h-3.5 w-3.5" /> خصم الأصناف ({promo?.code})
                 </span>
                 <span>- {formatEGP(discount)}</span>
+              </div>
+            )}
+            {deliveryDiscount > 0 && (
+              <div className="flex justify-between text-emerald-600 font-bold">
+                <span className="flex items-center gap-1">
+                  <Bike className="h-3.5 w-3.5" /> خصم التوصيل
+                </span>
+                <span>- {formatEGP(deliveryDiscount)}</span>
               </div>
             )}
             <div className="flex justify-between text-muted-foreground">
