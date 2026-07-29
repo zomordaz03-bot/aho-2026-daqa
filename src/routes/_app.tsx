@@ -1,6 +1,8 @@
-import { createFileRoute, Outlet, Navigate } from "@tanstack/react-router";
+import { createFileRoute, Outlet, Navigate, useRouterState } from "@tanstack/react-router";
+import { useEffect } from "react";
 import { useMe } from "@/lib/auth";
 import { BottomNav } from "@/components/BottomNav";
+import { rememberRedirect, peekRedirect } from "@/lib/redirect";
 
 export const Route = createFileRoute("/_app")({
   component: AppLayout,
@@ -9,11 +11,21 @@ export const Route = createFileRoute("/_app")({
 
 function AppLayout() {
   const { data: me, isLoading } = useMe();
+  const href = useRouterState({
+    select: (s) => `${s.location.pathname}${s.location.searchStr ?? ""}`,
+  });
+
+  useEffect(() => {
+    if (me) rememberRedirect(href);
+  }, [me, href]);
 
   if (isLoading) return null;
 
-
-  if (!me) return <Navigate to="/login" replace />;
+  if (!me) {
+    const target = href || peekRedirect() || "/home";
+    rememberRedirect(target);
+    return <Navigate to="/login" search={{ redirect: target }} replace />;
+  }
 
   return (
     <div className="min-h-screen bg-background pb-20">

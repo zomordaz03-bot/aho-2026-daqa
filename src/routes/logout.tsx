@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router"
 import { useState } from "react";
 import { useLogout } from "@/lib/auth";
 import { AhoLogo } from "@/components/AhoLogo";
+import { peekRedirect, rememberRedirect } from "@/lib/redirect";
 import { LogOut, Loader2, CheckCircle2, AlertTriangle } from "lucide-react";
 
 export const Route = createFileRoute("/logout")({
@@ -28,6 +29,8 @@ function LogoutPage() {
 
   async function confirmLogout() {
     setPhase("working");
+    // keep the page the user was on so we can bring them back after login
+    const backTo = peekRedirect();
     await logout();
     // wipe any remaining session artifacts from this device
     try {
@@ -37,9 +40,13 @@ function LogoutPage() {
     } catch {
       /* ignore */
     }
+    if (backTo) rememberRedirect(backTo);
     await router.invalidate();
     setPhase("done");
-    setTimeout(() => nav({ to: "/login", replace: true }), 900);
+    setTimeout(
+      () => nav({ to: "/login", search: { redirect: backTo ?? undefined }, replace: true }),
+      900,
+    );
   }
 
   return (
@@ -57,8 +64,8 @@ function LogoutPage() {
             متأكد إنك عايز تسجّل الخروج؟
           </h1>
           <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
-            هنقفل الجلسة ونمسح بيانات الدخول من الجهاز، وهتحتاج تسجّل دخول تاني علشان
-            تكمل طلباتك.
+            هنقفل الجلسة ونمسح بيانات الدخول من الجهاز، وهنرجّعك لنفس الصفحة دي تلقائيًا
+            أول ما تسجّل دخول تاني.
           </p>
           <div className="mt-6 space-y-2">
             <button

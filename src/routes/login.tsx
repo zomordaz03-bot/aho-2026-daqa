@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { AhoLogo } from "@/components/AhoLogo";
+import { isSafeRedirect, peekRedirect } from "@/lib/redirect";
 import { Loader2, Phone, Shield, Zap, Handshake } from "lucide-react";
 
 type RequestOtpResponse = {
@@ -12,10 +13,15 @@ type RequestOtpResponse = {
 export const Route = createFileRoute("/login")({
   component: LoginPage,
   ssr: false,
+  validateSearch: (s: Record<string, unknown>) => ({
+    redirect: typeof s.redirect === "string" ? s.redirect : undefined,
+  }),
 });
 
 function LoginPage() {
   const nav = useNavigate();
+  const { redirect } = Route.useSearch();
+  const backTo = isSafeRedirect(redirect) ? redirect : peekRedirect() ?? undefined;
   const [phone, setPhone] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -35,7 +41,10 @@ function LoginPage() {
         body: JSON.stringify({ phone: cleaned }),
       });
       const otp = String(result.otp ?? "").replace(/\D/g, "").slice(0, 6);
-      nav({ to: "/verify", search: { phone: cleaned, otp: otp || undefined } });
+      nav({
+        to: "/verify",
+        search: { phone: cleaned, otp: otp || undefined, redirect: backTo },
+      });
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "تعذر إرسال الرمز");
     } finally {
