@@ -17,6 +17,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as InstallRouteImport } from './routes/install'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AppWalletRouteImport } from './routes/_app.wallet'
 import { Route as AppProfileRouteImport } from './routes/_app.profile'
 import { Route as AppOrdersRouteImport } from './routes/_app.orders'
 import { Route as AppHomeRouteImport } from './routes/_app.home'
@@ -63,6 +64,11 @@ const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AppWalletRoute = AppWalletRouteImport.update({
+  id: '/wallet',
+  path: '/wallet',
+  getParentRoute: () => AppRoute,
 } as any)
 const AppProfileRoute = AppProfileRouteImport.update({
   id: '/profile',
@@ -113,6 +119,7 @@ export interface FileRoutesByFullPath {
   '/home': typeof AppHomeRoute
   '/orders': typeof AppOrdersRoute
   '/profile': typeof AppProfileRoute
+  '/wallet': typeof AppWalletRoute
   '/store/$id': typeof AppStoreIdRoute
   '/api/proxy/$': typeof ApiProxySplatRoute
 }
@@ -129,6 +136,7 @@ export interface FileRoutesByTo {
   '/home': typeof AppHomeRoute
   '/orders': typeof AppOrdersRoute
   '/profile': typeof AppProfileRoute
+  '/wallet': typeof AppWalletRoute
   '/store/$id': typeof AppStoreIdRoute
   '/api/proxy/$': typeof ApiProxySplatRoute
 }
@@ -147,6 +155,7 @@ export interface FileRoutesById {
   '/_app/home': typeof AppHomeRoute
   '/_app/orders': typeof AppOrdersRoute
   '/_app/profile': typeof AppProfileRoute
+  '/_app/wallet': typeof AppWalletRoute
   '/_app/store/$id': typeof AppStoreIdRoute
   '/api/proxy/$': typeof ApiProxySplatRoute
 }
@@ -165,6 +174,7 @@ export interface FileRouteTypes {
     | '/home'
     | '/orders'
     | '/profile'
+    | '/wallet'
     | '/store/$id'
     | '/api/proxy/$'
   fileRoutesByTo: FileRoutesByTo
@@ -181,6 +191,7 @@ export interface FileRouteTypes {
     | '/home'
     | '/orders'
     | '/profile'
+    | '/wallet'
     | '/store/$id'
     | '/api/proxy/$'
   id:
@@ -198,6 +209,7 @@ export interface FileRouteTypes {
     | '/_app/home'
     | '/_app/orders'
     | '/_app/profile'
+    | '/_app/wallet'
     | '/_app/store/$id'
     | '/api/proxy/$'
   fileRoutesById: FileRoutesById
@@ -272,6 +284,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app/wallet': {
+      id: '/_app/wallet'
+      path: '/wallet'
+      fullPath: '/wallet'
+      preLoaderRoute: typeof AppWalletRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/profile': {
       id: '/_app/profile'
       path: '/profile'
@@ -330,6 +349,7 @@ interface AppRouteChildren {
   AppHomeRoute: typeof AppHomeRoute
   AppOrdersRoute: typeof AppOrdersRoute
   AppProfileRoute: typeof AppProfileRoute
+  AppWalletRoute: typeof AppWalletRoute
   AppStoreIdRoute: typeof AppStoreIdRoute
 }
 
@@ -339,6 +359,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppHomeRoute: AppHomeRoute,
   AppOrdersRoute: AppOrdersRoute,
   AppProfileRoute: AppProfileRoute,
+  AppWalletRoute: AppWalletRoute,
   AppStoreIdRoute: AppStoreIdRoute,
 }
 
