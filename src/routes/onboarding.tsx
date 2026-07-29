@@ -1,7 +1,9 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ChevronLeft, MapPin, Bike, Star, Utensils } from "lucide-react";
 import { AhoLogo } from "@/components/AhoLogo";
+import { getAccessToken } from "@/lib/api";
+
 
 export const Route = createFileRoute("/onboarding")({
   component: OnboardingPage,
@@ -65,18 +67,34 @@ const SLIDES = [
 
 function OnboardingPage() {
   const navigate = useNavigate();
+  const router = useRouter();
   const [i, setI] = useState(0);
   const [direction, setDirection] = useState(1);
+  const [exiting, setExiting] = useState(false);
   const slide = SLIDES[i];
   const last = i === SLIDES.length - 1;
 
+  const target = () => (getAccessToken() ? "/home" : "/login");
+
+  // Warm the next screen (route chunk + data) while the user is still reading,
+  // so the transition lands on a painted page instead of an empty one.
+  useEffect(() => {
+    void router.preloadRoute({ to: target() }).catch(() => {});
+  }, [router]);
+
   const finish = () => {
+    if (exiting) return;
     try {
       localStorage.setItem("aho_onboarded", "1");
     } catch {
       /* ignore */
     }
-    navigate({ to: "/login", replace: true });
+    const to = target();
+    setExiting(true);
+    void router.preloadRoute({ to }).catch(() => {});
+    window.setTimeout(() => {
+      navigate({ to, replace: true });
+    }, 260);
   };
 
   const goTo = (idx: number) => {
@@ -101,7 +119,12 @@ function OnboardingPage() {
   }, [i, last]);
 
   return (
-    <div className="min-h-dvh flex flex-col bg-background overflow-hidden">
+    <div
+      className={`min-h-dvh flex flex-col bg-background overflow-hidden onboarding-root${
+        exiting ? " is-leaving" : ""
+      }`}
+    >
+
       <style>{`
         @keyframes float {
           0%, 100% { transform: translateY(0) rotate(0deg); }
@@ -121,6 +144,24 @@ function OnboardingPage() {
         .onboarding-slide {
           transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
         }
+        .onboarding-root {
+          transition: opacity 0.26s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), filter 0.26s ease;
+          will-change: opacity, transform;
+        }
+        .onboarding-root.is-leaving {
+          opacity: 0;
+          transform: scale(1.04) translateY(-8px);
+          filter: blur(2px);
+          pointer-events: none;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .onboarding-root, .onboarding-root.is-leaving {
+            transition: none;
+            transform: none;
+            filter: none;
+          }
+        }
+
       `}</style>
 
       <header className="flex items-center justify-between px-5 pt-6 pb-2">
