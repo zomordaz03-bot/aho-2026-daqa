@@ -21,6 +21,7 @@ import {
   Info,
   Store,
   ChevronLeft,
+  Crown,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useState } from "react";
