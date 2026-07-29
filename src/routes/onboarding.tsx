@@ -144,6 +144,24 @@ function OnboardingPage() {
         .onboarding-slide {
           transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
         }
+        .onboarding-root {
+          transition: opacity 0.26s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), filter 0.26s ease;
+          will-change: opacity, transform;
+        }
+        .onboarding-root.is-leaving {
+          opacity: 0;
+          transform: scale(1.04) translateY(-8px);
+          filter: blur(2px);
+          pointer-events: none;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .onboarding-root, .onboarding-root.is-leaving {
+            transition: none;
+            transform: none;
+            filter: none;
+          }
+        }
+
       `}</style>
 
       <header className="flex items-center justify-between px-5 pt-6 pb-2">
