@@ -7,9 +7,7 @@ import {
   MapPin,
   Store as StoreIcon,
   X,
-  ShoppingBag,
   Share2,
-
 } from "lucide-react";
 import type { Store, Zone } from "@/lib/types";
 import { formatEGP } from "@/lib/format";
@@ -134,7 +132,7 @@ export function StoreDetailsSheet({
               onClick={onClose}
               className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-brand-gradient py-3 text-sm font-black text-white shadow-brand"
             >
-              <ShoppingBag className="h-4 w-4" /> عرض القائمة
+              <StoreIcon className="h-4 w-4" /> الدخول للمتجر
             </Link>
             <button
               onClick={async () => {
