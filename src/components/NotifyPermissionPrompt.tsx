@@ -10,6 +10,17 @@ export function NotifyPermissionPrompt() {
 
   useEffect(() => {
     if (typeof window === "undefined" || !("Notification" in window)) return;
+    // داخل iframe (بريفيو) أو بدون HTTPS الإذن مرفوض من المتصفح أصلاً
+    const blocked =
+      !window.isSecureContext ||
+      (() => {
+        try {
+          return window.self !== window.top;
+        } catch {
+          return true;
+        }
+      })();
+    if (blocked) return;
     let asked = "";
     try {
       asked = localStorage.getItem(KEY) || "";
@@ -29,22 +40,25 @@ export function NotifyPermissionPrompt() {
     }
   };
 
-  const allow = async () => {
+  const allow = () => {
     setBusy(true);
+    remember();
+    // نقفل فورًا: بعض المتصفحات مش بترجّع الوعد أبدًا لو الطلب اتمنع
+    setOpen(false);
+    setBusy(false);
     try {
-      await Notification.requestPermission();
+      const res = Notification.requestPermission(() => {});
+      if (res && typeof res.catch === "function") res.catch(() => {});
     } catch {
       /* ignore */
     }
-    remember();
-    setBusy(false);
-    setOpen(false);
   };
 
   const deny = () => {
     remember();
     setOpen(false);
   };
+
 
   if (!open) return null;
 
