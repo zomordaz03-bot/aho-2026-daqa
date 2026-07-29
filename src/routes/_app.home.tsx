@@ -365,6 +365,9 @@ function HomePage() {
       {/* إعلانات المتاجر المنبثقة */}
       <StoreAdPopup stores={filtered} onOpenStore={openStore} />
 
+      {/* إذن الإشعارات */}
+      <NotifyPermissionPrompt />
+
 
 
 
