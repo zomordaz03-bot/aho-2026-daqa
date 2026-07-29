@@ -17,6 +17,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as InstallRouteImport } from './routes/install'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ApiCartRouteImport } from './routes/api/cart'
 import { Route as AppWalletRouteImport } from './routes/_app.wallet'
 import { Route as AppProfileRouteImport } from './routes/_app.profile'
 import { Route as AppOrdersRouteImport } from './routes/_app.orders'
@@ -66,6 +67,11 @@ const AppRoute = AppRouteImport.update({
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiCartRoute = ApiCartRouteImport.update({
+  id: '/api/cart',
+  path: '/api/cart',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppWalletRoute = AppWalletRouteImport.update({
@@ -139,6 +145,7 @@ export interface FileRoutesByFullPath {
   '/orders': typeof AppOrdersRoute
   '/profile': typeof AppProfileRoute
   '/wallet': typeof AppWalletRoute
+  '/api/cart': typeof ApiCartRoute
   '/store/$id': typeof AppStoreIdRoute
   '/api/customer/stores': typeof ApiCustomerStoresRoute
   '/api/proxy/$': typeof ApiProxySplatRoute
@@ -159,6 +166,7 @@ export interface FileRoutesByTo {
   '/orders': typeof AppOrdersRoute
   '/profile': typeof AppProfileRoute
   '/wallet': typeof AppWalletRoute
+  '/api/cart': typeof ApiCartRoute
   '/store/$id': typeof AppStoreIdRoute
   '/api/customer/stores': typeof ApiCustomerStoresRoute
   '/api/proxy/$': typeof ApiProxySplatRoute
@@ -181,6 +189,7 @@ export interface FileRoutesById {
   '/_app/orders': typeof AppOrdersRoute
   '/_app/profile': typeof AppProfileRoute
   '/_app/wallet': typeof AppWalletRoute
+  '/api/cart': typeof ApiCartRoute
   '/_app/store/$id': typeof AppStoreIdRoute
   '/api/customer/stores': typeof ApiCustomerStoresRoute
   '/api/proxy/$': typeof ApiProxySplatRoute
@@ -203,6 +212,7 @@ export interface FileRouteTypes {
     | '/orders'
     | '/profile'
     | '/wallet'
+    | '/api/cart'
     | '/store/$id'
     | '/api/customer/stores'
     | '/api/proxy/$'
@@ -223,6 +233,7 @@ export interface FileRouteTypes {
     | '/orders'
     | '/profile'
     | '/wallet'
+    | '/api/cart'
     | '/store/$id'
     | '/api/customer/stores'
     | '/api/proxy/$'
@@ -244,6 +255,7 @@ export interface FileRouteTypes {
     | '/_app/orders'
     | '/_app/profile'
     | '/_app/wallet'
+    | '/api/cart'
     | '/_app/store/$id'
     | '/api/customer/stores'
     | '/api/proxy/$'
@@ -260,6 +272,7 @@ export interface RootRouteChildren {
   LogoutRoute: typeof LogoutRoute
   OnboardingRoute: typeof OnboardingRoute
   VerifyRoute: typeof VerifyRoute
+  ApiCartRoute: typeof ApiCartRoute
   ApiCustomerStoresRoute: typeof ApiCustomerStoresRoute
   ApiProxySplatRoute: typeof ApiProxySplatRoute
   ApiOrdersIdTrackRoute: typeof ApiOrdersIdTrackRoute
@@ -322,6 +335,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/cart': {
+      id: '/api/cart'
+      path: '/api/cart'
+      fullPath: '/api/cart'
+      preLoaderRoute: typeof ApiCartRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app/wallet': {
@@ -435,6 +455,7 @@ const rootRouteChildren: RootRouteChildren = {
   LogoutRoute: LogoutRoute,
   OnboardingRoute: OnboardingRoute,
   VerifyRoute: VerifyRoute,
+  ApiCartRoute: ApiCartRoute,
   ApiCustomerStoresRoute: ApiCustomerStoresRoute,
   ApiProxySplatRoute: ApiProxySplatRoute,
   ApiOrdersIdTrackRoute: ApiOrdersIdTrackRoute,
