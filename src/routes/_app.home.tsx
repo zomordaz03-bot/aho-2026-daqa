@@ -486,7 +486,9 @@ function HomePage() {
         </div>
       </Section>
 
+      <StoreDetailsSheet store={selected} onClose={closeStore} />
     </div>
+
   );
 }
 
