@@ -95,7 +95,10 @@ function VerifyPage() {
         await qc.cancelQueries({ queryKey: ["me"] });
         qc.setQueryData(["me"], user);
       }
+      // pull the account's saved cart (or push the guest cart up) right after login
+      await syncCartFromServer();
       nav({ to: "/home", replace: true });
+
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "الرمز غير صحيح");
     } finally {
