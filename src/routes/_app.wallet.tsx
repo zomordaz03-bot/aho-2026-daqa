@@ -452,19 +452,37 @@ function ActionButton({
   icon: Icon,
   label,
   onClick,
+  to,
 }: {
   icon: typeof Plus;
   label: string;
   onClick?: () => void;
+  to?: string;
 }) {
-  return (
-    <button
-      onClick={onClick}
-      className="flex flex-col items-center gap-2 rounded-2xl border border-border bg-card p-3 shadow-sm transition hover:bg-accent"
-    >
+  const cls =
+    "flex flex-col items-center gap-2 rounded-2xl border border-border bg-card p-3 shadow-sm transition hover:bg-accent";
+  const inner = (
+    <>
       <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--brand)]/10">
         <Icon className="h-5 w-5 text-[var(--brand)]" />
       </div>
+      <span className="text-xs font-bold text-foreground">{label}</span>
+    </>
+  );
+  if (to) {
+    return (
+      <Link to={to} className={cls}>
+        {inner}
+      </Link>
+    );
+  }
+  return (
+    <button onClick={onClick} className={cls}>
+      {inner}
+    </button>
+  );
+}
+
       <span className="text-xs font-bold text-foreground">{label}</span>
     </button>
   );
