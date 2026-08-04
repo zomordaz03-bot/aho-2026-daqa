@@ -482,8 +482,3 @@ function ActionButton({
     </button>
   );
 }
-
-      <span className="text-xs font-bold text-foreground">{label}</span>
-    </button>
-  );
-}
