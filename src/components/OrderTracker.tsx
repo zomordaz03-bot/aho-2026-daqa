@@ -1,5 +1,7 @@
+import { useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getAccessToken } from "@/lib/api";
+import { notifications } from "@/lib/notifications";
 import { Check, Clock, Loader2, XCircle } from "lucide-react";
 
 interface TrackEvent {
