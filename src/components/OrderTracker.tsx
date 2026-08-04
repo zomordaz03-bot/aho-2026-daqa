@@ -42,10 +42,38 @@ export function OrderTracker({ orderId }: { orderId: string }) {
   const q = useQuery({
     queryKey: ["order-tracking", orderId],
     queryFn: () => fetchTracking(orderId),
-    refetchInterval: (query) => (query.state.data?.delivered ? false : 5000),
+    // نوقف التحديث بعد التسليم/الإلغاء أو لما التطبيق يكون في الخلفية
+    refetchInterval: (query) => {
+      const d = query.state.data;
+      if (!d || d.delivered || d.cancelled) return false;
+      if (typeof document !== "undefined" && document.visibilityState === "hidden") return false;
+      return 5000;
+    },
     refetchOnWindowFocus: true,
     staleTime: 0,
   });
+
+  // إشعار داخل التطبيق مع كل تغيير في حالة الطلب
+  const lastStatus = useRef<string | null>(null);
+  const status = q.data?.status ?? null;
+  const currentLabel = q.data?.events.find((e) => e.current)?.label ?? "";
+  useEffect(() => {
+    if (!status) return;
+    if (lastStatus.current === null) {
+      lastStatus.current = status;
+      return;
+    }
+    if (lastStatus.current === status) return;
+    lastStatus.current = status;
+    notifications.push({
+      kind: "order",
+      status: q.data?.cancelled ? "error" : q.data?.delivered ? "success" : "pending",
+      title: `تحديث على طلبك #${String(orderId).slice(-5)}`,
+      body: currentLabel || "اتغيرت حالة الطلب",
+      href: "/orders",
+    });
+  }, [status, currentLabel, orderId, q.data?.cancelled, q.data?.delivered]);
+
 
   if (q.isLoading) {
     return (
