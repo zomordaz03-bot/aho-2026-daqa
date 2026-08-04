@@ -192,10 +192,10 @@ function ActivityPage() {
               <div className="text-end">
                 <p
                   className={`text-sm font-black ${
-                    isCredit(r.tx) ? "text-emerald-600" : "text-foreground"
+                    isCredit(r.tx.type) ? "text-emerald-600" : "text-foreground"
                   }`}
                 >
-                  {isCredit(r.tx) ? "+" : "-"}
+                  {isCredit(r.tx.type) ? "+" : "-"}
                   {formatEGP(Math.abs(r.tx.amount))}
                 </p>
                 <ChevronLeft className="ms-auto mt-1 h-4 w-4 text-muted-foreground" />
