@@ -11,6 +11,16 @@ type RequestOtpResponse = {
 };
 
 export const Route = createFileRoute("/login")({
+  head: () => ({
+    meta: [
+      { title: "تسجيل الدخول — AHO" },
+      { name: "description", content: "سجّل دخولك برقم موبايلك واستمتع بالطلب والتوصيل السريع من تطبيق AHO." },
+      { property: "og:title", content: "تسجيل الدخول — AHO" },
+      { property: "og:description", content: "سجّل دخولك برقم موبايلك واستمتع بالطلب والتوصيل السريع من تطبيق AHO." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: LoginPage,
   ssr: false,
   validateSearch: (s: Record<string, unknown>) => ({

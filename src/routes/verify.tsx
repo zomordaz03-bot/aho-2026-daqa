@@ -20,6 +20,16 @@ const searchSchema = z.object({
 });
 
 export const Route = createFileRoute("/verify")({
+  head: () => ({
+    meta: [
+      { title: "تأكيد رقم الموبايل — AHO" },
+      { name: "description", content: "أدخل كود التفعيل المرسل لرقم موبايلك لإكمال تسجيل الدخول في AHO." },
+      { property: "og:title", content: "تأكيد رقم الموبايل — AHO" },
+      { property: "og:description", content: "أدخل كود التفعيل المرسل لرقم موبايلك لإكمال تسجيل الدخول في AHO." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: VerifyPage,
   ssr: false,
   validateSearch: (s) => searchSchema.parse(s),

@@ -29,6 +29,16 @@ import { toast } from "sonner";
 
 
 export const Route = createFileRoute("/_app/profile")({
+  head: () => ({
+    meta: [
+      { title: "حسابي — AHO" },
+      { name: "description", content: "إدارة بياناتك وعناوين التوصيل والمحفظة والإعدادات داخل تطبيق AHO." },
+      { property: "og:title", content: "حسابي — AHO" },
+      { property: "og:description", content: "إدارة بياناتك وعناوين التوصيل والمحفظة والإعدادات داخل تطبيق AHO." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: ProfilePage,
 });
 

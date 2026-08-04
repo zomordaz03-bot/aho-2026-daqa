@@ -22,6 +22,16 @@ const SORTS: { key: SortKey; label: string }[] = [
 ];
 
 export const Route = createFileRoute("/_app/store/$id")({
+  head: () => ({
+    meta: [
+      { title: "قائمة المتجر — AHO" },
+      { name: "description", content: "تصفح منيو المتجر، اختر أصنافك وأضفها للسلة مع توصيل سريع في الدقهلية." },
+      { property: "og:title", content: "قائمة المتجر — AHO" },
+      { property: "og:description", content: "تصفح منيو المتجر، اختر أصنافك وأضفها للسلة مع توصيل سريع في الدقهلية." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   validateSearch: (search: Record<string, unknown>): StoreSearch => ({
     q: typeof search.q === "string" ? search.q : "",
     cat: typeof search.cat === "string" ? search.cat : "",
