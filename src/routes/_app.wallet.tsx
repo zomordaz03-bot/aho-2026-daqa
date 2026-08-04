@@ -165,13 +165,8 @@ function WalletPage() {
       <section className="px-4 mt-4">
         <div className="grid grid-cols-3 gap-3">
           <ActionButton icon={Plus} label="شحن رصيد" onClick={() => setTopupOpen(true)} />
-          <ActionButton
-            icon={History}
-            label="الحركات"
-            onClick={() =>
-              document.getElementById("wallet-txs")?.scrollIntoView({ behavior: "smooth" })
-            }
-          />
+          <ActionButton icon={History} label="سجل المعاملات" to="/activity" />
+
           <ActionButton icon={Gift} label="المكافآت" />
         </div>
       </section>
