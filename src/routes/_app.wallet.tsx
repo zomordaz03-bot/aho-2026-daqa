@@ -350,6 +350,8 @@ function TopUpSheet({ onClose }: { onClose: () => void }) {
   const qc = useQueryClient();
   const [pounds, setPounds] = useState("");
   const [done, setDone] = useState<number | null>(null);
+  const [gateway, setGateway] = useState(false);
+
   const amount = Math.round((Number(pounds) || 0) * 100);
 
   const topup = useMutation({
