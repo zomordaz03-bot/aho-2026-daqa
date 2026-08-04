@@ -5,6 +5,16 @@ import { isOnboarded } from "@/lib/onboarding";
 import { AhoLogo } from "@/components/AhoLogo";
 
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "AHO — All Home Order" },
+      { name: "description", content: "أول تطبيق طلبات وتوصيل في محافظة الدقهلية. كل طلبات البيت من مكان واحد." },
+      { property: "og:title", content: "AHO — All Home Order" },
+      { property: "og:description", content: "أول تطبيق طلبات وتوصيل في محافظة الدقهلية. كل طلبات البيت من مكان واحد." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: IndexPage,
   ssr: false,
 });

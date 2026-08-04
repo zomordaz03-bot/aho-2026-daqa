@@ -33,6 +33,16 @@ import {
 import { useEffect, useMemo, useRef, useState } from "react";
 
 export const Route = createFileRoute("/_app/cart")({
+  head: () => ({
+    meta: [
+      { title: "سلة المشتريات — AHO" },
+      { name: "description", content: "راجع طلبك، عدّل الكميات وطبّق كود الخصم قبل إتمام الطلب من تطبيق AHO." },
+      { property: "og:title", content: "سلة المشتريات — AHO" },
+      { property: "og:description", content: "راجع طلبك، عدّل الكميات وطبّق كود الخصم قبل إتمام الطلب من تطبيق AHO." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: CartPage,
 });
 

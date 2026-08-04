@@ -37,6 +37,16 @@ import {
 import { useMemo, useRef, useState } from "react";
 
 export const Route = createFileRoute("/_app/checkout")({
+  head: () => ({
+    meta: [
+      { title: "إتمام الطلب — AHO" },
+      { name: "description", content: "اختر عنوان التوصيل وطريقة الدفع وأكد طلبك مع توصيل سريع داخل الدقهلية." },
+      { property: "og:title", content: "إتمام الطلب — AHO" },
+      { property: "og:description", content: "اختر عنوان التوصيل وطريقة الدفع وأكد طلبك مع توصيل سريع داخل الدقهلية." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: CheckoutPage,
 });
 

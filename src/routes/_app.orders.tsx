@@ -10,6 +10,16 @@ import { formatEGP } from "@/lib/format";
 import { Package, ChevronLeft } from "lucide-react";
 
 export const Route = createFileRoute("/_app/orders")({
+  head: () => ({
+    meta: [
+      { title: "طلباتي — AHO" },
+      { name: "description", content: "تابع حالة طلباتك لحظة بلحظة من الاستلام حتى التسليم عبر تطبيق AHO." },
+      { property: "og:title", content: "طلباتي — AHO" },
+      { property: "og:description", content: "تابع حالة طلباتك لحظة بلحظة من الاستلام حتى التسليم عبر تطبيق AHO." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: OrdersPage,
 });
 

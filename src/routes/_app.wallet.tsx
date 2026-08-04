@@ -35,6 +35,16 @@ import {
 import { notifications, requestEmailNotification } from "@/lib/notifications";
 
 export const Route = createFileRoute("/_app/wallet")({
+  head: () => ({
+    meta: [
+      { title: "AHO Pay — المحفظة" },
+      { name: "description", content: "رصيدك ومعاملاتك وشحن محفظة AHO Pay للدفع السريع داخل التطبيق." },
+      { property: "og:title", content: "AHO Pay — المحفظة" },
+      { property: "og:description", content: "رصيدك ومعاملاتك وشحن محفظة AHO Pay للدفع السريع داخل التطبيق." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: WalletPage,
 });
 

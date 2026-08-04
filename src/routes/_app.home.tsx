@@ -40,6 +40,16 @@ import { storeCoverUrl, storeLogoUrl } from "@/lib/images";
 type HomeSearch = { q: string; type: string; category: string; open: boolean; store?: string };
 
 export const Route = createFileRoute("/_app/home")({
+  head: () => ({
+    meta: [
+      { title: "AHO — أول تطبيق طلبات وتوصيل في الدقهلية" },
+      { name: "description", content: "اطلب من المطاعم والسوبر ماركت والصيدليات في 19 مركز بالدقهلية مع توصيل سريع." },
+      { property: "og:title", content: "AHO — أول تطبيق طلبات وتوصيل في الدقهلية" },
+      { property: "og:description", content: "اطلب من المطاعم والسوبر ماركت والصيدليات في 19 مركز بالدقهلية مع توصيل سريع." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   validateSearch: (search: Record<string, unknown>): HomeSearch => ({
     q: typeof search.q === "string" ? search.q : "",
     type: typeof search.type === "string" ? search.type : "all",
