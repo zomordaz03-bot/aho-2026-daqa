@@ -155,7 +155,7 @@ export function FlashSale({ stores }: { stores: Store[] }) {
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5" dir="ltr">
             <Timer className="h-4 w-4 text-primary-foreground/90" />
             <TimeBox value={h} />
             <span className="text-primary-foreground/70">:</span>

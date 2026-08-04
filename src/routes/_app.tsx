@@ -35,7 +35,7 @@ function AppLayout() {
   }
 
   return (
-    <div className="min-h-screen bg-background pb-20">
+    <div className="min-h-screen bg-background pb-[calc(6.5rem+env(safe-area-inset-bottom))]">
       <Outlet />
       <BottomNav />
     </div>
