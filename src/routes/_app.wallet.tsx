@@ -432,15 +432,27 @@ function TopUpSheet({ onClose }: { onClose: () => void }) {
             )}
             <button
               disabled={amount < 1000 || topup.isPending}
-              onClick={() => topup.mutate()}
+              onClick={() => setGateway(true)}
               className="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--brand)] font-bold text-white shadow-brand disabled:opacity-50"
             >
               {topup.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
               {amount > 0 ? `اشحن ${formatEGP(amount)}` : "اشحن الآن"}
             </button>
             <p className="mt-2 text-center text-[11px] text-muted-foreground">
-              الحد الأدنى للشحن 10 ج.م
+              الحد الأدنى للشحن 10 ج.م · الدفع عبر بطاقة أو محفظة موبايل أو فوري
             </p>
+            {gateway && (
+              <PaymentGatewaySheet
+                amount={amount}
+                title="شحن رصيد AHO Pay"
+                onClose={() => setGateway(false)}
+                onSuccess={() => {
+                  setGateway(false);
+                  topup.mutate();
+                }}
+              />
+            )}
+
           </>
         )}
       </div>
