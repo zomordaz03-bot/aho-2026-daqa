@@ -1,4 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { PaymentGatewaySheet } from "@/components/PaymentGatewaySheet";
+
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { useMe } from "@/lib/auth";
@@ -165,13 +167,8 @@ function WalletPage() {
       <section className="px-4 mt-4">
         <div className="grid grid-cols-3 gap-3">
           <ActionButton icon={Plus} label="شحن رصيد" onClick={() => setTopupOpen(true)} />
-          <ActionButton
-            icon={History}
-            label="الحركات"
-            onClick={() =>
-              document.getElementById("wallet-txs")?.scrollIntoView({ behavior: "smooth" })
-            }
-          />
+          <ActionButton icon={History} label="سجل المعاملات" to="/activity" />
+
           <ActionButton icon={Gift} label="المكافآت" />
         </div>
       </section>
@@ -355,6 +352,8 @@ function TopUpSheet({ onClose }: { onClose: () => void }) {
   const qc = useQueryClient();
   const [pounds, setPounds] = useState("");
   const [done, setDone] = useState<number | null>(null);
+  const [gateway, setGateway] = useState(false);
+
   const amount = Math.round((Number(pounds) || 0) * 100);
 
   const topup = useMutation({
@@ -437,15 +436,27 @@ function TopUpSheet({ onClose }: { onClose: () => void }) {
             )}
             <button
               disabled={amount < 1000 || topup.isPending}
-              onClick={() => topup.mutate()}
+              onClick={() => setGateway(true)}
               className="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--brand)] font-bold text-white shadow-brand disabled:opacity-50"
             >
               {topup.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
               {amount > 0 ? `اشحن ${formatEGP(amount)}` : "اشحن الآن"}
             </button>
             <p className="mt-2 text-center text-[11px] text-muted-foreground">
-              الحد الأدنى للشحن 10 ج.م
+              الحد الأدنى للشحن 10 ج.م · الدفع عبر بطاقة أو محفظة موبايل أو فوري
             </p>
+            {gateway && (
+              <PaymentGatewaySheet
+                amount={amount}
+                title="شحن رصيد AHO Pay"
+                onClose={() => setGateway(false)}
+                onSuccess={() => {
+                  setGateway(false);
+                  topup.mutate();
+                }}
+              />
+            )}
+
           </>
         )}
       </div>
@@ -457,20 +468,33 @@ function ActionButton({
   icon: Icon,
   label,
   onClick,
+  to,
 }: {
   icon: typeof Plus;
   label: string;
   onClick?: () => void;
+  to?: string;
 }) {
-  return (
-    <button
-      onClick={onClick}
-      className="flex flex-col items-center gap-2 rounded-2xl border border-border bg-card p-3 shadow-sm transition hover:bg-accent"
-    >
+  const cls =
+    "flex flex-col items-center gap-2 rounded-2xl border border-border bg-card p-3 shadow-sm transition hover:bg-accent";
+  const inner = (
+    <>
       <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--brand)]/10">
         <Icon className="h-5 w-5 text-[var(--brand)]" />
       </div>
       <span className="text-xs font-bold text-foreground">{label}</span>
+    </>
+  );
+  if (to) {
+    return (
+      <Link to={to} className={cls}>
+        {inner}
+      </Link>
+    );
+  }
+  return (
+    <button onClick={onClick} className={cls}>
+      {inner}
     </button>
   );
 }

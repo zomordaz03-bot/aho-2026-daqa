@@ -113,6 +113,8 @@ function ProfilePage() {
         <MenuRow to="/orders" icon={ClipboardList} label="طلباتي السابقة" />
         <MenuRow to="/coupons" icon={Ticket} label="القسائم والكوبونات" />
         <MenuRow to="/wallet" icon={Wallet} label="AHO Pay" badge="جديد" />
+        <MenuRow to="/activity" icon={ClipboardList} label="سجل المعاملات" />
+
         <MenuRow to="/help" icon={HelpCircle} label="احصل على المساعدة" />
         <MenuRow to="/about" icon={Info} label="حول التطبيق" />
         <MenuRow to="/partner" icon={Store} label="انضم كشريك" />

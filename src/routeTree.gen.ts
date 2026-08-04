@@ -29,6 +29,7 @@ import { Route as AppHelpRouteImport } from './routes/_app.help'
 import { Route as AppCouponsRouteImport } from './routes/_app.coupons'
 import { Route as AppCheckoutRouteImport } from './routes/_app.checkout'
 import { Route as AppCartRouteImport } from './routes/_app.cart'
+import { Route as AppActivityRouteImport } from './routes/_app.activity'
 import { Route as AppAboutRouteImport } from './routes/_app.about'
 import { Route as ApiProxySplatRouteImport } from './routes/api/proxy.$'
 import { Route as ApiCustomerStoresRouteImport } from './routes/api/customer/stores'
@@ -136,6 +137,11 @@ const AppCartRoute = AppCartRouteImport.update({
   path: '/cart',
   getParentRoute: () => AppRoute,
 } as any)
+const AppActivityRoute = AppActivityRouteImport.update({
+  id: '/activity',
+  path: '/activity',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppAboutRoute = AppAboutRouteImport.update({
   id: '/about',
   path: '/about',
@@ -182,6 +188,7 @@ export interface FileRoutesByFullPath {
   '/onboarding': typeof OnboardingRoute
   '/verify': typeof VerifyRoute
   '/about': typeof AppAboutRoute
+  '/activity': typeof AppActivityRoute
   '/cart': typeof AppCartRoute
   '/checkout': typeof AppCheckoutRoute
   '/coupons': typeof AppCouponsRoute
@@ -210,6 +217,7 @@ export interface FileRoutesByTo {
   '/onboarding': typeof OnboardingRoute
   '/verify': typeof VerifyRoute
   '/about': typeof AppAboutRoute
+  '/activity': typeof AppActivityRoute
   '/cart': typeof AppCartRoute
   '/checkout': typeof AppCheckoutRoute
   '/coupons': typeof AppCouponsRoute
@@ -240,6 +248,7 @@ export interface FileRoutesById {
   '/onboarding': typeof OnboardingRoute
   '/verify': typeof VerifyRoute
   '/_app/about': typeof AppAboutRoute
+  '/_app/activity': typeof AppActivityRoute
   '/_app/cart': typeof AppCartRoute
   '/_app/checkout': typeof AppCheckoutRoute
   '/_app/coupons': typeof AppCouponsRoute
@@ -270,6 +279,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/verify'
     | '/about'
+    | '/activity'
     | '/cart'
     | '/checkout'
     | '/coupons'
@@ -298,6 +308,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/verify'
     | '/about'
+    | '/activity'
     | '/cart'
     | '/checkout'
     | '/coupons'
@@ -327,6 +338,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/verify'
     | '/_app/about'
+    | '/_app/activity'
     | '/_app/cart'
     | '/_app/checkout'
     | '/_app/coupons'
@@ -505,6 +517,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppCartRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/activity': {
+      id: '/_app/activity'
+      path: '/activity'
+      fullPath: '/activity'
+      preLoaderRoute: typeof AppActivityRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/about': {
       id: '/_app/about'
       path: '/about'
@@ -559,6 +578,7 @@ declare module '@tanstack/react-router' {
 
 interface AppRouteChildren {
   AppAboutRoute: typeof AppAboutRoute
+  AppActivityRoute: typeof AppActivityRoute
   AppCartRoute: typeof AppCartRoute
   AppCheckoutRoute: typeof AppCheckoutRoute
   AppCouponsRoute: typeof AppCouponsRoute
@@ -576,6 +596,7 @@ interface AppRouteChildren {
 
 const AppRouteChildren: AppRouteChildren = {
   AppAboutRoute: AppAboutRoute,
+  AppActivityRoute: AppActivityRoute,
   AppCartRoute: AppCartRoute,
   AppCheckoutRoute: AppCheckoutRoute,
   AppCouponsRoute: AppCouponsRoute,
