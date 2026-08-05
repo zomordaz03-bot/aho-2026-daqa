@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Linking, ScrollView, StyleSheet, View } from "react-native";
 import {
   Appbar,
@@ -14,9 +14,8 @@ import {
 } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
-import * as Notifications from "expo-notifications";
 import { usePrefs, type Language, type ThemeMode } from "@/lib/prefs";
-import { registerForPush } from "@/lib/notifications";
+import { usePushPermission } from "@/lib/push-permission";
 
 export default function Settings() {
   const theme = useTheme();
@@ -24,14 +23,8 @@ export default function Settings() {
   const { t, language, setLanguage, theme: mode, setThemeMode } = usePrefs();
 
   const [toast, setToast] = useState<string | null>(null);
-  const [pushGranted, setPushGranted] = useState<boolean | null>(null);
-  const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    Notifications.getPermissionsAsync()
-      .then((p) => setPushGranted(p.status === "granted"))
-      .catch(() => setPushGranted(false));
-  }, []);
+  const { status: pushStatus, busy, request, openSettings } = usePushPermission();
+  const pushGranted = pushStatus === "granted";
 
   const togglePush = async (next: boolean) => {
     if (!next) {
@@ -41,18 +34,21 @@ export default function Settings() {
           "Turn notifications off from the system settings.",
         ),
       );
-      Linking.openSettings().catch(() => {});
+      openSettings();
       return;
     }
-    setBusy(true);
-    const token = await registerForPush();
-    setBusy(false);
-    setPushGranted(Boolean(token));
-    setToast(
-      token
-        ? t("تم تفعيل الإشعارات 🎉", "Notifications enabled 🎉")
-        : t("مقدرناش نفعّل الإشعارات — راجع إعدادات النظام.", "Couldn't enable notifications — check system settings."),
-    );
+    const result = await request();
+    if (result === "granted") {
+      setToast(t("تم تفعيل الإشعارات 🎉", "Notifications enabled 🎉"));
+    } else {
+      setToast(
+        t(
+          "الجهاز رافض الإشعارات — شوف خطوات التفعيل اليدوي.",
+          "The device blocked notifications — see the manual steps.",
+        ),
+      );
+      router.push("/notification-settings");
+    }
   };
 
   const changeLanguage = (lang: Language) => {
@@ -104,20 +100,26 @@ export default function Settings() {
             <List.Item
               title={t("إشعارات الطلبات والعروض", "Order & offer notifications")}
               description={
-                pushGranted === null
+                pushStatus === null
                   ? t("بنراجع الصلاحية...", "Checking permission...")
                   : pushGranted
                     ? t("مفعّلة على الجهاز", "Enabled on this device")
-                    : t("مش مفعّلة", "Not enabled")
+                    : pushStatus === "blocked"
+                      ? t("متوقفة من إعدادات النظام", "Blocked in system settings")
+                      : t("مش مفعّلة", "Not enabled")
               }
+              onPress={() => router.push("/notification-settings")}
               left={(p) => <List.Icon {...p} icon="bell-ring-outline" />}
               right={() => (
-                <Switch
-                  value={Boolean(pushGranted)}
-                  disabled={busy}
-                  onValueChange={togglePush}
-                />
+                <Switch value={pushGranted} disabled={busy} onValueChange={togglePush} />
               )}
+            />
+            <Divider />
+            <List.Item
+              title={t("طريقة التفعيل اليدوي", "How to enable manually")}
+              left={(p) => <List.Icon {...p} icon="help-circle-outline" />}
+              right={(p) => <List.Icon {...p} icon="chevron-left" />}
+              onPress={() => router.push("/notification-settings")}
             />
             <Divider />
             <List.Item

@@ -19,6 +19,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { addressesApi, addressesQuery, validateAddress, type AddressInput } from "@/lib/addresses";
+import LocationPicker from "@/components/LocationPicker";
 import { zonesQuery } from "@/lib/queries";
 import { EmptyState, ErrorState, Skeleton } from "@/components/States";
 import type { Address } from "@/lib/types";
@@ -41,7 +42,10 @@ export default function Addresses() {
   const [toast, setToast] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<Address | null>(null);
 
-  const errors = useMemo(() => validateAddress(form), [form]);
+  const errors = useMemo(
+    () => validateAddress(form, list.data ?? [], editing?._id),
+    [form, list.data, editing?._id],
+  );
   const valid = Object.keys(errors).length === 0;
 
   const invalidate = async () => {
@@ -96,6 +100,8 @@ export default function Addresses() {
       line2: a.line2 ?? "",
       zoneId: typeof a.zoneId === "string" ? a.zoneId : a.zoneId?._id ?? "",
       isDefault: a.isDefault,
+      lat: a.lat,
+      lng: a.lng,
     });
     setTouched(false);
     setOpen(true);
@@ -230,6 +236,19 @@ export default function Addresses() {
                 onChangeText={(v) => setForm((f) => ({ ...f, line2: v }))}
               />
 
+              <Text style={{ fontWeight: "700", marginTop: 8 }}>المكان على الخريطة</Text>
+              <LocationPicker
+                value={
+                  typeof form.lat === "number" && typeof form.lng === "number"
+                    ? { lat: form.lat, lng: form.lng }
+                    : null
+                }
+                onChange={(c) => setForm((f) => ({ ...f, lat: c.lat, lng: c.lng }))}
+              />
+              <HelperText type="error" visible={touched && Boolean(errors.lat)}>
+                {errors.lat}
+              </HelperText>
+
               <Text style={{ fontWeight: "700", marginTop: 8 }}>المنطقة</Text>
               {zones.isLoading ? (
                 <Skeleton height={80} radius={12} />
@@ -245,6 +264,9 @@ export default function Addresses() {
               )}
               <HelperText type="error" visible={touched && Boolean(errors.zoneId)}>
                 {errors.zoneId}
+              </HelperText>
+              <HelperText type="error" visible={Boolean(errors.duplicate)}>
+                {errors.duplicate}
               </HelperText>
             </View>
           </Dialog.ScrollArea>

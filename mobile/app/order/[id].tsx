@@ -8,6 +8,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Animated, { FadeIn } from "react-native-reanimated";
 import { orderTrackQuery } from "@/lib/queries";
+import { useOrderRealtime } from "@/lib/realtime";
 import { ORDER_STATUS_AR, formatDate, formatEGP } from "@/lib/format";
 import { ErrorState, LoadingState } from "@/components/States";
 import type { Address, OrderStatus } from "@/lib/types";
@@ -30,12 +31,22 @@ export default function OrderDetails() {
   const qc = useQueryClient();
 
   const base = orderTrackQuery(String(id));
+
+  // Real-time first: a WebSocket push updates the cache instantly. Polling is
+  // only used while the socket is not connected (unsupported API or bad network).
+  const realtime = useOrderRealtime(String(id), (update) => {
+    qc.setQueryData(base.queryKey, (prev) =>
+      prev ? { ...prev, ...update } : (update as never),
+    );
+  });
+
   const query = useQuery({
     ...base,
     // Live pipeline: poll fast while the order is active, stop when it ends.
     refetchInterval: (q) => {
       const status = q.state.data?.status;
-      return status === "delivered" || status === "cancelled" ? false : 8_000;
+      if (status === "delivered" || status === "cancelled") return false;
+      return realtime === "live" ? false : 8_000;
     },
     refetchIntervalInBackground: false,
   });
@@ -76,7 +87,11 @@ export default function OrderDetails() {
             </Text>
             <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
               {formatDate(order.createdAt)}
-              {query.isFetching ? " · بنحدّث الحالة..." : ""}
+              {realtime === "live"
+                ? " · متابعة لحظية 🟢"
+                : query.isFetching
+                  ? " · بنحدّث الحالة..."
+                  : " · تحديث كل ٨ ثواني"}
             </Text>
           </Card.Content>
         </Card>
