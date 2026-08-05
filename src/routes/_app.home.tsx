@@ -117,9 +117,9 @@ function HomePage() {
 
   const [term, setTerm] = useState(q);
   const openStore = (s: Store) =>
-    navigate({ search: (prev) => ({ ...prev, store: s._id }) });
+    navigate({ search: (prev: HomeSearch) => ({ ...prev, store: s._id }) });
   const closeStore = () =>
-    navigate({ search: (prev) => ({ ...prev, store: undefined }), replace: true });
+    navigate({ search: (prev: HomeSearch) => ({ ...prev, store: undefined }), replace: true });
 
 
   // keep local input in sync when URL changes externally
@@ -131,17 +131,17 @@ function HomePage() {
   useEffect(() => {
     if (term === q) return;
     const t = setTimeout(() => {
-      navigate({ search: (prev) => ({ ...prev, q: term }), replace: true });
+      navigate({ search: (prev: HomeSearch) => ({ ...prev, q: term }), replace: true });
     }, 350);
     return () => clearTimeout(t);
   }, [term, q, navigate]);
 
   const setType = (value: string) =>
-    navigate({ search: (prev) => ({ ...prev, type: value }) });
+    navigate({ search: (prev: HomeSearch) => ({ ...prev, type: value }) });
   const setCategory = (value: string) =>
-    navigate({ search: (prev) => ({ ...prev, category: value }) });
+    navigate({ search: (prev: HomeSearch) => ({ ...prev, category: value }) });
   const toggleOpen = () =>
-    navigate({ search: (prev) => ({ ...prev, open: !prev.open }) });
+    navigate({ search: (prev: HomeSearch) => ({ ...prev, open: !prev.open }) });
   const clearFilters = () => {
     setTerm("");
     navigate({ search: { q: "", type: "all", category: "", open: false } });
