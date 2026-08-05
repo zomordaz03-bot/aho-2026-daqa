@@ -1,3 +1,5 @@
+import { zodValidator, fallback } from "@tanstack/zod-adapter";
+import { z } from "zod";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { api, ApiError } from "@/lib/api";
@@ -9,6 +11,10 @@ type RequestOtpResponse = {
   message?: string;
   otp?: string;
 };
+
+const loginSearchSchema = z.object({
+  redirect: fallback(z.string().optional(), undefined).optional(),
+});
 
 export const Route = createFileRoute("/login")({
   head: () => ({
@@ -23,9 +29,7 @@ export const Route = createFileRoute("/login")({
   }),
   component: LoginPage,
   ssr: false,
-  validateSearch: (s: Record<string, unknown>) => ({
-    redirect: typeof s.redirect === "string" ? s.redirect : undefined,
-  }),
+  validateSearch: zodValidator(loginSearchSchema),
 });
 
 function LoginPage() {
