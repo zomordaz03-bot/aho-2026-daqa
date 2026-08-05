@@ -1,0 +1,137 @@
+import { ScrollView, StyleSheet, View } from "react-native";
+import { Appbar, Button, Card, Divider, List, Text, useTheme } from "react-native-paper";
+import { SafeAreaView } from "react-native-safe-area-context";
+import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
+import { useRouter } from "expo-router";
+import { usePrefs } from "@/lib/prefs";
+import { manualSteps, usePushPermission } from "@/lib/push-permission";
+import { ACCENT } from "@/lib/theme";
+
+/**
+ * Explains the notification permission state and — when the OS refuses to
+ * prompt again — walks the user through enabling it manually.
+ */
+export default function NotificationSettings() {
+  const theme = useTheme();
+  const router = useRouter();
+  const { t, language } = usePrefs();
+  const { status, busy, request, openSettings } = usePushPermission();
+
+  const granted = status === "granted";
+  const blocked = status === "blocked" || status === "denied";
+
+  const headline = granted
+    ? t("الإشعارات مفعّلة", "Notifications are on")
+    : blocked
+      ? t("الإشعارات متوقفة", "Notifications are off")
+      : t("فعّل إشعارات الطلبات", "Turn on order notifications");
+
+  const body = granted
+    ? t(
+        "هنبعتلك تحديثات الطلب أول بأول: قبول الطلب، التحضير، خروج الكابتن، والتسليم.",
+        "You'll get every order update: accepted, preparing, on the way and delivered.",
+      )
+    : t(
+        "من غير الإشعارات مش هتعرف حالة طلبك إلا لما تفتح التطبيق بنفسك.",
+        "Without notifications you'll only see order updates when you open the app.",
+      );
+
+  return (
+    <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
+      <Appbar.Header mode="small" statusBarHeight={0}>
+        <Appbar.BackAction
+          onPress={() => (router.canGoBack() ? router.back() : router.replace("/settings"))}
+        />
+        <Appbar.Content title={t("الإشعارات", "Notifications")} />
+      </Appbar.Header>
+
+      <ScrollView contentContainerStyle={styles.content}>
+        <Card mode="contained" style={styles.card}>
+          <Card.Content style={{ alignItems: "center", gap: 10, paddingVertical: 20 }}>
+            <View style={[styles.badge, { backgroundColor: granted ? theme.colors.primary : ACCENT }]}>
+              <MaterialCommunityIcons
+                name={granted ? "bell-check" : "bell-off-outline"}
+                size={30}
+                color={granted ? "#fff" : "#1F1300"}
+              />
+            </View>
+            <Text variant="titleMedium" style={{ fontWeight: "800" }}>
+              {headline}
+            </Text>
+            <Text style={{ textAlign: "center", color: theme.colors.onSurfaceVariant }}>{body}</Text>
+
+            {!granted && (
+              <Button
+                mode="contained"
+                buttonColor={ACCENT}
+                textColor="#1F1300"
+                loading={busy}
+                disabled={busy}
+                style={{ marginTop: 6 }}
+                onPress={async () => {
+                  const next = await request();
+                  if (next !== "granted") openSettings();
+                }}
+              >
+                {t("تفعيل الإشعارات", "Enable notifications")}
+              </Button>
+            )}
+          </Card.Content>
+        </Card>
+
+        {!granted && (
+          <Card mode="outlined" style={styles.card}>
+            <List.Section>
+              <List.Subheader>
+                {t("لو الطلب اترفض — فعّلها يدويًا", "Denied? Enable it manually")}
+              </List.Subheader>
+              {manualSteps(language).map((step, i) => (
+                <View key={step}>
+                  {i > 0 && <Divider />}
+                  <List.Item
+                    title={step}
+                    titleNumberOfLines={3}
+                    left={() => (
+                      <View style={[styles.step, { backgroundColor: theme.colors.primaryContainer }]}>
+                        <Text style={{ fontWeight: "800" }}>{i + 1}</Text>
+                      </View>
+                    )}
+                  />
+                </View>
+              ))}
+            </List.Section>
+            <Card.Actions>
+              <Button icon="cog-outline" onPress={openSettings}>
+                {t("افتح إعدادات النظام", "Open system settings")}
+              </Button>
+            </Card.Actions>
+          </Card>
+        )}
+
+        <Card mode="outlined" style={styles.card}>
+          <List.Item
+            title={t("سجل الإشعارات", "Notification inbox")}
+            description={t("كل التنبيهات اللي وصلتك", "Everything we've sent you")}
+            left={(p) => <List.Icon {...p} icon="inbox-outline" />}
+            onPress={() => router.push("/notifications")}
+          />
+        </Card>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  content: { padding: 16, gap: 14, paddingBottom: 40 },
+  card: { borderRadius: 18 },
+  badge: { width: 58, height: 58, borderRadius: 29, alignItems: "center", justifyContent: "center" },
+  step: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    alignItems: "center",
+    justifyContent: "center",
+    marginStart: 8,
+    alignSelf: "center",
+  },
+});
