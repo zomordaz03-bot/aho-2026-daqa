@@ -76,7 +76,7 @@ function OrderConfirmationPage() {
         </Link>
         <Link
           to="/home"
-          search={{ q: "", cat: "", store: "" }}
+          search={{ q: "", type: "all", category: "", open: false }}
           className="flex items-center justify-center gap-2 rounded-full border border-border bg-card py-3 text-sm font-black"
         >
           <Home className="h-4 w-4" /> الرجوع للرئيسية
