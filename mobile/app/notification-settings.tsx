@@ -109,6 +109,45 @@ export default function NotificationSettings() {
         )}
 
         <Card mode="outlined" style={styles.card}>
+          <List.Subheader>{t("مراحل الطلب", "Order stages")}</List.Subheader>
+          <Text
+            variant="bodySmall"
+            style={{ paddingHorizontal: 16, color: theme.colors.onSurfaceVariant }}
+          >
+            {t(
+              "اختار المراحل اللي عايز تتنبّه فيها بس — الباقي هيوصل من غير صوت أو تنبيه.",
+              "Pick the stages you want to be alerted about — the rest arrive silently.",
+            )}
+          </Text>
+          {stagePrefs.all.map((stage, i) => (
+            <View key={stage.status}>
+              {i > 0 && <Divider />}
+              <List.Item
+                title={t(stage.ar, stage.en)}
+                left={(p) => <List.Icon {...p} icon={stage.icon} />}
+                right={() => (
+                  <Switch
+                    value={stagePrefs.stages.includes(stage.status)}
+                    onValueChange={() => stagePrefs.toggle(stage.status)}
+                  />
+                )}
+                onPress={() => stagePrefs.toggle(stage.status)}
+              />
+            </View>
+          ))}
+          <Card.Actions>
+            <Button
+              onPress={() => stagePrefs.setStages(stagePrefs.all.map((s) => s.status))}
+            >
+              {t("تفعيل الكل", "Enable all")}
+            </Button>
+            <Button onPress={() => stagePrefs.setStages([])}>
+              {t("إيقاف الكل", "Mute all")}
+            </Button>
+          </Card.Actions>
+        </Card>
+
+        <Card mode="outlined" style={styles.card}>
           <List.Item
             title={t("سجل الإشعارات", "Notification inbox")}
             description={t("كل التنبيهات اللي وصلتك", "Everything we've sent you")}
