@@ -99,7 +99,7 @@ function AddressesPage() {
           <div className="mb-4 rounded-3xl border border-border bg-card p-4">
             <AddressForm
               address={editing ?? undefined}
-              onSaved={done}
+              onDone={done}
               onCancel={() => {
                 setAdding(false);
                 setEditing(null);
