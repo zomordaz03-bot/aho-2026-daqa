@@ -1,3 +1,5 @@
+import { zodValidator, fallback } from "@tanstack/zod-adapter";
+import { z } from "zod";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { api, ApiError } from "@/lib/api";
@@ -21,6 +23,13 @@ const SORTS: { key: SortKey; label: string }[] = [
   { key: "name", label: "الاسم (أ-ي)" },
 ];
 
+const storeSearchSchema = z.object({
+  q: fallback(z.string(), "").default(""),
+  cat: fallback(z.string(), "").default(""),
+  sort: fallback(z.string(), "default").default("default"),
+  available: fallback(z.boolean(), false).default(false),
+});
+
 export const Route = createFileRoute("/_app/store/$id")({
   head: () => ({
     meta: [
@@ -32,12 +41,7 @@ export const Route = createFileRoute("/_app/store/$id")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  validateSearch: (search: { q?: unknown; cat?: unknown; sort?: unknown; available?: unknown }): StoreSearch => ({
-    q: typeof search.q === "string" ? search.q : "",
-    cat: typeof search.cat === "string" ? search.cat : "",
-    sort: SORTS.some((s) => s.key === search.sort) ? (search.sort as SortKey) : "default",
-    available: search.available === true || search.available === "true",
-  }),
+  validateSearch: zodValidator(storeSearchSchema),
   component: StorePage,
 });
 

@@ -37,7 +37,18 @@ import { NotifyPermissionPrompt } from "@/components/NotifyPermissionPrompt";
 import { useCart, cartCount } from "@/lib/cart";
 import { storeCoverUrl, storeLogoUrl } from "@/lib/images";
 
-type HomeSearch = { q: string; type: string; category: string; open: boolean; store?: string };
+import { zodValidator, fallback } from "@tanstack/zod-adapter";
+import { z } from "zod";
+
+const homeSearchSchema = z.object({
+  q: fallback(z.string(), "").default(""),
+  type: fallback(z.string(), "all").default("all"),
+  category: fallback(z.string(), "").default(""),
+  open: fallback(z.boolean(), false).default(false),
+  store: fallback(z.string().optional(), undefined).optional(),
+});
+
+type HomeSearch = z.infer<typeof homeSearchSchema>;
 
 export const Route = createFileRoute("/_app/home")({
   head: () => ({
@@ -50,13 +61,7 @@ export const Route = createFileRoute("/_app/home")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  validateSearch: (search: { q?: unknown; type?: unknown; category?: unknown; open?: unknown; store?: unknown }): HomeSearch => ({
-    q: typeof search.q === "string" ? search.q : "",
-    type: typeof search.type === "string" ? search.type : "all",
-    category: typeof search.category === "string" ? search.category : "",
-    open: search.open === true || search.open === "true",
-    store: typeof search.store === "string" && search.store ? search.store : undefined,
-  }),
+  validateSearch: zodValidator(homeSearchSchema),
   component: HomePage,
 });
 
