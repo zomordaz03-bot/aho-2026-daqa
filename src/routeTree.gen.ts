@@ -24,6 +24,7 @@ import { Route as AppSearchRouteImport } from './routes/_app.search'
 import { Route as AppRewardsRouteImport } from './routes/_app.rewards'
 import { Route as AppRestaurantsRouteImport } from './routes/_app.restaurants'
 import { Route as AppProfileRouteImport } from './routes/_app.profile'
+import { Route as AppPrivacyRouteImport } from './routes/_app.privacy'
 import { Route as AppPartnerRouteImport } from './routes/_app.partner'
 import { Route as AppOrdersRouteImport } from './routes/_app.orders'
 import { Route as AppOffersRouteImport } from './routes/_app.offers'
@@ -118,6 +119,11 @@ const AppRestaurantsRoute = AppRestaurantsRouteImport.update({
 const AppProfileRoute = AppProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPrivacyRoute = AppPrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => AppRoute,
 } as any)
 const AppPartnerRoute = AppPartnerRouteImport.update({
@@ -249,6 +255,7 @@ export interface FileRoutesByFullPath {
   '/offers': typeof AppOffersRoute
   '/orders': typeof AppOrdersRoute
   '/partner': typeof AppPartnerRoute
+  '/privacy': typeof AppPrivacyRoute
   '/profile': typeof AppProfileRoute
   '/restaurants': typeof AppRestaurantsRoute
   '/rewards': typeof AppRewardsRoute
@@ -286,6 +293,7 @@ export interface FileRoutesByTo {
   '/offers': typeof AppOffersRoute
   '/orders': typeof AppOrdersRoute
   '/partner': typeof AppPartnerRoute
+  '/privacy': typeof AppPrivacyRoute
   '/profile': typeof AppProfileRoute
   '/restaurants': typeof AppRestaurantsRoute
   '/rewards': typeof AppRewardsRoute
@@ -325,6 +333,7 @@ export interface FileRoutesById {
   '/_app/offers': typeof AppOffersRoute
   '/_app/orders': typeof AppOrdersRoute
   '/_app/partner': typeof AppPartnerRoute
+  '/_app/privacy': typeof AppPrivacyRoute
   '/_app/profile': typeof AppProfileRoute
   '/_app/restaurants': typeof AppRestaurantsRoute
   '/_app/rewards': typeof AppRewardsRoute
@@ -364,6 +373,7 @@ export interface FileRouteTypes {
     | '/offers'
     | '/orders'
     | '/partner'
+    | '/privacy'
     | '/profile'
     | '/restaurants'
     | '/rewards'
@@ -401,6 +411,7 @@ export interface FileRouteTypes {
     | '/offers'
     | '/orders'
     | '/partner'
+    | '/privacy'
     | '/profile'
     | '/restaurants'
     | '/rewards'
@@ -439,6 +450,7 @@ export interface FileRouteTypes {
     | '/_app/offers'
     | '/_app/orders'
     | '/_app/partner'
+    | '/_app/privacy'
     | '/_app/profile'
     | '/_app/restaurants'
     | '/_app/rewards'
@@ -576,6 +588,13 @@ declare module '@tanstack/react-router' {
       path: '/profile'
       fullPath: '/profile'
       preLoaderRoute: typeof AppProfileRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/privacy': {
+      id: '/_app/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof AppPrivacyRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/partner': {
@@ -743,6 +762,7 @@ interface AppRouteChildren {
   AppOffersRoute: typeof AppOffersRoute
   AppOrdersRoute: typeof AppOrdersRoute
   AppPartnerRoute: typeof AppPartnerRoute
+  AppPrivacyRoute: typeof AppPrivacyRoute
   AppProfileRoute: typeof AppProfileRoute
   AppRestaurantsRoute: typeof AppRestaurantsRoute
   AppRewardsRoute: typeof AppRewardsRoute
@@ -769,6 +789,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppOffersRoute: AppOffersRoute,
   AppOrdersRoute: AppOrdersRoute,
   AppPartnerRoute: AppPartnerRoute,
+  AppPrivacyRoute: AppPrivacyRoute,
   AppProfileRoute: AppProfileRoute,
   AppRestaurantsRoute: AppRestaurantsRoute,
   AppRewardsRoute: AppRewardsRoute,
@@ -800,13 +821,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
