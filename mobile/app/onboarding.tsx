@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { Dimensions, StyleSheet, View } from "react-native";
 import Animated, { FadeIn, FadeInDown } from "react-native-reanimated";
 import { Button, Text } from "react-native-paper";
@@ -34,7 +34,6 @@ const SLIDES = [
 export default function Onboarding() {
   const router = useRouter();
   const [index, setIndex] = useState(0);
-  const listRef = useRef<Animated.ScrollView>(null);
   const slide = SLIDES[index];
 
   const finish = () => {
@@ -51,7 +50,7 @@ export default function Onboarding() {
     <View style={styles.root}>
       <Image source={{ uri: slide.image }} style={StyleSheet.absoluteFill} contentFit="cover" />
       <View style={styles.scrim} />
-      <SafeAreaView style={styles.safe} ref={undefined}>
+      <SafeAreaView style={styles.safe}>
         <Animated.View entering={FadeIn} style={styles.top}>
           <Text variant="displaySmall" style={styles.logo}>
             AHO
@@ -77,7 +76,7 @@ export default function Onboarding() {
           <Button mode="contained" buttonColor={ACCENT} textColor="#1F1300" onPress={next}>
             {index === SLIDES.length - 1 ? "يلا نبدأ" : "التالي"}
           </Button>
-          <Button textColor="#fff" onPress={finish} ref={listRef as never}>
+          <Button textColor="#fff" onPress={finish}>
             تخطي
           </Button>
         </Animated.View>
