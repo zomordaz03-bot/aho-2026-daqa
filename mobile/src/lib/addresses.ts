@@ -10,16 +10,65 @@ export type AddressInput = {
   isDefault?: boolean;
 };
 
+/** Offline copy of the address book so checkout works before the network answers. */
+export function cachedAddresses(): Address[] {
+  return getJSON<Address[]>(KEYS.addresses) ?? [];
+}
+
+export function cacheAddresses(items: Address[]) {
+  setJSON(KEYS.addresses, items);
+}
+
 export function addressesQuery() {
   return queryOptions({
     queryKey: ["addresses"],
     queryFn: async () => {
       const data = await api<{ items?: Address[] } | Address[]>("/customer/addresses");
-      return Array.isArray(data) ? data : (data.items ?? []);
+      const items = Array.isArray(data) ? data : (data.items ?? []);
+      cacheAddresses(items);
+      return items;
     },
+    initialData: () => {
+      const cached = cachedAddresses();
+      return cached.length ? cached : undefined;
+    },
+    initialDataUpdatedAt: 0,
     staleTime: 30_000,
   });
 }
+
+/* ---- locally selected delivery address (survives restarts via MMKV) ---- */
+
+const selectionListeners = new Set<() => void>();
+
+export function getSelectedAddressId(): string | null {
+  return storage.getString(KEYS.address) ?? null;
+}
+
+export function setSelectedAddressId(id: string | null) {
+  if (id) storage.set(KEYS.address, id);
+  else storage.delete(KEYS.address);
+  selectionListeners.forEach((l) => l());
+}
+
+export function useSelectedAddress(list: Address[] | undefined) {
+  const selectedId = useSyncExternalStore(
+    (l) => {
+      selectionListeners.add(l);
+      return () => selectionListeners.delete(l);
+    },
+    getSelectedAddressId,
+    getSelectedAddressId,
+  );
+  const items = list ?? [];
+  const address =
+    items.find((a) => a._id === selectedId) ??
+    items.find((a) => a.isDefault) ??
+    items[0] ??
+    null;
+  return { address, selectedId, select: setSelectedAddressId };
+}
+
 
 export const addressesApi = {
   create: (input: AddressInput) =>
