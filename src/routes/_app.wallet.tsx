@@ -130,7 +130,7 @@ function WalletPage() {
                 {holds.length > 1 ? ` (${holds.length} عمليات)` : ""}
               </p>
             )}
-            <div className="mt-2 flex items-center gap-2 text-xs font-medium text-white/85">
+            <div className="mt-2 flex flex-wrap items-center gap-2 text-xs font-medium text-white/85">
               <span>
                 آخر تحديث:{" "}
                 {walletQ.data
