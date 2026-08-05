@@ -29,5 +29,6 @@ export const KEYS = {
   theme: "prefs.theme",
   language: "prefs.language",
   address: "prefs.address",
+  addresses: "addresses.v1",
   pushToken: "push.token",
 } as const;

@@ -1,5 +1,6 @@
-import { useEffect } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { useEffect, useMemo } from "react";
+import { Platform, ScrollView, StyleSheet, View } from "react-native";
+import MapView, { Marker, PROVIDER_GOOGLE, Polyline } from "react-native-maps";
 import { Appbar, Banner, Card, Divider, Text, useTheme } from "react-native-paper";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -9,7 +10,7 @@ import Animated, { FadeIn } from "react-native-reanimated";
 import { orderTrackQuery } from "@/lib/queries";
 import { ORDER_STATUS_AR, formatDate, formatEGP } from "@/lib/format";
 import { ErrorState, LoadingState } from "@/components/States";
-import type { OrderStatus } from "@/lib/types";
+import type { Address, OrderStatus } from "@/lib/types";
 import { ACCENT } from "@/lib/theme";
 
 /** Delivery pipeline shown as a vertical timeline. */
@@ -130,6 +131,14 @@ export default function OrderDetails() {
           </Card>
         )}
 
+        <OrderMap
+          rider={order.rider}
+          address={order.address}
+          active={!cancelled && order.status !== "delivered"}
+        />
+
+
+
         {!!order.rider?.name && (
           <Card mode="outlined" style={styles.card}>
             <Card.Content>
@@ -197,9 +206,76 @@ export default function OrderDetails() {
   );
 }
 
+/** Dakahlia (Mansoura) fallback centre when the backend has no coordinates yet. */
+const FALLBACK = { latitude: 31.0409, longitude: 31.3785 };
+
+function OrderMap({
+  rider,
+  address,
+  active,
+}: {
+  rider?: { name?: string; phone?: string; lat?: number; lng?: number };
+  address?: Address;
+  active: boolean;
+}) {
+  const theme = useTheme();
+
+  const destination = useMemo(
+    () =>
+      address?.lat && address?.lng
+        ? { latitude: address.lat, longitude: address.lng }
+        : FALLBACK,
+    [address?.lat, address?.lng],
+  );
+  const riderPoint = useMemo(
+    () => (rider?.lat && rider?.lng ? { latitude: rider.lat, longitude: rider.lng } : null),
+    [rider?.lat, rider?.lng],
+  );
+
+  const region = {
+    latitude: (destination.latitude + (riderPoint?.latitude ?? destination.latitude)) / 2,
+    longitude: (destination.longitude + (riderPoint?.longitude ?? destination.longitude)) / 2,
+    latitudeDelta: riderPoint ? Math.max(0.02, Math.abs(destination.latitude - riderPoint.latitude) * 2.4) : 0.03,
+    longitudeDelta: riderPoint ? Math.max(0.02, Math.abs(destination.longitude - riderPoint.longitude) * 2.4) : 0.03,
+  };
+
+  return (
+    <Card mode="outlined" style={[styles.card, { overflow: "hidden" }]}>
+      <MapView
+        style={styles.map}
+        provider={Platform.OS === "android" ? PROVIDER_GOOGLE : undefined}
+        region={region}
+        pointerEvents={active ? "auto" : "none"}
+        showsUserLocation={false}
+        toolbarEnabled={false}
+      >
+        <Marker coordinate={destination} title="عنوان التوصيل" pinColor={theme.colors.primary} />
+        {riderPoint && (
+          <>
+            <Marker coordinate={riderPoint} title={rider?.name ?? "الكابتن"} pinColor={ACCENT} />
+            <Polyline
+              coordinates={[riderPoint, destination]}
+              strokeColor={theme.colors.primary}
+              strokeWidth={3}
+            />
+          </>
+        )}
+      </MapView>
+      <Card.Content style={{ paddingVertical: 10 }}>
+        <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
+          {riderPoint
+            ? "الكابتن في الطريق ليك — الخريطة بتتحدث تلقائياً."
+            : "هنعرض مكان الكابتن على الخريطة أول ما يستلم الطلب."}
+        </Text>
+      </Card.Content>
+    </Card>
+  );
+}
+
 const styles = StyleSheet.create({
   content: { padding: 16, paddingBottom: 32, gap: 12 },
   card: { borderRadius: 16 },
+  map: { width: "100%", height: 210 },
   step: { flexDirection: "row", gap: 12 },
   stepIconCol: { alignItems: "center", width: 32 },
   dot: {

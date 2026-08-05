@@ -1,4 +1,5 @@
 import { useCallback, useSyncExternalStore } from "react";
+import { I18nManager } from "react-native";
 import { KEYS, storage } from "./storage";
 
 export type ThemeMode = "light" | "dark" | "system";
@@ -23,9 +24,28 @@ export function setThemeMode(mode: ThemeMode) {
 export function getLanguage(): Language {
   return (storage.getString(KEYS.language) as Language) ?? "ar";
 }
-export function setLanguage(lang: Language) {
+
+/**
+ * Applies the writing direction for the stored language.
+ * Returns true when the native layout direction actually changed — the caller
+ * should then ask the user to restart so RN can re-render mirrored layouts.
+ */
+export function applyDirection(lang: Language = getLanguage()): boolean {
+  const shouldRTL = lang === "ar";
+  if (I18nManager.isRTL === shouldRTL) return false;
+  try {
+    I18nManager.allowRTL(shouldRTL);
+    I18nManager.forceRTL(shouldRTL);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function setLanguage(lang: Language): boolean {
   storage.set(KEYS.language, lang);
   emit();
+  return applyDirection(lang);
 }
 
 export function usePrefs() {
