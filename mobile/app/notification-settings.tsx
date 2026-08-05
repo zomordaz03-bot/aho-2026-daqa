@@ -1,10 +1,11 @@
 import { ScrollView, StyleSheet, View } from "react-native";
-import { Appbar, Button, Card, Divider, List, Text, useTheme } from "react-native-paper";
+import { Appbar, Button, Card, Divider, List, Switch, Text, useTheme } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { useRouter } from "expo-router";
 import { usePrefs } from "@/lib/prefs";
 import { manualSteps, usePushPermission } from "@/lib/push-permission";
+import { useNotifyStages } from "@/lib/notify-prefs";
 import { ACCENT } from "@/lib/theme";
 
 /**
@@ -16,6 +17,7 @@ export default function NotificationSettings() {
   const router = useRouter();
   const { t, language } = usePrefs();
   const { status, busy, request, openSettings } = usePushPermission();
+  const stagePrefs = useNotifyStages();
 
   const granted = status === "granted";
   const blocked = status === "blocked" || status === "denied";
@@ -107,6 +109,45 @@ export default function NotificationSettings() {
             </Card.Actions>
           </Card>
         )}
+
+        <Card mode="outlined" style={styles.card}>
+          <List.Subheader>{t("مراحل الطلب", "Order stages")}</List.Subheader>
+          <Text
+            variant="bodySmall"
+            style={{ paddingHorizontal: 16, color: theme.colors.onSurfaceVariant }}
+          >
+            {t(
+              "اختار المراحل اللي عايز تتنبّه فيها بس — الباقي هيوصل من غير صوت أو تنبيه.",
+              "Pick the stages you want to be alerted about — the rest arrive silently.",
+            )}
+          </Text>
+          {stagePrefs.all.map((stage, i) => (
+            <View key={stage.status}>
+              {i > 0 && <Divider />}
+              <List.Item
+                title={t(stage.ar, stage.en)}
+                left={(p) => <List.Icon {...p} icon={stage.icon} />}
+                right={() => (
+                  <Switch
+                    value={stagePrefs.stages.includes(stage.status)}
+                    onValueChange={() => stagePrefs.toggle(stage.status)}
+                  />
+                )}
+                onPress={() => stagePrefs.toggle(stage.status)}
+              />
+            </View>
+          ))}
+          <Card.Actions>
+            <Button
+              onPress={() => stagePrefs.setStages(stagePrefs.all.map((s) => s.status))}
+            >
+              {t("تفعيل الكل", "Enable all")}
+            </Button>
+            <Button onPress={() => stagePrefs.setStages([])}>
+              {t("إيقاف الكل", "Mute all")}
+            </Button>
+          </Card.Actions>
+        </Card>
 
         <Card mode="outlined" style={styles.card}>
           <List.Item

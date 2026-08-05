@@ -11,6 +11,7 @@ import { darkTheme, lightTheme } from "@/lib/theme";
 import { usePrefs } from "@/lib/prefs";
 import { requestPushPermission } from "@/lib/push-permission";
 import { useNotificationDeepLinks } from "@/lib/deep-links";
+import { startNetworkSync } from "@/lib/offline";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -44,6 +45,9 @@ export default function RootLayout() {
 
   const isDark = mode === "system" ? scheme === "dark" : mode === "dark";
   const theme = isDark ? darkTheme : lightTheme;
+
+  // Pause queries while offline and auto-resync order data on reconnect.
+  useEffect(() => startNetworkSync(client), [client]);
 
   useEffect(() => {
     setReady(true);

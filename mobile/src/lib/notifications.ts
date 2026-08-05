@@ -3,13 +3,20 @@ import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
 import { KEYS, storage } from "./storage";
 import { api } from "./api";
+import { shouldNotify } from "./notify-prefs";
 
 Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldShowAlert: true,
-    shouldPlaySound: true,
-    shouldSetBadge: true,
-  }),
+  // Order pushes carry `{ type: "order", status }` — stages the user muted are
+  // delivered silently (still listed in the in-app inbox, no alert/sound).
+  handleNotification: async (notification) => {
+    const data = notification.request.content.data as { type?: string; status?: string } | undefined;
+    const muted = data?.type === "order" && !shouldNotify(data?.status);
+    return {
+      shouldShowAlert: !muted,
+      shouldPlaySound: !muted,
+      shouldSetBadge: true,
+    };
+  },
 });
 
 /**
@@ -52,9 +59,20 @@ export async function registerForPush(): Promise<string | null> {
   }
 }
 
-export async function notifyLocal(title: string, body: string) {
+export async function notifyLocal(title: string, body: string, data?: Record<string, unknown>) {
   await Notifications.scheduleNotificationAsync({
-    content: { title, body, sound: true },
+    content: { title, body, sound: true, data },
     trigger: null,
   });
+}
+
+/** Local order-stage alert that honours the per-stage preferences. */
+export async function notifyOrderStage(
+  status: string,
+  title: string,
+  body: string,
+  orderId?: string,
+) {
+  if (!shouldNotify(status)) return;
+  await notifyLocal(title, body, { type: "order", status, orderId });
 }

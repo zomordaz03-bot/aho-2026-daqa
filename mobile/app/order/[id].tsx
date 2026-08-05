@@ -21,6 +21,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Animated, { FadeIn } from "react-native-reanimated";
 import { orderTrackQuery } from "@/lib/queries";
 import { api } from "@/lib/api";
+import { cacheOrder, getCachedOrder, savedAgo, useNetwork } from "@/lib/offline";
 import { useOrderRealtime } from "@/lib/realtime";
 import { ORDER_STATUS_AR, formatDate, formatEGP } from "@/lib/format";
 import { ErrorState, LoadingState } from "@/components/States";
@@ -54,6 +55,9 @@ export default function OrderDetails() {
   const [reason, setReason] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
+  const { online, wasOffline } = useNetwork();
+  const cached = useMemo(() => getCachedOrder(String(id)), [id]);
+
   const base = orderTrackQuery(String(id));
 
   // Real-time first: a WebSocket push updates the cache instantly. Polling is
@@ -66,6 +70,9 @@ export default function OrderDetails() {
 
   const query = useQuery({
     ...base,
+    // Last known state renders instantly (and keeps rendering while offline).
+    placeholderData: cached?.order,
+    networkMode: "offlineFirst",
     // Live pipeline: poll fast while the order is active, stop when it ends.
     refetchInterval: (q) => {
       const status = q.state.data?.status;
@@ -75,7 +82,12 @@ export default function OrderDetails() {
     refetchIntervalInBackground: false,
   });
 
-  const order = query.data;
+  const order = query.data ?? cached?.order;
+
+  // Mirror every fresh payload to disk for the next offline session.
+  useEffect(() => {
+    if (query.data) cacheOrder(query.data);
+  }, [query.data]);
 
   const cancel = useMutation({
     mutationFn: () =>
@@ -97,8 +109,8 @@ export default function OrderDetails() {
     if (order?.status) qc.invalidateQueries({ queryKey: ["orders"] });
   }, [order?.status, qc]);
 
-  if (query.isLoading) return <LoadingState label="بنتابع طلبك..." />;
-  if (query.isError || !order)
+  if (query.isLoading && !order) return <LoadingState label="بنتابع طلبك..." />;
+  if (!order)
     return <ErrorState message={(query.error as Error)?.message} onRetry={() => query.refetch()} />;
 
   const cancelled = order.status === "cancelled";
@@ -119,6 +131,19 @@ export default function OrderDetails() {
         </Banner>
       )}
 
+      {!online && (
+        <Banner visible icon="wifi-off" style={{ backgroundColor: theme.colors.errorContainer }}>
+          {`مفيش نت دلوقتي — بنعرضلك آخر حالة محفوظة${
+            cached ? ` (${savedAgo(cached.savedAt)})` : ""
+          }. هنزامن تلقائي أول ما النت يرجع.`}
+        </Banner>
+      )}
+      {online && wasOffline && (
+        <Banner visible icon="cloud-sync-outline" style={{ backgroundColor: theme.colors.primaryContainer }}>
+          رجع الاتصال — بنزامن حالة الطلب دلوقتي...
+        </Banner>
+      )}
+
       <ScrollView contentContainerStyle={styles.content}>
         <Card mode="outlined" style={styles.card}>
           <Card.Content style={{ gap: 4 }}>
@@ -127,7 +152,9 @@ export default function OrderDetails() {
             </Text>
             <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
               {formatDate(order.createdAt)}
-              {realtime === "live"
+              {!online
+                ? " · بيانات محفوظة (أوفلاين)"
+                : realtime === "live"
                 ? " · متابعة لحظية 🟢"
                 : query.isFetching
                   ? " · بنحدّث الحالة..."
@@ -270,9 +297,10 @@ export default function OrderDetails() {
             mode="text"
             icon="close-circle-outline"
             textColor={theme.colors.error}
+            disabled={!online}
             onPress={() => setCancelOpen(true)}
           >
-            إلغاء الطلب
+            {online ? "إلغاء الطلب" : "الإلغاء محتاج اتصال بالإنترنت"}
           </Button>
         )}
         {!canCancel && !cancelled && order.status !== "delivered" && (
