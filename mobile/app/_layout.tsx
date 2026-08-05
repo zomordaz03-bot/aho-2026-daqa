@@ -10,6 +10,7 @@ import * as SplashScreen from "expo-splash-screen";
 import { darkTheme, lightTheme } from "@/lib/theme";
 import { usePrefs } from "@/lib/prefs";
 import { registerForPush } from "@/lib/notifications";
+import { useNotificationDeepLinks } from "@/lib/deep-links";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -17,6 +18,9 @@ export default function RootLayout() {
   const scheme = useColorScheme();
   const { theme: mode } = usePrefs();
   const [ready, setReady] = useState(false);
+
+  // Notification taps route straight to the related order / confirmation screen.
+  useNotificationDeepLinks();
 
   const client = useMemo(
     () =>
