@@ -1,0 +1,84 @@
+import { useEffect, useMemo, useState } from "react";
+import { useColorScheme } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { PaperProvider } from "react-native-paper";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { Stack } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+import * as SplashScreen from "expo-splash-screen";
+import { darkTheme, lightTheme } from "@/lib/theme";
+import { usePrefs } from "@/lib/prefs";
+import { registerForPush } from "@/lib/notifications";
+
+SplashScreen.preventAutoHideAsync().catch(() => {});
+
+export default function RootLayout() {
+  const scheme = useColorScheme();
+  const { theme: mode } = usePrefs();
+  const [ready, setReady] = useState(false);
+
+  const client = useMemo(
+    () =>
+      new QueryClient({
+        defaultOptions: {
+          queries: {
+            staleTime: 60_000,
+            gcTime: 30 * 60_000,
+            retry: (count, error) => {
+              const status = (error as { status?: number } | null)?.status;
+              if (typeof status === "number" && status >= 400 && status < 500) return false;
+              return count < 2;
+            },
+            refetchOnReconnect: true,
+          },
+          mutations: { retry: 0 },
+        },
+      }),
+    [],
+  );
+
+  const isDark = mode === "system" ? scheme === "dark" : mode === "dark";
+  const theme = isDark ? darkTheme : lightTheme;
+
+  useEffect(() => {
+    setReady(true);
+    SplashScreen.hideAsync().catch(() => {});
+    registerForPush().catch(() => {});
+  }, []);
+
+  if (!ready) return null;
+
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        <QueryClientProvider client={client}>
+          <PaperProvider theme={theme}>
+            <StatusBar style={isDark ? "light" : "dark"} />
+            <Stack
+              screenOptions={{
+                headerShown: false,
+                animation: "slide_from_right",
+                contentStyle: { backgroundColor: theme.colors.background },
+              }}
+            >
+              <Stack.Screen name="index" />
+              <Stack.Screen name="onboarding" options={{ animation: "fade" }} />
+              <Stack.Screen name="(auth)/login" />
+              <Stack.Screen name="(auth)/verify" />
+              <Stack.Screen name="(tabs)" options={{ animation: "fade" }} />
+              <Stack.Screen name="store/[id]" />
+              <Stack.Screen name="cart" options={{ presentation: "card" }} />
+              <Stack.Screen name="checkout" />
+              <Stack.Screen name="order/[id]" />
+              <Stack.Screen name="addresses" />
+              <Stack.Screen name="notifications" />
+              <Stack.Screen name="settings" />
+              <Stack.Screen name="support" />
+            </Stack>
+          </PaperProvider>
+        </QueryClientProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
+  );
+}
