@@ -95,11 +95,16 @@ export interface Order {
   subtotal: number;
   deliveryFee: number;
   discount?: number;
+  tip?: number;
   total: number;
   status: OrderStatus;
   notes?: string;
   createdAt: string;
   address?: Address;
+  paymentMethod?: "cash" | "wallet" | "card";
+  cancelReason?: string;
+  cancelledAt?: string;
+  deliveredAt?: string;
   rider?: { name?: string; phone?: string; lat?: number; lng?: number };
 }
 
