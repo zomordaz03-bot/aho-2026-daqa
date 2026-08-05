@@ -36,7 +36,10 @@ function AppLayout() {
 
   return (
     <div className="min-h-screen bg-background pb-[calc(6.5rem+env(safe-area-inset-bottom))]">
-      <Outlet />
+      {/* على الشاشات الكبيرة نحصر المحتوى في عمود مركزي بدل ما يتمدد على العرض كله */}
+      <div className="mx-auto w-full max-w-5xl">
+        <Outlet />
+      </div>
       <BottomNav />
     </div>
   );
