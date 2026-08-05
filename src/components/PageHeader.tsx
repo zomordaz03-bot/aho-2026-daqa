@@ -11,7 +11,7 @@ export function PageHeader({
   title: string;
   subtitle?: string;
   action?: ReactNode;
-  backTo?: string;
+  backTo?: "/profile" | "/home";
 }) {
   const router = useRouter();
   const canGoBack = typeof window !== "undefined" && window.history.length > 1;
