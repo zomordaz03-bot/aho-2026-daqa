@@ -20,7 +20,7 @@ import { storeQuery } from "@/lib/queries";
 import { formatEGP } from "@/lib/format";
 import { ErrorState, LoadingState } from "@/components/States";
 import { cart, cartCount, cartSubtotal, useCart } from "@/lib/cart";
-import { isFavoriteStore, toggleFavoriteStore, useFavorites } from "@/lib/favorites";
+import { favorites, useFavorites } from "@/lib/favorites";
 import type { Product, ProductOption } from "@/lib/types";
 import { ACCENT } from "@/lib/theme";
 
@@ -29,7 +29,7 @@ export default function StoreScreen() {
   const router = useRouter();
   const theme = useTheme();
   const cartState = useCart();
-  const favorites = useFavorites();
+  const favs = useFavorites();
   const query = useQuery(storeQuery(String(id)));
   const [category, setCategory] = useState<string>("");
   const [selected, setSelected] = useState<Product | null>(null);
@@ -72,7 +72,7 @@ export default function StoreScreen() {
       <ErrorState message={(query.error as Error)?.message} onRetry={() => query.refetch()} />
     );
 
-  const fav = isFavoriteStore(store._id, favorites);
+  const fav = favs.stores.includes(store._id);
 
   return (
     <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
@@ -82,7 +82,7 @@ export default function StoreScreen() {
         <Appbar.Action
           icon={fav ? "heart" : "heart-outline"}
           iconColor={fav ? theme.colors.error : undefined}
-          onPress={() => toggleFavoriteStore(store._id)}
+          onPress={() => favorites.toggleStore(store._id)}
         />
       </Appbar.Header>
 
