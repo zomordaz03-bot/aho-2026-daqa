@@ -23,7 +23,7 @@ export const Route = createFileRoute("/login")({
   }),
   component: LoginPage,
   ssr: false,
-  validateSearch: (s: Record<string, unknown>) => ({
+  validateSearch: (s: { redirect?: unknown }) => ({
     redirect: typeof s.redirect === "string" ? s.redirect : undefined,
   }),
 });

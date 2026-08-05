@@ -32,7 +32,7 @@ export const Route = createFileRoute("/_app/store/$id")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  validateSearch: (search: Record<string, unknown>): StoreSearch => ({
+  validateSearch: (search: { q?: unknown; cat?: unknown; sort?: unknown; available?: unknown }): StoreSearch => ({
     q: typeof search.q === "string" ? search.q : "",
     cat: typeof search.cat === "string" ? search.cat : "",
     sort: SORTS.some((s) => s.key === search.sort) ? (search.sort as SortKey) : "default",
@@ -46,7 +46,7 @@ function StorePage() {
   const nav = useNavigate();
   const { q: query, cat, sort, available } = Route.useSearch();
   const setSearch = (patch: Partial<StoreSearch>) =>
-    nav({ to: "/store/$id", params: { id }, search: (prev: StoreSearch) => ({ ...prev, ...patch }) });
+    nav({ to: "/store/$id", params: { id }, search: (prev) => ({ ...(prev as StoreSearch), ...patch }) });
 
   const q = useQuery({
     queryKey: ["store", id],
