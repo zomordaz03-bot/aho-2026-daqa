@@ -130,6 +130,14 @@ export default function OrderDetails() {
           </Card>
         )}
 
+        <OrderMap
+          rider={order.rider}
+          address={order.address}
+          active={!cancelled && order.status !== "delivered"}
+        />
+
+
+
         {!!order.rider?.name && (
           <Card mode="outlined" style={styles.card}>
             <Card.Content>
