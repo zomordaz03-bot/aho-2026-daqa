@@ -47,11 +47,29 @@ export default function Checkout() {
   const [notes, setNotes] = useState("");
   const [toast, setToast] = useState<string | null>(null);
   const [gateway, setGateway] = useState(false);
+  const [tipPreset, setTipPreset] = useState<number | "custom">(0);
+  const [customTip, setCustomTip] = useState("");
 
   const subtotal = cartSubtotal(state);
   const delivery = state.lines.length ? state.deliveryFee : 0;
   const discount = Number(params.discount ?? 0) || 0;
-  const total = Math.max(0, subtotal + delivery - discount);
+
+  // Tip is entered in EGP but stored/sent in piasters like every other amount.
+  const customTipValue = Number(customTip.replace(/[^\d.]/g, ""));
+  const customTipValid =
+    customTip.trim() === "" ? false : Number.isFinite(customTipValue) && customTipValue > 0 && customTipValue <= 500;
+  const tipError =
+    tipPreset === "custom" && customTip.trim() !== "" && !customTipValid
+      ? t("اكتب مبلغ صحيح بين ١ و ٥٠٠ جنيه", "Enter a valid amount between 1 and 500 EGP")
+      : null;
+  const tip =
+    tipPreset === "custom"
+      ? customTipValid
+        ? Math.round(customTipValue * 100)
+        : 0
+      : tipPreset;
+
+  const total = Math.max(0, subtotal + delivery + tip - discount);
   const balance = wallet.data?.balance ?? 0;
   const walletShort = method === "wallet" && balance < total;
 
@@ -74,6 +92,7 @@ export default function Checkout() {
           addressId: address?._id,
           paymentMethod: method,
           couponCode: params.code || undefined,
+          tip: tip || undefined,
           notes: notes.trim() || undefined,
         }),
       }),
@@ -89,6 +108,10 @@ export default function Checkout() {
   const submit = () => {
     if (!address) {
       setToast(t("اختار عنوان التوصيل الأول", "Pick a delivery address first"));
+      return;
+    }
+    if (tipError) {
+      setToast(tipError);
       return;
     }
     if (walletShort) {
@@ -200,6 +223,55 @@ export default function Checkout() {
         </Card>
 
         <Card mode="outlined" style={styles.card}>
+          <Card.Title
+            title={t("إكرامية الكابتن", "Rider tip")}
+            subtitle={t("اختياري — بتروح للكابتن بالكامل", "Optional — goes fully to the rider")}
+          />
+          <Card.Content style={{ gap: 10 }}>
+            <View style={styles.tipRow}>
+              {[0, 500, 1000, 2000].map((v) => (
+                <Chip
+                  key={v}
+                  selected={tipPreset === v}
+                  showSelectedCheck={false}
+                  onPress={() => {
+                    setTipPreset(v);
+                    setCustomTip("");
+                  }}
+                  style={tipPreset === v ? { backgroundColor: theme.colors.primaryContainer } : undefined}
+                >
+                  {v === 0 ? t("بدون", "None") : formatEGP(v)}
+                </Chip>
+              ))}
+              <Chip
+                selected={tipPreset === "custom"}
+                showSelectedCheck={false}
+                onPress={() => setTipPreset("custom")}
+                style={tipPreset === "custom" ? { backgroundColor: theme.colors.primaryContainer } : undefined}
+              >
+                {t("مبلغ آخر", "Custom")}
+              </Chip>
+            </View>
+            {tipPreset === "custom" && (
+              <TextInput
+                mode="outlined"
+                label={t("المبلغ بالجنيه", "Amount in EGP")}
+                keyboardType="numeric"
+                value={customTip}
+                onChangeText={setCustomTip}
+                error={!!tipError}
+                right={<TextInput.Affix text={t("ج.م", "EGP")} />}
+              />
+            )}
+            {!!tipError && (
+              <Text variant="bodySmall" style={{ color: theme.colors.error }}>
+                {tipError}
+              </Text>
+            )}
+          </Card.Content>
+        </Card>
+
+        <Card mode="outlined" style={styles.card}>
           <Card.Content style={{ gap: 6 }}>
             <Row label={t("الإجمالي الفرعي", "Subtotal")} value={formatEGP(subtotal)} />
             <Row label={t("رسوم التوصيل", "Delivery")} value={formatEGP(delivery)} />
@@ -209,6 +281,7 @@ export default function Checkout() {
                 value={`- ${formatEGP(discount)}`}
               />
             )}
+            {tip > 0 && <Row label={t("إكرامية الكابتن", "Rider tip")} value={formatEGP(tip)} />}
             <Row label={t("وقت التوصيل المتوقع", "Estimated time")} value={`${eta} ${t("دقيقة", "min")}`} />
             <Divider style={{ marginVertical: 6 }} />
             <Row label={t("الإجمالي", "Total")} value={formatEGP(total)} bold />
@@ -230,7 +303,7 @@ export default function Checkout() {
           buttonColor={ACCENT}
           textColor="#1F1300"
           loading={place.isPending}
-          disabled={place.isPending || !address}
+          disabled={place.isPending || !address || !!tipError}
           onPress={submit}
         >
           {t("تأكيد الطلب", "Place order")}
@@ -291,6 +364,7 @@ const styles = StyleSheet.create({
   content: { padding: 16, paddingBottom: 130, gap: 12 },
   card: { borderRadius: 16 },
   row: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  tipRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   bar: {
     position: "absolute",
     insetInline: 12,

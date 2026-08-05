@@ -1,13 +1,26 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Platform, ScrollView, StyleSheet, View } from "react-native";
 import MapView, { Marker, PROVIDER_GOOGLE, Polyline } from "react-native-maps";
-import { Appbar, Banner, Card, Divider, Text, useTheme } from "react-native-paper";
+import {
+  Appbar,
+  Banner,
+  Button,
+  Card,
+  Chip,
+  Dialog,
+  Divider,
+  Portal,
+  Snackbar,
+  Text,
+  useTheme,
+} from "react-native-paper";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Animated, { FadeIn } from "react-native-reanimated";
 import { orderTrackQuery } from "@/lib/queries";
+import { api } from "@/lib/api";
 import { useOrderRealtime } from "@/lib/realtime";
 import { ORDER_STATUS_AR, formatDate, formatEGP } from "@/lib/format";
 import { ErrorState, LoadingState } from "@/components/States";
@@ -15,6 +28,13 @@ import type { Address, OrderStatus } from "@/lib/types";
 import { ACCENT } from "@/lib/theme";
 
 /** Delivery pipeline shown as a vertical timeline. */
+const CANCEL_REASONS = [
+  "غيّرت رأيي",
+  "الطلب اتأخر",
+  "طلبت بالغلط",
+  "عايز أعدّل الطلب",
+];
+
 const STEPS: { status: OrderStatus; icon: string }[] = [
   { status: "pending", icon: "clock-outline" },
   { status: "accepted", icon: "check-circle-outline" },
@@ -29,6 +49,10 @@ export default function OrderDetails() {
   const router = useRouter();
   const theme = useTheme();
   const qc = useQueryClient();
+
+  const [cancelOpen, setCancelOpen] = useState(false);
+  const [reason, setReason] = useState<string | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
 
   const base = orderTrackQuery(String(id));
 
@@ -53,6 +77,21 @@ export default function OrderDetails() {
 
   const order = query.data;
 
+  const cancel = useMutation({
+    mutationFn: () =>
+      api<{ status?: OrderStatus }>(`/customer/orders/${id}/cancel`, {
+        method: "POST",
+        body: JSON.stringify({ reason: reason ?? undefined }),
+      }),
+    onSuccess: async () => {
+      setCancelOpen(false);
+      setToast("تم إلغاء الطلب.");
+      await qc.invalidateQueries({ queryKey: ["orders"] });
+      await query.refetch();
+    },
+    onError: (e: Error) => setToast(e.message || "تعذّر إلغاء الطلب، حاول تاني."),
+  });
+
   // Keep the orders list in sync whenever the tracked status advances.
   useEffect(() => {
     if (order?.status) qc.invalidateQueries({ queryKey: ["orders"] });
@@ -63,6 +102,7 @@ export default function OrderDetails() {
     return <ErrorState message={(query.error as Error)?.message} onRetry={() => query.refetch()} />;
 
   const cancelled = order.status === "cancelled";
+  const canCancel = ["pending", "accepted", "preparing"].includes(order.status);
   const currentIndex = STEPS.findIndex((s) => s.status === order.status);
   const storeName = typeof order.storeId === "object" ? order.storeId.name : "متجر AHO";
 
@@ -216,7 +256,80 @@ export default function OrderDetails() {
             </Card.Content>
           </Card>
         )}
+        <Button
+          mode="outlined"
+          icon="receipt"
+          onPress={() => router.push(`/receipt/${order._id}`)}
+          style={{ borderRadius: 14 }}
+        >
+          عرض إيصال الطلب
+        </Button>
+
+        {canCancel && (
+          <Button
+            mode="text"
+            icon="close-circle-outline"
+            textColor={theme.colors.error}
+            onPress={() => setCancelOpen(true)}
+          >
+            إلغاء الطلب
+          </Button>
+        )}
+        {!canCancel && !cancelled && order.status !== "delivered" && (
+          <Text
+            variant="bodySmall"
+            style={{ textAlign: "center", color: theme.colors.onSurfaceVariant }}
+          >
+            مش هينفع تلغي الطلب بعد ما الكابتن استلمه — كلّم الدعم لو محتاج مساعدة.
+          </Text>
+        )}
       </ScrollView>
+
+      <Portal>
+        <Dialog visible={cancelOpen} onDismiss={() => !cancel.isPending && setCancelOpen(false)}>
+          <Dialog.Title>تأكيد إلغاء الطلب</Dialog.Title>
+          <Dialog.Content style={{ gap: 12 }}>
+            <Text>متأكد إنك عايز تلغي الطلب؟ الخطوة دي مش هينفع تتراجع فيها.</Text>
+            <View style={styles.reasons}>
+              {CANCEL_REASONS.map((r) => (
+                <Chip
+                  key={r}
+                  selected={reason === r}
+                  showSelectedCheck={false}
+                  onPress={() => setReason(reason === r ? null : r)}
+                  style={reason === r ? { backgroundColor: theme.colors.errorContainer } : undefined}
+                >
+                  {r}
+                </Chip>
+              ))}
+            </View>
+            {cancel.isError && (
+              <Text variant="bodySmall" style={{ color: theme.colors.error }}>
+                {(cancel.error as Error)?.message || "تعذّر إلغاء الطلب."}
+              </Text>
+            )}
+          </Dialog.Content>
+          <Dialog.Actions>
+            <Button disabled={cancel.isPending} onPress={() => setCancelOpen(false)}>
+              رجوع
+            </Button>
+            <Button
+              mode="contained"
+              buttonColor={theme.colors.error}
+              textColor="#fff"
+              loading={cancel.isPending}
+              disabled={cancel.isPending}
+              onPress={() => cancel.mutate()}
+            >
+              تأكيد الإلغاء
+            </Button>
+          </Dialog.Actions>
+        </Dialog>
+      </Portal>
+
+      <Snackbar visible={!!toast} onDismiss={() => setToast(null)} duration={3500}>
+        {toast ?? ""}
+      </Snackbar>
     </SafeAreaView>
   );
 }
@@ -303,4 +416,5 @@ const styles = StyleSheet.create({
   },
   line: { width: 2, flex: 1, minHeight: 18 },
   row: { flexDirection: "row", alignItems: "center", gap: 8 },
+  reasons: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
 });

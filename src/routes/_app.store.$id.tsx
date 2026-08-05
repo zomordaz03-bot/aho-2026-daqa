@@ -50,7 +50,11 @@ function StorePage() {
   const nav = useNavigate();
   const { q: query, cat, sort, available } = Route.useSearch();
   const setSearch = (patch: Partial<StoreSearch>) =>
-    nav({ to: "/store/$id", params: { id }, search: (prev: StoreSearch) => ({ ...prev, ...patch }) });
+    nav({
+      to: "/store/$id",
+      params: { id },
+      search: (prev: Record<string, unknown>) => ({ ...prev, ...patch }) as StoreSearch,
+    });
 
   const q = useQuery({
     queryKey: ["store", id],
