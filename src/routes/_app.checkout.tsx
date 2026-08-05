@@ -184,7 +184,19 @@ function CheckoutPage() {
       walletQ.refetch();
       qc.invalidateQueries({ queryKey: ["wallet-transactions"] });
       setSuccessInfo({ total: paidTotal, wallet: usingWallet });
-      setTimeout(() => nav({ to: "/orders" }), 1800);
+      setTimeout(
+        () =>
+          nav({
+            to: "/order-confirmation",
+            search: {
+              total: paidTotal,
+              wallet: usingWallet,
+              eta: est.etaMax,
+              store: store?.name ?? "",
+            },
+          }),
+        1500,
+      );
     },
     onError: async () => {
       if (holdRef.current) {
