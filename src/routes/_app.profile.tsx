@@ -22,6 +22,8 @@ import {
   Store,
   ChevronLeft,
   Bell,
+  ShieldCheck,
+  FileText,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useState } from "react";
