@@ -40,6 +40,7 @@ import { Route as ApiProxySplatRouteImport } from './routes/api/proxy.$'
 import { Route as ApiCustomerStoresRouteImport } from './routes/api/customer/stores'
 import { Route as AppTransactionIdRouteImport } from './routes/_app.transaction.$id'
 import { Route as AppStoreIdRouteImport } from './routes/_app.store.$id'
+import { Route as AppProductIdRouteImport } from './routes/_app.product.$id'
 import { Route as ApiPublicCouponsValidateRouteImport } from './routes/api/public/coupons/validate'
 import { Route as ApiOrdersIdTrackRouteImport } from './routes/api/orders.$id.track'
 
@@ -197,6 +198,11 @@ const AppStoreIdRoute = AppStoreIdRouteImport.update({
   path: '/store/$id',
   getParentRoute: () => AppRoute,
 } as any)
+const AppProductIdRoute = AppProductIdRouteImport.update({
+  id: '/product/$id',
+  path: '/product/$id',
+  getParentRoute: () => AppRoute,
+} as any)
 const ApiPublicCouponsValidateRoute =
   ApiPublicCouponsValidateRouteImport.update({
     id: '/api/public/coupons/validate',
@@ -236,6 +242,7 @@ export interface FileRoutesByFullPath {
   '/search': typeof AppSearchRoute
   '/wallet': typeof AppWalletRoute
   '/api/cart': typeof ApiCartRoute
+  '/product/$id': typeof AppProductIdRoute
   '/store/$id': typeof AppStoreIdRoute
   '/transaction/$id': typeof AppTransactionIdRoute
   '/api/customer/stores': typeof ApiCustomerStoresRoute
@@ -270,6 +277,7 @@ export interface FileRoutesByTo {
   '/search': typeof AppSearchRoute
   '/wallet': typeof AppWalletRoute
   '/api/cart': typeof ApiCartRoute
+  '/product/$id': typeof AppProductIdRoute
   '/store/$id': typeof AppStoreIdRoute
   '/transaction/$id': typeof AppTransactionIdRoute
   '/api/customer/stores': typeof ApiCustomerStoresRoute
@@ -306,6 +314,7 @@ export interface FileRoutesById {
   '/_app/search': typeof AppSearchRoute
   '/_app/wallet': typeof AppWalletRoute
   '/api/cart': typeof ApiCartRoute
+  '/_app/product/$id': typeof AppProductIdRoute
   '/_app/store/$id': typeof AppStoreIdRoute
   '/_app/transaction/$id': typeof AppTransactionIdRoute
   '/api/customer/stores': typeof ApiCustomerStoresRoute
@@ -342,6 +351,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/wallet'
     | '/api/cart'
+    | '/product/$id'
     | '/store/$id'
     | '/transaction/$id'
     | '/api/customer/stores'
@@ -376,6 +386,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/wallet'
     | '/api/cart'
+    | '/product/$id'
     | '/store/$id'
     | '/transaction/$id'
     | '/api/customer/stores'
@@ -411,6 +422,7 @@ export interface FileRouteTypes {
     | '/_app/search'
     | '/_app/wallet'
     | '/api/cart'
+    | '/_app/product/$id'
     | '/_app/store/$id'
     | '/_app/transaction/$id'
     | '/api/customer/stores'
@@ -654,6 +666,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppStoreIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/product/$id': {
+      id: '/_app/product/$id'
+      path: '/product/$id'
+      fullPath: '/product/$id'
+      preLoaderRoute: typeof AppProductIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/api/public/coupons/validate': {
       id: '/api/public/coupons/validate'
       path: '/api/public/coupons/validate'
@@ -690,6 +709,7 @@ interface AppRouteChildren {
   AppRewardsRoute: typeof AppRewardsRoute
   AppSearchRoute: typeof AppSearchRoute
   AppWalletRoute: typeof AppWalletRoute
+  AppProductIdRoute: typeof AppProductIdRoute
   AppStoreIdRoute: typeof AppStoreIdRoute
   AppTransactionIdRoute: typeof AppTransactionIdRoute
 }
@@ -713,6 +733,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppRewardsRoute: AppRewardsRoute,
   AppSearchRoute: AppSearchRoute,
   AppWalletRoute: AppWalletRoute,
+  AppProductIdRoute: AppProductIdRoute,
   AppStoreIdRoute: AppStoreIdRoute,
   AppTransactionIdRoute: AppTransactionIdRoute,
 }
