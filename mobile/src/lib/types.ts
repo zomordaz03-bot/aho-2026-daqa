@@ -1,0 +1,118 @@
+export type Role = "customer" | "store" | "rider" | "admin";
+
+export interface Zone {
+  _id: string;
+  nameAr: string;
+  nameEn?: string;
+}
+
+export interface Address {
+  _id: string;
+  label?: string;
+  line1: string;
+  line2?: string;
+  zoneId: string | Zone;
+  isDefault?: boolean;
+  lat?: number;
+  lng?: number;
+}
+
+export interface User {
+  id: string;
+  _id?: string;
+  phone: string;
+  name: string | null;
+  role: Role;
+  addresses?: Address[];
+}
+
+export type StoreType =
+  | "restaurant"
+  | "grocery"
+  | "pharmacy"
+  | "bakery"
+  | "coffee"
+  | "other";
+
+export interface Store {
+  _id: string;
+  name: string;
+  description?: string;
+  type: StoreType;
+  logo?: string;
+  cover?: string;
+  isOpen: boolean;
+  deliveryFee: number;
+  zoneId?: string | Zone;
+  rating?: number;
+  minOrder?: number;
+  etaMinutes?: number;
+}
+
+export interface ProductOptionChoice {
+  label: string;
+  extraPrice: number;
+}
+export interface ProductOption {
+  title: string;
+  required?: boolean;
+  maxChoices?: number;
+  choices: ProductOptionChoice[];
+}
+
+export interface Product {
+  _id: string;
+  name: string;
+  description?: string;
+  price: number;
+  image?: string;
+  category: string;
+  isAvailable: boolean;
+  options?: ProductOption[];
+}
+
+export type OrderStatus =
+  | "pending"
+  | "accepted"
+  | "preparing"
+  | "ready"
+  | "picked_up"
+  | "delivered"
+  | "cancelled";
+
+export interface OrderItem {
+  productId: string | Product;
+  name: string;
+  price: number;
+  quantity: number;
+  selectedOptions?: string[];
+}
+
+export interface Order {
+  _id: string;
+  storeId: Store | string;
+  items: OrderItem[];
+  subtotal: number;
+  deliveryFee: number;
+  discount?: number;
+  total: number;
+  status: OrderStatus;
+  notes?: string;
+  createdAt: string;
+  address?: Address;
+  rider?: { name?: string; phone?: string; lat?: number; lng?: number };
+}
+
+export interface WalletSummary {
+  balance: number;
+  currency?: string;
+}
+
+export interface WalletTransaction {
+  _id: string;
+  type: "topup" | "payment" | "refund";
+  amount: number;
+  status: "pending" | "success" | "failed";
+  reference?: string;
+  createdAt: string;
+}
