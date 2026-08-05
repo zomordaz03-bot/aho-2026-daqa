@@ -19,6 +19,7 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApiCartRouteImport } from './routes/api/cart'
 import { Route as AppWalletRouteImport } from './routes/_app.wallet'
+import { Route as AppSettingsRouteImport } from './routes/_app.settings'
 import { Route as AppSearchRouteImport } from './routes/_app.search'
 import { Route as AppRewardsRouteImport } from './routes/_app.rewards'
 import { Route as AppRestaurantsRouteImport } from './routes/_app.restaurants'
@@ -92,6 +93,11 @@ const ApiCartRoute = ApiCartRouteImport.update({
 const AppWalletRoute = AppWalletRouteImport.update({
   id: '/wallet',
   path: '/wallet',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSettingsRoute = AppSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => AppRoute,
 } as any)
 const AppSearchRoute = AppSearchRouteImport.update({
@@ -247,6 +253,7 @@ export interface FileRoutesByFullPath {
   '/restaurants': typeof AppRestaurantsRoute
   '/rewards': typeof AppRewardsRoute
   '/search': typeof AppSearchRoute
+  '/settings': typeof AppSettingsRoute
   '/wallet': typeof AppWalletRoute
   '/api/cart': typeof ApiCartRoute
   '/product/$id': typeof AppProductIdRoute
@@ -283,6 +290,7 @@ export interface FileRoutesByTo {
   '/restaurants': typeof AppRestaurantsRoute
   '/rewards': typeof AppRewardsRoute
   '/search': typeof AppSearchRoute
+  '/settings': typeof AppSettingsRoute
   '/wallet': typeof AppWalletRoute
   '/api/cart': typeof ApiCartRoute
   '/product/$id': typeof AppProductIdRoute
@@ -321,6 +329,7 @@ export interface FileRoutesById {
   '/_app/restaurants': typeof AppRestaurantsRoute
   '/_app/rewards': typeof AppRewardsRoute
   '/_app/search': typeof AppSearchRoute
+  '/_app/settings': typeof AppSettingsRoute
   '/_app/wallet': typeof AppWalletRoute
   '/api/cart': typeof ApiCartRoute
   '/_app/product/$id': typeof AppProductIdRoute
@@ -359,6 +368,7 @@ export interface FileRouteTypes {
     | '/restaurants'
     | '/rewards'
     | '/search'
+    | '/settings'
     | '/wallet'
     | '/api/cart'
     | '/product/$id'
@@ -395,6 +405,7 @@ export interface FileRouteTypes {
     | '/restaurants'
     | '/rewards'
     | '/search'
+    | '/settings'
     | '/wallet'
     | '/api/cart'
     | '/product/$id'
@@ -432,6 +443,7 @@ export interface FileRouteTypes {
     | '/_app/restaurants'
     | '/_app/rewards'
     | '/_app/search'
+    | '/_app/settings'
     | '/_app/wallet'
     | '/api/cart'
     | '/_app/product/$id'
@@ -529,6 +541,13 @@ declare module '@tanstack/react-router' {
       path: '/wallet'
       fullPath: '/wallet'
       preLoaderRoute: typeof AppWalletRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/settings': {
+      id: '/_app/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AppSettingsRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/search': {
@@ -728,6 +747,7 @@ interface AppRouteChildren {
   AppRestaurantsRoute: typeof AppRestaurantsRoute
   AppRewardsRoute: typeof AppRewardsRoute
   AppSearchRoute: typeof AppSearchRoute
+  AppSettingsRoute: typeof AppSettingsRoute
   AppWalletRoute: typeof AppWalletRoute
   AppProductIdRoute: typeof AppProductIdRoute
   AppStoreIdRoute: typeof AppStoreIdRoute
@@ -753,6 +773,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppRestaurantsRoute: AppRestaurantsRoute,
   AppRewardsRoute: AppRewardsRoute,
   AppSearchRoute: AppSearchRoute,
+  AppSettingsRoute: AppSettingsRoute,
   AppWalletRoute: AppWalletRoute,
   AppProductIdRoute: AppProductIdRoute,
   AppStoreIdRoute: AppStoreIdRoute,
