@@ -1,0 +1,101 @@
+import { useRef, useState } from "react";
+import { Dimensions, StyleSheet, View } from "react-native";
+import Animated, { FadeIn, FadeInDown } from "react-native-reanimated";
+import { Button, Text } from "react-native-paper";
+import { Image } from "expo-image";
+import { useRouter } from "expo-router";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { KEYS, storage } from "@/lib/storage";
+import { ACCENT, BRAND } from "@/lib/theme";
+
+const { width } = Dimensions.get("window");
+
+const SLIDES = [
+  {
+    title: "أول تطبيق توصيل في الدقهلية",
+    body: "من المنصورة لطلخا لميت غمر — AHO بيوصلك أي حاجة من أقرب مكان ليك.",
+    image:
+      "https://images.unsplash.com/photo-1526367790999-0150786686a2?auto=format&fit=crop&w=1000&q=70",
+  },
+  {
+    title: "مطاعم وسوبر ماركت وصيدليات",
+    body: "كل اللي محتاجه في مكان واحد، بأسعار المحل وبدون لفّ.",
+    image:
+      "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1000&q=70",
+  },
+  {
+    title: "تابع طلبك لحظة بلحظة",
+    body: "من لحظة التأكيد لحد ما الكابتن يوصل باب البيت.",
+    image:
+      "https://images.unsplash.com/photo-1526367790999-0150786686a2?auto=format&fit=crop&w=1000&q=70",
+  },
+];
+
+export default function Onboarding() {
+  const router = useRouter();
+  const [index, setIndex] = useState(0);
+  const listRef = useRef<Animated.ScrollView>(null);
+  const slide = SLIDES[index];
+
+  const finish = () => {
+    storage.set(KEYS.onboarded, true);
+    router.replace("/(auth)/login");
+  };
+
+  const next = () => {
+    if (index < SLIDES.length - 1) setIndex(index + 1);
+    else finish();
+  };
+
+  return (
+    <View style={styles.root}>
+      <Image source={{ uri: slide.image }} style={StyleSheet.absoluteFill} contentFit="cover" />
+      <View style={styles.scrim} />
+      <SafeAreaView style={styles.safe} ref={undefined}>
+        <Animated.View entering={FadeIn} style={styles.top}>
+          <Text variant="displaySmall" style={styles.logo}>
+            AHO
+          </Text>
+          <Text style={styles.slogan}>All Home Order</Text>
+        </Animated.View>
+
+        <Animated.View key={index} entering={FadeInDown.duration(350)} style={styles.bottom}>
+          <Text variant="headlineSmall" style={styles.title}>
+            {slide.title}
+          </Text>
+          <Text style={styles.body}>{slide.body}</Text>
+
+          <View style={styles.dots}>
+            {SLIDES.map((_, i) => (
+              <View
+                key={i}
+                style={[styles.dot, i === index && { backgroundColor: ACCENT, width: 22 }]}
+              />
+            ))}
+          </View>
+
+          <Button mode="contained" buttonColor={ACCENT} textColor="#1F1300" onPress={next}>
+            {index === SLIDES.length - 1 ? "يلا نبدأ" : "التالي"}
+          </Button>
+          <Button textColor="#fff" onPress={finish} ref={listRef as never}>
+            تخطي
+          </Button>
+        </Animated.View>
+      </SafeAreaView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: BRAND },
+  scrim: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(11,26,66,0.72)" },
+  safe: { flex: 1, justifyContent: "space-between", padding: 24 },
+  top: { alignItems: "center", marginTop: 32 },
+  logo: { color: "#fff", fontWeight: "900", letterSpacing: 4 },
+  slogan: { color: ACCENT, fontWeight: "700", letterSpacing: 2 },
+  bottom: { gap: 10, width: Math.min(width - 48, 520), alignSelf: "center" },
+  title: { color: "#fff", fontWeight: "800", textAlign: "center" },
+  body: { color: "rgba(255,255,255,0.86)", textAlign: "center", lineHeight: 22 },
+  dots: { flexDirection: "row", gap: 6, justifyContent: "center", marginVertical: 12 },
+  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: "rgba(255,255,255,0.45)" },
+});
