@@ -19,6 +19,7 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApiCartRouteImport } from './routes/api/cart'
 import { Route as AppWalletRouteImport } from './routes/_app.wallet'
+import { Route as AppTermsRouteImport } from './routes/_app.terms'
 import { Route as AppSettingsRouteImport } from './routes/_app.settings'
 import { Route as AppSearchRouteImport } from './routes/_app.search'
 import { Route as AppRewardsRouteImport } from './routes/_app.rewards'
@@ -27,6 +28,7 @@ import { Route as AppProfileRouteImport } from './routes/_app.profile'
 import { Route as AppPrivacyRouteImport } from './routes/_app.privacy'
 import { Route as AppPartnerRouteImport } from './routes/_app.partner'
 import { Route as AppOrdersRouteImport } from './routes/_app.orders'
+import { Route as AppOrderConfirmationRouteImport } from './routes/_app.order-confirmation'
 import { Route as AppOffersRouteImport } from './routes/_app.offers'
 import { Route as AppNotificationsRouteImport } from './routes/_app.notifications'
 import { Route as AppHomeRouteImport } from './routes/_app.home'
@@ -96,6 +98,11 @@ const AppWalletRoute = AppWalletRouteImport.update({
   path: '/wallet',
   getParentRoute: () => AppRoute,
 } as any)
+const AppTermsRoute = AppTermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppSettingsRoute = AppSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
@@ -134,6 +141,11 @@ const AppPartnerRoute = AppPartnerRouteImport.update({
 const AppOrdersRoute = AppOrdersRouteImport.update({
   id: '/orders',
   path: '/orders',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppOrderConfirmationRoute = AppOrderConfirmationRouteImport.update({
+  id: '/order-confirmation',
+  path: '/order-confirmation',
   getParentRoute: () => AppRoute,
 } as any)
 const AppOffersRoute = AppOffersRouteImport.update({
@@ -253,6 +265,7 @@ export interface FileRoutesByFullPath {
   '/home': typeof AppHomeRoute
   '/notifications': typeof AppNotificationsRoute
   '/offers': typeof AppOffersRoute
+  '/order-confirmation': typeof AppOrderConfirmationRoute
   '/orders': typeof AppOrdersRoute
   '/partner': typeof AppPartnerRoute
   '/privacy': typeof AppPrivacyRoute
@@ -261,6 +274,7 @@ export interface FileRoutesByFullPath {
   '/rewards': typeof AppRewardsRoute
   '/search': typeof AppSearchRoute
   '/settings': typeof AppSettingsRoute
+  '/terms': typeof AppTermsRoute
   '/wallet': typeof AppWalletRoute
   '/api/cart': typeof ApiCartRoute
   '/product/$id': typeof AppProductIdRoute
@@ -291,6 +305,7 @@ export interface FileRoutesByTo {
   '/home': typeof AppHomeRoute
   '/notifications': typeof AppNotificationsRoute
   '/offers': typeof AppOffersRoute
+  '/order-confirmation': typeof AppOrderConfirmationRoute
   '/orders': typeof AppOrdersRoute
   '/partner': typeof AppPartnerRoute
   '/privacy': typeof AppPrivacyRoute
@@ -299,6 +314,7 @@ export interface FileRoutesByTo {
   '/rewards': typeof AppRewardsRoute
   '/search': typeof AppSearchRoute
   '/settings': typeof AppSettingsRoute
+  '/terms': typeof AppTermsRoute
   '/wallet': typeof AppWalletRoute
   '/api/cart': typeof ApiCartRoute
   '/product/$id': typeof AppProductIdRoute
@@ -331,6 +347,7 @@ export interface FileRoutesById {
   '/_app/home': typeof AppHomeRoute
   '/_app/notifications': typeof AppNotificationsRoute
   '/_app/offers': typeof AppOffersRoute
+  '/_app/order-confirmation': typeof AppOrderConfirmationRoute
   '/_app/orders': typeof AppOrdersRoute
   '/_app/partner': typeof AppPartnerRoute
   '/_app/privacy': typeof AppPrivacyRoute
@@ -339,6 +356,7 @@ export interface FileRoutesById {
   '/_app/rewards': typeof AppRewardsRoute
   '/_app/search': typeof AppSearchRoute
   '/_app/settings': typeof AppSettingsRoute
+  '/_app/terms': typeof AppTermsRoute
   '/_app/wallet': typeof AppWalletRoute
   '/api/cart': typeof ApiCartRoute
   '/_app/product/$id': typeof AppProductIdRoute
@@ -371,6 +389,7 @@ export interface FileRouteTypes {
     | '/home'
     | '/notifications'
     | '/offers'
+    | '/order-confirmation'
     | '/orders'
     | '/partner'
     | '/privacy'
@@ -379,6 +398,7 @@ export interface FileRouteTypes {
     | '/rewards'
     | '/search'
     | '/settings'
+    | '/terms'
     | '/wallet'
     | '/api/cart'
     | '/product/$id'
@@ -409,6 +429,7 @@ export interface FileRouteTypes {
     | '/home'
     | '/notifications'
     | '/offers'
+    | '/order-confirmation'
     | '/orders'
     | '/partner'
     | '/privacy'
@@ -417,6 +438,7 @@ export interface FileRouteTypes {
     | '/rewards'
     | '/search'
     | '/settings'
+    | '/terms'
     | '/wallet'
     | '/api/cart'
     | '/product/$id'
@@ -448,6 +470,7 @@ export interface FileRouteTypes {
     | '/_app/home'
     | '/_app/notifications'
     | '/_app/offers'
+    | '/_app/order-confirmation'
     | '/_app/orders'
     | '/_app/partner'
     | '/_app/privacy'
@@ -456,6 +479,7 @@ export interface FileRouteTypes {
     | '/_app/rewards'
     | '/_app/search'
     | '/_app/settings'
+    | '/_app/terms'
     | '/_app/wallet'
     | '/api/cart'
     | '/_app/product/$id'
@@ -555,6 +579,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppWalletRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/terms': {
+      id: '/_app/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof AppTermsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/settings': {
       id: '/_app/settings'
       path: '/settings'
@@ -609,6 +640,13 @@ declare module '@tanstack/react-router' {
       path: '/orders'
       fullPath: '/orders'
       preLoaderRoute: typeof AppOrdersRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/order-confirmation': {
+      id: '/_app/order-confirmation'
+      path: '/order-confirmation'
+      fullPath: '/order-confirmation'
+      preLoaderRoute: typeof AppOrderConfirmationRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/offers': {
@@ -760,6 +798,7 @@ interface AppRouteChildren {
   AppHomeRoute: typeof AppHomeRoute
   AppNotificationsRoute: typeof AppNotificationsRoute
   AppOffersRoute: typeof AppOffersRoute
+  AppOrderConfirmationRoute: typeof AppOrderConfirmationRoute
   AppOrdersRoute: typeof AppOrdersRoute
   AppPartnerRoute: typeof AppPartnerRoute
   AppPrivacyRoute: typeof AppPrivacyRoute
@@ -768,6 +807,7 @@ interface AppRouteChildren {
   AppRewardsRoute: typeof AppRewardsRoute
   AppSearchRoute: typeof AppSearchRoute
   AppSettingsRoute: typeof AppSettingsRoute
+  AppTermsRoute: typeof AppTermsRoute
   AppWalletRoute: typeof AppWalletRoute
   AppProductIdRoute: typeof AppProductIdRoute
   AppStoreIdRoute: typeof AppStoreIdRoute
@@ -787,6 +827,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppHomeRoute: AppHomeRoute,
   AppNotificationsRoute: AppNotificationsRoute,
   AppOffersRoute: AppOffersRoute,
+  AppOrderConfirmationRoute: AppOrderConfirmationRoute,
   AppOrdersRoute: AppOrdersRoute,
   AppPartnerRoute: AppPartnerRoute,
   AppPrivacyRoute: AppPrivacyRoute,
@@ -795,6 +836,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppRewardsRoute: AppRewardsRoute,
   AppSearchRoute: AppSearchRoute,
   AppSettingsRoute: AppSettingsRoute,
+  AppTermsRoute: AppTermsRoute,
   AppWalletRoute: AppWalletRoute,
   AppProductIdRoute: AppProductIdRoute,
   AppStoreIdRoute: AppStoreIdRoute,
