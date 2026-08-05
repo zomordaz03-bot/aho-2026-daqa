@@ -11,7 +11,7 @@ import { ArrowRight, Loader2 } from "lucide-react";
 import type { User } from "@/lib/types";
 
 const searchSchema = z.object({
-  phone: z.string(),
+  phone: z.string().optional().default(""),
   otp: z
     .string()
     .optional()
