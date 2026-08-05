@@ -9,7 +9,7 @@ import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
 import { darkTheme, lightTheme } from "@/lib/theme";
 import { usePrefs } from "@/lib/prefs";
-import { registerForPush } from "@/lib/notifications";
+import { requestPushPermission } from "@/lib/push-permission";
 import { useNotificationDeepLinks } from "@/lib/deep-links";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -48,7 +48,8 @@ export default function RootLayout() {
   useEffect(() => {
     setReady(true);
     SplashScreen.hideAsync().catch(() => {});
-    registerForPush().catch(() => {});
+    // Ask once per install; the settings screen handles manual re-enabling.
+    requestPushPermission().catch(() => {});
   }, []);
 
   if (!ready) return null;
@@ -78,6 +79,7 @@ export default function RootLayout() {
               <Stack.Screen name="addresses" />
               <Stack.Screen name="notifications" />
               <Stack.Screen name="settings" />
+              <Stack.Screen name="notification-settings" />
               <Stack.Screen name="support" />
             </Stack>
           </PaperProvider>
