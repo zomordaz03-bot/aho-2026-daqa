@@ -48,6 +48,11 @@ function VerifyPage() {
   const refs = useRef<Array<HTMLInputElement | null>>([]);
   const displayOtp = visibleOtp.replace(/\D/g, "").slice(0, 6);
 
+  // فتح الصفحة من غير رقم موبايل → رجّع المستخدم لصفحة الدخول بدل شاشة خطأ.
+  useEffect(() => {
+    if (!phone) nav({ to: "/login", search: { redirect: redirect ?? "" }, replace: true });
+  }, [phone, redirect, nav]);
+
   useEffect(() => {
     refs.current[0]?.focus();
   }, []);
