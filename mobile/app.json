@@ -3,30 +3,26 @@
     "name": "AHO",
     "slug": "aho",
     "scheme": "aho",
-    "version": "1.0.0",
+    "version": "2.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "splash": {
       "image": "./assets/splash.png",
       "resizeMode": "contain",
       "backgroundColor": "#1D4ED8"
     },
-    "assetBundlePatterns": [
-      "**/*"
-    ],
+    "assetBundlePatterns": ["**/*"],
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "app.aho.delivery",
       "buildNumber": "1",
+      "config": { "usesNonExemptEncryption": false },
       "infoPlist": {
-        "NSAppTransportSecurity": {
-          "NSAllowsArbitraryLoads": false
-        },
         "ITSAppUsesNonExemptEncryption": false,
-        "UIViewControllerBasedStatusBarAppearance": false,
-        "UIStatusBarStyle": "UIStatusBarStyleLightContent"
+        "NSLocationWhenInUseUsageDescription": "نستخدم موقعك لتحديد عنوان التوصيل وأقرب المتاجر ليك.",
+        "UIBackgroundModes": ["remote-notification"]
       }
     },
     "android": {
@@ -35,21 +31,37 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#1D4ED8"
+      },
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "POST_NOTIFICATIONS"
+      ],
+      "config": {
+        "googleMaps": { "apiKey": "" }
       }
     },
     "extra": {
-      "webUrl": "https://aho-2026-daqa.lovable.app",
-      "eas": {
-        "projectId": ""
-      }
+      "apiUrl": "https://aho-psi.vercel.app/api",
+      "eas": { "projectId": "" }
     },
     "plugins": [
-      "expo-splash-screen"
+      "expo-router",
+      "expo-splash-screen",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "نستخدم موقعك لتحديد عنوان التوصيل وأقرب المتاجر ليك."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/adaptive-icon.png",
+          "color": "#1D4ED8"
+        }
+      ]
     ],
-    "androidStatusBar": {
-      "translucent": true,
-      "backgroundColor": "#00000000",
-      "barStyle": "light-content"
-    }
+    "experiments": { "typedRoutes": false }
   }
 }
