@@ -1,10 +1,11 @@
 import { ScrollView, StyleSheet, View } from "react-native";
-import { Appbar, Button, Card, Divider, List, Text, useTheme } from "react-native-paper";
+import { Appbar, Button, Card, Divider, List, Switch, Text, useTheme } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { useRouter } from "expo-router";
 import { usePrefs } from "@/lib/prefs";
 import { manualSteps, usePushPermission } from "@/lib/push-permission";
+import { useNotifyStages } from "@/lib/notify-prefs";
 import { ACCENT } from "@/lib/theme";
 
 /**
@@ -16,6 +17,7 @@ export default function NotificationSettings() {
   const router = useRouter();
   const { t, language } = usePrefs();
   const { status, busy, request, openSettings } = usePushPermission();
+  const stagePrefs = useNotifyStages();
 
   const granted = status === "granted";
   const blocked = status === "blocked" || status === "denied";
