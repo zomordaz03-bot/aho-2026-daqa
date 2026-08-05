@@ -25,7 +25,8 @@ export function routeForPush(data: PushData | undefined | null): string | null {
     case "wallet":
       return "/(tabs)/wallet";
     case "transaction":
-      return data.transactionId ? `/transaction/${data.transactionId}` : "/(tabs)/wallet";
+      // Transaction detail lives inside the wallet tab until a dedicated route exists.
+      return "/(tabs)/wallet";
     case "promo":
       return "/(tabs)/home";
     default:

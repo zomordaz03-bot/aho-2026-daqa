@@ -75,7 +75,6 @@ export default function RootLayout() {
               <Stack.Screen name="cart" options={{ presentation: "card" }} />
               <Stack.Screen name="checkout" />
               <Stack.Screen name="order/[id]" />
-              <Stack.Screen name="transaction/[id]" />
               <Stack.Screen name="addresses" />
               <Stack.Screen name="notifications" />
               <Stack.Screen name="settings" />
