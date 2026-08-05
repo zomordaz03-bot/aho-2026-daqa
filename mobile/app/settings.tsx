@@ -1,0 +1,175 @@
+import { useEffect, useState } from "react";
+import { Linking, ScrollView, StyleSheet, View } from "react-native";
+import {
+  Appbar,
+  Button,
+  Card,
+  Divider,
+  List,
+  RadioButton,
+  Snackbar,
+  Switch,
+  Text,
+  useTheme,
+} from "react-native-paper";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useRouter } from "expo-router";
+import * as Notifications from "expo-notifications";
+import { usePrefs, type Language, type ThemeMode } from "@/lib/prefs";
+import { registerForPush } from "@/lib/notifications";
+
+export default function Settings() {
+  const theme = useTheme();
+  const router = useRouter();
+  const { t, language, setLanguage, theme: mode, setThemeMode } = usePrefs();
+
+  const [toast, setToast] = useState<string | null>(null);
+  const [pushGranted, setPushGranted] = useState<boolean | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    Notifications.getPermissionsAsync()
+      .then((p) => setPushGranted(p.status === "granted"))
+      .catch(() => setPushGranted(false));
+  }, []);
+
+  const togglePush = async (next: boolean) => {
+    if (!next) {
+      setToast(
+        t(
+          "لإيقاف الإشعارات افتح إعدادات النظام للتطبيق.",
+          "Turn notifications off from the system settings.",
+        ),
+      );
+      Linking.openSettings().catch(() => {});
+      return;
+    }
+    setBusy(true);
+    const token = await registerForPush();
+    setBusy(false);
+    setPushGranted(Boolean(token));
+    setToast(
+      token
+        ? t("تم تفعيل الإشعارات 🎉", "Notifications enabled 🎉")
+        : t("مقدرناش نفعّل الإشعارات — راجع إعدادات النظام.", "Couldn't enable notifications — check system settings."),
+    );
+  };
+
+  const changeLanguage = (lang: Language) => {
+    const needsRestart = setLanguage(lang);
+    if (needsRestart) {
+      setToast(
+        lang === "ar"
+          ? "تم التحويل للعربية — اقفل التطبيق وافتحه تاني عشان يظبط الاتجاه."
+          : "Switched to English — restart the app to apply the layout direction.",
+      );
+    }
+  };
+
+  return (
+    <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
+      <Appbar.Header mode="small" statusBarHeight={0}>
+        <Appbar.BackAction onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/profile"))} />
+        <Appbar.Content title={t("الإعدادات", "Settings")} />
+      </Appbar.Header>
+
+      <ScrollView contentContainerStyle={styles.content}>
+        <Card mode="outlined" style={styles.card}>
+          <List.Section>
+            <List.Subheader>{t("اللغة", "Language")}</List.Subheader>
+            <RadioButton.Group value={language} onValueChange={(v) => changeLanguage(v as Language)}>
+              <RadioButton.Item label="العربية (من اليمين لليسار)" value="ar" />
+              <Divider />
+              <RadioButton.Item label="English (left to right)" value="en" />
+            </RadioButton.Group>
+          </List.Section>
+        </Card>
+
+        <Card mode="outlined" style={styles.card}>
+          <List.Section>
+            <List.Subheader>{t("المظهر", "Appearance")}</List.Subheader>
+            <RadioButton.Group value={mode} onValueChange={(v) => setThemeMode(v as ThemeMode)}>
+              <RadioButton.Item label={t("حسب النظام", "Follow system")} value="system" />
+              <Divider />
+              <RadioButton.Item label={t("فاتح", "Light")} value="light" />
+              <Divider />
+              <RadioButton.Item label={t("داكن", "Dark")} value="dark" />
+            </RadioButton.Group>
+          </List.Section>
+        </Card>
+
+        <Card mode="outlined" style={styles.card}>
+          <List.Section>
+            <List.Subheader>{t("الإشعارات", "Notifications")}</List.Subheader>
+            <List.Item
+              title={t("إشعارات الطلبات والعروض", "Order & offer notifications")}
+              description={
+                pushGranted === null
+                  ? t("بنراجع الصلاحية...", "Checking permission...")
+                  : pushGranted
+                    ? t("مفعّلة على الجهاز", "Enabled on this device")
+                    : t("مش مفعّلة", "Not enabled")
+              }
+              left={(p) => <List.Icon {...p} icon="bell-ring-outline" />}
+              right={() => (
+                <Switch
+                  value={Boolean(pushGranted)}
+                  disabled={busy}
+                  onValueChange={togglePush}
+                />
+              )}
+            />
+            <Divider />
+            <List.Item
+              title={t("سجل الإشعارات", "Notification inbox")}
+              left={(p) => <List.Icon {...p} icon="inbox-outline" />}
+              right={(p) => <List.Icon {...p} icon="chevron-left" />}
+              onPress={() => router.push("/notifications")}
+            />
+          </List.Section>
+        </Card>
+
+        <Card mode="outlined" style={styles.card}>
+          <List.Section>
+            <List.Subheader>{t("الحساب والمساعدة", "Account & help")}</List.Subheader>
+            <List.Item
+              title={t("عناوين التوصيل", "Delivery addresses")}
+              left={(p) => <List.Icon {...p} icon="map-marker-outline" />}
+              onPress={() => router.push("/addresses")}
+            />
+            <Divider />
+            <List.Item
+              title={t("المساعدة والدعم", "Help & support")}
+              left={(p) => <List.Icon {...p} icon="lifebuoy" />}
+              onPress={() => router.push("/support")}
+            />
+            <Divider />
+            <List.Item
+              title={t("عن التطبيق", "About AHO")}
+              left={(p) => <List.Icon {...p} icon="information-outline" />}
+              onPress={() => router.push("/about")}
+            />
+          </List.Section>
+        </Card>
+
+        <View style={{ alignItems: "center", gap: 4 }}>
+          <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
+            AHO · All Home Order · v2.0.0
+          </Text>
+          <Button compact onPress={() => Linking.openSettings().catch(() => {})}>
+            {t("إعدادات النظام", "System settings")}
+          </Button>
+        </View>
+      </ScrollView>
+
+      <Snackbar visible={!!toast} onDismiss={() => setToast(null)} duration={4000}>
+        {toast ?? ""}
+      </Snackbar>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  content: { padding: 16, paddingBottom: 40, gap: 14 },
+  card: { borderRadius: 18, overflow: "hidden" },
+});
