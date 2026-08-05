@@ -10,6 +10,8 @@ export type AddressInput = {
   line2?: string;
   zoneId: string;
   isDefault?: boolean;
+  lat?: number;
+  lng?: number;
 };
 
 /** Offline copy of the address book so checkout works before the network answers. */
