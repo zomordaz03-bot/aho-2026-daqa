@@ -12,6 +12,7 @@ import { usePrefs } from "@/lib/prefs";
 import { requestPushPermission } from "@/lib/push-permission";
 import { useNotificationDeepLinks } from "@/lib/deep-links";
 import { startNetworkSync } from "@/lib/offline";
+import { startActionQueue } from "@/lib/action-queue";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -48,6 +49,8 @@ export default function RootLayout() {
 
   // Pause queries while offline and auto-resync order data on reconnect.
   useEffect(() => startNetworkSync(client), [client]);
+  // Offline write actions (cancel / payment) are sent as soon as the net is back.
+  useEffect(() => startActionQueue(client), [client]);
 
   useEffect(() => {
     setReady(true);
