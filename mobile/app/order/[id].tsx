@@ -22,6 +22,7 @@ import Animated, { FadeIn } from "react-native-reanimated";
 import { orderTrackQuery } from "@/lib/queries";
 import { api } from "@/lib/api";
 import { cacheOrder, getCachedOrder, savedAgo, useNetwork } from "@/lib/offline";
+import { enqueueAction, removeAction, retryAction, useQueuedActions } from "@/lib/action-queue";
 import { useOrderRealtime } from "@/lib/realtime";
 import { ORDER_STATUS_AR, formatDate, formatEGP } from "@/lib/format";
 import { ErrorState, LoadingState } from "@/components/States";
@@ -89,19 +90,70 @@ export default function OrderDetails() {
     if (query.data) cacheOrder(query.data);
   }, [query.data]);
 
+  // Pending offline actions for this order (cancel / payment update).
+  const queued = useQueuedActions(String(id));
+  const pendingCancel = queued.find((a) => a.kind === "cancel-order") ?? null;
+  const pendingPayment = queued.find((a) => a.kind === "payment-update") ?? null;
+
   const cancel = useMutation({
-    mutationFn: () =>
-      api<{ status?: OrderStatus }>(`/customer/orders/${id}/cancel`, {
+    mutationFn: async () => {
+      const body = { reason: reason ?? undefined };
+      // Offline: park the cancellation and let the queue send it on reconnect.
+      if (!online) {
+        enqueueAction({
+          kind: "cancel-order",
+          orderId: String(id),
+          path: `/customer/orders/${id}/cancel`,
+          method: "POST",
+          body,
+        });
+        return { queued: true } as const;
+      }
+      await api<{ status?: OrderStatus }>(`/customer/orders/${id}/cancel`, {
         method: "POST",
-        body: JSON.stringify({ reason: reason ?? undefined }),
-      }),
-    onSuccess: async () => {
+        body: JSON.stringify(body),
+      });
+      return { queued: false } as const;
+    },
+    onSuccess: async (res) => {
       setCancelOpen(false);
+      if (res.queued) {
+        setToast("مفيش نت — طلب الإلغاء اتسجل وهيتبعت أول ما النت يرجع.");
+        return;
+      }
       setToast("تم إلغاء الطلب.");
       await qc.invalidateQueries({ queryKey: ["orders"] });
       await query.refetch();
     },
     onError: (e: Error) => setToast(e.message || "تعذّر إلغاء الطلب، حاول تاني."),
+  });
+
+  const confirmPayment = useMutation({
+    mutationFn: async () => {
+      const body = { status: "paid", method: order?.paymentMethod ?? "cash" };
+      if (!online) {
+        enqueueAction({
+          kind: "payment-update",
+          orderId: String(id),
+          path: `/customer/orders/${id}/payment`,
+          method: "POST",
+          body,
+        });
+        return { queued: true } as const;
+      }
+      await api(`/customer/orders/${id}/payment`, { method: "POST", body: JSON.stringify(body) });
+      return { queued: false } as const;
+    },
+    onSuccess: async (res) => {
+      if (res.queued) {
+        setToast("مفيش نت — تأكيد الدفع اتسجل وهيتبعت أول ما النت يرجع.");
+        return;
+      }
+      setToast("تم تحديث حالة الدفع.");
+      await qc.invalidateQueries({ queryKey: ["wallet"] });
+      await query.refetch();
+    },
+    onError: (e: Error) => setToast(e.message || "تعذّر تحديث الدفع، حاول تاني."),
   });
 
   // Keep the orders list in sync whenever the tracked status advances.
@@ -141,6 +193,30 @@ export default function OrderDetails() {
       {online && wasOffline && (
         <Banner visible icon="cloud-sync-outline" style={{ backgroundColor: theme.colors.primaryContainer }}>
           رجع الاتصال — بنزامن حالة الطلب دلوقتي...
+        </Banner>
+      )}
+
+      {queued.length > 0 && (
+        <Banner
+          visible
+          icon={queued.some((a) => a.status === "failed") ? "alert-circle-outline" : "progress-clock"}
+          style={{
+            backgroundColor: queued.some((a) => a.status === "failed")
+              ? theme.colors.errorContainer
+              : theme.colors.secondaryContainer,
+          }}
+          actions={queued
+            .filter((a) => a.status === "failed")
+            .map((a) => ({ label: "إعادة المحاولة", onPress: () => retryAction(a.id, qc) }))}
+        >
+          {queued
+            .map((a) => {
+              const name = a.kind === "cancel-order" ? "إلغاء الطلب" : "تأكيد الدفع";
+              return a.status === "failed"
+                ? `${name}: فشل الإرسال — ${a.lastError ?? "حاول تاني"}`
+                : `${name}: معلّقة — هتتبعت أول ما النت يرجع.`;
+            })
+            .join("\n")}
         </Banner>
       )}
 
@@ -292,15 +368,39 @@ export default function OrderDetails() {
           عرض إيصال الطلب
         </Button>
 
+        {(order.paymentMethod === "card" || order.paymentMethod === "wallet") && !cancelled && (
+          <Button
+            mode="outlined"
+            icon={pendingPayment ? "progress-clock" : "credit-card-check-outline"}
+            loading={confirmPayment.isPending}
+            disabled={confirmPayment.isPending || !!pendingPayment}
+            onPress={() => confirmPayment.mutate()}
+            style={{ borderRadius: 14 }}
+          >
+            {pendingPayment ? "تأكيد الدفع معلّق..." : "تأكيد / تحديث الدفع"}
+          </Button>
+        )}
+
         {canCancel && (
           <Button
             mode="text"
-            icon="close-circle-outline"
+            icon={pendingCancel ? "progress-clock" : "close-circle-outline"}
             textColor={theme.colors.error}
-            disabled={!online}
-            onPress={() => setCancelOpen(true)}
+            disabled={!!pendingCancel && pendingCancel.status === "pending"}
+            onPress={() =>
+              pendingCancel?.status === "pending" ? undefined : setCancelOpen(true)
+            }
           >
-            {online ? "إلغاء الطلب" : "الإلغاء محتاج اتصال بالإنترنت"}
+            {pendingCancel?.status === "pending"
+              ? "طلب الإلغاء معلّق — هيتبعت أول ما النت يرجع"
+              : online
+                ? "إلغاء الطلب"
+                : "إلغاء الطلب (هيتبعت لما النت يرجع)"}
+          </Button>
+        )}
+        {!!pendingCancel && pendingCancel.status === "pending" && (
+          <Button mode="text" onPress={() => removeAction(pendingCancel.id)}>
+            تراجع عن طلب الإلغاء المعلّق
           </Button>
         )}
         {!canCancel && !cancelled && order.status !== "delivered" && (
@@ -317,7 +417,11 @@ export default function OrderDetails() {
         <Dialog visible={cancelOpen} onDismiss={() => !cancel.isPending && setCancelOpen(false)}>
           <Dialog.Title>تأكيد إلغاء الطلب</Dialog.Title>
           <Dialog.Content style={{ gap: 12 }}>
-            <Text>متأكد إنك عايز تلغي الطلب؟ الخطوة دي مش هينفع تتراجع فيها.</Text>
+            <Text>
+              {online
+                ? "متأكد إنك عايز تلغي الطلب؟ الخطوة دي مش هينفع تتراجع فيها."
+                : "مفيش نت دلوقتي — هنسجّل طلب الإلغاء ونبعته تلقائي أول ما الاتصال يرجع."}
+            </Text>
             <View style={styles.reasons}>
               {CANCEL_REASONS.map((r) => (
                 <Chip
