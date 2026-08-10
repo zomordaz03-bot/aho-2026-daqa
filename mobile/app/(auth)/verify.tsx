@@ -38,7 +38,8 @@ export default function Verify() {
     try {
       const tokens = await api<AuthTokens>("/auth/verify-otp", {
         method: "POST",
-        body: JSON.stringify({ phone, code }),
+        // `client: "mobile"` مهم: من غيره السيرفر بيرجّع كوكيز بس والتطبيق الأصلي محتاج التوكنز.
+        body: JSON.stringify({ phone, code, client: "mobile" }),
       });
       auth.set(tokens);
       await qc.invalidateQueries();
