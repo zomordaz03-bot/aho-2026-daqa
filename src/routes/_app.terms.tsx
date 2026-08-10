@@ -67,10 +67,7 @@ function TermsPage() {
 
         <ol className="space-y-3">
           {SECTIONS.map((s, i) => (
-            <li
-              key={s.title}
-              className="rounded-3xl border border-border bg-card p-4 shadow-sm"
-            >
+            <li key={s.title} className="rounded-3xl border border-border bg-card p-4 shadow-sm">
               <h2 className="mb-1.5 flex items-center gap-2 text-sm font-black">
                 <span className="flex h-6 w-6 items-center justify-center rounded-full bg-brand-gradient text-[11px] font-black text-white">
                   {i + 1}

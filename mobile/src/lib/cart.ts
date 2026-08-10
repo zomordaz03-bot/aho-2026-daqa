@@ -39,7 +39,13 @@ export const cart = {
   clear() {
     commit(EMPTY);
   },
-  add(store: Pick<Store, "_id" | "name" | "deliveryFee">, product: Product, quantity = 1, options: string[] = [], extra = 0) {
+  add(
+    store: Pick<Store, "_id" | "name" | "deliveryFee">,
+    product: Product,
+    quantity = 1,
+    options: string[] = [],
+    extra = 0,
+  ) {
     const key = `${product._id}:${options.join("|")}`;
     const sameStore = state.storeId === store._id;
     const lines = sameStore ? [...state.lines] : [];

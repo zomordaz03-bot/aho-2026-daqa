@@ -14,7 +14,10 @@ export const Route = createFileRoute("/_app/addresses")({
   head: () => ({
     meta: [
       { title: "عناوين التوصيل — AHO" },
-      { name: "description", content: "أضف وعدّل عناوين التوصيل الخاصة بك داخل محافظة الدقهلية لطلب أسرع." },
+      {
+        name: "description",
+        content: "أضف وعدّل عناوين التوصيل الخاصة بك داخل محافظة الدقهلية لطلب أسرع.",
+      },
       { property: "og:title", content: "عناوين التوصيل — AHO" },
       { property: "og:description", content: "إدارة عناوينك المحفوظة لتوصيل أسرع وأدق." },
       { property: "og:type", content: "website" },

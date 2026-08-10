@@ -9,7 +9,9 @@ Notifications.setNotificationHandler({
   // Order pushes carry `{ type: "order", status }` — stages the user muted are
   // delivered silently (still listed in the in-app inbox, no alert/sound).
   handleNotification: async (notification) => {
-    const data = notification.request.content.data as { type?: string; status?: string } | undefined;
+    const data = notification.request.content.data as
+      | { type?: string; status?: string }
+      | undefined;
     const muted = data?.type === "order" && !shouldNotify(data?.status);
     return {
       shouldShowAlert: !muted,

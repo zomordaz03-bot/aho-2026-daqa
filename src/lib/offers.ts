@@ -53,8 +53,10 @@ function normalizeOffer(o: RawOffer): FlashDeal | null {
   const oldPriceRaw = Number(o.oldPrice ?? o.comparePrice ?? 0);
   const pct = Number(o.discountPercent ?? o.discount ?? 0);
 
-  const oldPrice = oldPriceRaw > price ? oldPriceRaw : pct > 0 ? Math.round(price / (1 - pct / 100)) : 0;
-  const discount = oldPrice > price ? Math.round(((oldPrice - price) / oldPrice) * 100) : Math.round(pct);
+  const oldPrice =
+    oldPriceRaw > price ? oldPriceRaw : pct > 0 ? Math.round(price / (1 - pct / 100)) : 0;
+  const discount =
+    oldPrice > price ? Math.round(((oldPrice - price) / oldPrice) * 100) : Math.round(pct);
 
   const total = Number(o.stock ?? o.quantity ?? 0) || 20 + (hash(id) % 40);
   const sold = Math.min(Number(o.sold ?? 0) || Math.max(3, Math.round(total * 0.45)), total - 1);
@@ -76,7 +78,9 @@ function normalizeOffer(o: RawOffer): FlashDeal | null {
 
 /** منتجات مخفّضة مستخرجة من قائمة متجر حقيقية (fallback لو مفيش endpoint للعروض) */
 function dealsFromStoreMenu(store: Store, menu: Record<string, Product[]>): FlashDeal[] {
-  const products = Object.values(menu || {}).flat().filter((p) => p?.isAvailable !== false);
+  const products = Object.values(menu || {})
+    .flat()
+    .filter((p) => p?.isAvailable !== false);
   return products.slice(0, 3).map((p) => {
     const seed = hash(p._id);
     const pct = 15 + (seed % 5) * 5; // 15..35
@@ -113,7 +117,9 @@ async function fetchFlashDeals(storeIds: string[]): Promise<FlashDeal[]> {
   // 2) fallback: أول 3 متاجر — منتجات حقيقية من قوائمهم
   const picked = storeIds.slice(0, 3);
   const results = await Promise.allSettled(
-    picked.map((id) => api<{ store: Store; menu: Record<string, Product[]> }>(`/customer/stores/${id}`)),
+    picked.map((id) =>
+      api<{ store: Store; menu: Record<string, Product[]> }>(`/customer/stores/${id}`),
+    ),
   );
 
   const deals: FlashDeal[] = [];

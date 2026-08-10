@@ -13,7 +13,10 @@ export const Route = createFileRoute("/_app/offers")({
   head: () => ({
     meta: [
       { title: "العروض والخصومات — AHO" },
-      { name: "description", content: "أقوى عروض وخصومات المطاعم والمتاجر في الدقهلية مع توصيل سريع من AHO." },
+      {
+        name: "description",
+        content: "أقوى عروض وخصومات المطاعم والمتاجر في الدقهلية مع توصيل سريع من AHO.",
+      },
       { property: "og:title", content: "العروض والخصومات — AHO" },
       { property: "og:description", content: "خصومات يومية وعروض توصيل مجاني من متاجر AHO." },
       { property: "og:type", content: "website" },

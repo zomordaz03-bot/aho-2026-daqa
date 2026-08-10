@@ -6,9 +6,15 @@ export const Route = createFileRoute("/_app/categories")({
   head: () => ({
     meta: [
       { title: "الأقسام — AHO" },
-      { name: "description", content: "تصفح كل أقسام AHO: مطاعم، بيتزا، برجر، حلويات، سوبر ماركت وصيدليات في الدقهلية." },
+      {
+        name: "description",
+        content: "تصفح كل أقسام AHO: مطاعم، بيتزا، برجر، حلويات، سوبر ماركت وصيدليات في الدقهلية.",
+      },
       { property: "og:title", content: "الأقسام — AHO" },
-      { property: "og:description", content: "اختر القسم اللي يعجبك واطلب من أقرب متجر ليك في الدقهلية." },
+      {
+        property: "og:description",
+        content: "اختر القسم اللي يعجبك واطلب من أقرب متجر ليك في الدقهلية.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

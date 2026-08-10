@@ -35,7 +35,7 @@ export const Route = createFileRoute("/api/customer/stores")({
               message: "طلب غير صالح",
               details: parsed.error.flatten().fieldErrors,
             },
-            { status: 400, headers: CORS }
+            { status: 400, headers: CORS },
           );
         }
 
@@ -68,18 +68,21 @@ export const Route = createFileRoute("/api/customer/stores")({
           } catch {
             return Response.json(
               { ok: false, message: "الخادم الخلفي أرجع استجابة غير صالحة" },
-              { status: 502, headers: CORS }
+              { status: 502, headers: CORS },
             );
           }
 
           if (!upstream.ok) {
             const message =
-              typeof body === "object" && body && "message" in body && typeof body.message === "string"
+              typeof body === "object" &&
+              body &&
+              "message" in body &&
+              typeof body.message === "string"
                 ? body.message
                 : "فشل جلب المتاجر من الخادم الخلفي";
             return Response.json(
               { ok: false, message, upstreamStatus: upstream.status },
-              { status: upstream.status, headers: CORS }
+              { status: upstream.status, headers: CORS },
             );
           }
 
@@ -87,22 +90,29 @@ export const Route = createFileRoute("/api/customer/stores")({
           // Older shapes (bare array / data array / items) stay supported.
           type Bag = Record<string, unknown>;
           const root = (typeof body === "object" && body ? (body as Bag) : {}) as Bag;
-          const dataBag = (typeof root.data === "object" && root.data ? (root.data as Bag) : {}) as Bag;
+          const dataBag = (
+            typeof root.data === "object" && root.data ? (root.data as Bag) : {}
+          ) as Bag;
 
           const pickArray = (...vals: unknown[]) =>
             vals.find((v): v is unknown[] => Array.isArray(v));
 
-          const items = pickArray(dataBag.stores, root.stores, root.data, dataBag.items, root.items);
+          const items = pickArray(
+            dataBag.stores,
+            root.stores,
+            root.data,
+            dataBag.items,
+            root.items,
+          );
 
           if (!items) {
             return Response.json(
               { ok: false, message: "شكل استجابة المتاجر غير متوقع" },
-              { status: 502, headers: CORS }
+              { status: 502, headers: CORS },
             );
           }
 
-          const num = (...vals: unknown[]) =>
-            vals.find((v): v is number => typeof v === "number");
+          const num = (...vals: unknown[]) => vals.find((v): v is number => typeof v === "number");
 
           const total = num(dataBag.total, root.total) ?? items.length;
           const page = num(dataBag.page, root.page) ?? parsed.data.page ?? 1;
@@ -119,7 +129,7 @@ export const Route = createFileRoute("/api/customer/stores")({
                 stores: items,
               },
             },
-            { status: 200, headers: CORS }
+            { status: 200, headers: CORS },
           );
         } catch (err) {
           return Response.json(
@@ -128,7 +138,7 @@ export const Route = createFileRoute("/api/customer/stores")({
               message: "تعذر الاتصال بخادم المتاجر",
               detail: err instanceof Error ? err.message : "خطأ غير معروف",
             },
-            { status: 503, headers: CORS }
+            { status: 503, headers: CORS },
           );
         }
       },

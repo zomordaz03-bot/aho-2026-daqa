@@ -71,7 +71,7 @@ export const promoActions = {
     code: string,
     subtotal: number,
     deliveryFee = 0,
-    storeId?: string | null
+    storeId?: string | null,
   ): Promise<{ ok: true; promo: Promo } | { ok: false; error: string }> {
     const normalized = code.trim().toUpperCase();
     if (!normalized) return { ok: false, error: "اكتب كود الخصم أولاً" };
@@ -79,7 +79,12 @@ export const promoActions = {
       const res = await fetch("/api/public/coupons/validate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code: normalized, subtotal, deliveryFee, storeId: storeId || undefined }),
+        body: JSON.stringify({
+          code: normalized,
+          subtotal,
+          deliveryFee,
+          storeId: storeId || undefined,
+        }),
       });
       const body = (await res.json()) as
         | { ok: true; code: string; label: string; discount: number; freeDelivery: boolean }
@@ -104,7 +109,6 @@ export const promoActions = {
     persist();
     emit();
   },
-
 };
 
 function subscribe(cb: () => void) {
@@ -116,7 +120,7 @@ export function usePromo() {
   const p = useSyncExternalStore(
     subscribe,
     () => applied,
-    () => null
+    () => null,
   );
   useEffect(() => {
     const loaded = load();
@@ -158,18 +162,21 @@ export async function quoteCoupon(
   code: string,
   subtotal: number,
   deliveryFee = 0,
-  storeId?: string | null
+  storeId?: string | null,
 ): Promise<{ ok: true; quote: CouponQuote } | { ok: false; error: string }> {
   const normalized = (code || "").trim().toUpperCase();
   if (!normalized) return { ok: false, error: "اكتب كود الخصم أولاً" };
   const res = await fetch("/api/public/coupons/validate", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ code: normalized, subtotal, deliveryFee, storeId: storeId || undefined }),
+    body: JSON.stringify({
+      code: normalized,
+      subtotal,
+      deliveryFee,
+      storeId: storeId || undefined,
+    }),
   });
-  const body = (await res.json()) as
-    | ({ ok: true } & CouponQuote)
-    | { ok: false; error: string };
+  const body = (await res.json()) as ({ ok: true } & CouponQuote) | { ok: false; error: string };
   if (!body.ok) return { ok: false, error: body.error || "كود الخصم غير صحيح" };
   const { ok: _ok, ...quote } = body;
   return { ok: true, quote };

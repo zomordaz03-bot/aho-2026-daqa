@@ -62,7 +62,12 @@ export default function LocationPicker({
       const coords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
       onChange(coords);
       mapRef.current?.animateToRegion(
-        { latitude: coords.lat, longitude: coords.lng, latitudeDelta: 0.008, longitudeDelta: 0.008 },
+        {
+          latitude: coords.lat,
+          longitude: coords.lng,
+          latitudeDelta: 0.008,
+          longitudeDelta: 0.008,
+        },
         450,
       );
     } catch {
@@ -104,7 +109,9 @@ export default function LocationPicker({
           استخدم موقعي الحالي
         </Button>
         <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant, flex: 1 }}>
-          {value ? `${value.lat.toFixed(5)}, ${value.lng.toFixed(5)}` : "حرّك الخريطة لتحديد المكان"}
+          {value
+            ? `${value.lat.toFixed(5)}, ${value.lng.toFixed(5)}`
+            : "حرّك الخريطة لتحديد المكان"}
         </Text>
       </View>
 

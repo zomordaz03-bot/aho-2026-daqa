@@ -104,7 +104,10 @@ export default function NotificationsScreen() {
     <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
       <Appbar.Header mode="small" statusBarHeight={0}>
         <Appbar.BackAction onPress={() => router.back()} />
-        <Appbar.Content title="الإشعارات" subtitle={unreadCount ? `${unreadCount} غير مقروء` : undefined} />
+        <Appbar.Content
+          title="الإشعارات"
+          subtitle={unreadCount ? `${unreadCount} غير مقروء` : undefined}
+        />
         {unreadCount > 0 && (
           <Appbar.Action
             icon="email-open-outline"

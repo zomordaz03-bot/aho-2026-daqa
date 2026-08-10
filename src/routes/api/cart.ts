@@ -33,11 +33,14 @@ async function resolveUser(request: Request): Promise<string | null> {
   try {
     const res = await fetch(`${UPSTREAM}/auth/me`, { headers });
     if (!res.ok) return null;
-    const body = (await res.json()) as
-      | { data?: { _id?: string; id?: string }; _id?: string; id?: string }
-      | null;
+    const body = (await res.json()) as {
+      data?: { _id?: string; id?: string };
+      _id?: string;
+      id?: string;
+    } | null;
     const u = (body as { data?: { _id?: string; id?: string } })?.data ?? body;
-    const id = (u as { _id?: string; id?: string } | null)?._id ?? (u as { id?: string } | null)?.id;
+    const id =
+      (u as { _id?: string; id?: string } | null)?._id ?? (u as { id?: string } | null)?.id;
     return id ? String(id) : null;
   } catch {
     return null;
@@ -89,7 +92,7 @@ export const Route = createFileRoute("/api/cart")({
             payload: parsed.data,
             updated_at: new Date().toISOString(),
           },
-          { onConflict: "external_user_id" }
+          { onConflict: "external_user_id" },
         );
 
         if (error) return json({ ok: false, error: "تعذر حفظ السلة" }, 500);

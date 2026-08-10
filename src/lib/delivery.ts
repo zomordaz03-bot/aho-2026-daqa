@@ -4,8 +4,7 @@ import type { Address, Store, Zone } from "@/lib/types";
 /** ---------- selected delivery address (persisted) ---------- */
 
 const KEY = "aho_selected_address";
-let selected: string | null =
-  typeof window !== "undefined" ? localStorage.getItem(KEY) : null;
+let selected: string | null = typeof window !== "undefined" ? localStorage.getItem(KEY) : null;
 const listeners = new Set<() => void>();
 
 function emit() {
@@ -31,7 +30,7 @@ export function useSelectedAddressId(): string | null {
       return () => listeners.delete(cb);
     },
     () => selected,
-    () => null
+    () => null,
   );
 }
 

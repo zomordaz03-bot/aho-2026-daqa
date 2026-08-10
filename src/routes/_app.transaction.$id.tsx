@@ -1,20 +1,8 @@
 import { createFileRoute, Link, useParams } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { formatEGP } from "@/lib/format";
-import {
-  fetchWalletTransaction,
-  isCredit,
-  txStatusLabel,
-  txTypeLabel,
-} from "@/lib/wallet";
-import {
-  ArrowLeft,
-  CheckCircle2,
-  Clock,
-  XCircle,
-  Copy,
-  Receipt,
-} from "lucide-react";
+import { fetchWalletTransaction, isCredit, txStatusLabel, txTypeLabel } from "@/lib/wallet";
+import { ArrowLeft, CheckCircle2, Clock, XCircle, Copy, Receipt } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_app/transaction/$id")({
@@ -23,8 +11,7 @@ export const Route = createFileRoute("/_app/transaction/$id")({
       { title: "تفاصيل معاملة AHO Pay" },
       {
         name: "description",
-        content:
-          "تفاصيل معاملة محفظة AHO Pay: المبلغ، النوع، الحالة، والرقم المرجعي.",
+        content: "تفاصيل معاملة محفظة AHO Pay: المبلغ، النوع، الحالة، والرقم المرجعي.",
       },
       { property: "og:title", content: "تفاصيل معاملة AHO Pay" },
       {

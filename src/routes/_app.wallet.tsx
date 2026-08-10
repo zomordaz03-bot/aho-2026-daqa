@@ -40,9 +40,15 @@ export const Route = createFileRoute("/_app/wallet")({
   head: () => ({
     meta: [
       { title: "AHO Pay — المحفظة" },
-      { name: "description", content: "رصيدك ومعاملاتك وشحن محفظة AHO Pay للدفع السريع داخل التطبيق." },
+      {
+        name: "description",
+        content: "رصيدك ومعاملاتك وشحن محفظة AHO Pay للدفع السريع داخل التطبيق.",
+      },
       { property: "og:title", content: "AHO Pay — المحفظة" },
-      { property: "og:description", content: "رصيدك ومعاملاتك وشحن محفظة AHO Pay للدفع السريع داخل التطبيق." },
+      {
+        property: "og:description",
+        content: "رصيدك ومعاملاتك وشحن محفظة AHO Pay للدفع السريع داخل التطبيق.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -69,10 +75,7 @@ function WalletPage() {
     staleTime: 30_000,
   });
 
-  const txs = useMemo(
-    () => filterTransactions(txQ.data ?? [], filters),
-    [txQ.data, filters],
-  );
+  const txs = useMemo(() => filterTransactions(txQ.data ?? [], filters), [txQ.data, filters]);
 
   const balance = walletQ.data?.balance ?? 0;
   const held = balance - availableBalance(balance);
@@ -148,9 +151,7 @@ function WalletPage() {
                 className="flex items-center gap-1 rounded-full bg-white/15 px-2 py-0.5"
                 aria-label="تحديث الرصيد"
               >
-                <RefreshCw
-                  className={`h-3 w-3 ${walletQ.isFetching ? "animate-spin" : ""}`}
-                />
+                <RefreshCw className={`h-3 w-3 ${walletQ.isFetching ? "animate-spin" : ""}`} />
                 تحديث
               </button>
             </div>
@@ -185,9 +186,7 @@ function WalletPage() {
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-bold text-foreground">AHO Pay</p>
-              <p className="text-xs text-muted-foreground">
-                ادفع من رصيدك مباشرة عند إتمام الطلب
-              </p>
+              <p className="text-xs text-muted-foreground">ادفع من رصيدك مباشرة عند إتمام الطلب</p>
             </div>
             <div className="flex items-center gap-1 text-xs font-bold text-[var(--brand-accent)]">
               <ShieldCheck className="h-4 w-4" /> مفعّلة
@@ -299,9 +298,7 @@ function WalletPage() {
                 <div className="flex items-center gap-3 min-w-0">
                   <div
                     className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
-                      credit
-                        ? "bg-emerald-500/10 text-emerald-600"
-                        : "bg-rose-500/10 text-rose-600"
+                      credit ? "bg-emerald-500/10 text-emerald-600" : "bg-rose-500/10 text-rose-600"
                     }`}
                   >
                     <Wallet className="h-5 w-5" />
@@ -397,9 +394,7 @@ function TopUpSheet({ onClose }: { onClose: () => void }) {
           <div className="py-6 text-center">
             <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-500" />
             <p className="mt-3 text-sm font-bold">تم شحن الرصيد بنجاح</p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              رصيدك الحالي {formatEGP(done)}
-            </p>
+            <p className="mt-1 text-xs text-muted-foreground">رصيدك الحالي {formatEGP(done)}</p>
             <button
               onClick={onClose}
               className="mt-5 h-11 w-full rounded-xl bg-[var(--brand)] font-bold text-white"
@@ -456,7 +451,6 @@ function TopUpSheet({ onClose }: { onClose: () => void }) {
                 }}
               />
             )}
-
           </>
         )}
       </div>

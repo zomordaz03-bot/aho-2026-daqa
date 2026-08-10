@@ -4,7 +4,6 @@ import { api, clearAuthTokens } from "@/lib/api";
 import { cartActions } from "@/lib/cart";
 import { useMe } from "@/lib/auth";
 
-
 import type { Zone, Address } from "@/lib/types";
 import {
   MapPin,
@@ -29,14 +28,19 @@ import type { LucideIcon } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
-
 export const Route = createFileRoute("/_app/profile")({
   head: () => ({
     meta: [
       { title: "حسابي — AHO" },
-      { name: "description", content: "إدارة بياناتك وعناوين التوصيل والمحفظة والإعدادات داخل تطبيق AHO." },
+      {
+        name: "description",
+        content: "إدارة بياناتك وعناوين التوصيل والمحفظة والإعدادات داخل تطبيق AHO.",
+      },
       { property: "og:title", content: "حسابي — AHO" },
-      { property: "og:description", content: "إدارة بياناتك وعناوين التوصيل والمحفظة والإعدادات داخل تطبيق AHO." },
+      {
+        property: "og:description",
+        content: "إدارة بياناتك وعناوين التوصيل والمحفظة والإعدادات داخل تطبيق AHO.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -50,16 +54,13 @@ function ProfilePage() {
   const qc = useQueryClient();
   const [showAdd, setShowAdd] = useState(false);
 
-
   const deleteAddress = useMutation({
-    mutationFn: (id: string) =>
-      api(`/customer/addresses/${id}`, { method: "DELETE" }),
+    mutationFn: (id: string) => api(`/customer/addresses/${id}`, { method: "DELETE" }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["me"] }),
   });
 
   const setDefault = useMutation({
-    mutationFn: (id: string) =>
-      api(`/customer/addresses/${id}/default`, { method: "POST" }),
+    mutationFn: (id: string) => api(`/customer/addresses/${id}/default`, { method: "POST" }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["me"] }),
   });
 
@@ -80,9 +81,7 @@ function ProfilePage() {
           </button>
 
           <div className="flex-1 text-center">
-            <h1 className="text-xl font-extrabold text-foreground">
-              {me?.name || "أهلاً بيك"}
-            </h1>
+            <h1 className="text-xl font-extrabold text-foreground">{me?.name || "أهلاً بيك"}</h1>
             <p className="mt-0.5 flex items-center justify-center gap-1.5 text-sm text-muted-foreground">
               <span>🇪🇬</span>
               <span>الدقهلية، مصر</span>
@@ -95,17 +94,10 @@ function ProfilePage() {
         </div>
       </header>
 
-
-
-
       {/* Name edit */}
       {editName && (
-        <EditNameSheet
-          currentName={me?.name || ""}
-          onClose={() => setEditName(false)}
-        />
+        <EditNameSheet currentName={me?.name || ""} onClose={() => setEditName(false)} />
       )}
-
 
       {/* Menu list */}
       <section className="mt-3 bg-card">
@@ -124,7 +116,6 @@ function ProfilePage() {
         <MenuRow to="/privacy" icon={ShieldCheck} label="سياسة الخصوصية" />
         <MenuRow to="/terms" icon={FileText} label="الشروط والأحكام" />
       </section>
-
 
       {/* Addresses */}
       <section className="px-5 mt-4">
@@ -163,9 +154,7 @@ function ProfilePage() {
                         </span>
                       )}
                     </div>
-                    {zoneName && (
-                      <p className="text-xs text-muted-foreground mt-0.5">{zoneName}</p>
-                    )}
+                    {zoneName && <p className="text-xs text-muted-foreground mt-0.5">{zoneName}</p>}
                     <p className="text-sm mt-1">{a.line1}</p>
                     {a.line2 && <p className="text-xs text-muted-foreground">{a.line2}</p>}
                   </div>
@@ -192,9 +181,7 @@ function ProfilePage() {
           })}
         </div>
 
-        {showAdd && (
-          <AddAddressForm onDone={() => setShowAdd(false)} />
-        )}
+        {showAdd && <AddAddressForm onDone={() => setShowAdd(false)} />}
       </section>
 
       <section className="px-5 mt-6 mb-4 space-y-3">
@@ -208,7 +195,6 @@ function ProfilePage() {
 
         <DeleteAccountSection />
       </section>
-
     </div>
   );
 }
@@ -244,13 +230,7 @@ function MenuRow({
   );
 }
 
-function EditNameSheet({
-  currentName,
-  onClose,
-}: {
-  currentName: string;
-  onClose: () => void;
-}) {
+function EditNameSheet({ currentName, onClose }: { currentName: string; onClose: () => void }) {
   const qc = useQueryClient();
   const [name, setName] = useState(currentName);
   const [error, setError] = useState<string | null>(null);
@@ -300,9 +280,7 @@ function EditNameSheet({
           الاسم ده هيظهر في طلباتك وفي التواصل مع الكابتن
         </p>
 
-        <label className="mt-4 block text-xs font-bold text-muted-foreground">
-          الاسم بالكامل
-        </label>
+        <label className="mt-4 block text-xs font-bold text-muted-foreground">الاسم بالكامل</label>
         <input
           value={name}
           autoFocus
@@ -312,16 +290,13 @@ function EditNameSheet({
             setError(null);
           }}
           onKeyDown={(e) => {
-            if (e.key === "Enter" && !invalid && !save.isPending)
-              save.mutate(trimmed);
+            if (e.key === "Enter" && !invalid && !save.isPending) save.mutate(trimmed);
           }}
           className="mt-2 h-12 w-full rounded-2xl border border-border bg-background px-4 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand)]/40"
           placeholder="اكتب اسمك"
         />
         {(error || (name.length > 0 && invalid)) && (
-          <p className="mt-2 text-xs font-semibold text-destructive">
-            {error || invalid}
-          </p>
+          <p className="mt-2 text-xs font-semibold text-destructive">{error || invalid}</p>
         )}
 
         <div className="mt-5 flex gap-2">
@@ -345,7 +320,6 @@ function EditNameSheet({
 }
 
 function DeleteAccountSection() {
-
   const [open, setOpen] = useState(false);
   const [confirm, setConfirm] = useState("");
   const [error, setError] = useState("");
@@ -394,12 +368,9 @@ function DeleteAccountSection() {
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-destructive/10">
               <Trash2 className="h-7 w-7 text-destructive" />
             </div>
-            <p className="mt-4 text-base font-black text-foreground">
-              متأكد إنك عايز تحذف حسابك؟
-            </p>
+            <p className="mt-4 text-base font-black text-foreground">متأكد إنك عايز تحذف حسابك؟</p>
             <p className="mt-1 text-xs font-semibold leading-relaxed text-muted-foreground">
-              هيتم حذف بياناتك وعناوينك وسلة مشترياتك نهائيًا، والخطوة دي مش
-              ممكن التراجع عنها.
+              هيتم حذف بياناتك وعناوينك وسلة مشترياتك نهائيًا، والخطوة دي مش ممكن التراجع عنها.
             </p>
 
             <p className="mt-4 text-start text-xs font-bold text-muted-foreground">
@@ -412,9 +383,7 @@ function DeleteAccountSection() {
               className="mt-1 w-full rounded-2xl border border-border bg-background px-4 py-3 text-sm font-bold outline-hidden focus:border-destructive"
             />
 
-            {error && (
-              <p className="mt-2 text-xs font-bold text-destructive">{error}</p>
-            )}
+            {error && <p className="mt-2 text-xs font-bold text-destructive">{error}</p>}
 
             <button
               type="button"
@@ -438,7 +407,6 @@ function DeleteAccountSection() {
     </>
   );
 }
-
 
 function AddAddressForm({ onDone }: { onDone: () => void }) {
   const qc = useQueryClient();
@@ -480,7 +448,9 @@ function AddAddressForm({ onDone }: { onDone: () => void }) {
       >
         <option value="">اختر المنطقة</option>
         {zonesQ.data?.map((z) => (
-          <option key={z._id} value={z._id}>{z.nameAr}</option>
+          <option key={z._id} value={z._id}>
+            {z.nameAr}
+          </option>
         ))}
       </select>
       <input
@@ -495,9 +465,7 @@ function AddAddressForm({ onDone }: { onDone: () => void }) {
         onChange={(e) => setForm({ ...form, line2: e.target.value })}
         className="w-full h-10 rounded-xl border border-border px-3 text-sm bg-background"
       />
-      {create.isError && (
-        <p className="text-xs text-destructive">تعذر حفظ العنوان</p>
-      )}
+      {create.isError && <p className="text-xs text-destructive">تعذر حفظ العنوان</p>}
       <div className="flex gap-2">
         <button
           onClick={onDone}

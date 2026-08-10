@@ -36,7 +36,7 @@ export const Route = createFileRoute("/api/public/coupons/validate")({
         } catch {
           return Response.json(
             { ok: false, error: "طلب غير صالح" },
-            { status: 400, headers: CORS }
+            { status: 400, headers: CORS },
           );
         }
 
@@ -44,7 +44,7 @@ export const Route = createFileRoute("/api/public/coupons/validate")({
         if (!parsed.success) {
           return Response.json(
             { ok: false, error: "بيانات الكوبون غير صحيحة" },
-            { status: 400, headers: CORS }
+            { status: 400, headers: CORS },
           );
         }
 
@@ -73,9 +73,12 @@ export const Route = createFileRoute("/api/public/coupons/validate")({
             }),
           });
 
-          const body = (await res.json().catch(() => null)) as
-            | { ok?: boolean; data?: UpstreamOk; message?: string; reason?: string }
-            | null;
+          const body = (await res.json().catch(() => null)) as {
+            ok?: boolean;
+            data?: UpstreamOk;
+            message?: string;
+            reason?: string;
+          } | null;
 
           // Only a real business rejection (422 / stable reason) is final;
           // auth or infrastructure errors fall through to the local rules.
@@ -86,7 +89,7 @@ export const Route = createFileRoute("/api/public/coupons/validate")({
                 reason: body.reason,
                 error: body.message || "كود الخصم غير صحيح",
               },
-              { status: 422, headers: CORS }
+              { status: 422, headers: CORS },
             );
           }
 
@@ -95,7 +98,7 @@ export const Route = createFileRoute("/api/public/coupons/validate")({
             const discount = Math.max(0, Math.round(d.discount ?? 0));
             const deliveryDiscount = Math.min(
               deliveryFee,
-              Math.max(0, Math.round(d.deliveryDiscount ?? (d.freeDelivery ? deliveryFee : 0)))
+              Math.max(0, Math.round(d.deliveryDiscount ?? (d.freeDelivery ? deliveryFee : 0))),
             );
             return Response.json(
               {
@@ -107,7 +110,7 @@ export const Route = createFileRoute("/api/public/coupons/validate")({
                 freeDelivery: Boolean(d.freeDelivery),
                 total: Math.max(0, input.subtotal - discount + deliveryFee - deliveryDiscount),
               },
-              { status: 200, headers: CORS }
+              { status: 200, headers: CORS },
             );
           }
         } catch {

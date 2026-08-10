@@ -1,14 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import { api } from "./api";
-import type {
-  Order,
-  Product,
-  Store,
-  User,
-  WalletSummary,
-  WalletTransaction,
-  Zone,
-} from "./types";
+import type { Order, Product, Store, User, WalletSummary, WalletTransaction, Zone } from "./types";
 
 export const APP_CATEGORIES = [
   { id: "burger", name: "برجر", nameEn: "Burgers", emoji: "🍔", type: "restaurant" },
@@ -48,8 +40,7 @@ export function storesQuery(f: StoreFilters = {}) {
 export function storeQuery(id: string) {
   return queryOptions({
     queryKey: ["store", id],
-    queryFn: () =>
-      api<{ store: Store; products?: Product[] }>(`/customer/stores/${id}`),
+    queryFn: () => api<{ store: Store; products?: Product[] }>(`/customer/stores/${id}`),
     enabled: Boolean(id),
     staleTime: 60_000,
   });

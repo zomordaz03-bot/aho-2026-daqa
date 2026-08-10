@@ -10,8 +10,7 @@ export const Route = createFileRoute("/_app/rewards")({
       { title: "مكافآت AHO — اجمع نقاطك واستبدلها" },
       {
         name: "description",
-        content:
-          "اجمع نقاط مع كل طلب من متاجر الدقهلية واستبدلها بخصومات وتوصيل مجاني من AHO.",
+        content: "اجمع نقاط مع كل طلب من متاجر الدقهلية واستبدلها بخصومات وتوصيل مجاني من AHO.",
       },
       { property: "og:title", content: "مكافآت AHO" },
       {
@@ -54,9 +53,7 @@ function RewardsPage() {
   const points = q.data?.points ?? 0;
   const tier = [...TIERS].reverse().find((t) => points >= t.min) ?? TIERS[0];
   const next = TIERS.find((t) => t.min > points);
-  const progress = next
-    ? Math.min(100, Math.round((points / next.min) * 100))
-    : 100;
+  const progress = next ? Math.min(100, Math.round((points / next.min) * 100)) : 100;
 
   return (
     <div className="pb-6">
@@ -69,9 +66,7 @@ function RewardsPage() {
               <Gift className="h-7 w-7" />
             </div>
             <div className="flex-1">
-              <p className="text-xs font-bold text-primary-foreground/85">
-                رصيد نقاطك
-              </p>
+              <p className="text-xs font-bold text-primary-foreground/85">رصيد نقاطك</p>
               <p className="text-3xl font-black">
                 {q.isLoading ? "…" : points.toLocaleString("ar-EG")}
               </p>

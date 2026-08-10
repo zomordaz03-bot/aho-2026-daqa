@@ -89,10 +89,7 @@ export default function Search() {
                 <StoreCardSkeleton />
               </View>
             ) : (
-              <EmptyState
-                title="مفيش نتائج"
-                body="جرّب كلمة تانية أو غيّر القسم."
-              />
+              <EmptyState title="مفيش نتائج" body="جرّب كلمة تانية أو غيّر القسم." />
             )
           }
         />

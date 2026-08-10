@@ -28,7 +28,6 @@ import {
   CheckCircle2,
   AlertCircle,
   Loader2,
-
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
@@ -36,9 +35,15 @@ export const Route = createFileRoute("/_app/cart")({
   head: () => ({
     meta: [
       { title: "سلة المشتريات — AHO" },
-      { name: "description", content: "راجع طلبك، عدّل الكميات وطبّق كود الخصم قبل إتمام الطلب من تطبيق AHO." },
+      {
+        name: "description",
+        content: "راجع طلبك، عدّل الكميات وطبّق كود الخصم قبل إتمام الطلب من تطبيق AHO.",
+      },
       { property: "og:title", content: "سلة المشتريات — AHO" },
-      { property: "og:description", content: "راجع طلبك، عدّل الكميات وطبّق كود الخصم قبل إتمام الطلب من تطبيق AHO." },
+      {
+        property: "og:description",
+        content: "راجع طلبك، عدّل الكميات وطبّق كود الخصم قبل إتمام الطلب من تطبيق AHO.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -91,7 +96,7 @@ function CartPage() {
   const { discount, deliveryDiscount: rawDeliveryDiscount } = promoDiscount(
     promo,
     subtotal,
-    preDiscountEst.fee
+    preDiscountEst.fee,
   );
   const est = estimateDelivery({
     store,
@@ -122,9 +127,6 @@ function CartPage() {
       setPromoError(res.error);
     }
   };
-
-
-
 
   if (cart.items.length === 0) {
     return (
@@ -270,10 +272,7 @@ function CartPage() {
                     <div className="font-bold text-sm truncate">
                       {a.label || "عنوان"}
                       {zoneName && (
-                        <span className="text-muted-foreground font-normal">
-                          {" "}
-                          · {zoneName}
-                        </span>
+                        <span className="text-muted-foreground font-normal"> · {zoneName}</span>
                       )}
                     </div>
                     <div className="text-xs text-muted-foreground truncate">{a.line1}</div>
@@ -336,9 +335,7 @@ function CartPage() {
                 </div>
               </div>
               <div className="flex items-center gap-2 shrink-0">
-                <span className="text-sm font-bold text-emerald-600">
-                  - {formatEGP(savings)}
-                </span>
+                <span className="text-sm font-bold text-emerald-600">- {formatEGP(savings)}</span>
                 <button
                   onClick={() => {
                     promoActions.remove();
@@ -358,9 +355,7 @@ function CartPage() {
               </div>
               <div className="flex justify-between">
                 <span>خصم التوصيل</span>
-                <span className="font-bold text-emerald-600">
-                  - {formatEGP(deliveryDiscount)}
-                </span>
+                <span className="font-bold text-emerald-600">- {formatEGP(deliveryDiscount)}</span>
               </div>
             </div>
           </div>
@@ -395,10 +390,7 @@ function CartPage() {
               </button>
             </div>
             {promoError && (
-              <p
-                role="alert"
-                className="mt-2 flex items-center gap-1.5 text-xs text-destructive"
-              >
+              <p role="alert" className="mt-2 flex items-center gap-1.5 text-xs text-destructive">
                 <AlertCircle className="h-3.5 w-3.5 shrink-0" />
                 {promoError}
               </p>
@@ -417,7 +409,6 @@ function CartPage() {
             </p>
           </>
         )}
-
       </section>
 
       {/* Summary */}
@@ -436,9 +427,7 @@ function CartPage() {
           <div className="flex justify-between text-muted-foreground">
             <span>
               رسوم التوصيل
-              {est.zoneName && (
-                <span className="text-[11px]"> · {est.zoneName}</span>
-              )}
+              {est.zoneName && <span className="text-[11px]"> · {est.zoneName}</span>}
             </span>
             {deliveryDiscount > 0 ? (
               <span>
@@ -490,7 +479,6 @@ function CartPage() {
           متابعة لإتمام الطلب · {formatEGP(total)}
         </button>
       </div>
-
     </div>
   );
 }

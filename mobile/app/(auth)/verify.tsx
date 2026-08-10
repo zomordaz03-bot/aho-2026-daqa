@@ -52,8 +52,8 @@ export default function Verify() {
 
   const resend = async () => {
     setSeconds(45);
-    await api("/auth/request-otp", { method: "POST", body: JSON.stringify({ phone }) }).catch(
-      () => setError("تعذّر إعادة الإرسال."),
+    await api("/auth/request-otp", { method: "POST", body: JSON.stringify({ phone }) }).catch(() =>
+      setError("تعذّر إعادة الإرسال."),
     );
   };
 
@@ -122,5 +122,12 @@ export default function Verify() {
 
 const styles = StyleSheet.create({
   wrap: { flex: 1, justifyContent: "center", padding: 24 },
-  card: { borderRadius: 20, padding: 20, gap: 8, maxWidth: 480, width: "100%", alignSelf: "center" },
+  card: {
+    borderRadius: 20,
+    padding: 20,
+    gap: 8,
+    maxWidth: 480,
+    width: "100%",
+    alignSelf: "center",
+  },
 });

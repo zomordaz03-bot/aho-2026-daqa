@@ -10,7 +10,10 @@ export const Route = createFileRoute("/_app/favorites")({
   head: () => ({
     meta: [
       { title: "المفضلة — AHO" },
-      { name: "description", content: "متاجرك وأصنافك المفضلة في تطبيق AHO للطلب السريع في الدقهلية." },
+      {
+        name: "description",
+        content: "متاجرك وأصنافك المفضلة في تطبيق AHO للطلب السريع في الدقهلية.",
+      },
       { property: "og:title", content: "المفضلة — AHO" },
       { property: "og:description", content: "ارجع لمتاجرك المفضلة واطلب في ثواني." },
       { property: "og:type", content: "website" },

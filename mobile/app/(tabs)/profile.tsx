@@ -58,10 +58,16 @@ export default function Profile() {
                 </>
               ) : (
                 <>
-                  <Text variant="titleMedium" style={{ color: theme.colors.onPrimary, fontWeight: "800" }}>
+                  <Text
+                    variant="titleMedium"
+                    style={{ color: theme.colors.onPrimary, fontWeight: "800" }}
+                  >
                     {user?.name || t("مرحباً بيك في AHO", "Welcome to AHO")}
                   </Text>
-                  <Text variant="bodySmall" style={{ color: theme.colors.onPrimary, opacity: 0.85 }}>
+                  <Text
+                    variant="bodySmall"
+                    style={{ color: theme.colors.onPrimary, opacity: 0.85 }}
+                  >
                     {user?.phone || t("سجّل دخولك عشان تكمّل", "Sign in to continue")}
                   </Text>
                 </>

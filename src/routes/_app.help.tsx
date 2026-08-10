@@ -9,8 +9,7 @@ export const Route = createFileRoute("/_app/help")({
       { title: "المساعدة والدعم — AHO" },
       {
         name: "description",
-        content:
-          "إجابات الأسئلة الشائعة وطرق التواصل مع فريق دعم AHO لخدمة عملاء الدقهلية.",
+        content: "إجابات الأسئلة الشائعة وطرق التواصل مع فريق دعم AHO لخدمة عملاء الدقهلية.",
       },
       { property: "og:title", content: "المساعدة والدعم — AHO" },
       {
@@ -93,9 +92,7 @@ function HelpPage() {
                 />
               </button>
               {open === i && (
-                <p className="px-4 pb-4 text-xs leading-relaxed text-muted-foreground">
-                  {f.a}
-                </p>
+                <p className="px-4 pb-4 text-xs leading-relaxed text-muted-foreground">{f.a}</p>
               )}
             </div>
           ))}

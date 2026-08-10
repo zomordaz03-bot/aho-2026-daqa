@@ -51,9 +51,6 @@ export function setLanguage(lang: Language): boolean {
 export function usePrefs() {
   const theme = useSyncExternalStore(subscribe, getThemeMode, getThemeMode);
   const language = useSyncExternalStore(subscribe, getLanguage, getLanguage);
-  const t = useCallback(
-    (ar: string, en: string) => (language === "ar" ? ar : en),
-    [language],
-  );
+  const t = useCallback((ar: string, en: string) => (language === "ar" ? ar : en), [language]);
   return { theme, language, setThemeMode, setLanguage, t, isRTL: language === "ar" };
 }

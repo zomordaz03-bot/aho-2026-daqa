@@ -85,9 +85,7 @@ export default function Home() {
           <IconButton icon="bell-outline" onPress={() => router.push("/notifications")} />
           <View>
             <IconButton icon="cart-outline" onPress={() => router.push("/cart")} />
-            {cartCount(cart) > 0 && (
-              <Badge style={styles.badge}>{cartCount(cart)}</Badge>
-            )}
+            {cartCount(cart) > 0 && <Badge style={styles.badge}>{cartCount(cart)}</Badge>}
           </View>
         </View>
       </View>

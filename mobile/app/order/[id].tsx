@@ -30,12 +30,7 @@ import type { Address, OrderStatus } from "@/lib/types";
 import { ACCENT } from "@/lib/theme";
 
 /** Delivery pipeline shown as a vertical timeline. */
-const CANCEL_REASONS = [
-  "غيّرت رأيي",
-  "الطلب اتأخر",
-  "طلبت بالغلط",
-  "عايز أعدّل الطلب",
-];
+const CANCEL_REASONS = ["غيّرت رأيي", "الطلب اتأخر", "طلبت بالغلط", "عايز أعدّل الطلب"];
 
 const STEPS: { status: OrderStatus; icon: string }[] = [
   { status: "pending", icon: "clock-outline" },
@@ -64,9 +59,7 @@ export default function OrderDetails() {
   // Real-time first: a WebSocket push updates the cache instantly. Polling is
   // only used while the socket is not connected (unsupported API or bad network).
   const realtime = useOrderRealtime(String(id), (update) => {
-    qc.setQueryData(base.queryKey, (prev) =>
-      prev ? { ...prev, ...update } : (update as never),
-    );
+    qc.setQueryData(base.queryKey, (prev) => (prev ? { ...prev, ...update } : (update as never)));
   });
 
   const query = useQuery({
@@ -173,12 +166,18 @@ export default function OrderDetails() {
   return (
     <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
       <Appbar.Header mode="small" statusBarHeight={0}>
-        <Appbar.BackAction onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/orders"))} />
+        <Appbar.BackAction
+          onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/orders"))}
+        />
         <Appbar.Content title={`طلب #${order._id.slice(-6)}`} subtitle={storeName} />
       </Appbar.Header>
 
       {confirmed === "1" && (
-        <Banner visible icon="check-decagram" style={{ backgroundColor: theme.colors.primaryContainer }}>
+        <Banner
+          visible
+          icon="check-decagram"
+          style={{ backgroundColor: theme.colors.primaryContainer }}
+        >
           تم استلام طلبك بنجاح — هنبدأ التحضير حالاً.
         </Banner>
       )}
@@ -191,7 +190,11 @@ export default function OrderDetails() {
         </Banner>
       )}
       {online && wasOffline && (
-        <Banner visible icon="cloud-sync-outline" style={{ backgroundColor: theme.colors.primaryContainer }}>
+        <Banner
+          visible
+          icon="cloud-sync-outline"
+          style={{ backgroundColor: theme.colors.primaryContainer }}
+        >
           رجع الاتصال — بنزامن حالة الطلب دلوقتي...
         </Banner>
       )}
@@ -199,7 +202,9 @@ export default function OrderDetails() {
       {queued.length > 0 && (
         <Banner
           visible
-          icon={queued.some((a) => a.status === "failed") ? "alert-circle-outline" : "progress-clock"}
+          icon={
+            queued.some((a) => a.status === "failed") ? "alert-circle-outline" : "progress-clock"
+          }
           style={{
             backgroundColor: queued.some((a) => a.status === "failed")
               ? theme.colors.errorContainer
@@ -224,17 +229,17 @@ export default function OrderDetails() {
         <Card mode="outlined" style={styles.card}>
           <Card.Content style={{ gap: 4 }}>
             <Text variant="titleMedium" style={{ fontWeight: "800" }}>
-              {cancelled ? "الطلب ملغي" : ORDER_STATUS_AR[order.status] ?? order.status}
+              {cancelled ? "الطلب ملغي" : (ORDER_STATUS_AR[order.status] ?? order.status)}
             </Text>
             <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
               {formatDate(order.createdAt)}
               {!online
                 ? " · بيانات محفوظة (أوفلاين)"
                 : realtime === "live"
-                ? " · متابعة لحظية 🟢"
-                : query.isFetching
-                  ? " · بنحدّث الحالة..."
-                  : " · تحديث كل ٨ ثواني"}
+                  ? " · متابعة لحظية 🟢"
+                  : query.isFetching
+                    ? " · بنحدّث الحالة..."
+                    : " · تحديث كل ٨ ثواني"}
             </Text>
           </Card.Content>
         </Card>
@@ -252,7 +257,9 @@ export default function OrderDetails() {
                         style={[
                           styles.dot,
                           {
-                            backgroundColor: done ? theme.colors.primary : theme.colors.surfaceVariant,
+                            backgroundColor: done
+                              ? theme.colors.primary
+                              : theme.colors.surfaceVariant,
                             borderColor: active ? ACCENT : "transparent",
                           },
                         ]}
@@ -267,7 +274,12 @@ export default function OrderDetails() {
                         <View
                           style={[
                             styles.line,
-                            { backgroundColor: i < currentIndex ? theme.colors.primary : theme.colors.surfaceVariant },
+                            {
+                              backgroundColor:
+                                i < currentIndex
+                                  ? theme.colors.primary
+                                  : theme.colors.surfaceVariant,
+                            },
                           ]}
                         />
                       )}
@@ -294,8 +306,6 @@ export default function OrderDetails() {
           address={order.address}
           active={!cancelled && order.status !== "delivered"}
         />
-
-
 
         {!!order.rider?.name && (
           <Card mode="outlined" style={styles.card}>
@@ -387,9 +397,7 @@ export default function OrderDetails() {
             icon={pendingCancel ? "progress-clock" : "close-circle-outline"}
             textColor={theme.colors.error}
             disabled={!!pendingCancel && pendingCancel.status === "pending"}
-            onPress={() =>
-              pendingCancel?.status === "pending" ? undefined : setCancelOpen(true)
-            }
+            onPress={() => (pendingCancel?.status === "pending" ? undefined : setCancelOpen(true))}
           >
             {pendingCancel?.status === "pending"
               ? "طلب الإلغاء معلّق — هيتبعت أول ما النت يرجع"
@@ -429,7 +437,9 @@ export default function OrderDetails() {
                   selected={reason === r}
                   showSelectedCheck={false}
                   onPress={() => setReason(reason === r ? null : r)}
-                  style={reason === r ? { backgroundColor: theme.colors.errorContainer } : undefined}
+                  style={
+                    reason === r ? { backgroundColor: theme.colors.errorContainer } : undefined
+                  }
                 >
                   {r}
                 </Chip>
@@ -482,9 +492,7 @@ function OrderMap({
 
   const destination = useMemo(
     () =>
-      address?.lat && address?.lng
-        ? { latitude: address.lat, longitude: address.lng }
-        : FALLBACK,
+      address?.lat && address?.lng ? { latitude: address.lat, longitude: address.lng } : FALLBACK,
     [address?.lat, address?.lng],
   );
   const riderPoint = useMemo(
@@ -495,8 +503,12 @@ function OrderMap({
   const region = {
     latitude: (destination.latitude + (riderPoint?.latitude ?? destination.latitude)) / 2,
     longitude: (destination.longitude + (riderPoint?.longitude ?? destination.longitude)) / 2,
-    latitudeDelta: riderPoint ? Math.max(0.02, Math.abs(destination.latitude - riderPoint.latitude) * 2.4) : 0.03,
-    longitudeDelta: riderPoint ? Math.max(0.02, Math.abs(destination.longitude - riderPoint.longitude) * 2.4) : 0.03,
+    latitudeDelta: riderPoint
+      ? Math.max(0.02, Math.abs(destination.latitude - riderPoint.latitude) * 2.4)
+      : 0.03,
+    longitudeDelta: riderPoint
+      ? Math.max(0.02, Math.abs(destination.longitude - riderPoint.longitude) * 2.4)
+      : 0.03,
   };
 
   return (

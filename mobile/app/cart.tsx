@@ -61,7 +61,9 @@ export default function Cart() {
     return (
       <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
         <Appbar.Header mode="small" statusBarHeight={0}>
-          <Appbar.BackAction onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/home"))} />
+          <Appbar.BackAction
+            onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/home"))}
+          />
           <Appbar.Content title={t("السلة", "Cart")} />
         </Appbar.Header>
         <EmptyState
@@ -77,12 +79,20 @@ export default function Cart() {
   return (
     <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
       <Appbar.Header mode="small" statusBarHeight={0}>
-        <Appbar.BackAction onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/home"))} />
+        <Appbar.BackAction
+          onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/home"))}
+        />
         <Appbar.Content
           title={t("السلة", "Cart")}
           subtitle={`${state.storeName ?? ""} · ${cartCount(state)} ${t("صنف", "items")}`}
         />
-        <Appbar.Action icon="delete-outline" onPress={() => { cart.clear(); setCoupon(null); }} />
+        <Appbar.Action
+          icon="delete-outline"
+          onPress={() => {
+            cart.clear();
+            setCoupon(null);
+          }}
+        />
       </Appbar.Header>
 
       <ScrollView contentContainerStyle={styles.content}>
@@ -100,7 +110,11 @@ export default function Cart() {
                   {line.name}
                 </Text>
                 {!!line.options?.length && (
-                  <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }} numberOfLines={2}>
+                  <Text
+                    variant="bodySmall"
+                    style={{ color: theme.colors.onSurfaceVariant }}
+                    numberOfLines={2}
+                  >
                     {line.options.join(" · ")}
                   </Text>
                 )}
@@ -209,7 +223,12 @@ function SummaryRow({ label, value, bold }: { label: string; value: string; bold
   const theme = useTheme();
   return (
     <View style={styles.summaryRow}>
-      <Text style={{ color: bold ? theme.colors.onSurface : theme.colors.onSurfaceVariant, fontWeight: bold ? "900" : "500" }}>
+      <Text
+        style={{
+          color: bold ? theme.colors.onSurface : theme.colors.onSurfaceVariant,
+          fontWeight: bold ? "900" : "500",
+        }}
+      >
         {label}
       </Text>
       <Text style={{ fontWeight: bold ? "900" : "700" }}>{value}</Text>

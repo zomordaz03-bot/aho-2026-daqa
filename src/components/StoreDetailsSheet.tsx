@@ -1,14 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect } from "react";
-import {
-  Star,
-  Clock,
-  Bike,
-  MapPin,
-  Store as StoreIcon,
-  X,
-  Share2,
-} from "lucide-react";
+import { Star, Clock, Bike, MapPin, Store as StoreIcon, X, Share2 } from "lucide-react";
 import type { Store, Zone } from "@/lib/types";
 import { formatEGP } from "@/lib/format";
 
@@ -103,7 +95,9 @@ export function StoreDetailsSheet({
 
           <div className="mt-4 grid grid-cols-3 gap-2">
             <Info
-              icon={<Star className="h-4 w-4 fill-[var(--brand-accent)] text-[var(--brand-accent)]" />}
+              icon={
+                <Star className="h-4 w-4 fill-[var(--brand-accent)] text-[var(--brand-accent)]" />
+              }
               label="التقييم"
               value={typeof store.rating === "number" ? store.rating.toFixed(1) : "جديد"}
             />
@@ -149,7 +143,6 @@ export function StoreDetailsSheet({
             >
               <Share2 className="h-4 w-4" />
             </button>
-
           </div>
         </div>
       </div>
@@ -157,15 +150,7 @@ export function StoreDetailsSheet({
   );
 }
 
-function Info({
-  icon,
-  label,
-  value,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  value: string;
-}) {
+function Info({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
   return (
     <div className="rounded-2xl border border-border bg-secondary/60 p-3 text-center">
       <div className="flex justify-center">{icon}</div>

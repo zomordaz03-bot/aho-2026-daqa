@@ -8,8 +8,7 @@ export const Route = createFileRoute("/_app/about")({
       { title: "حول تطبيق AHO — All Home Order" },
       {
         name: "description",
-        content:
-          "AHO أول تطبيق توصيل طلبات في محافظة الدقهلية: مطاعم، سوبر ماركت، صيدليات وأكتر.",
+        content: "AHO أول تطبيق توصيل طلبات في محافظة الدقهلية: مطاعم، سوبر ماركت، صيدليات وأكتر.",
       },
       { property: "og:title", content: "حول تطبيق AHO" },
       {
@@ -40,16 +39,24 @@ function AboutPage() {
         </div>
 
         <p className="mt-5 text-sm leading-relaxed text-muted-foreground">
-          AHO اتعمل عشان يجمعلك كل طلبات البيت في مكان واحد: مطاعم، سوبر ماركت،
-          خضار وفاكهة، صيدليات وحلويات — من المنصورة لطلخا لميت غمر ولكل مراكز
-          الدقهلية، بتوصيل سريع وأسعار واضحة من غير مفاجآت.
+          AHO اتعمل عشان يجمعلك كل طلبات البيت في مكان واحد: مطاعم، سوبر ماركت، خضار وفاكهة، صيدليات
+          وحلويات — من المنصورة لطلخا لميت غمر ولكل مراكز الدقهلية، بتوصيل سريع وأسعار واضحة من غير
+          مفاجآت.
         </p>
 
         <div className="mt-5 space-y-2">
-          <Feature icon={MapPin} title="تغطية كل الدقهلية" desc="19 منطقة تشغيل ومستمرين في التوسّع" />
+          <Feature
+            icon={MapPin}
+            title="تغطية كل الدقهلية"
+            desc="19 منطقة تشغيل ومستمرين في التوسّع"
+          />
           <Feature icon={Rocket} title="توصيل سريع" desc="متوسط وقت التوصيل من 25 لـ 45 دقيقة" />
           <Feature icon={ShieldCheck} title="دفع آمن" desc="كاش عند الاستلام أو رصيد AHO Pay" />
-          <Feature icon={Smartphone} title="تطبيق خفيف" desc="يشتغل على الموبايل والويب من غير تحميل تقيل" />
+          <Feature
+            icon={Smartphone}
+            title="تطبيق خفيف"
+            desc="يشتغل على الموبايل والويب من غير تحميل تقيل"
+          />
         </div>
 
         <div className="mt-5 rounded-2xl border border-border bg-card p-4 text-xs font-semibold text-muted-foreground">

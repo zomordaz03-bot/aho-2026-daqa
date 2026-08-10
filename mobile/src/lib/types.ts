@@ -26,13 +26,7 @@ export interface User {
   addresses?: Address[];
 }
 
-export type StoreType =
-  | "restaurant"
-  | "grocery"
-  | "pharmacy"
-  | "bakery"
-  | "coffee"
-  | "other";
+export type StoreType = "restaurant" | "grocery" | "pharmacy" | "bakery" | "coffee" | "other";
 
 export interface Store {
   _id: string;

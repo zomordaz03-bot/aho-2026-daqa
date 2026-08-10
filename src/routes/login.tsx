@@ -20,9 +20,15 @@ export const Route = createFileRoute("/login")({
   head: () => ({
     meta: [
       { title: "تسجيل الدخول — AHO" },
-      { name: "description", content: "سجّل دخولك برقم موبايلك واستمتع بالطلب والتوصيل السريع من تطبيق AHO." },
+      {
+        name: "description",
+        content: "سجّل دخولك برقم موبايلك واستمتع بالطلب والتوصيل السريع من تطبيق AHO.",
+      },
       { property: "og:title", content: "تسجيل الدخول — AHO" },
-      { property: "og:description", content: "سجّل دخولك برقم موبايلك واستمتع بالطلب والتوصيل السريع من تطبيق AHO." },
+      {
+        property: "og:description",
+        content: "سجّل دخولك برقم موبايلك واستمتع بالطلب والتوصيل السريع من تطبيق AHO.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -35,7 +41,7 @@ export const Route = createFileRoute("/login")({
 function LoginPage() {
   const nav = useNavigate();
   const { redirect } = Route.useSearch();
-  const backTo = isSafeRedirect(redirect) ? redirect : peekRedirect() ?? undefined;
+  const backTo = isSafeRedirect(redirect) ? redirect : (peekRedirect() ?? undefined);
   const [phone, setPhone] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -54,7 +60,9 @@ function LoginPage() {
         method: "POST",
         body: JSON.stringify({ phone: cleaned }),
       });
-      const otp = String(result.otp ?? "").replace(/\D/g, "").slice(0, 6);
+      const otp = String(result.otp ?? "")
+        .replace(/\D/g, "")
+        .slice(0, 6);
       nav({
         to: "/verify",
         search: { phone: cleaned, otp: otp || undefined, redirect: backTo },
@@ -95,14 +103,10 @@ function LoginPage() {
         >
           <h2 className="text-lg font-bold mb-1">تسجيل الدخول</h2>
 
-          <p className="text-sm text-muted-foreground mb-5">
-            ادخل رقم هاتفك وهنبعتلك رمز تأكيد
-          </p>
+          <p className="text-sm text-muted-foreground mb-5">ادخل رقم هاتفك وهنبعتلك رمز تأكيد</p>
 
           <label className="block">
-            <span className="text-xs font-semibold text-muted-foreground">
-              رقم الهاتف
-            </span>
+            <span className="text-xs font-semibold text-muted-foreground">رقم الهاتف</span>
             <div className="mt-1.5 relative">
               <Phone className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <input
@@ -118,9 +122,7 @@ function LoginPage() {
             </div>
           </label>
 
-          {error && (
-            <p className="mt-3 text-sm text-destructive font-medium">{error}</p>
-          )}
+          {error && <p className="mt-3 text-sm text-destructive font-medium">{error}</p>}
 
           <button
             type="submit"
@@ -140,7 +142,6 @@ function LoginPage() {
           </Link>
         </form>
 
-
         {/* value props */}
         <div className="mt-6 grid grid-cols-3 gap-2 pb-8">
           {[
@@ -148,14 +149,8 @@ function LoginPage() {
             { icon: Shield, label: "أمان", color: "var(--brand)" },
             { icon: Handshake, label: "ثقة", color: "var(--brand-accent)" },
           ].map((f) => (
-            <div
-              key={f.label}
-              className="rounded-2xl border border-border bg-card p-3 text-center"
-            >
-              <f.icon
-                className="h-5 w-5 mx-auto mb-1"
-                style={{ color: f.color }}
-              />
+            <div key={f.label} className="rounded-2xl border border-border bg-card p-3 text-center">
+              <f.icon className="h-5 w-5 mx-auto mb-1" style={{ color: f.color }} />
               <p className="text-xs font-bold">{f.label}</p>
             </div>
           ))}

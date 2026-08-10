@@ -39,9 +39,7 @@ export function PageHeader({
       <div className="min-w-0">
         <h1 className="truncate text-lg font-extrabold leading-tight">{title}</h1>
         {subtitle && (
-          <p className="truncate text-[11px] font-semibold text-muted-foreground">
-            {subtitle}
-          </p>
+          <p className="truncate text-[11px] font-semibold text-muted-foreground">{subtitle}</p>
         )}
       </div>
       <div className="shrink-0">{action}</div>

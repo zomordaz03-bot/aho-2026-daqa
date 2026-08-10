@@ -40,8 +40,8 @@ function OrderConfirmationPage() {
 
       <h1 className="text-xl font-black">تم تأكيد طلبك 🎉</h1>
       <p className="mt-2 max-w-sm text-xs font-semibold leading-relaxed text-muted-foreground">
-        {store ? `${store} استلم طلبك و` : "المتجر استلم طلبك و"}هيبدأ التحضير حالًا،
-        وهنبعتلك إشعار مع كل تحديث.
+        {store ? `${store} استلم طلبك و` : "المتجر استلم طلبك و"}هيبدأ التحضير حالًا، وهنبعتلك إشعار
+        مع كل تحديث.
       </p>
 
       <div className="mt-6 w-full max-w-sm space-y-2 rounded-3xl border border-border bg-card p-4 text-start shadow-sm">
@@ -55,9 +55,7 @@ function OrderConfirmationPage() {
           <span className="flex items-center gap-2 text-xs font-bold text-muted-foreground">
             <Wallet className="h-4 w-4" /> طريقة الدفع
           </span>
-          <span className="text-xs font-black">
-            {wallet ? "AHO Pay" : "كاش عند الاستلام"}
-          </span>
+          <span className="text-xs font-black">{wallet ? "AHO Pay" : "كاش عند الاستلام"}</span>
         </div>
         <div className="flex items-center justify-between">
           <span className="flex items-center gap-2 text-xs font-bold text-muted-foreground">

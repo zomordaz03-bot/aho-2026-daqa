@@ -6,8 +6,8 @@
 
 @theme inline {
   --font-sans:
-    "Cairo", ui-sans-serif, system-ui, "Apple Color Emoji", "Segoe UI Emoji",
-    "Noto Color Emoji", sans-serif;
+    "Cairo", ui-sans-serif, system-ui, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji",
+    sans-serif;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -43,9 +43,9 @@
   --radius: 0.875rem;
 
   /* AHO Brand: primary blue #1D4ED8, accent orange #F59E0B */
-  --brand: oklch(0.48 0.22 264);           /* #1D4ED8 */
+  --brand: oklch(0.48 0.22 264); /* #1D4ED8 */
   --brand-foreground: oklch(0.99 0 0);
-  --brand-accent: oklch(0.78 0.16 70);     /* #F59E0B */
+  --brand-accent: oklch(0.78 0.16 70); /* #F59E0B */
   --brand-accent-foreground: oklch(0.2 0.03 264);
 
   --background: oklch(0.99 0.005 250);
