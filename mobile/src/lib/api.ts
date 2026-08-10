@@ -1,5 +1,6 @@
 import Constants from "expo-constants";
-import { KEYS, getJSON, remove, setJSON } from "./storage";
+import { KEYS } from "./storage";
+import { secureGetJSON, secureRemove, secureSetJSON } from "./secure-storage";
 
 /**
  * Direct backend client. The native app talks to the AHO REST API itself —
