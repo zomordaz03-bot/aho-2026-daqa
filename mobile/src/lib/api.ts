@@ -1,5 +1,6 @@
 import Constants from "expo-constants";
-import { KEYS, getJSON, remove, setJSON } from "./storage";
+import { KEYS } from "./storage";
+import { secureGetJSON, secureRemove, secureSetJSON } from "./secure-storage";
 
 /**
  * Direct backend client. The native app talks to the AHO REST API itself —
@@ -22,17 +23,17 @@ export class ApiError extends Error {
 
 export const auth = {
   get(): AuthTokens | null {
-    return getJSON<AuthTokens>(KEYS.tokens);
+    return secureGetJSON<AuthTokens>(KEYS.tokens);
   },
   set(tokens: AuthTokens) {
     if (!tokens.accessToken && !tokens.refreshToken) return;
-    setJSON(KEYS.tokens, tokens);
+    secureSetJSON(KEYS.tokens, tokens);
   },
   clear() {
-    remove(KEYS.tokens);
+    secureRemove(KEYS.tokens);
   },
   get isAuthenticated() {
-    return Boolean(getJSON<AuthTokens>(KEYS.tokens)?.accessToken);
+    return Boolean(secureGetJSON<AuthTokens>(KEYS.tokens)?.accessToken);
   },
 };
 

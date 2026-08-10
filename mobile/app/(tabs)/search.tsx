@@ -1,12 +1,13 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { FlatList, StyleSheet, View } from "react-native";
 import { Chip, Searchbar, Text } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
-import { useQuery } from "@tanstack/react-query";
-import { APP_CATEGORIES, storesQuery } from "@/lib/queries";
+import { useInfiniteQuery } from "@tanstack/react-query";
+import { APP_CATEGORIES, storesInfiniteQuery } from "@/lib/queries";
 import { StoreCard } from "@/components/StoreCard";
-import { EmptyState, ErrorState, StoreCardSkeleton } from "@/components/States";
+import { StoreCardSkeleton } from "@/components/States";
+import { DataList } from "@/components/DataList";
 
 export default function Search() {
   const router = useRouter();
@@ -14,13 +15,14 @@ export default function Search() {
   const [type, setType] = useState("all");
   const [debounced, setDebounced] = useState("");
 
-  useMemo(() => {
+  // Debounce must run as an effect — a useMemo cleanup is never invoked.
+  useEffect(() => {
     const t = setTimeout(() => setDebounced(q), 350);
     return () => clearTimeout(t);
   }, [q]);
 
-  const query = useQuery(storesQuery({ q: debounced, type }));
-  const stores = query.data ?? [];
+  const query = useInfiniteQuery(storesInfiniteQuery({ q: debounced, type }));
+  const stores = useMemo(() => query.data?.pages.flatMap((p) => p.items) ?? [], [query.data]);
 
   const types = [
     { id: "all", label: "الكل" },
@@ -55,45 +57,47 @@ export default function Search() {
         />
       </View>
 
-      {query.isError ? (
-        <ErrorState message={(query.error as Error)?.message} onRetry={() => query.refetch()} />
-      ) : (
-        <FlatList
-          data={stores}
-          keyExtractor={(s) => s._id}
-          contentContainerStyle={styles.list}
-          keyboardShouldPersistTaps="handled"
-          renderItem={({ item }) => (
-            <StoreCard store={item} onPress={() => router.push(`/store/${item._id}`)} />
-          )}
-          ListHeaderComponent={
-            !debounced ? (
-              <View style={{ gap: 8, marginBottom: 12 }}>
-                <Text variant="titleMedium" style={{ fontWeight: "800" }}>
-                  أقسام مشهورة
-                </Text>
-                <View style={styles.chips}>
-                  {APP_CATEGORIES.map((c) => (
-                    <Chip key={c.id} onPress={() => setQ(c.name)}>
-                      {c.emoji} {c.name}
-                    </Chip>
-                  ))}
-                </View>
+      <DataList
+        data={stores}
+        keyExtractor={(s) => s._id}
+        contentContainerStyle={styles.list}
+        keyboardShouldPersistTaps="handled"
+        renderItem={({ item }) => (
+          <StoreCard store={item} onPress={() => router.push(`/store/${item._id}`)} />
+        )}
+        isLoading={query.isLoading}
+        isRefetching={query.isRefetching && !query.isFetchingNextPage}
+        error={query.error}
+        onRefresh={() => query.refetch()}
+        onEndReached={() => {
+          if (query.hasNextPage && !query.isFetchingNextPage) query.fetchNextPage();
+        }}
+        isFetchingNextPage={query.isFetchingNextPage}
+        skeleton={
+          <>
+            <StoreCardSkeleton />
+            <StoreCardSkeleton />
+          </>
+        }
+        emptyTitle="مفيش نتائج"
+        emptyBody="جرّب كلمة تانية أو غيّر القسم."
+        header={
+          !debounced ? (
+            <View style={{ gap: 8, marginBottom: 12 }}>
+              <Text variant="titleMedium" style={{ fontWeight: "800" }}>
+                أقسام مشهورة
+              </Text>
+              <View style={styles.chips}>
+                {APP_CATEGORIES.map((c) => (
+                  <Chip key={c.id} onPress={() => setQ(c.name)}>
+                    {c.emoji} {c.name}
+                  </Chip>
+                ))}
               </View>
-            ) : null
-          }
-          ListEmptyComponent={
-            query.isLoading ? (
-              <View>
-                <StoreCardSkeleton />
-                <StoreCardSkeleton />
-              </View>
-            ) : (
-              <EmptyState title="مفيش نتائج" body="جرّب كلمة تانية أو غيّر القسم." />
-            )
-          }
-        />
-      )}
+            </View>
+          ) : null
+        }
+      />
     </SafeAreaView>
   );
 }

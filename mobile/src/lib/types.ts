@@ -66,13 +66,7 @@ export interface Product {
 }
 
 export type OrderStatus =
-  | "pending"
-  | "accepted"
-  | "preparing"
-  | "ready"
-  | "picked_up"
-  | "delivered"
-  | "cancelled";
+  "pending" | "accepted" | "preparing" | "ready" | "picked_up" | "delivered" | "cancelled";
 
 export interface OrderItem {
   productId: string | Product;

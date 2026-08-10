@@ -13,6 +13,9 @@ import { requestPushPermission } from "@/lib/push-permission";
 import { useNotificationDeepLinks } from "@/lib/deep-links";
 import { startNetworkSync } from "@/lib/offline";
 import { startActionQueue } from "@/lib/action-queue";
+import { migrateLegacySecrets } from "@/lib/secure-storage";
+import { applyDirection } from "@/lib/prefs";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -53,6 +56,9 @@ export default function RootLayout() {
   useEffect(() => startActionQueue(client), [client]);
 
   useEffect(() => {
+    // One-time move of tokens into the encrypted store + RTL/LTR for the saved language.
+    migrateLegacySecrets();
+    applyDirection();
     setReady(true);
     SplashScreen.hideAsync().catch(() => {});
     // Ask once per install; the settings screen handles manual re-enabling.
@@ -66,29 +72,31 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <QueryClientProvider client={client}>
           <PaperProvider theme={theme}>
-            <StatusBar style={isDark ? "light" : "dark"} />
-            <Stack
-              screenOptions={{
-                headerShown: false,
-                animation: "slide_from_right",
-                contentStyle: { backgroundColor: theme.colors.background },
-              }}
-            >
-              <Stack.Screen name="index" />
-              <Stack.Screen name="onboarding" options={{ animation: "fade" }} />
-              <Stack.Screen name="(auth)/login" />
-              <Stack.Screen name="(auth)/verify" />
-              <Stack.Screen name="(tabs)" options={{ animation: "fade" }} />
-              <Stack.Screen name="store/[id]" />
-              <Stack.Screen name="cart" options={{ presentation: "card" }} />
-              <Stack.Screen name="checkout" />
-              <Stack.Screen name="order/[id]" />
-              <Stack.Screen name="addresses" />
-              <Stack.Screen name="notifications" />
-              <Stack.Screen name="settings" />
-              <Stack.Screen name="notification-settings" />
-              <Stack.Screen name="support" />
-            </Stack>
+            <ErrorBoundary>
+              <StatusBar style={isDark ? "light" : "dark"} />
+              <Stack
+                screenOptions={{
+                  headerShown: false,
+                  animation: "slide_from_right",
+                  contentStyle: { backgroundColor: theme.colors.background },
+                }}
+              >
+                <Stack.Screen name="index" />
+                <Stack.Screen name="onboarding" options={{ animation: "fade" }} />
+                <Stack.Screen name="(auth)/login" />
+                <Stack.Screen name="(auth)/verify" />
+                <Stack.Screen name="(tabs)" options={{ animation: "fade" }} />
+                <Stack.Screen name="store/[id]" />
+                <Stack.Screen name="cart" options={{ presentation: "card" }} />
+                <Stack.Screen name="checkout" />
+                <Stack.Screen name="order/[id]" />
+                <Stack.Screen name="addresses" />
+                <Stack.Screen name="notifications" />
+                <Stack.Screen name="settings" />
+                <Stack.Screen name="notification-settings" />
+                <Stack.Screen name="support" />
+              </Stack>
+            </ErrorBoundary>
           </PaperProvider>
         </QueryClientProvider>
       </SafeAreaProvider>
