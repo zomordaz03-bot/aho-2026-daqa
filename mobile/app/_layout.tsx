@@ -73,29 +73,29 @@ export default function RootLayout() {
         <QueryClientProvider client={client}>
           <PaperProvider theme={theme}>
             <ErrorBoundary>
-            <StatusBar style={isDark ? "light" : "dark"} />
-            <Stack
-              screenOptions={{
-                headerShown: false,
-                animation: "slide_from_right",
-                contentStyle: { backgroundColor: theme.colors.background },
-              }}
-            >
-              <Stack.Screen name="index" />
-              <Stack.Screen name="onboarding" options={{ animation: "fade" }} />
-              <Stack.Screen name="(auth)/login" />
-              <Stack.Screen name="(auth)/verify" />
-              <Stack.Screen name="(tabs)" options={{ animation: "fade" }} />
-              <Stack.Screen name="store/[id]" />
-              <Stack.Screen name="cart" options={{ presentation: "card" }} />
-              <Stack.Screen name="checkout" />
-              <Stack.Screen name="order/[id]" />
-              <Stack.Screen name="addresses" />
-              <Stack.Screen name="notifications" />
-              <Stack.Screen name="settings" />
-              <Stack.Screen name="notification-settings" />
-              <Stack.Screen name="support" />
-            </Stack>
+              <StatusBar style={isDark ? "light" : "dark"} />
+              <Stack
+                screenOptions={{
+                  headerShown: false,
+                  animation: "slide_from_right",
+                  contentStyle: { backgroundColor: theme.colors.background },
+                }}
+              >
+                <Stack.Screen name="index" />
+                <Stack.Screen name="onboarding" options={{ animation: "fade" }} />
+                <Stack.Screen name="(auth)/login" />
+                <Stack.Screen name="(auth)/verify" />
+                <Stack.Screen name="(tabs)" options={{ animation: "fade" }} />
+                <Stack.Screen name="store/[id]" />
+                <Stack.Screen name="cart" options={{ presentation: "card" }} />
+                <Stack.Screen name="checkout" />
+                <Stack.Screen name="order/[id]" />
+                <Stack.Screen name="addresses" />
+                <Stack.Screen name="notifications" />
+                <Stack.Screen name="settings" />
+                <Stack.Screen name="notification-settings" />
+                <Stack.Screen name="support" />
+              </Stack>
             </ErrorBoundary>
           </PaperProvider>
         </QueryClientProvider>

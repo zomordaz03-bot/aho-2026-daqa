@@ -1,13 +1,5 @@
 import { api } from "./api";
-import type {
-  Order,
-  Product,
-  Store,
-  User,
-  WalletSummary,
-  WalletTransaction,
-  Zone,
-} from "./types";
+import type { Order, Product, Store, User, WalletSummary, WalletTransaction, Zone } from "./types";
 
 /**
  * Repository layer.

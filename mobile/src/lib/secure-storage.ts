@@ -31,9 +31,8 @@ export function secureRemove(key: string) {
 
 /** Moves tokens written by older builds into the encrypted store, once. */
 export function migrateLegacySecrets() {
-  for (const key of [KEYS.tokens, KEYS.pushToken]) {
-    const legacy = storage.getString(key);
-    if (legacy && !secureStorage.getString(key)) secureStorage.set(key, legacy);
-    if (legacy) storage.delete(key);
-  }
+  const legacy = storage.getString(KEYS.tokens);
+  if (!legacy) return;
+  if (!secureStorage.getString(KEYS.tokens)) secureStorage.set(KEYS.tokens, legacy);
+  storage.delete(KEYS.tokens);
 }

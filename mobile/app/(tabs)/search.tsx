@@ -22,10 +22,7 @@ export default function Search() {
   }, [q]);
 
   const query = useInfiniteQuery(storesInfiniteQuery({ q: debounced, type }));
-  const stores = useMemo(
-    () => query.data?.pages.flatMap((p) => p.items) ?? [],
-    [query.data],
-  );
+  const stores = useMemo(() => query.data?.pages.flatMap((p) => p.items) ?? [], [query.data]);
 
   const types = [
     { id: "all", label: "الكل" },
