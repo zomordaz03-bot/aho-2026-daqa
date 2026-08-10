@@ -75,7 +75,6 @@ function OnboardingPage() {
     window.setTimeout(() => navigate({ to, replace: true }), 260);
   };
 
-
   const next = () => (last ? finish() : setI(i + 1));
 
   useEffect(() => {
@@ -140,7 +139,6 @@ function OnboardingPage() {
 
       {/* Content */}
       <div className="absolute bottom-0 start-0 end-0 z-10 mx-auto w-full max-w-lg px-6 pb-8">
-
         {/* Dots */}
         <div className="mb-6 flex justify-end gap-2.5">
           {SLIDES.map((s, idx) => (

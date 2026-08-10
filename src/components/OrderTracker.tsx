@@ -74,7 +74,6 @@ export function OrderTracker({ orderId }: { orderId: string }) {
     });
   }, [status, currentLabel, orderId, q.data?.cancelled, q.data?.delivered]);
 
-
   if (q.isLoading) {
     return (
       <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">

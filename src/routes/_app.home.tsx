@@ -54,9 +54,15 @@ export const Route = createFileRoute("/_app/home")({
   head: () => ({
     meta: [
       { title: "AHO — أول تطبيق طلبات وتوصيل في الدقهلية" },
-      { name: "description", content: "اطلب من المطاعم والسوبر ماركت والصيدليات في 19 مركز بالدقهلية مع توصيل سريع." },
+      {
+        name: "description",
+        content: "اطلب من المطاعم والسوبر ماركت والصيدليات في 19 مركز بالدقهلية مع توصيل سريع.",
+      },
       { property: "og:title", content: "AHO — أول تطبيق طلبات وتوصيل في الدقهلية" },
-      { property: "og:description", content: "اطلب من المطاعم والسوبر ماركت والصيدليات في 19 مركز بالدقهلية مع توصيل سريع." },
+      {
+        property: "og:description",
+        content: "اطلب من المطاعم والسوبر ماركت والصيدليات في 19 مركز بالدقهلية مع توصيل سريع.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -64,8 +70,6 @@ export const Route = createFileRoute("/_app/home")({
   validateSearch: zodValidator(homeSearchSchema),
   component: HomePage,
 });
-
-
 
 const TYPE_OPTIONS: { value: string; label: string; emoji: string }[] = [
   { value: "all", label: "الكل", emoji: "✨" },
@@ -87,7 +91,6 @@ const CATEGORIES = [
   { id: "juice", name: "عصائر", emoji: "🥤" },
   { id: "healthy", name: "صحي", emoji: "🥗" },
 ];
-
 
 const BANNERS = [
   {
@@ -121,7 +124,6 @@ function HomePage() {
   const closeStore = () =>
     navigate({ search: (prev: HomeSearch) => ({ ...prev, store: undefined }), replace: true });
 
-
   // keep local input in sync when URL changes externally
   useEffect(() => {
     setTerm(q);
@@ -146,7 +148,6 @@ function HomePage() {
     setTerm("");
     navigate({ search: { q: "", type: "all", category: "", open: false } });
   };
-
 
   const defaultAddr: Address | undefined =
     me?.addresses?.find((a) => a.isDefault) || me?.addresses?.[0];
@@ -184,10 +185,7 @@ function HomePage() {
         details?: Record<string, string[]>;
       };
       if (!res.ok || !body.ok) {
-        throw new ApiError(
-          body.message || body.error || "فشل تحميل المتاجر",
-          res.status
-        );
+        throw new ApiError(body.message || body.error || "فشل تحميل المتاجر", res.status);
       }
       return body.data!;
     },
@@ -204,23 +202,18 @@ function HomePage() {
   });
   const selected: Store | null = fromList ?? detail.data?.store ?? null;
 
-
-
   // Client-side fallback in case the backend ignores q/category params
   const filtered = useMemo(() => {
     let list = stores.data?.items || [];
     const needles = [q.trim(), categoryName].filter(Boolean) as string[];
     for (const s of needles) {
-      const next = list.filter(
-        (st) => st.name.includes(s) || st.description?.includes(s)
-      );
+      const next = list.filter((st) => st.name.includes(s) || st.description?.includes(s));
       // only apply if the server didn't already narrow it to nothing
       if (next.length !== list.length) list = next;
     }
     if (openOnly) list = list.filter((st) => st.isOpen);
     return list;
   }, [stores.data, q, categoryName, openOnly]);
-
 
   const activeFilter = q.trim().length > 0 || type !== "all" || !!category || openOnly;
   const featured = filtered.slice(0, 5);
@@ -290,11 +283,7 @@ function HomePage() {
           />
           {searching && <Loader2 className="h-4 w-4 animate-spin text-[var(--brand)]" />}
           {term && !searching && (
-            <button
-              onClick={() => setTerm("")}
-              aria-label="مسح"
-              className="text-muted-foreground"
-            >
+            <button onClick={() => setTerm("")} aria-label="مسح" className="text-muted-foreground">
               <X className="h-4 w-4" />
             </button>
           )}
@@ -331,13 +320,10 @@ function HomePage() {
         </div>
       </header>
 
-
       {/* Active filters bar */}
       {activeFilter && (
         <div className="flex flex-wrap items-center gap-2 px-4 pb-1 pt-1">
-          {q.trim() && (
-            <FilterPill label={`بحث: ${q.trim()}`} onRemove={() => setTerm("")} />
-          )}
+          {q.trim() && <FilterPill label={`بحث: ${q.trim()}`} onRemove={() => setTerm("")} />}
           {type !== "all" && (
             <FilterPill
               label={TYPE_OPTIONS.find((t) => t.value === type)?.label || type}
@@ -359,12 +345,8 @@ function HomePage() {
       {/* Greeting */}
       {!activeFilter && (
         <div className="px-5 pt-2">
-          <h1 className="text-xl font-black text-foreground">
-            أهلاً {me?.name || "بيك"} 👋
-          </h1>
-          <p className="mt-0.5 text-sm text-muted-foreground">
-            إيه اللي تحب تطلبه دلوقتي؟
-          </p>
+          <h1 className="text-xl font-black text-foreground">أهلاً {me?.name || "بيك"} 👋</h1>
+          <p className="mt-0.5 text-sm text-muted-foreground">إيه اللي تحب تطلبه دلوقتي؟</p>
         </div>
       )}
 
@@ -379,9 +361,6 @@ function HomePage() {
 
       {/* إذن الإشعارات */}
       <NotifyPermissionPrompt />
-
-
-
 
       {/* Categories */}
       <Section title="ماذا تحب أن تأكل اليوم؟" subtitle="اختر من أفضل الأصناف">
@@ -436,9 +415,7 @@ function HomePage() {
         subtitle={activeFilter ? "متاجر مطابقة لبحثك" : "متاجر يمكن أن تصلك بسرعة"}
       >
         <div className="grid gap-4 px-4 sm:grid-cols-2 lg:grid-cols-3">
-          {showSkeleton &&
-            [0, 1, 2].map((i) => <StoreCardSkeleton key={i} />)}
-
+          {showSkeleton && [0, 1, 2].map((i) => <StoreCardSkeleton key={i} />)}
 
           {stores.isError && !showSkeleton && (
             <div className="sm:col-span-2 lg:col-span-3">
@@ -454,7 +431,6 @@ function HomePage() {
               />
             </div>
           )}
-
 
           {!showSkeleton && !stores.isError && filtered.length === 0 && (
             <div className="sm:col-span-2 lg:col-span-3">
@@ -480,18 +456,14 @@ function HomePage() {
             </div>
           )}
 
-
           {!showSkeleton &&
             !stores.isError &&
-            filtered.map((s) => (
-              <StoreCard key={s._id} s={s} onOpen={() => openStore(s)} />
-            ))}
+            filtered.map((s) => <StoreCard key={s._id} s={s} onOpen={() => openStore(s)} />)}
         </div>
       </Section>
 
       <StoreDetailsSheet store={selected} onClose={closeStore} />
     </div>
-
   );
 }
 
@@ -658,10 +630,24 @@ function StoreCardCompact({ s, onOpen }: { s: Store; onOpen: () => void }) {
 /* ---------------- Hero carousel (عروض + متاجر) ---------------- */
 
 type HeroSlide =
-  | { kind: "promo"; id: string; title: string; subtitle: string; cta: string; gradient: string; emoji: string }
+  | {
+      kind: "promo";
+      id: string;
+      title: string;
+      subtitle: string;
+      cta: string;
+      gradient: string;
+      emoji: string;
+    }
   | { kind: "store"; id: string; store: Store };
 
-function HeroCarousel({ stores, onOpenStore }: { stores: Store[]; onOpenStore: (s: Store) => void }) {
+function HeroCarousel({
+  stores,
+  onOpenStore,
+}: {
+  stores: Store[];
+  onOpenStore: (s: Store) => void;
+}) {
   const slides: HeroSlide[] = useMemo(() => {
     const promos: HeroSlide[] = BANNERS.map((b) => ({ kind: "promo" as const, ...b }));
     const storeSlides: HeroSlide[] = stores.slice(0, 5).map((s) => ({

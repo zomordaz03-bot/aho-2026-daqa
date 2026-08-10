@@ -34,4 +34,3 @@ export function useLogout() {
     qc.setQueryData(["me"], null);
   };
 }
-

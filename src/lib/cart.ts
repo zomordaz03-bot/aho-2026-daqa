@@ -121,15 +121,18 @@ export function useCart() {
   return s;
 }
 
-function keyFor(item: {
-  productId: string;
-  selectedOptions: string[];
-}) {
+function keyFor(item: { productId: string; selectedOptions: string[] }) {
   return `${item.productId}::${[...item.selectedOptions].sort().join("|")}`;
 }
 
 export const cartActions = {
-  addItem(storeId: string, product: Product, quantity: number, selectedOptions: string[], extraPrice: number) {
+  addItem(
+    storeId: string,
+    product: Product,
+    quantity: number,
+    selectedOptions: string[],
+    extraPrice: number,
+  ) {
     const before: CartState = { ...state, items: [...state.items] };
     let replaced = false;
     // If switching stores, clear cart
@@ -189,7 +192,7 @@ export const cartActions = {
       state = {
         ...state,
         items: state.items.map((i) =>
-          keyFor(i) === key ? { ...i, quantity: previousQuantity } : i
+          keyFor(i) === key ? { ...i, quantity: previousQuantity } : i,
         ),
         lastAddedKey: null,
         lastAddedAt: null,
@@ -213,9 +216,7 @@ export const cartActions = {
     if (quantity <= 0) {
       state.items = state.items.filter((_, i) => i !== index);
     } else {
-      state.items = state.items.map((it, i) =>
-        i === index ? { ...it, quantity } : it
-      );
+      state.items = state.items.map((it, i) => (i === index ? { ...it, quantity } : it));
     }
     if (state.items.length === 0) state.storeId = null;
     persist();
@@ -230,10 +231,7 @@ export const cartActions = {
 };
 
 export function cartSubtotal(items: CartItem[]): number {
-  return items.reduce(
-    (sum, i) => sum + (i.price + i.extraPrice) * i.quantity,
-    0
-  );
+  return items.reduce((sum, i) => sum + (i.price + i.extraPrice) * i.quantity, 0);
 }
 
 export function cartCount(items: CartItem[]): number {

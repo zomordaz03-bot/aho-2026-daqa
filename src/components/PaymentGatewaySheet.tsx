@@ -1,14 +1,28 @@
 // Egyptian payment gateway — UI mock only (Paymob-style).
 // لا يتم أي اتصال حقيقي ببوابة دفع؛ الشاشة جاهزة للربط لاحقًا.
 import { useState } from "react";
-import { CreditCard, Smartphone, Store, ShieldCheck, Loader2, CheckCircle2, X, ArrowLeft } from "lucide-react";
+import {
+  CreditCard,
+  Smartphone,
+  Store,
+  ShieldCheck,
+  Loader2,
+  CheckCircle2,
+  X,
+  ArrowLeft,
+} from "lucide-react";
 import { formatEGP } from "@/lib/format";
 
 export type GatewayMethod = "card" | "mobile_wallet" | "kiosk";
 
 const METHODS: { id: GatewayMethod; label: string; hint: string; icon: typeof CreditCard }[] = [
   { id: "card", label: "بطاقة بنكية", hint: "فيزا / ماستركارد / ميزة", icon: CreditCard },
-  { id: "mobile_wallet", label: "محفظة موبايل", hint: "فودافون كاش، إتصالات، أورنج", icon: Smartphone },
+  {
+    id: "mobile_wallet",
+    label: "محفظة موبايل",
+    hint: "فودافون كاش، إتصالات، أورنج",
+    icon: Smartphone,
+  },
   { id: "kiosk", label: "فوري / أمان", hint: "ادفع كاش من أقرب منفذ", icon: Store },
 ];
 
@@ -43,7 +57,9 @@ export function PaymentGatewaySheet({
   };
 
   const cardValid =
-    card.number.replace(/\s/g, "").length >= 16 && /^\d{2}\/\d{2}$/.test(card.exp) && card.cvv.length >= 3;
+    card.number.replace(/\s/g, "").length >= 16 &&
+    /^\d{2}\/\d{2}$/.test(card.exp) &&
+    card.cvv.length >= 3;
   const phoneValid = /^01\d{9}$/.test(phone);
 
   return (
@@ -141,7 +157,9 @@ export function PaymentGatewaySheet({
                   dir="ltr"
                   placeholder="123"
                   value={card.cvv}
-                  onChange={(e) => setCard({ ...card, cvv: e.target.value.replace(/\D/g, "").slice(0, 4) })}
+                  onChange={(e) =>
+                    setCard({ ...card, cvv: e.target.value.replace(/\D/g, "").slice(0, 4) })
+                  }
                   className="h-12 w-full rounded-xl border border-border bg-card px-3 text-sm font-bold focus:outline-none"
                 />
               </Field>
@@ -173,7 +191,10 @@ export function PaymentGatewaySheet({
           <div className="space-y-3">
             <div className="rounded-2xl border border-dashed border-border p-5 text-center">
               <p className="text-xs font-bold text-muted-foreground">كود الدفع</p>
-              <p dir="ltr" className="mt-1 text-3xl font-black tracking-[0.2em] text-[var(--brand)]">
+              <p
+                dir="ltr"
+                className="mt-1 text-3xl font-black tracking-[0.2em] text-[var(--brand)]"
+              >
                 {reference}
               </p>
               <p className="mt-2 text-[11px] text-muted-foreground">
@@ -196,7 +217,9 @@ export function PaymentGatewaySheet({
           <div className="py-10 text-center">
             <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-500" />
             <p className="mt-3 text-sm font-black">تمت العملية بنجاح</p>
-            <p dir="ltr" className="mt-1 text-xs text-muted-foreground">{reference}</p>
+            <p dir="ltr" className="mt-1 text-xs text-muted-foreground">
+              {reference}
+            </p>
           </div>
         )}
 

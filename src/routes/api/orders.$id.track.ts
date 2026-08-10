@@ -74,7 +74,6 @@ export const Route = createFileRoute("/api/orders/$id/track")({
           return Response.json({ error: "الطلب غير موجود" }, { status: 404 });
         }
 
-
         const tracking = buildTracking({ ...order, _id: order._id ?? id });
         return Response.json(tracking, {
           headers: { "cache-control": "no-store" },

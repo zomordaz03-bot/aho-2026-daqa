@@ -50,7 +50,9 @@ export default function NotificationSettings() {
       <ScrollView contentContainerStyle={styles.content}>
         <Card mode="contained" style={styles.card}>
           <Card.Content style={{ alignItems: "center", gap: 10, paddingVertical: 20 }}>
-            <View style={[styles.badge, { backgroundColor: granted ? theme.colors.primary : ACCENT }]}>
+            <View
+              style={[styles.badge, { backgroundColor: granted ? theme.colors.primary : ACCENT }]}
+            >
               <MaterialCommunityIcons
                 name={granted ? "bell-check" : "bell-off-outline"}
                 size={30}
@@ -60,7 +62,9 @@ export default function NotificationSettings() {
             <Text variant="titleMedium" style={{ fontWeight: "800" }}>
               {headline}
             </Text>
-            <Text style={{ textAlign: "center", color: theme.colors.onSurfaceVariant }}>{body}</Text>
+            <Text style={{ textAlign: "center", color: theme.colors.onSurfaceVariant }}>
+              {body}
+            </Text>
 
             {!granted && (
               <Button
@@ -94,7 +98,9 @@ export default function NotificationSettings() {
                     title={step}
                     titleNumberOfLines={3}
                     left={() => (
-                      <View style={[styles.step, { backgroundColor: theme.colors.primaryContainer }]}>
+                      <View
+                        style={[styles.step, { backgroundColor: theme.colors.primaryContainer }]}
+                      >
                         <Text style={{ fontWeight: "800" }}>{i + 1}</Text>
                       </View>
                     )}
@@ -138,14 +144,10 @@ export default function NotificationSettings() {
             </View>
           ))}
           <Card.Actions>
-            <Button
-              onPress={() => stagePrefs.setStages(stagePrefs.all.map((s) => s.status))}
-            >
+            <Button onPress={() => stagePrefs.setStages(stagePrefs.all.map((s) => s.status))}>
               {t("تفعيل الكل", "Enable all")}
             </Button>
-            <Button onPress={() => stagePrefs.setStages([])}>
-              {t("إيقاف الكل", "Mute all")}
-            </Button>
+            <Button onPress={() => stagePrefs.setStages([])}>{t("إيقاف الكل", "Mute all")}</Button>
           </Card.Actions>
         </Card>
 
@@ -165,7 +167,13 @@ export default function NotificationSettings() {
 const styles = StyleSheet.create({
   content: { padding: 16, gap: 14, paddingBottom: 40 },
   card: { borderRadius: 18 },
-  badge: { width: 58, height: 58, borderRadius: 29, alignItems: "center", justifyContent: "center" },
+  badge: {
+    width: 58,
+    height: 58,
+    borderRadius: 29,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   step: {
     width: 30,
     height: 30,

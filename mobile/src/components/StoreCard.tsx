@@ -43,7 +43,11 @@ function StoreCardBase({ store, onPress }: { store: Store; onPress: () => void }
         <Text variant="titleMedium" numberOfLines={1}>
           {store.name}
         </Text>
-        <Text variant="bodySmall" numberOfLines={1} style={{ color: theme.colors.onSurfaceVariant }}>
+        <Text
+          variant="bodySmall"
+          numberOfLines={1}
+          style={{ color: theme.colors.onSurfaceVariant }}
+        >
           {store.description || "توصيل سريع في الدقهلية"}
         </Text>
         <View style={styles.meta}>

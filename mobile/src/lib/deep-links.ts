@@ -71,16 +71,16 @@ export function useNotificationDeepLinks() {
       if (!response || cancelled) return;
       const id = response.notification.request.identifier;
       if (handled.current.has(id)) return;
-      const path = routeForPush(
-        response.notification.request.content.data as PushData | undefined,
-      );
+      const path = routeForPush(response.notification.request.content.data as PushData | undefined);
       if (!path) return;
       handled.current.add(id);
       queuePushRoute(path);
     };
 
     // Cold start: the notification that launched the app.
-    Notifications.getLastNotificationResponseAsync().then(collect).catch(() => {});
+    Notifications.getLastNotificationResponseAsync()
+      .then(collect)
+      .catch(() => {});
     const sub = Notifications.addNotificationResponseReceivedListener(collect);
 
     // Universal / deep links (aho://order/123, https://…/order/123).
@@ -93,7 +93,9 @@ export function useNotificationDeepLinks() {
       ).toString();
       queuePushRoute(`/${path.replace(/^\//, "")}${query ? `?${query}` : ""}`);
     };
-    Linking.getInitialURL().then(fromUrl).catch(() => {});
+    Linking.getInitialURL()
+      .then(fromUrl)
+      .catch(() => {});
     const linkSub = Linking.addEventListener("url", (e) => fromUrl(e.url));
 
     return () => {

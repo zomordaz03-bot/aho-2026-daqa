@@ -65,7 +65,9 @@ export default function Settings() {
   return (
     <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
       <Appbar.Header mode="small" statusBarHeight={0}>
-        <Appbar.BackAction onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/profile"))} />
+        <Appbar.BackAction
+          onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/profile"))}
+        />
         <Appbar.Content title={t("الإعدادات", "Settings")} />
       </Appbar.Header>
 
@@ -73,7 +75,10 @@ export default function Settings() {
         <Card mode="outlined" style={styles.card}>
           <List.Section>
             <List.Subheader>{t("اللغة", "Language")}</List.Subheader>
-            <RadioButton.Group value={language} onValueChange={(v) => changeLanguage(v as Language)}>
+            <RadioButton.Group
+              value={language}
+              onValueChange={(v) => changeLanguage(v as Language)}
+            >
               <RadioButton.Item label="العربية (من اليمين لليسار)" value="ar" />
               <Divider />
               <RadioButton.Item label="English (left to right)" value="en" />

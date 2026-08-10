@@ -66,13 +66,9 @@ export function useSelectedAddress(list: Address[] | undefined) {
   );
   const items = list ?? [];
   const address =
-    items.find((a) => a._id === selectedId) ??
-    items.find((a) => a.isDefault) ??
-    items[0] ??
-    null;
+    items.find((a) => a._id === selectedId) ?? items.find((a) => a.isDefault) ?? items[0] ?? null;
   return { address, selectedId, select: setSelectedAddressId };
 }
-
 
 export const addressesApi = {
   create: (input: AddressInput) =>
@@ -80,8 +76,7 @@ export const addressesApi = {
   update: (id: string, input: AddressInput) =>
     api<Address>(`/customer/addresses/${id}`, { method: "PATCH", body: JSON.stringify(input) }),
   remove: (id: string) => api<void>(`/customer/addresses/${id}`, { method: "DELETE" }),
-  setDefault: (id: string) =>
-    api<Address>(`/customer/addresses/${id}/default`, { method: "POST" }),
+  setDefault: (id: string) => api<Address>(`/customer/addresses/${id}/default`, { method: "POST" }),
 };
 
 /** Normalises a free-text address line so near-identical entries collide. */
@@ -171,7 +166,8 @@ export function validateAddress(
 
   if (!errors.line1 && !errors.zoneId) {
     const dup = findDuplicateAddress(input, existing, ignoreId);
-    if (dup) errors.duplicate = duplicateMessage(dup.reason, dup.address.label || dup.address.line1);
+    if (dup)
+      errors.duplicate = duplicateMessage(dup.reason, dup.address.label || dup.address.line1);
   }
   return errors;
 }

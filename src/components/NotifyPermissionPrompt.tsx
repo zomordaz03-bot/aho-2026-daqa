@@ -59,7 +59,6 @@ export function NotifyPermissionPrompt() {
     setOpen(false);
   };
 
-
   if (!open) return null;
 
   return (

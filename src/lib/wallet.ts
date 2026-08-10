@@ -351,9 +351,7 @@ export async function releaseHold(hold: WalletHold) {
 }
 
 /** One transaction by id (server first, local ledger fallback). */
-export async function fetchWalletTransaction(
-  id: string,
-): Promise<WalletTransaction | null> {
+export async function fetchWalletTransaction(id: string): Promise<WalletTransaction | null> {
   try {
     const res = await api<any>(`/customer/wallet/transactions/${id}`);
     const raw = res?.data?.transaction ?? res?.data ?? res?.transaction ?? res;

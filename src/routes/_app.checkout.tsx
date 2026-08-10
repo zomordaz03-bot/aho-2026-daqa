@@ -40,9 +40,15 @@ export const Route = createFileRoute("/_app/checkout")({
   head: () => ({
     meta: [
       { title: "إتمام الطلب — AHO" },
-      { name: "description", content: "اختر عنوان التوصيل وطريقة الدفع وأكد طلبك مع توصيل سريع داخل الدقهلية." },
+      {
+        name: "description",
+        content: "اختر عنوان التوصيل وطريقة الدفع وأكد طلبك مع توصيل سريع داخل الدقهلية.",
+      },
       { property: "og:title", content: "إتمام الطلب — AHO" },
-      { property: "og:description", content: "اختر عنوان التوصيل وطريقة الدفع وأكد طلبك مع توصيل سريع داخل الدقهلية." },
+      {
+        property: "og:description",
+        content: "اختر عنوان التوصيل وطريقة الدفع وأكد طلبك مع توصيل سريع داخل الدقهلية.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -58,9 +64,7 @@ function CheckoutPage() {
   const qc = useQueryClient();
   const [notes, setNotes] = useState("");
   const [payMethod, setPayMethod] = useState<"cash" | "wallet">("cash");
-  const [successInfo, setSuccessInfo] = useState<{ total: number; wallet: boolean } | null>(
-    null,
-  );
+  const [successInfo, setSuccessInfo] = useState<{ total: number; wallet: boolean } | null>(null);
 
   const walletQ = useQuery({ queryKey: ["wallet"], queryFn: fetchWallet, staleTime: 30_000 });
   const selectedId = useSelectedAddressId();
@@ -218,7 +222,6 @@ function CheckoutPage() {
       walletQ.refetch();
     },
   });
-
 
   if (cart.items.length === 0) {
     return (
@@ -380,15 +383,11 @@ function CheckoutPage() {
             </div>
             {promo && quoteQ.isFetching && (
               <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                <Loader2 className="h-3 w-3 animate-spin" /> جارٍ التحقق النهائي من كود
-                الخصم...
+                <Loader2 className="h-3 w-3 animate-spin" /> جارٍ التحقق النهائي من كود الخصم...
               </div>
             )}
             {couponError && (
-              <div
-                role="alert"
-                className="flex items-center gap-1.5 text-xs text-destructive"
-              >
+              <div role="alert" className="flex items-center gap-1.5 text-xs text-destructive">
                 <AlertCircle className="h-3.5 w-3.5 shrink-0" />
                 {couponError}
               </div>
@@ -440,9 +439,7 @@ function CheckoutPage() {
               <span className="text-[var(--brand)]">{formatEGP(total)}</span>
             </div>
             {savings > 0 && (
-              <p className="text-xs font-bold text-emerald-600">
-                وفّرت {formatEGP(savings)} 🎉
-              </p>
+              <p className="text-xs font-bold text-emerald-600">وفّرت {formatEGP(savings)} 🎉</p>
             )}
           </div>
         </section>
@@ -450,10 +447,7 @@ function CheckoutPage() {
         {couponError && (
           <div className="mx-5 mt-3 flex items-center justify-between gap-2 rounded-xl border border-destructive/40 bg-destructive/5 p-3 text-xs text-destructive">
             <span>{couponError}</span>
-            <button
-              onClick={() => promoActions.remove()}
-              className="shrink-0 font-bold underline"
-            >
+            <button onClick={() => promoActions.remove()} className="shrink-0 font-bold underline">
               إزالة الكود
             </button>
           </div>
@@ -472,9 +466,7 @@ function CheckoutPage() {
         <div className="px-5 mt-5">
           <button
             onClick={() => place.mutate()}
-            disabled={
-              place.isPending || !activeAddrId || belowMin || Boolean(couponError)
-            }
+            disabled={place.isPending || !activeAddrId || belowMin || Boolean(couponError)}
             className="w-full h-12 rounded-xl bg-[var(--brand)] text-white font-bold shadow-brand disabled:opacity-50"
           >
             {place.isPending

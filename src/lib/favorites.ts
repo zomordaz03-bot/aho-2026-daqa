@@ -71,7 +71,7 @@ export function useFavorites(): FavState {
   return useSyncExternalStore(
     subscribe,
     () => state,
-    () => EMPTY
+    () => EMPTY,
   );
 }
 

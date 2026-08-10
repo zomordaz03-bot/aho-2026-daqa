@@ -74,7 +74,7 @@ export function PinchZoomImage({
       setScale(s);
       setOffset(s <= 1.001 ? { x: 0, y: 0 } : bound(next, s));
     },
-    [bound, maxScale, minScale]
+    [bound, maxScale, minScale],
   );
 
   const onPointerDown = (e: React.PointerEvent) => {
@@ -126,7 +126,10 @@ export function PinchZoomImage({
       e.preventDefault();
       const p = pan.current;
       setOffset(
-        bound({ x: p.offset.x + (e.clientX - p.start.x), y: p.offset.y + (e.clientY - p.start.y) }, scale)
+        bound(
+          { x: p.offset.x + (e.clientX - p.start.x), y: p.offset.y + (e.clientY - p.start.y) },
+          scale,
+        ),
       );
     }
   };
@@ -156,7 +159,10 @@ export function PinchZoomImage({
     <div
       ref={containerRef}
       className={`relative overflow-hidden select-none ${className}`}
-      style={{ touchAction: zoomedIn ? "none" : "pan-y pinch-zoom", cursor: zoomedIn ? "grab" : "zoom-in" }}
+      style={{
+        touchAction: zoomedIn ? "none" : "pan-y pinch-zoom",
+        cursor: zoomedIn ? "grab" : "zoom-in",
+      }}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={endPointer}

@@ -85,7 +85,11 @@ export function removeAction(id: string) {
 }
 
 export function retryAction(id: string, client?: QueryClient) {
-  write(read().map((a) => (a.id === id ? { ...a, status: "pending", attempts: 0, lastError: undefined } : a)));
+  write(
+    read().map((a) =>
+      a.id === id ? { ...a, status: "pending", attempts: 0, lastError: undefined } : a,
+    ),
+  );
   if (onlineManager.isOnline()) void flushQueue(client);
 }
 

@@ -50,7 +50,12 @@ type Tab = "all" | "orders" | "wallet";
 
 type Row =
   | { kind: "order"; id: string; at: number; order: Order }
-  | { kind: "wallet"; id: string; at: number; tx: Awaited<ReturnType<typeof fetchWalletTransactions>>[number] };
+  | {
+      kind: "wallet";
+      id: string;
+      at: number;
+      tx: Awaited<ReturnType<typeof fetchWalletTransactions>>[number];
+    };
 
 function fmtDate(d: string | number) {
   return new Date(d).toLocaleString("ar-EG", { dateStyle: "medium", timeStyle: "short" });
@@ -121,7 +126,9 @@ function ActivityPage() {
           <div className="rounded-3xl border border-dashed border-border p-10 text-center">
             <Inbox className="mx-auto h-10 w-10 text-muted-foreground" />
             <p className="mt-3 text-sm font-bold">لسه مفيش معاملات</p>
-            <p className="mt-1 text-xs text-muted-foreground">أول ما تعمل طلب أو تشحن رصيد هيظهر هنا</p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              أول ما تعمل طلب أو تشحن رصيد هيظهر هنا
+            </p>
           </div>
         )}
 
@@ -139,9 +146,7 @@ function ActivityPage() {
                 <div className="flex items-center gap-2">
                   <p className="truncate text-sm font-extrabold">
                     طلب من{" "}
-                    {typeof r.order.storeId === "object"
-                      ? (r.order.storeId as Store).name
-                      : "متجر"}
+                    {typeof r.order.storeId === "object" ? (r.order.storeId as Store).name : "متجر"}
                   </p>
                   <span
                     className={`rounded-full px-2 py-0.5 text-[10px] font-black ${ORDER_STATUS[r.order.status].tone}`}
@@ -182,7 +187,9 @@ function ActivityPage() {
                     {txStatusLabel(r.tx.status)}
                   </span>
                 </div>
-                <p className="mt-0.5 text-[11px] text-muted-foreground">{fmtDate(r.tx.createdAt)}</p>
+                <p className="mt-0.5 text-[11px] text-muted-foreground">
+                  {fmtDate(r.tx.createdAt)}
+                </p>
                 {r.tx.reference && (
                   <p dir="ltr" className="mt-0.5 text-[10px] text-muted-foreground">
                     {r.tx.reference}

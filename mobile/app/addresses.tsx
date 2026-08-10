@@ -98,7 +98,7 @@ export default function Addresses() {
       label: a.label ?? "",
       line1: a.line1,
       line2: a.line2 ?? "",
-      zoneId: typeof a.zoneId === "string" ? a.zoneId : a.zoneId?._id ?? "",
+      zoneId: typeof a.zoneId === "string" ? a.zoneId : (a.zoneId?._id ?? ""),
       isDefault: a.isDefault,
       lat: a.lat,
       lng: a.lng,

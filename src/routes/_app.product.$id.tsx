@@ -22,7 +22,10 @@ export const Route = createFileRoute("/_app/product/$id")({
   head: () => ({
     meta: [
       { title: "تفاصيل الصنف — AHO" },
-      { name: "description", content: "شوف تفاصيل الصنف والإضافات والسعر وأضفه لسلتك من تطبيق AHO." },
+      {
+        name: "description",
+        content: "شوف تفاصيل الصنف والإضافات والسعر وأضفه لسلتك من تطبيق AHO.",
+      },
       { property: "og:title", content: "تفاصيل الصنف — AHO" },
       { property: "og:description", content: "اختر الإضافات والكمية وأضف الصنف للسلة بسرعة." },
       { property: "og:type", content: "website" },
@@ -51,7 +54,8 @@ function ProductPage() {
 
   const q = useQuery({
     queryKey: ["store", storeId],
-    queryFn: () => api<{ store: Store; menu: Record<string, Product[]> }>(`/customer/stores/${storeId}`),
+    queryFn: () =>
+      api<{ store: Store; menu: Record<string, Product[]> }>(`/customer/stores/${storeId}`),
     enabled: Boolean(storeId),
     staleTime: 5 * 60 * 1000,
   });
@@ -72,7 +76,7 @@ function ProductPage() {
 
   const gallery = useMemo(
     () => (product ? productGallery(product as never, store) : []),
-    [product, store]
+    [product, store],
   );
 
   const extraPrice = useMemo(() => {
@@ -87,7 +91,7 @@ function ProductPage() {
   }, [product, selected]);
 
   const requiredMissing = (product?.options || []).some(
-    (o) => o.required && !selected[o.title]?.length
+    (o) => o.required && !selected[o.title]?.length,
   );
 
   const toggleChoice = (title: string, label: string, max: number) =>

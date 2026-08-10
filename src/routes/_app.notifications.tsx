@@ -87,9 +87,7 @@ function NotificationsPage() {
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-extrabold">{n.title}</p>
                   {n.body && (
-                    <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-                      {n.body}
-                    </p>
+                    <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{n.body}</p>
                   )}
                   <p className="mt-1 text-[11px] text-muted-foreground">
                     {new Date(n.createdAt).toLocaleString("ar-EG", {

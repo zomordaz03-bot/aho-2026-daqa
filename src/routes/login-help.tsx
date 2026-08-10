@@ -48,7 +48,9 @@ function LoginHelpPage() {
         method: "POST",
         body: JSON.stringify({ phone: cleaned }),
       });
-      const otp = String(result.otp ?? "").replace(/\D/g, "").slice(0, 6);
+      const otp = String(result.otp ?? "")
+        .replace(/\D/g, "")
+        .slice(0, 6);
       setSent(true);
       nav({ to: "/verify", search: { phone: cleaned, otp: otp || undefined } });
     } catch (err) {
@@ -70,8 +72,7 @@ function LoginHelpPage() {
       <main className="mx-auto w-full max-w-md flex-1 px-6 pt-8 pb-12">
         <h1 className="text-2xl font-black">استعادة الدخول</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          حسابك في AHO مربوط برقم هاتفك — مفيش كلمة مرور. اكتب رقمك وهنبعتلك رمز دخول
-          جديد فوراً.
+          حسابك في AHO مربوط برقم هاتفك — مفيش كلمة مرور. اكتب رقمك وهنبعتلك رمز دخول جديد فوراً.
         </p>
 
         <form
@@ -97,9 +98,7 @@ function LoginHelpPage() {
 
           {error && <p className="mt-3 text-sm font-medium text-destructive">{error}</p>}
           {sent && !error && (
-            <p className="mt-3 text-sm font-medium text-emerald-600">
-              تم إرسال رمز الدخول بنجاح.
-            </p>
+            <p className="mt-3 text-sm font-medium text-emerald-600">تم إرسال رمز الدخول بنجاح.</p>
           )}
 
           <button
@@ -127,10 +126,7 @@ function LoginHelpPage() {
             <li>• استنى دقيقة وجرب تبعت الرمز تاني.</li>
             <li>• اتأكد إن شبكة الموبايل شغالة ومفيش حظر للرسائل.</li>
           </ul>
-          <Link
-            to="/login"
-            className="mt-4 inline-block text-sm font-semibold text-[var(--brand)]"
-          >
+          <Link to="/login" className="mt-4 inline-block text-sm font-semibold text-[var(--brand)]">
             الرجوع لتسجيل الدخول
           </Link>
         </div>

@@ -72,7 +72,11 @@ export function EmptyState({
 }
 
 /** Shimmer-free skeleton block sized by the caller. */
-export function Skeleton({ height = 16, width = "100%", radius = 8 }: {
+export function Skeleton({
+  height = 16,
+  width = "100%",
+  radius = 8,
+}: {
   height?: number;
   width?: number | `${number}%`;
   radius?: number;

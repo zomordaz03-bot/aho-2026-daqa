@@ -57,17 +57,15 @@ export default function Checkout() {
   // Tip is entered in EGP but stored/sent in piasters like every other amount.
   const customTipValue = Number(customTip.replace(/[^\d.]/g, ""));
   const customTipValid =
-    customTip.trim() === "" ? false : Number.isFinite(customTipValue) && customTipValue > 0 && customTipValue <= 500;
+    customTip.trim() === ""
+      ? false
+      : Number.isFinite(customTipValue) && customTipValue > 0 && customTipValue <= 500;
   const tipError =
     tipPreset === "custom" && customTip.trim() !== "" && !customTipValid
       ? t("اكتب مبلغ صحيح بين ١ و ٥٠٠ جنيه", "Enter a valid amount between 1 and 500 EGP")
       : null;
   const tip =
-    tipPreset === "custom"
-      ? customTipValid
-        ? Math.round(customTipValue * 100)
-        : 0
-      : tipPreset;
+    tipPreset === "custom" ? (customTipValid ? Math.round(customTipValue * 100) : 0) : tipPreset;
 
   const total = Math.max(0, subtotal + delivery + tip - discount);
   const balance = wallet.data?.balance ?? 0;
@@ -102,7 +100,8 @@ export default function Checkout() {
       await qc.invalidateQueries({ queryKey: ["wallet"] });
       router.replace(`/order/${order._id}?confirmed=1`);
     },
-    onError: (e: Error) => setToast(e.message || t("تعذّر تنفيذ الطلب", "Couldn't place the order")),
+    onError: (e: Error) =>
+      setToast(e.message || t("تعذّر تنفيذ الطلب", "Couldn't place the order")),
   });
 
   const submit = () => {
@@ -144,8 +143,13 @@ export default function Checkout() {
   return (
     <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
       <Appbar.Header mode="small" statusBarHeight={0}>
-        <Appbar.BackAction onPress={() => (router.canGoBack() ? router.back() : router.replace("/cart"))} />
-        <Appbar.Content title={t("إتمام الطلب", "Checkout")} subtitle={state.storeName ?? undefined} />
+        <Appbar.BackAction
+          onPress={() => (router.canGoBack() ? router.back() : router.replace("/cart"))}
+        />
+        <Appbar.Content
+          title={t("إتمام الطلب", "Checkout")}
+          subtitle={state.storeName ?? undefined}
+        />
       </Appbar.Header>
 
       <ScrollView contentContainerStyle={styles.content}>
@@ -199,7 +203,10 @@ export default function Checkout() {
                 value="wallet"
               />
               <Divider />
-              <RadioButton.Item label={t("بطاقة بنكية (تجريبي)", "Bank card (demo)")} value="card" />
+              <RadioButton.Item
+                label={t("بطاقة بنكية (تجريبي)", "Bank card (demo)")}
+                value="card"
+              />
             </RadioButton.Group>
             {walletShort && (
               <Chip icon="alert" style={{ marginTop: 8 }}>
@@ -238,7 +245,9 @@ export default function Checkout() {
                     setTipPreset(v);
                     setCustomTip("");
                   }}
-                  style={tipPreset === v ? { backgroundColor: theme.colors.primaryContainer } : undefined}
+                  style={
+                    tipPreset === v ? { backgroundColor: theme.colors.primaryContainer } : undefined
+                  }
                 >
                   {v === 0 ? t("بدون", "None") : formatEGP(v)}
                 </Chip>
@@ -247,7 +256,11 @@ export default function Checkout() {
                 selected={tipPreset === "custom"}
                 showSelectedCheck={false}
                 onPress={() => setTipPreset("custom")}
-                style={tipPreset === "custom" ? { backgroundColor: theme.colors.primaryContainer } : undefined}
+                style={
+                  tipPreset === "custom"
+                    ? { backgroundColor: theme.colors.primaryContainer }
+                    : undefined
+                }
               >
                 {t("مبلغ آخر", "Custom")}
               </Chip>
@@ -282,7 +295,10 @@ export default function Checkout() {
               />
             )}
             {tip > 0 && <Row label={t("إكرامية الكابتن", "Rider tip")} value={formatEGP(tip)} />}
-            <Row label={t("وقت التوصيل المتوقع", "Estimated time")} value={`${eta} ${t("دقيقة", "min")}`} />
+            <Row
+              label={t("وقت التوصيل المتوقع", "Estimated time")}
+              value={`${eta} ${t("دقيقة", "min")}`}
+            />
             <Divider style={{ marginVertical: 6 }} />
             <Row label={t("الإجمالي", "Total")} value={formatEGP(total)} bold />
           </Card.Content>
@@ -291,7 +307,11 @@ export default function Checkout() {
 
       <Surface elevation={3} style={[styles.bar, { backgroundColor: theme.colors.surface }]}>
         <View style={{ flex: 1 }}>
-          <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }} numberOfLines={1}>
+          <Text
+            variant="bodySmall"
+            style={{ color: theme.colors.onSurfaceVariant }}
+            numberOfLines={1}
+          >
             {address ? address.line1 : t("اختار عنوان", "Choose an address")}
           </Text>
           <Text variant="titleMedium" style={{ fontWeight: "900" }}>
@@ -315,7 +335,10 @@ export default function Checkout() {
           <Dialog.Title>{t("الدفع الإلكتروني", "Online payment")}</Dialog.Title>
           <Dialog.Content style={{ gap: 10 }}>
             <Text>
-              {t("هيتم تحويلك لبوابة الدفع لإتمام العملية بمبلغ", "You'll be redirected to the payment gateway for")}{" "}
+              {t(
+                "هيتم تحويلك لبوابة الدفع لإتمام العملية بمبلغ",
+                "You'll be redirected to the payment gateway for",
+              )}{" "}
               <Text style={{ fontWeight: "900" }}>{formatEGP(total)}</Text>
             </Text>
             {place.isPending && <ActivityIndicator animating />}

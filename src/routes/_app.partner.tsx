@@ -103,19 +103,15 @@ function PartnerPage() {
               placeholder="المنصورة، طلخا، ميت غمر…"
             />
             <div>
-              <label className="text-xs font-bold text-muted-foreground">
-                نوع النشاط
-              </label>
+              <label className="text-xs font-bold text-muted-foreground">نوع النشاط</label>
               <select
                 value={form.category}
                 onChange={(e) => setForm({ ...form, category: e.target.value })}
                 className="mt-1 h-11 w-full rounded-2xl border border-border bg-background px-3 text-sm"
               >
-                {["مطعم", "سوبر ماركت", "صيدلية", "حلويات", "خضار وفاكهة", "أخرى"].map(
-                  (c) => (
-                    <option key={c}>{c}</option>
-                  ),
-                )}
+                {["مطعم", "سوبر ماركت", "صيدلية", "حلويات", "خضار وفاكهة", "أخرى"].map((c) => (
+                  <option key={c}>{c}</option>
+                ))}
               </select>
             </div>
 
@@ -133,15 +129,7 @@ function PartnerPage() {
   );
 }
 
-function Stat({
-  icon: Icon,
-  value,
-  label,
-}: {
-  icon: typeof Users;
-  value: string;
-  label: string;
-}) {
+function Stat({ icon: Icon, value, label }: { icon: typeof Users; value: string; label: string }) {
   return (
     <div className="rounded-2xl border border-border bg-card p-3 text-center">
       <Icon className="mx-auto h-5 w-5 text-[var(--brand-accent)]" />

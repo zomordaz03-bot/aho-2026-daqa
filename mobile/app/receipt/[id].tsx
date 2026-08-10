@@ -1,6 +1,15 @@
 import { useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
-import { Appbar, Button, Card, Divider, Snackbar, Surface, Text, useTheme } from "react-native-paper";
+import {
+  Appbar,
+  Button,
+  Card,
+  Divider,
+  Snackbar,
+  Surface,
+  Text,
+  useTheme,
+} from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
@@ -149,7 +158,12 @@ function Line({ label, value, bold }: { label: string; value: string; bold?: boo
   const theme = useTheme();
   return (
     <View style={styles.row}>
-      <Text style={{ color: bold ? theme.colors.onSurface : theme.colors.onSurfaceVariant, fontWeight: bold ? "900" : "500" }}>
+      <Text
+        style={{
+          color: bold ? theme.colors.onSurface : theme.colors.onSurfaceVariant,
+          fontWeight: bold ? "900" : "500",
+        }}
+      >
         {label}
       </Text>
       <Text style={{ fontWeight: bold ? "900" : "700" }}>{value}</Text>

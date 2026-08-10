@@ -54,7 +54,6 @@ function AppLayout() {
     return <Navigate to="/login" search={{ redirect: target }} replace />;
   }
 
-
   return (
     <div className="min-h-screen bg-background pb-[calc(6.5rem+env(safe-area-inset-bottom))]">
       {/* على الشاشات الكبيرة نحصر المحتوى في عمود مركزي بدل ما يتمدد على العرض كله */}

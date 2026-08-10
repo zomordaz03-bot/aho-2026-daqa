@@ -50,9 +50,7 @@ export function AddressForm({ address, onDone, onCancel }: Props) {
 
   return (
     <div className="mt-3 bg-card border border-[var(--brand)]/30 rounded-2xl p-4 space-y-3">
-      <p className="text-sm font-bold">
-        {address ? "تعديل العنوان" : "عنوان توصيل جديد"}
-      </p>
+      <p className="text-sm font-bold">{address ? "تعديل العنوان" : "عنوان توصيل جديد"}</p>
       <input
         placeholder="مسمى العنوان (المنزل، العمل)"
         value={form.label}

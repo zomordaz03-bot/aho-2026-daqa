@@ -34,9 +34,15 @@ export const Route = createFileRoute("/_app/store/$id")({
   head: () => ({
     meta: [
       { title: "قائمة المتجر — AHO" },
-      { name: "description", content: "تصفح منيو المتجر، اختر أصنافك وأضفها للسلة مع توصيل سريع في الدقهلية." },
+      {
+        name: "description",
+        content: "تصفح منيو المتجر، اختر أصنافك وأضفها للسلة مع توصيل سريع في الدقهلية.",
+      },
       { property: "og:title", content: "قائمة المتجر — AHO" },
-      { property: "og:description", content: "تصفح منيو المتجر، اختر أصنافك وأضفها للسلة مع توصيل سريع في الدقهلية." },
+      {
+        property: "og:description",
+        content: "تصفح منيو المتجر، اختر أصنافك وأضفها للسلة مع توصيل سريع في الدقهلية.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -72,7 +78,8 @@ function StorePage() {
       return;
     }
     if (cart.storeId && cart.storeId !== id && cart.items.length > 0) {
-      if (!confirm("سلتك تحتوي على أصناف من متجر آخر. هل تريد استبدالها بأصناف هذا المتجر؟")) return;
+      if (!confirm("سلتك تحتوي على أصناف من متجر آخر. هل تريد استبدالها بأصناف هذا المتجر؟"))
+        return;
     }
     cartActions.addItem(id, p, 1, [], 0);
     toast.success(`تمت إضافة ${p.name} إلى السلة`, {
@@ -89,11 +96,14 @@ function StorePage() {
     nav({ to: "/cart" });
   };
 
-  const cartTotals = useMemo(() => ({
-    count: cartCount(cart.items),
-    subtotal: cartSubtotal(cart.items),
-    forThisStore: cart.storeId === id,
-  }), [cart, id]);
+  const cartTotals = useMemo(
+    () => ({
+      count: cartCount(cart.items),
+      subtotal: cartSubtotal(cart.items),
+      forThisStore: cart.storeId === id,
+    }),
+    [cart, id],
+  );
 
   const allCategories = useMemo(() => Object.keys(q.data?.menu || {}), [q.data]);
 
@@ -108,13 +118,14 @@ function StorePage() {
         items = items.filter(
           (p) =>
             p.name.toLowerCase().includes(needle) ||
-            (p.description || "").toLowerCase().includes(needle)
+            (p.description || "").toLowerCase().includes(needle),
         );
       }
       if (available) items = items.filter((p) => p.isAvailable);
       if (sort === "price-asc") items = [...items].sort((a, b) => a.price - b.price);
       else if (sort === "price-desc") items = [...items].sort((a, b) => b.price - a.price);
-      else if (sort === "name") items = [...items].sort((a, b) => a.name.localeCompare(b.name, "ar"));
+      else if (sort === "name")
+        items = [...items].sort((a, b) => a.name.localeCompare(b.name, "ar"));
       if (items.length) result[c] = items;
     }
     return result;
@@ -122,9 +133,8 @@ function StorePage() {
 
   const resultsCount = useMemo(
     () => Object.values(filteredMenu).reduce((n, arr) => n + arr.length, 0),
-    [filteredMenu]
+    [filteredMenu],
   );
-
 
   if (q.isLoading) {
     return (
@@ -151,7 +161,6 @@ function StorePage() {
 
   const { store } = q.data;
 
-
   return (
     <div className="mx-auto w-full max-w-4xl px-0 sm:px-5">
       {/* Cover */}
@@ -164,7 +173,9 @@ function StorePage() {
         <div className="absolute inset-0 bg-linear-to-t from-black/60 to-transparent" />
         {typeof store.rating === "number" && (
           <div className="absolute bottom-4 start-5 flex items-center gap-1.5 rounded-full bg-card/95 px-3 py-1.5 shadow-brand backdrop-blur">
-            <span className="text-sm font-black text-[var(--brand)]">{store.rating.toFixed(1)}</span>
+            <span className="text-sm font-black text-[var(--brand)]">
+              {store.rating.toFixed(1)}
+            </span>
             <span className="text-[var(--brand-accent)]">★</span>
           </div>
         )}
@@ -182,7 +193,11 @@ function StorePage() {
         <div className="rounded-3xl border border-border bg-card p-4 shadow-brand sm:p-5">
           <div className="flex gap-3">
             <div className="-mt-10 h-20 w-20 shrink-0 overflow-hidden rounded-2xl border-4 border-card bg-muted">
-              <img src={storeLogoUrl(store as never, 200)} alt="" className="h-full w-full object-cover" />
+              <img
+                src={storeLogoUrl(store as never, 200)}
+                alt=""
+                className="h-full w-full object-cover"
+              />
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
@@ -239,7 +254,9 @@ function StorePage() {
             <button
               onClick={() => setSearch({ cat: "" })}
               className={`shrink-0 rounded-full px-4 py-2 text-xs font-bold transition ${
-                cat === "" ? "bg-[var(--brand)] text-white shadow-brand" : "bg-secondary text-foreground"
+                cat === ""
+                  ? "bg-[var(--brand)] text-white shadow-brand"
+                  : "bg-secondary text-foreground"
               }`}
             >
               الكل
@@ -249,7 +266,9 @@ function StorePage() {
                 key={c}
                 onClick={() => setSearch({ cat: c })}
                 className={`shrink-0 rounded-full px-4 py-2 text-xs font-bold transition ${
-                  cat === c ? "bg-[var(--brand)] text-white shadow-brand" : "bg-secondary text-foreground"
+                  cat === c
+                    ? "bg-[var(--brand)] text-white shadow-brand"
+                    : "bg-secondary text-foreground"
                 }`}
               >
                 {c}
@@ -268,7 +287,9 @@ function StorePage() {
               aria-label="ترتيب المنتجات"
             >
               {SORTS.map((s) => (
-                <option key={s.key} value={s.key}>{s.label}</option>
+                <option key={s.key} value={s.key}>
+                  {s.label}
+                </option>
               ))}
             </select>
           </div>
@@ -313,7 +334,6 @@ function StorePage() {
             </h2>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {filteredMenu[c].map((p) => (
-
                 <div
                   key={p._id}
                   role="button"
@@ -375,20 +395,14 @@ function StorePage() {
                   </div>
                 </div>
               ))}
-
             </div>
-
           </section>
         ))}
       </div>
 
-
       {/* Cart footer */}
       {cartTotals.forThisStore && cartTotals.count > 0 && (
-        <Link
-          to="/cart"
-          className="fixed bottom-20 inset-x-0 mx-auto max-w-md px-5 z-30"
-        >
+        <Link to="/cart" className="fixed bottom-20 inset-x-0 mx-auto max-w-md px-5 z-30">
           <div className="flex items-center justify-between bg-[var(--brand)] text-white rounded-2xl shadow-brand px-4 py-3">
             <span className="font-bold text-sm">{cartTotals.count} عنصر · اعرض السلة</span>
             <span className="font-bold">{formatEGP(cartTotals.subtotal)}</span>
@@ -449,13 +463,10 @@ function ProductSheet({
     return total;
   }, [product, selected]);
 
-  const allSelectedLabels = useMemo(
-    () => Object.values(selected).flat(),
-    [selected]
-  );
+  const allSelectedLabels = useMemo(() => Object.values(selected).flat(), [selected]);
 
   const requiredMissing = (product.options || []).some(
-    (o) => o.required && !(selected[o.title]?.length)
+    (o) => o.required && !selected[o.title]?.length,
   );
 
   const differentStore = cart.storeId && cart.storeId !== storeId && cart.items.length > 0;
@@ -463,7 +474,8 @@ function ProductSheet({
   const add = () => {
     if (requiredMissing) return;
     if (differentStore) {
-      if (!confirm("سلتك تحتوي على أصناف من متجر آخر. هل تريد استبدالها بأصناف هذا المتجر؟")) return;
+      if (!confirm("سلتك تحتوي على أصناف من متجر آخر. هل تريد استبدالها بأصناف هذا المتجر؟"))
+        return;
     }
     cartActions.addItem(storeId, product, qty, allSelectedLabels, extraPrice);
     toast.success(`تمت إضافة ${product.name} إلى السلة`, {
@@ -566,9 +578,7 @@ function ProductSheet({
 
         <div className="p-5 overflow-y-auto flex-1">
           <h2 className="text-xl font-bold">{product.name}</h2>
-          <p className="mt-1 text-lg font-bold text-[var(--brand)]">
-            {formatEGP(product.price)}
-          </p>
+          <p className="mt-1 text-lg font-bold text-[var(--brand)]">{formatEGP(product.price)}</p>
           {product.description && (
             <p className="mt-3 text-sm text-muted-foreground">{product.description}</p>
           )}
@@ -590,7 +600,9 @@ function ProductSheet({
                       key={c.label}
                       onClick={() => toggleChoice(opt.title, c.label, opt.maxChoices || 1)}
                       className={`w-full flex items-center justify-between p-3 rounded-xl border transition ${
-                        active ? "border-[var(--brand)] bg-[var(--brand)]/5" : "border-border bg-background"
+                        active
+                          ? "border-[var(--brand)] bg-[var(--brand)]/5"
+                          : "border-border bg-background"
                       }`}
                     >
                       <span className="text-sm font-medium">{c.label}</span>
@@ -629,24 +641,25 @@ function ProductSheet({
             </div>
           </div>
           <div className="flex items-center gap-3">
-          <div className="flex items-center bg-muted rounded-full">
+            <div className="flex items-center bg-muted rounded-full">
+              <button
+                onClick={() => setQty((q) => Math.max(1, q - 1))}
+                className="h-10 w-10 font-bold text-lg"
+              >
+                −
+              </button>
+              <span className="w-8 text-center font-bold">{qty}</span>
+              <button onClick={() => setQty((q) => q + 1)} className="h-10 w-10 font-bold text-lg">
+                +
+              </button>
+            </div>
             <button
-              onClick={() => setQty((q) => Math.max(1, q - 1))}
-              className="h-10 w-10 font-bold text-lg"
-            >−</button>
-            <span className="w-8 text-center font-bold">{qty}</span>
-            <button
-              onClick={() => setQty((q) => q + 1)}
-              className="h-10 w-10 font-bold text-lg"
-            >+</button>
-          </div>
-          <button
-            onClick={add}
-            disabled={requiredMissing}
-            className="flex-1 h-12 rounded-xl bg-[var(--brand)] text-white font-bold shadow-brand disabled:opacity-50 flex items-center justify-center gap-2"
-          >
-            أضف للسلة · {formatEGP((product.price + extraPrice) * qty)}
-          </button>
+              onClick={add}
+              disabled={requiredMissing}
+              className="flex-1 h-12 rounded-xl bg-[var(--brand)] text-white font-bold shadow-brand disabled:opacity-50 flex items-center justify-center gap-2"
+            >
+              أضف للسلة · {formatEGP((product.price + extraPrice) * qty)}
+            </button>
           </div>
         </div>
       </div>

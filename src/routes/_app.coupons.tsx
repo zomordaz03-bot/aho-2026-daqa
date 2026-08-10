@@ -12,8 +12,7 @@ export const Route = createFileRoute("/_app/coupons")({
       { title: "القسائم والكوبونات — AHO" },
       {
         name: "description",
-        content:
-          "كل أكواد الخصم والقسائم المتاحة لطلبات AHO في محافظة الدقهلية في مكان واحد.",
+        content: "كل أكواد الخصم والقسائم المتاحة لطلبات AHO في محافظة الدقهلية في مكان واحد.",
       },
       { property: "og:title", content: "القسائم والكوبونات — AHO" },
       {
@@ -72,9 +71,7 @@ function CouponsPage() {
 
       <div className="space-y-3 px-5">
         {q.isLoading &&
-          [0, 1, 2].map((i) => (
-            <div key={i} className="h-24 animate-pulse rounded-2xl bg-muted" />
-          ))}
+          [0, 1, 2].map((i) => <div key={i} className="h-24 animate-pulse rounded-2xl bg-muted" />)}
 
         {q.data?.map((c) => (
           <div
@@ -98,11 +95,7 @@ function CouponsPage() {
               className="flex h-10 w-10 items-center justify-center rounded-xl bg-muted text-[var(--brand)]"
               aria-label="نسخ الكود"
             >
-              {copied === c.code ? (
-                <Check className="h-4 w-4" />
-              ) : (
-                <Copy className="h-4 w-4" />
-              )}
+              {copied === c.code ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
             </button>
           </div>
         ))}

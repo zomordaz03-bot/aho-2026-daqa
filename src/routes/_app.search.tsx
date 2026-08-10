@@ -30,7 +30,10 @@ export const Route = createFileRoute("/_app/search")({
   head: () => ({
     meta: [
       { title: "البحث — AHO" },
-      { name: "description", content: "ابحث عن مطعم أو متجر أو صنف داخل تطبيق AHO للتوصيل في الدقهلية." },
+      {
+        name: "description",
+        content: "ابحث عن مطعم أو متجر أو صنف داخل تطبيق AHO للتوصيل في الدقهلية.",
+      },
       { property: "og:title", content: "البحث — AHO" },
       { property: "og:description", content: "ابحث بسرعة عن أي متجر أو صنف واطلبه دلوقتي." },
       { property: "og:type", content: "website" },
@@ -185,9 +188,7 @@ function SearchPage() {
 
             {list.length > 0 && (
               <>
-                <p className="mb-3 text-xs font-bold text-muted-foreground">
-                  {list.length} نتيجة
-                </p>
+                <p className="mb-3 text-xs font-bold text-muted-foreground">{list.length} نتيجة</p>
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {list.map((s) => (
                     <StoreCard key={s._id} store={s} />

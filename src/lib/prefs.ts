@@ -30,8 +30,7 @@ function read(): Prefs {
 function apply(p: Prefs) {
   if (typeof document === "undefined") return;
   const prefersDark =
-    typeof window !== "undefined" &&
-    window.matchMedia?.("(prefers-color-scheme: dark)").matches;
+    typeof window !== "undefined" && window.matchMedia?.("(prefers-color-scheme: dark)").matches;
   const dark = p.theme === "dark" || (p.theme === "system" && prefersDark);
   document.documentElement.classList.toggle("dark", Boolean(dark));
   document.documentElement.lang = p.lang;
@@ -60,7 +59,7 @@ export function usePrefs(): Prefs {
   const p = useSyncExternalStore(
     subscribe,
     () => state,
-    () => DEFAULTS
+    () => DEFAULTS,
   );
   useEffect(() => {
     if (!hydrated) {

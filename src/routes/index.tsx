@@ -8,9 +8,15 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "AHO — All Home Order" },
-      { name: "description", content: "أول تطبيق طلبات وتوصيل في محافظة الدقهلية. كل طلبات البيت من مكان واحد." },
+      {
+        name: "description",
+        content: "أول تطبيق طلبات وتوصيل في محافظة الدقهلية. كل طلبات البيت من مكان واحد.",
+      },
       { property: "og:title", content: "AHO — All Home Order" },
-      { property: "og:description", content: "أول تطبيق طلبات وتوصيل في محافظة الدقهلية. كل طلبات البيت من مكان واحد." },
+      {
+        property: "og:description",
+        content: "أول تطبيق طلبات وتوصيل في محافظة الدقهلية. كل طلبات البيت من مكان واحد.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -46,8 +52,6 @@ function IndexPage() {
 
   // First launch always shows the onboarding story.
   if (!isOnboarded()) return <Navigate to="/onboarding" replace />;
-
-
 
   if (hasToken) return <Navigate to="/home" replace />;
   if (isLoading) return <BrandBoot />;

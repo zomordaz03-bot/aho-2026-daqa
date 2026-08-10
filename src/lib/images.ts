@@ -5,11 +5,23 @@ const U = (id: string, w: number, h: number) =>
   `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&h=${h}&q=80`;
 
 const COVERS: Record<string, string[]> = {
-  restaurant: ["1517248135467-4c7edcad34c4", "1552566626-52f8b828add9", "1414235077428-338989a2e8c0"],
+  restaurant: [
+    "1517248135467-4c7edcad34c4",
+    "1552566626-52f8b828add9",
+    "1414235077428-338989a2e8c0",
+  ],
   grocery: ["1542838132-92c53300491e", "1578916171728-46686eac8d58", "1604719312566-8912e9227c6a"],
-  pharmacy: ["1587854692152-cbe660dbde88", "1576091160399-112ba8d25d1d", "1631549916768-4119b2e5f926"],
+  pharmacy: [
+    "1587854692152-cbe660dbde88",
+    "1576091160399-112ba8d25d1d",
+    "1631549916768-4119b2e5f926",
+  ],
   bakery: ["1509440159596-0249088772ff", "1517433670267-08bbd4be890f", "1555507036-ab1f4038808a"],
-  coffee: ["1495474472287-4d71bcdd2085", "1501339847302-ac426a4a7cbb", "1442512595331-e89e73853f31"],
+  coffee: [
+    "1495474472287-4d71bcdd2085",
+    "1501339847302-ac426a4a7cbb",
+    "1442512595331-e89e73853f31",
+  ],
   other: ["1441986300917-64674bd600d8", "1481437156560-3205f6a55735", "1519567241046-7f570eee3ce6"],
 };
 
@@ -34,13 +46,20 @@ function pick(list: string[], id: string) {
   return list[hash(id) % list.length];
 }
 
-export function storeCoverUrl(store: { _id: string; cover?: string; type?: string; name?: string }, w = 1200, h = 500) {
+export function storeCoverUrl(
+  store: { _id: string; cover?: string; type?: string; name?: string },
+  w = 1200,
+  h = 500,
+) {
   if (store.cover) return store.cover;
   const list = COVERS[storeCategory(store)] || COVERS.other;
   return U(pick(list, store._id), w, h);
 }
 
-export function storeLogoUrl(store: { _id: string; logo?: string; type?: string; name?: string }, size = 160) {
+export function storeLogoUrl(
+  store: { _id: string; logo?: string; type?: string; name?: string },
+  size = 160,
+) {
   if (store.logo) return store.logo;
   const list = COVERS[storeCategory(store)] || COVERS.other;
   return U(pick(list, store._id + "logo"), size, size);
@@ -91,11 +110,53 @@ import imgCanned from "@/assets/prod-canned.jpg";
 // Product photo sets per store category, so a pharmacy never shows a burger.
 const PRODUCTS_BY_CAT: Record<string, string[]> = {
   restaurant: PRODUCTS.map((id) => U(id, 800, 800)),
-  grocery: [imgRice, imgOil, imgSugar, imgPasta, imgMilk, imgWater, imgTea, imgEggs, imgFlour, imgCanned, imgDairy, imgSnacks],
-  pharmacy: [imgCare, imgTissue, U("1584308666744-24d5c474f2ae", 800, 800), U("1471864190281-a93a3070b6de", 800, 800), U("1550572017-edd951b55104", 800, 800)],
-  bakery: [U("1509440159596-0249088772ff", 800, 800), U("1555507036-ab1f4038808a", 800, 800), U("1486427944299-d1955d23e34d", 800, 800), U("1517433670267-08bbd4be890f", 800, 800)],
-  coffee: [U("1495474472287-4d71bcdd2085", 800, 800), U("1461023058943-07fcbe16d735", 800, 800), U("1447933601403-0c6688de566e", 800, 800), imgTea],
-  other: [imgRice, imgOil, imgSugar, imgPasta, imgMilk, imgWater, imgTea, imgEggs, imgTissue, imgCare, imgSnacks, imgCanned],
+  grocery: [
+    imgRice,
+    imgOil,
+    imgSugar,
+    imgPasta,
+    imgMilk,
+    imgWater,
+    imgTea,
+    imgEggs,
+    imgFlour,
+    imgCanned,
+    imgDairy,
+    imgSnacks,
+  ],
+  pharmacy: [
+    imgCare,
+    imgTissue,
+    U("1584308666744-24d5c474f2ae", 800, 800),
+    U("1471864190281-a93a3070b6de", 800, 800),
+    U("1550572017-edd951b55104", 800, 800),
+  ],
+  bakery: [
+    U("1509440159596-0249088772ff", 800, 800),
+    U("1555507036-ab1f4038808a", 800, 800),
+    U("1486427944299-d1955d23e34d", 800, 800),
+    U("1517433670267-08bbd4be890f", 800, 800),
+  ],
+  coffee: [
+    U("1495474472287-4d71bcdd2085", 800, 800),
+    U("1461023058943-07fcbe16d735", 800, 800),
+    U("1447933601403-0c6688de566e", 800, 800),
+    imgTea,
+  ],
+  other: [
+    imgRice,
+    imgOil,
+    imgSugar,
+    imgPasta,
+    imgMilk,
+    imgWater,
+    imgTea,
+    imgEggs,
+    imgTissue,
+    imgCare,
+    imgSnacks,
+    imgCanned,
+  ],
 };
 
 // Name → exact image. Ordered: the most specific keywords come first.
@@ -142,7 +203,7 @@ export function smartProductImage(
   product: { _id: string; image?: string; name?: string },
   store?: { name?: string; type?: string },
   _w = 600,
-  _h = 600
+  _h = 600,
 ) {
   if (product.image) return product.image;
   const hinted = hintFor(product.name);
@@ -156,7 +217,7 @@ export function smartProductImage(
 export function productGallery(
   product: { _id: string; image?: string; images?: string[]; name?: string },
   store?: { name?: string; type?: string },
-  count = 4
+  count = 4,
 ): string[] {
   const out: string[] = [];
   if (Array.isArray(product.images)) out.push(...product.images.filter(Boolean));
@@ -174,4 +235,3 @@ export function productGallery(
   }
   return out.slice(0, count);
 }
-

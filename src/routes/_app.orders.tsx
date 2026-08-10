@@ -13,9 +13,15 @@ export const Route = createFileRoute("/_app/orders")({
   head: () => ({
     meta: [
       { title: "طلباتي — AHO" },
-      { name: "description", content: "تابع حالة طلباتك لحظة بلحظة من الاستلام حتى التسليم عبر تطبيق AHO." },
+      {
+        name: "description",
+        content: "تابع حالة طلباتك لحظة بلحظة من الاستلام حتى التسليم عبر تطبيق AHO.",
+      },
       { property: "og:title", content: "طلباتي — AHO" },
-      { property: "og:description", content: "تابع حالة طلباتك لحظة بلحظة من الاستلام حتى التسليم عبر تطبيق AHO." },
+      {
+        property: "og:description",
+        content: "تابع حالة طلباتك لحظة بلحظة من الاستلام حتى التسليم عبر تطبيق AHO.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -52,7 +58,6 @@ function OrdersPage() {
     refetchOnWindowFocus: true,
     staleTime: 0,
   });
-
 
   const orders = q.data || [];
 
@@ -128,9 +133,7 @@ function OrdersPage() {
                       {it.quantity}× {it.name}
                     </div>
                   ))}
-                  {o.items.length > 2 && (
-                    <div>+ {o.items.length - 2} أصناف أخرى</div>
-                  )}
+                  {o.items.length > 2 && <div>+ {o.items.length - 2} أصناف أخرى</div>}
                 </div>
 
                 <div className="mt-3 pt-3 border-t border-border flex items-center justify-between">
@@ -148,7 +151,6 @@ function OrdersPage() {
 
                 {openId === o._id && <OrderTracker orderId={o._id} />}
               </div>
-
             );
           })}
         </div>

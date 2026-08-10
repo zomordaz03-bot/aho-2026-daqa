@@ -11,7 +11,10 @@ export const Route = createFileRoute("/logout")({
       { title: "تسجيل الخروج | AHO" },
       { name: "description", content: "تسجيل الخروج من حسابك في تطبيق AHO - All Home Order." },
       { property: "og:title", content: "تسجيل الخروج | AHO" },
-      { property: "og:description", content: "تسجيل الخروج من حسابك في تطبيق AHO - All Home Order." },
+      {
+        property: "og:description",
+        content: "تسجيل الخروج من حسابك في تطبيق AHO - All Home Order.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -60,12 +63,10 @@ function LogoutPage() {
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-destructive/10">
             <AlertTriangle className="h-7 w-7 text-destructive" />
           </div>
-          <h1 className="mt-4 text-lg font-black text-foreground">
-            متأكد إنك عايز تسجّل الخروج؟
-          </h1>
+          <h1 className="mt-4 text-lg font-black text-foreground">متأكد إنك عايز تسجّل الخروج؟</h1>
           <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
-            هنقفل الجلسة ونمسح بيانات الدخول من الجهاز، وهنرجّعك لنفس الصفحة دي تلقائيًا
-            أول ما تسجّل دخول تاني.
+            هنقفل الجلسة ونمسح بيانات الدخول من الجهاز، وهنرجّعك لنفس الصفحة دي تلقائيًا أول ما
+            تسجّل دخول تاني.
           </p>
           <div className="mt-6 space-y-2">
             <button

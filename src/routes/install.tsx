@@ -21,7 +21,6 @@ import {
 import { AhoLogo } from "@/components/AhoLogo";
 import { downloadQrPng, downloadQrSvg } from "@/lib/qr-poster";
 
-
 export const Route = createFileRoute("/install")({
   component: InstallPage,
   ssr: false,
@@ -46,7 +45,6 @@ export const Route = createFileRoute("/install")({
 
 const PUBLIC_ORIGIN = "https://aho-2026-daqa.lovable.app";
 
-
 type Platform = "ios" | "android" | "desktop";
 
 interface DeviceInfo {
@@ -70,8 +68,7 @@ function detectDevice(): DeviceInfo {
   const isAndroid = /Android/.test(ua);
   const iosSafari = isIOS && !/CriOS|FxiOS|EdgiOS|OPiOS|Instagram|FBAN|FBAV/.test(ua);
   const standalone =
-    (typeof window !== "undefined" &&
-      window.matchMedia?.("(display-mode: standalone)").matches) ||
+    (typeof window !== "undefined" && window.matchMedia?.("(display-mode: standalone)").matches) ||
     (navigator as Navigator & { standalone?: boolean }).standalone === true;
   return {
     platform: isIOS ? "ios" : isAndroid ? "android" : "desktop",
@@ -84,7 +81,6 @@ interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 }
-
 
 function useInstallPrompt() {
   const deferred = useRef<BeforeInstallPromptEvent | null>(null);
@@ -158,12 +154,10 @@ function InstallPage() {
     setDevice(detectDevice());
   }, []);
 
-
   // The QR must always resolve to the public production domain. Preview and
   // sandbox origins are gated behind a login, which is what made scans land on
   // a "page not found" screen.
   const installUrl = `${PUBLIC_ORIGIN}/install`;
-
 
   useEffect(() => {
     if (!installUrl) return;
@@ -220,7 +214,6 @@ function InstallPage() {
   const showIos = showBoth || device.platform !== "android";
   const showAndroid = showBoth || device.platform !== "ios";
   const detected = !showBoth && device.platform !== "desktop";
-
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-primary">
@@ -279,7 +272,6 @@ function InstallPage() {
               الملف بإطار AHO وعليه علامتَي iPhone وAndroid — جاهز للطباعة
             </p>
           </div>
-
 
           {installed ? (
             <div className="mt-5 flex items-center justify-center gap-2 rounded-2xl bg-primary/10 px-4 py-4 text-sm font-bold text-primary">
@@ -343,7 +335,6 @@ function InstallPage() {
               )}
             </>
           )}
-
 
           <p className="mt-4 text-center text-[11px] leading-5 text-muted-foreground">
             التثبيت مجاني وسريع ولا يستهلك مساحة تقريبًا — التطبيق بيشتغل بنفس أداء تطبيقات المتجر.

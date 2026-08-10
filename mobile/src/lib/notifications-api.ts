@@ -32,7 +32,6 @@ export function notificationsQuery() {
 }
 
 export const notificationsApi = {
-  markRead: (id: string) =>
-    api<void>(`/customer/notifications/${id}/read`, { method: "POST" }),
+  markRead: (id: string) => api<void>(`/customer/notifications/${id}/read`, { method: "POST" }),
   markAllRead: () => api<void>("/customer/notifications/read-all", { method: "POST" }),
 };

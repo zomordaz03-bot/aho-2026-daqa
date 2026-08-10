@@ -28,7 +28,6 @@ export function getAccessToken(): string | null {
   return getStoredTokens()?.accessToken ?? null;
 }
 
-
 export function setAuthTokens(tokens: AuthTokens) {
   if (typeof window === "undefined") return;
   if (!tokens.accessToken && !tokens.refreshToken) return;
@@ -82,15 +81,13 @@ async function refreshAccessToken() {
   return false;
 }
 
-export async function api<T = unknown>(
-  path: string,
-  opts: RequestInit = {}
-): Promise<T> {
-  const makeRequest = () => fetch(`${BASE_URL}${path}`, {
-    ...opts,
-    credentials: "include",
-    headers: buildHeaders(opts),
-  });
+export async function api<T = unknown>(path: string, opts: RequestInit = {}): Promise<T> {
+  const makeRequest = () =>
+    fetch(`${BASE_URL}${path}`, {
+      ...opts,
+      credentials: "include",
+      headers: buildHeaders(opts),
+    });
 
   let res = await makeRequest();
   if (res.status === 401 && path !== "/auth/refresh" && path !== "/auth/logout") {
@@ -106,10 +103,7 @@ export async function api<T = unknown>(
   }
 
   if (!res.ok) {
-    throw new ApiError(
-      body?.message || `فشل الاتصال بالخادم (${res.status})`,
-      res.status
-    );
+    throw new ApiError(body?.message || `فشل الاتصال بالخادم (${res.status})`, res.status);
   }
   return (body?.data ?? (body as unknown)) as T;
 }

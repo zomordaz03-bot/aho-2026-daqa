@@ -46,8 +46,7 @@ export default function Orders() {
             <RefreshControl refreshing={query.isRefetching} onRefresh={() => query.refetch()} />
           }
           renderItem={({ item }) => {
-            const storeName =
-              typeof item.storeId === "object" ? item.storeId.name : "متجر AHO";
+            const storeName = typeof item.storeId === "object" ? item.storeId.name : "متجر AHO";
             const done = item.status === "delivered" || item.status === "cancelled";
             return (
               <Card style={styles.card} onPress={() => router.push(`/order/${item._id}`)}>

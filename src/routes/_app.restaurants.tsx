@@ -21,9 +21,16 @@ export const Route = createFileRoute("/_app/restaurants")({
   head: () => ({
     meta: [
       { title: "المطاعم والمتاجر — AHO" },
-      { name: "description", content: "قائمة كل المطاعم والمتاجر المتاحة للتوصيل في محافظة الدقهلية مع التقييمات ووقت التوصيل." },
+      {
+        name: "description",
+        content:
+          "قائمة كل المطاعم والمتاجر المتاحة للتوصيل في محافظة الدقهلية مع التقييمات ووقت التوصيل.",
+      },
       { property: "og:title", content: "المطاعم والمتاجر — AHO" },
-      { property: "og:description", content: "اكتشف المطاعم القريبة منك وقارن التقييمات ورسوم التوصيل." },
+      {
+        property: "og:description",
+        content: "اكتشف المطاعم القريبة منك وقارن التقييمات ورسوم التوصيل.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

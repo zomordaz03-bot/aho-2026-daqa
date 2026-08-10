@@ -73,7 +73,10 @@ export default function Wallet() {
         }}
         ListHeaderComponent={
           <View style={{ gap: 14, marginBottom: 10 }}>
-            <Card mode="contained" style={{ backgroundColor: theme.colors.primary, borderRadius: 20 }}>
+            <Card
+              mode="contained"
+              style={{ backgroundColor: theme.colors.primary, borderRadius: 20 }}
+            >
               <Card.Content style={{ gap: 6, paddingVertical: 18 }}>
                 <Text style={{ color: ACCENT, fontWeight: "900" }}>AHO Pay</Text>
                 <Text variant="bodySmall" style={{ color: theme.colors.onPrimary, opacity: 0.85 }}>
@@ -82,7 +85,10 @@ export default function Wallet() {
                 {wallet.isLoading ? (
                   <Skeleton height={32} width="45%" />
                 ) : (
-                  <Text variant="headlineSmall" style={{ color: theme.colors.onPrimary, fontWeight: "900" }}>
+                  <Text
+                    variant="headlineSmall"
+                    style={{ color: theme.colors.onPrimary, fontWeight: "900" }}
+                  >
                     {formatEGP(wallet.data?.balance ?? 0)}
                   </Text>
                 )}

@@ -9,7 +9,9 @@ export function receiptHtml(order: Order, storeName: string) {
     .map(
       (i) => `<tr>
         <td>${i.quantity}× ${escape(i.name)}${
-          i.selectedOptions?.length ? `<div class="muted">${escape(i.selectedOptions.join("، "))}</div>` : ""
+          i.selectedOptions?.length
+            ? `<div class="muted">${escape(i.selectedOptions.join("، "))}</div>`
+            : ""
         }</td>
         <td class="num">${formatEGP(i.price * i.quantity)}</td>
       </tr>`,
@@ -64,5 +66,8 @@ export async function shareReceiptPdf(html: string) {
 }
 
 function escape(value: string) {
-  return String(value).replace(/[<>&]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" })[c] ?? c);
+  return String(value).replace(
+    /[<>&]/g,
+    (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" })[c] ?? c,
+  );
 }

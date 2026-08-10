@@ -10,20 +10,41 @@ const EMAIL = "support@aho.app";
 
 const FAQ = [
   {
-    ar: { q: "إمتى يوصل طلبي؟", a: "متوسط التوصيل داخل الدقهلية من 25 لـ 45 دقيقة حسب المنطقة وزحمة المتجر." },
-    en: { q: "When will my order arrive?", a: "Average delivery inside Dakahlia is 25–45 minutes depending on your zone." },
+    ar: {
+      q: "إمتى يوصل طلبي؟",
+      a: "متوسط التوصيل داخل الدقهلية من 25 لـ 45 دقيقة حسب المنطقة وزحمة المتجر.",
+    },
+    en: {
+      q: "When will my order arrive?",
+      a: "Average delivery inside Dakahlia is 25–45 minutes depending on your zone.",
+    },
   },
   {
     ar: { q: "أقدر أدفع إزاي؟", a: "كاش عند الاستلام أو من رصيد AHO Pay، وقريباً الدفع بالبطاقة." },
-    en: { q: "How can I pay?", a: "Cash on delivery or AHO Pay balance. Card payments are coming soon." },
+    en: {
+      q: "How can I pay?",
+      a: "Cash on delivery or AHO Pay balance. Card payments are coming soon.",
+    },
   },
   {
-    ar: { q: "أقدر ألغي الطلب؟", a: "تقدر تلغي قبل ما المتجر يبدأ التحضير من صفحة تتبع الطلب أو بالاتصال بالدعم." },
-    en: { q: "Can I cancel an order?", a: "You can cancel before the store starts preparing, from the tracking screen or via support." },
+    ar: {
+      q: "أقدر ألغي الطلب؟",
+      a: "تقدر تلغي قبل ما المتجر يبدأ التحضير من صفحة تتبع الطلب أو بالاتصال بالدعم.",
+    },
+    en: {
+      q: "Can I cancel an order?",
+      a: "You can cancel before the store starts preparing, from the tracking screen or via support.",
+    },
   },
   {
-    ar: { q: "الطلب وصل ناقص، أعمل إيه؟", a: "كلّم الدعم خلال ساعة من الاستلام وهنراجع الطلب ونعوّضك في محفظتك." },
-    en: { q: "My order is missing items", a: "Contact support within an hour and we'll review and refund to your wallet." },
+    ar: {
+      q: "الطلب وصل ناقص، أعمل إيه؟",
+      a: "كلّم الدعم خلال ساعة من الاستلام وهنراجع الطلب ونعوّضك في محفظتك.",
+    },
+    en: {
+      q: "My order is missing items",
+      a: "Contact support within an hour and we'll review and refund to your wallet.",
+    },
   },
 ];
 
@@ -37,18 +58,26 @@ export default function Support() {
   return (
     <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
       <Appbar.Header mode="small" statusBarHeight={0}>
-        <Appbar.BackAction onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/profile"))} />
+        <Appbar.BackAction
+          onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/profile"))}
+        />
         <Appbar.Content title={t("المساعدة والدعم", "Help & support")} />
       </Appbar.Header>
 
       <ScrollView contentContainerStyle={styles.content}>
-        <Card mode="contained" style={{ backgroundColor: theme.colors.primaryContainer, borderRadius: 18 }}>
+        <Card
+          mode="contained"
+          style={{ backgroundColor: theme.colors.primaryContainer, borderRadius: 18 }}
+        >
           <Card.Content style={{ gap: 6 }}>
             <Text variant="titleMedium" style={{ fontWeight: "800" }}>
               {t("خدمة عملاء AHO", "AHO customer care")}
             </Text>
             <Text variant="bodySmall">
-              {t("متاحين يومياً من 9 صباحاً لـ 2 بعد منتصف الليل.", "Available daily 9:00 AM – 2:00 AM.")}
+              {t(
+                "متاحين يومياً من 9 صباحاً لـ 2 بعد منتصف الليل.",
+                "Available daily 9:00 AM – 2:00 AM.",
+              )}
             </Text>
             <View style={styles.actions}>
               <Button mode="contained" icon="phone" onPress={() => open(`tel:${PHONE}`)}>
@@ -90,7 +119,10 @@ export default function Support() {
           <Divider />
           <List.Item
             title={t("مشكلة في طلب معيّن", "Issue with an order")}
-            description={t("افتح الطلب واختار الإبلاغ عن مشكلة", "Open the order and report a problem")}
+            description={t(
+              "افتح الطلب واختار الإبلاغ عن مشكلة",
+              "Open the order and report a problem",
+            )}
             left={(p) => <List.Icon {...p} icon="receipt" />}
             onPress={() => router.push("/(tabs)/orders")}
           />

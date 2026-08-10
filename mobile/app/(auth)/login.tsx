@@ -121,5 +121,12 @@ const styles = StyleSheet.create({
   brand: { alignItems: "center", gap: 2 },
   logo: { color: "#fff", fontWeight: "900", letterSpacing: 4 },
   slogan: { color: ACCENT, fontWeight: "700", letterSpacing: 2 },
-  card: { borderRadius: 20, padding: 20, gap: 10, maxWidth: 480, width: "100%", alignSelf: "center" },
+  card: {
+    borderRadius: 20,
+    padding: 20,
+    gap: 10,
+    maxWidth: 480,
+    width: "100%",
+    alignSelf: "center",
+  },
 });

@@ -13,14 +13,19 @@ export default function About() {
   return (
     <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
       <Appbar.Header mode="small" statusBarHeight={0}>
-        <Appbar.BackAction onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/profile"))} />
+        <Appbar.BackAction
+          onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/profile"))}
+        />
         <Appbar.Content title={t("عن التطبيق", "About AHO")} />
       </Appbar.Header>
 
       <ScrollView contentContainerStyle={styles.content}>
         <Card mode="contained" style={{ backgroundColor: theme.colors.primary, borderRadius: 18 }}>
           <Card.Content style={{ gap: 8, paddingVertical: 20 }}>
-            <Text variant="headlineSmall" style={{ color: theme.colors.onPrimary, fontWeight: "900" }}>
+            <Text
+              variant="headlineSmall"
+              style={{ color: theme.colors.onPrimary, fontWeight: "900" }}
+            >
               AHO
             </Text>
             <Text style={{ color: ACCENT, fontWeight: "800" }}>All Home Order</Text>
@@ -44,21 +49,27 @@ export default function About() {
             title={t("سياسة الخصوصية", "Privacy policy")}
             left={(p) => <List.Icon {...p} icon="shield-lock-outline" />}
             right={(p) => <List.Icon {...p} icon="chevron-left" />}
-            onPress={() => Linking.openURL("https://aho-2026-daqa.lovable.app/privacy").catch(() => {})}
+            onPress={() =>
+              Linking.openURL("https://aho-2026-daqa.lovable.app/privacy").catch(() => {})
+            }
           />
           <Divider />
           <List.Item
             title={t("الشروط والأحكام", "Terms & conditions")}
             left={(p) => <List.Icon {...p} icon="file-document-outline" />}
             right={(p) => <List.Icon {...p} icon="chevron-left" />}
-            onPress={() => Linking.openURL("https://aho-2026-daqa.lovable.app/terms").catch(() => {})}
+            onPress={() =>
+              Linking.openURL("https://aho-2026-daqa.lovable.app/terms").catch(() => {})
+            }
           />
           <Divider />
           <List.Item
             title={t("انضم كشريك", "Become a partner")}
             left={(p) => <List.Icon {...p} icon="storefront-outline" />}
             right={(p) => <List.Icon {...p} icon="chevron-left" />}
-            onPress={() => Linking.openURL("https://aho-2026-daqa.lovable.app/partner").catch(() => {})}
+            onPress={() =>
+              Linking.openURL("https://aho-2026-daqa.lovable.app/partner").catch(() => {})
+            }
           />
         </Card>
 

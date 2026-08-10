@@ -19,21 +19,22 @@ export interface TrackEvent {
   current: boolean;
 }
 
-const FLOW: TrackStatus[] = [
-  "pending",
-  "accepted",
-  "preparing",
-  "ready",
-  "picked_up",
-  "delivered",
-];
+const FLOW: TrackStatus[] = ["pending", "accepted", "preparing", "ready", "picked_up", "delivered"];
 
 const LABELS: Record<TrackStatus, { label: string; description: string; offsetMin: number }> = {
-  pending: { label: "تم استلام الطلب", description: "طلبك وصل للمتجر وبانتظار التأكيد", offsetMin: 0 },
+  pending: {
+    label: "تم استلام الطلب",
+    description: "طلبك وصل للمتجر وبانتظار التأكيد",
+    offsetMin: 0,
+  },
   accepted: { label: "تم قبول الطلب", description: "المتجر أكد الطلب وبدأ التحضير", offsetMin: 3 },
   preparing: { label: "جاري التجهيز", description: "الطلب بيتجهز دلوقتي", offsetMin: 8 },
   ready: { label: "جاهز للاستلام", description: "الطلب جاهز وبانتظار المندوب", offsetMin: 20 },
-  picked_up: { label: "في الطريق إليك", description: "المندوب استلم الطلب وفي الطريق", offsetMin: 26 },
+  picked_up: {
+    label: "في الطريق إليك",
+    description: "المندوب استلم الطلب وفي الطريق",
+    offsetMin: 26,
+  },
   delivered: { label: "تم التوصيل", description: "استمتع بطلبك من AHO", offsetMin: 40 },
   cancelled: { label: "تم الإلغاء", description: "تم إلغاء هذا الطلب", offsetMin: 0 },
 };
@@ -60,7 +61,9 @@ export interface TrackingResult {
 }
 
 function normalizeStatus(value: unknown): TrackStatus {
-  const s = String(value || "pending").toLowerCase().replace(/[\s-]/g, "_");
+  const s = String(value || "pending")
+    .toLowerCase()
+    .replace(/[\s-]/g, "_");
   return (FLOW as string[]).includes(s) || s === "cancelled" ? (s as TrackStatus) : "pending";
 }
 
@@ -110,7 +113,7 @@ export function buildTracking(order: TrackingSource, now = new Date()): Tracking
   let etaAt: string | null = null;
   if (!cancelled && !delivered) {
     const target = new Date(
-      createdAt.getTime() + (order.etaMinutes ?? LABELS.delivered.offsetMin) * 60_000
+      createdAt.getTime() + (order.etaMinutes ?? LABELS.delivered.offsetMin) * 60_000,
     );
     etaAt = target.toISOString();
     etaMinutes = Math.max(1, Math.round((target.getTime() - now.getTime()) / 60_000));

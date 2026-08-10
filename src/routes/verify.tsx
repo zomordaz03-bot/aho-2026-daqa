@@ -23,9 +23,15 @@ export const Route = createFileRoute("/verify")({
   head: () => ({
     meta: [
       { title: "تأكيد رقم الموبايل — AHO" },
-      { name: "description", content: "أدخل كود التفعيل المرسل لرقم موبايلك لإكمال تسجيل الدخول في AHO." },
+      {
+        name: "description",
+        content: "أدخل كود التفعيل المرسل لرقم موبايلك لإكمال تسجيل الدخول في AHO.",
+      },
       { property: "og:title", content: "تأكيد رقم الموبايل — AHO" },
-      { property: "og:description", content: "أدخل كود التفعيل المرسل لرقم موبايلك لإكمال تسجيل الدخول في AHO." },
+      {
+        property: "og:description",
+        content: "أدخل كود التفعيل المرسل لرقم موبايلك لإكمال تسجيل الدخول في AHO.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -102,10 +108,13 @@ function VerifyPage() {
     setError(null);
     setLoading(true);
     try {
-      const result = await api<{ user?: User; accessToken?: string; refreshToken?: string } | User>("/auth/verify-otp", {
-        method: "POST",
-        body: JSON.stringify({ phone, code, client: "mobile" }),
-      });
+      const result = await api<{ user?: User; accessToken?: string; refreshToken?: string } | User>(
+        "/auth/verify-otp",
+        {
+          method: "POST",
+          body: JSON.stringify({ phone, code, client: "mobile" }),
+        },
+      );
       const user = "user" in result ? result.user : result;
       if ("accessToken" in result) {
         setAuthTokens({ accessToken: result.accessToken, refreshToken: result.refreshToken });
@@ -117,7 +126,6 @@ function VerifyPage() {
       // pull the account's saved cart (or push the guest cart up) right after login
       await syncCartFromServer();
       nav({ href: resolveRedirect(redirect), replace: true });
-
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "الرمز غير صحيح");
     } finally {
@@ -162,9 +170,7 @@ function VerifyPage() {
 
         {displayOtp && (
           <div className="mt-5 rounded-2xl border border-[var(--brand)]/20 bg-[var(--brand)]/10 px-4 py-3 text-center">
-            <p className="text-xs font-semibold text-muted-foreground">
-              رمز التحقق
-            </p>
+            <p className="text-xs font-semibold text-muted-foreground">رمز التحقق</p>
             <p dir="ltr" className="mt-1 text-2xl font-black tracking-[0.25em] text-[var(--brand)]">
               {displayOtp}
             </p>
@@ -191,9 +197,7 @@ function VerifyPage() {
           </div>
 
           {error && (
-            <p className="mt-4 text-sm text-destructive font-medium text-center">
-              {error}
-            </p>
+            <p className="mt-4 text-sm text-destructive font-medium text-center">{error}</p>
           )}
 
           <button
@@ -218,15 +222,17 @@ function VerifyPage() {
               {cooldown > 0
                 ? `إعادة إرسال الرمز خلال ${cooldown} ثانية`
                 : resending
-                ? "جارٍ الإرسال..."
-                : "إعادة إرسال الرمز"}
+                  ? "جارٍ الإرسال..."
+                  : "إعادة إرسال الرمز"}
             </button>
-            <Link to="/login-help" className="text-xs font-semibold text-muted-foreground underline">
+            <Link
+              to="/login-help"
+              className="text-xs font-semibold text-muted-foreground underline"
+            >
               الرمز مش واصل؟
             </Link>
           </div>
         </form>
-
       </div>
     </div>
   );
