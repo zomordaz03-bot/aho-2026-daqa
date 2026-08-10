@@ -41,3 +41,8 @@ export class ErrorBoundary extends Component<Props, State> {
     );
   }
 }
+
+const styles = StyleSheet.create({
+  root: { flex: 1, alignItems: "center", justifyContent: "center", gap: 12, padding: 32 },
+  body: { textAlign: "center", opacity: 0.8 },
+});
