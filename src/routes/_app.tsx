@@ -10,8 +10,29 @@ export const Route = createFileRoute("/_app")({
   ssr: false,
 });
 
+/** صفحات التصفح المتاحة للزائر بدون تسجيل دخول */
+const GUEST_PATHS = [
+  "/home",
+  "/categories",
+  "/restaurants",
+  "/search",
+  "/offers",
+  "/store",
+  "/product",
+  "/about",
+  "/help",
+  "/privacy",
+  "/terms",
+  "/partner",
+];
+
+function isGuestPath(pathname: string) {
+  return GUEST_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+}
+
 function AppLayout() {
   const { data: me, isLoading } = useMe();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
   const href = useRouterState({
     select: (s) => `${s.location.pathname}${s.location.searchStr ?? ""}`,
   });
@@ -25,14 +46,14 @@ function AppLayout() {
 
   if (isLoading) return null;
 
-
-  if (!me) {
+  if (!me && !isGuestPath(pathname)) {
     // `href` can already be the /login URL while the redirect is settling —
     // never feed that back in, otherwise the query string nests infinitely.
     const target = (isSafeRedirect(href) ? href : peekRedirect()) || "/home";
     rememberRedirect(target);
     return <Navigate to="/login" search={{ redirect: target }} replace />;
   }
+
 
   return (
     <div className="min-h-screen bg-background pb-[calc(6.5rem+env(safe-area-inset-bottom))]">
