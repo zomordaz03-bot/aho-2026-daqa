@@ -98,7 +98,18 @@ export default function Checkout() {
       cart.clear();
       await qc.invalidateQueries({ queryKey: ["orders"] });
       await qc.invalidateQueries({ queryKey: ["wallet"] });
-      router.replace(`/order/${order._id}?confirmed=1`);
+      // Card orders finish on the payment screen; the rest go straight to success.
+      if (method === "card") {
+        router.replace({
+          pathname: "/payment",
+          params: { orderId: order._id, amount: String(total), method: "card" },
+        });
+        return;
+      }
+      router.replace({
+        pathname: "/order-success",
+        params: { orderId: order._id, amount: String(total), method },
+      });
     },
     onError: (e: Error) =>
       setToast(e.message || t("تعذّر تنفيذ الطلب", "Couldn't place the order")),
