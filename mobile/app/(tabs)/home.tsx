@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { FlatList, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
-import { Badge, Card, IconButton, Searchbar, Text, useTheme } from "react-native-paper";
+import { Badge, Button, Card, IconButton, Searchbar, Text, useTheme } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
@@ -144,6 +144,7 @@ const styles = StyleSheet.create({
   headerBlock: { gap: 10, marginBottom: 8 },
   search: { borderRadius: 16 },
   sectionTitle: { fontWeight: "800", marginTop: 6 },
+  sectionRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   catRow: { gap: 8, paddingVertical: 2 },
   catCard: { width: 84, borderRadius: 16 },
   catContent: { alignItems: "center", gap: 4, paddingVertical: 10, paddingHorizontal: 4 },
