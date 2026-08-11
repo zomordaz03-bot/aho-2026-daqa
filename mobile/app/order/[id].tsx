@@ -411,6 +411,15 @@ export default function OrderDetails() {
             تراجع عن طلب الإلغاء المعلّق
           </Button>
         )}
+        {order.status === "delivered" && (
+          <Button
+            mode="contained"
+            icon="star-outline"
+            onPress={() => router.push(`/review/${order._id}`)}
+          >
+            قيّم الطلب والكابتن
+          </Button>
+        )}
         {!canCancel && !cancelled && order.status !== "delivered" && (
           <Text
             variant="bodySmall"
