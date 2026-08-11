@@ -12,6 +12,8 @@ import { usePrefs } from "@/lib/prefs";
 import { requestPushPermission } from "@/lib/push-permission";
 import { useNotificationDeepLinks } from "@/lib/deep-links";
 import { startNetworkSync } from "@/lib/offline";
+import { pruneCache } from "@/lib/cache";
+import { syncFavorites } from "@/lib/favorites";
 import { startActionQueue } from "@/lib/action-queue";
 import { migrateLegacySecrets } from "@/lib/secure-storage";
 import { applyDirection } from "@/lib/prefs";
@@ -58,6 +60,9 @@ export default function RootLayout() {
   useEffect(() => {
     // One-time move of tokens into the encrypted store + RTL/LTR for the saved language.
     migrateLegacySecrets();
+    // Drop stale offline snapshots and pull the server favorites once.
+    pruneCache();
+    syncFavorites();
     applyDirection();
     setReady(true);
     SplashScreen.hideAsync().catch(() => {});
@@ -109,6 +114,8 @@ export default function RootLayout() {
                 <Stack.Screen name="about" />
                 <Stack.Screen name="privacy" />
                 <Stack.Screen name="terms" />
+                <Stack.Screen name="referral" />
+                <Stack.Screen name="review/[id]" />
               </Stack>
             </ErrorBoundary>
           </PaperProvider>

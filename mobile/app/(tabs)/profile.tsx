@@ -108,6 +108,14 @@ export default function Profile() {
             />
             <Divider />
             <List.Item
+              title={t("ادعُ أصدقاءك", "Invite friends")}
+              description={t("رصيد لك ولصاحبك", "Credit for you and your friend")}
+              left={(p) => <List.Icon {...p} icon="gift-outline" />}
+              right={(p) => <List.Icon {...p} icon="chevron-left" />}
+              onPress={() => router.push("/referral")}
+            />
+            <Divider />
+            <List.Item
               title={t("الكوبونات", "Coupons")}
               left={(p) => <List.Icon {...p} icon="ticket-percent-outline" />}
               right={(p) => <List.Icon {...p} icon="chevron-left" />}
