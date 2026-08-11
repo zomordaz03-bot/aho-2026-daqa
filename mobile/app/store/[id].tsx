@@ -105,7 +105,8 @@ export default function StoreScreen() {
               )}
               <View style={styles.metaRow}>
                 <Chip compact icon="star">
-                  {(store.rating ?? 4.6).toFixed(1)}
+                  {(rating.data?.average ?? store.rating ?? 4.6).toFixed(1)}
+                  {rating.data?.count ? ` (${rating.data.count})` : ""}
                 </Chip>
                 <Chip compact icon="clock-outline">
                   {store.etaMinutes ?? 35} دقيقة
@@ -118,6 +119,36 @@ export default function StoreScreen() {
                 </Chip>
               </View>
             </View>
+
+            {reviews.data && reviews.data.length > 0 && (
+              <View style={{ gap: 8 }}>
+                <Text variant="titleSmall" style={{ fontWeight: "800" }}>
+                  آراء العملاء
+                </Text>
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  contentContainerStyle={{ gap: 10, paddingVertical: 2 }}
+                >
+                  {reviews.data.slice(0, 8).map((r) => (
+                    <View
+                      key={r._id}
+                      style={[styles.reviewCard, { borderColor: theme.colors.outlineVariant }]}
+                    >
+                      <Text variant="labelLarge" style={{ fontWeight: "800" }}>
+                        {"★".repeat(Math.max(1, Math.min(5, Math.round(r.rating))))}
+                      </Text>
+                      <Text variant="bodySmall" numberOfLines={3}>
+                        {r.comment || "تجربة كويسة"}
+                      </Text>
+                      <Text variant="labelSmall" style={{ color: theme.colors.onSurfaceVariant }}>
+                        {r.userName || "عميل AHO"}
+                      </Text>
+                    </View>
+                  ))}
+                </ScrollView>
+              </View>
+            )}
 
             {categories.length > 0 && (
               <ScrollView
