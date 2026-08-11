@@ -1,6 +1,10 @@
 import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
 import {
+  categoriesRepo,
   ordersRepo,
+  productsRepo,
+  referralRepo,
+  reviewsRepo,
   storesRepo,
   userRepo,
   walletRepo,
@@ -8,18 +12,7 @@ import {
   type StoreFilters,
 } from "./repository";
 
-export const APP_CATEGORIES = [
-  { id: "burger", name: "برجر", nameEn: "Burgers", emoji: "🍔", type: "restaurant" },
-  { id: "pizza", name: "بيتزا", nameEn: "Pizza", emoji: "🍕", type: "restaurant" },
-  { id: "chicken", name: "دجاج", nameEn: "Chicken", emoji: "🍗", type: "restaurant" },
-  { id: "grill", name: "مشويات", nameEn: "Grills", emoji: "🥩", type: "restaurant" },
-  { id: "seafood", name: "أسماك", nameEn: "Seafood", emoji: "🐟", type: "restaurant" },
-  { id: "koshary", name: "كشري", nameEn: "Koshary", emoji: "🍚", type: "restaurant" },
-  { id: "sweets", name: "حلويات", nameEn: "Desserts", emoji: "🍰", type: "bakery" },
-  { id: "coffee", name: "قهوة", nameEn: "Coffee", emoji: "☕", type: "coffee" },
-  { id: "grocery", name: "سوبر ماركت", nameEn: "Grocery", emoji: "🛒", type: "grocery" },
-  { id: "pharmacy", name: "صيدليات", nameEn: "Pharmacy", emoji: "💊", type: "pharmacy" },
-] as const;
+export { APP_CATEGORIES } from "./categories";
 
 const storeKey = (f: StoreFilters) =>
   [f.q ?? "", f.type ?? "all", f.category ?? "", f.zoneId ?? ""] as const;
@@ -99,5 +92,66 @@ export function zonesQuery() {
     queryKey: ["zones"],
     queryFn: () => zonesRepo.list(),
     staleTime: 10 * 60_000,
+  });
+}
+
+export function categoriesQuery() {
+  return queryOptions({
+    queryKey: ["categories"],
+    queryFn: () => categoriesRepo.list(),
+    staleTime: 10 * 60_000,
+  });
+}
+
+export function storeProductsQuery(storeId: string, category?: string) {
+  return queryOptions({
+    queryKey: ["products", storeId, category ?? ""],
+    queryFn: () => productsRepo.byStore(storeId, category),
+    enabled: Boolean(storeId),
+    staleTime: 60_000,
+  });
+}
+
+export function productSearchQuery(q: string) {
+  return queryOptions({
+    queryKey: ["products", "search", q.trim()],
+    queryFn: () => productsRepo.search(q),
+    enabled: q.trim().length > 1,
+    staleTime: 30_000,
+  });
+}
+
+export function storeReviewsQuery(storeId: string) {
+  return queryOptions({
+    queryKey: ["reviews", storeId],
+    queryFn: () => reviewsRepo.byStore(storeId),
+    enabled: Boolean(storeId),
+    staleTime: 60_000,
+  });
+}
+
+export function storeRatingQuery(storeId: string) {
+  return queryOptions({
+    queryKey: ["reviews", storeId, "summary"],
+    queryFn: () => reviewsRepo.summary(storeId),
+    enabled: Boolean(storeId),
+    staleTime: 60_000,
+  });
+}
+
+export function orderReviewQuery(orderId: string) {
+  return queryOptions({
+    queryKey: ["reviews", "order", orderId],
+    queryFn: () => reviewsRepo.forOrder(orderId),
+    enabled: Boolean(orderId),
+    staleTime: 60_000,
+  });
+}
+
+export function referralQuery() {
+  return queryOptions({
+    queryKey: ["referrals"],
+    queryFn: () => referralRepo.summary(),
+    staleTime: 5 * 60_000,
   });
 }
