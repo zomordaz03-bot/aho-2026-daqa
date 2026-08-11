@@ -1,12 +1,27 @@
 import { api } from "./api";
-import type { Order, Product, Store, User, WalletSummary, WalletTransaction, Zone } from "./types";
+import { cached } from "./cache";
+import { APP_CATEGORIES } from "./categories";
+import type {
+  Category,
+  Order,
+  Product,
+  RatingSummary,
+  ReferralSummary,
+  Review,
+  Store,
+  User,
+  WalletSummary,
+  WalletTransaction,
+  Zone,
+} from "./types";
 
 /**
  * Repository layer.
  *
  * Screens and query definitions never call `api()` directly for these
  * resources — they go through the repositories below, so response shapes
- * (array vs `{ items, total }`) and query-string building live in one place.
+ * (array vs `{ items, total }`), query-string building and the offline
+ * read-through cache live in one place.
  */
 
 export type Page<T> = { items: T[]; page: number; hasMore: boolean; total?: number };
@@ -39,10 +54,12 @@ export const PAGE_SIZE = 12;
 
 export const storesRepo = {
   async list(filters: StoreFilters = {}) {
-    const data = await api<ListEnvelope<Store>>(
-      `/customer/stores${qs({ ...filters, q: filters.q?.trim() })}`,
+    const key = `stores${qs({ ...filters, q: filters.q?.trim() })}`;
+    return cached(key, async () =>
+      toList(
+        await api<ListEnvelope<Store>>(`/customer/stores${qs({ ...filters, q: filters.q?.trim() })}`),
+      ).items,
     );
-    return toList(data).items;
   },
 
   /** Cursor-free, page-number pagination — matches the REST contract. */
@@ -61,13 +78,63 @@ export const storesRepo = {
   },
 
   detail(id: string) {
-    return api<{ store: Store; products?: Product[] }>(`/customer/stores/${id}`);
+    return cached(`store.${id}`, () =>
+      api<{ store: Store; products?: Product[] }>(`/customer/stores/${id}`),
+    );
+  },
+};
+
+export const categoriesRepo = {
+  /**
+   * The backend catalogue when it exists, otherwise the curated built-in list
+   * so category browsing never renders empty.
+   */
+  async list(): Promise<Category[]> {
+    try {
+      const data = await api<ListEnvelope<Category>>("/customer/categories");
+      const { items } = toList(data);
+      if (items.length) return items;
+    } catch {
+      /* fall through to the built-in catalogue */
+    }
+    return APP_CATEGORIES.map((c) => ({ ...c }));
+  },
+};
+
+export const productsRepo = {
+  async byStore(storeId: string, category?: string) {
+    const path = `/customer/stores/${storeId}/products${qs({ category })}`;
+    return cached(path, async () => toList(await api<ListEnvelope<Product>>(path)).items);
+  },
+
+  async detail(storeId: string, productId: string): Promise<Product | null> {
+    try {
+      return await api<Product>(`/customer/stores/${storeId}/products/${productId}`);
+    } catch {
+      // Older backends only expose products through the store payload.
+      const { products } = await storesRepo.detail(storeId);
+      return products?.find((p) => p._id === productId) ?? null;
+    }
+  },
+
+  /** Global product search used by the search tab. */
+  async search(q: string, limit = 20): Promise<Product[]> {
+    const term = q.trim();
+    if (!term) return [];
+    try {
+      return toList(await api<ListEnvelope<Product>>(`/customer/products${qs({ q: term, limit })}`))
+        .items;
+    } catch {
+      return [];
+    }
   },
 };
 
 export const ordersRepo = {
   async list() {
-    return toList(await api<ListEnvelope<Order>>("/customer/orders")).items;
+    return cached("orders", async () =>
+      toList(await api<ListEnvelope<Order>>("/customer/orders")).items,
+    );
   },
   async page(page = 1, limit = PAGE_SIZE): Promise<Page<Order>> {
     const data = await api<ListEnvelope<Order>>(`/customer/orders${qs({ page, limit })}`);
@@ -76,6 +143,72 @@ export const ordersRepo = {
   },
   detail(id: string) {
     return api<Order>(`/customer/orders/${id}`);
+  },
+  cancel(id: string, reason?: string) {
+    return api<Order>(`/customer/orders/${id}/cancel`, {
+      method: "POST",
+      body: JSON.stringify({ reason }),
+    });
+  },
+};
+
+export const reviewsRepo = {
+  async byStore(storeId: string): Promise<Review[]> {
+    const path = `/customer/stores/${storeId}/reviews`;
+    try {
+      return toList(await api<ListEnvelope<Review>>(path)).items;
+    } catch {
+      return [];
+    }
+  },
+
+  async summary(storeId: string): Promise<RatingSummary | null> {
+    try {
+      return await api<RatingSummary>(`/customer/stores/${storeId}/reviews/summary`);
+    } catch {
+      const items = await reviewsRepo.byStore(storeId);
+      if (!items.length) return null;
+      const total = items.reduce((sum, r) => sum + (r.rating || 0), 0);
+      const breakdown: Record<string, number> = {};
+      for (const r of items) breakdown[String(r.rating)] = (breakdown[String(r.rating)] ?? 0) + 1;
+      return { average: total / items.length, count: items.length, breakdown };
+    }
+  },
+
+  /** Rating an order also rates its store and (optionally) the rider. */
+  submit(input: { orderId: string; rating: number; comment?: string; riderRating?: number }) {
+    return api<Review>(`/customer/orders/${input.orderId}/review`, {
+      method: "POST",
+      body: JSON.stringify({
+        rating: input.rating,
+        comment: input.comment,
+        riderRating: input.riderRating,
+      }),
+    });
+  },
+
+  async forOrder(orderId: string): Promise<Review | null> {
+    try {
+      return await api<Review>(`/customer/orders/${orderId}/review`);
+    } catch {
+      return null;
+    }
+  },
+};
+
+export const referralRepo = {
+  async summary(): Promise<ReferralSummary | null> {
+    try {
+      return await api<ReferralSummary>("/customer/referrals");
+    } catch {
+      return null;
+    }
+  },
+  redeem(code: string) {
+    return api<{ reward?: number; message?: string }>("/customer/referrals/redeem", {
+      method: "POST",
+      body: JSON.stringify({ code }),
+    });
   },
 };
 
@@ -87,16 +220,44 @@ export const walletRepo = {
     return toList(await api<ListEnvelope<WalletTransaction>>("/customer/wallet/transactions"))
       .items;
   },
+  topup(amount: number, method: "card" | "voucher" = "card") {
+    return api<WalletTransaction>("/customer/wallet/topup", {
+      method: "POST",
+      body: JSON.stringify({ amount, method }),
+    });
+  },
 };
 
 export const userRepo = {
   me() {
     return api<User>("/auth/me");
   },
+  updateProfile(patch: { name?: string; email?: string }) {
+    return api<User>("/auth/me", { method: "PATCH", body: JSON.stringify(patch) });
+  },
+};
+
+export const favoritesRepo = {
+  /** Best-effort server mirror; local MMKV state stays the source of truth. */
+  async sync(payload: { stores: string[]; products: string[] }) {
+    try {
+      await api("/customer/favorites", { method: "PUT", body: JSON.stringify(payload) });
+      return true;
+    } catch {
+      return false;
+    }
+  },
+  async pull(): Promise<{ stores: string[]; products: string[] } | null> {
+    try {
+      return await api<{ stores: string[]; products: string[] }>("/customer/favorites");
+    } catch {
+      return null;
+    }
+  },
 };
 
 export const zonesRepo = {
   async list() {
-    return toList(await api<ListEnvelope<Zone>>("/zones")).items;
+    return cached("zones", async () => toList(await api<ListEnvelope<Zone>>("/zones")).items);
   },
 };

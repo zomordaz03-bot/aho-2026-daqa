@@ -16,7 +16,7 @@ import { Image } from "expo-image";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
-import { storeQuery } from "@/lib/queries";
+import { storeQuery, storeRatingQuery, storeReviewsQuery } from "@/lib/queries";
 import { formatEGP } from "@/lib/format";
 import { ErrorState, LoadingState } from "@/components/States";
 import { cart, cartCount, cartSubtotal, useCart } from "@/lib/cart";
@@ -31,6 +31,8 @@ export default function StoreScreen() {
   const cartState = useCart();
   const favs = useFavorites();
   const query = useQuery(storeQuery(String(id)));
+  const rating = useQuery(storeRatingQuery(String(id)));
+  const reviews = useQuery(storeReviewsQuery(String(id)));
   const [category, setCategory] = useState<string>("");
   const [selected, setSelected] = useState<Product | null>(null);
   const [choices, setChoices] = useState<Record<string, string>>({});
@@ -105,7 +107,8 @@ export default function StoreScreen() {
               )}
               <View style={styles.metaRow}>
                 <Chip compact icon="star">
-                  {(store.rating ?? 4.6).toFixed(1)}
+                  {(rating.data?.average ?? store.rating ?? 4.6).toFixed(1)}
+                  {rating.data?.count ? ` (${rating.data.count})` : ""}
                 </Chip>
                 <Chip compact icon="clock-outline">
                   {store.etaMinutes ?? 35} دقيقة
@@ -118,6 +121,36 @@ export default function StoreScreen() {
                 </Chip>
               </View>
             </View>
+
+            {reviews.data && reviews.data.length > 0 && (
+              <View style={{ gap: 8 }}>
+                <Text variant="titleSmall" style={{ fontWeight: "800" }}>
+                  آراء العملاء
+                </Text>
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  contentContainerStyle={{ gap: 10, paddingVertical: 2 }}
+                >
+                  {reviews.data.slice(0, 8).map((r) => (
+                    <View
+                      key={r._id}
+                      style={[styles.reviewCard, { borderColor: theme.colors.outlineVariant }]}
+                    >
+                      <Text variant="labelLarge" style={{ fontWeight: "800" }}>
+                        {"★".repeat(Math.max(1, Math.min(5, Math.round(r.rating))))}
+                      </Text>
+                      <Text variant="bodySmall" numberOfLines={3}>
+                        {r.comment || "تجربة كويسة"}
+                      </Text>
+                      <Text variant="labelSmall" style={{ color: theme.colors.onSurfaceVariant }}>
+                        {r.userName || "عميل AHO"}
+                      </Text>
+                    </View>
+                  ))}
+                </ScrollView>
+              </View>
+            )}
 
             {categories.length > 0 && (
               <ScrollView
@@ -249,6 +282,7 @@ export default function StoreScreen() {
 const styles = StyleSheet.create({
   list: { padding: 16, paddingBottom: 120, gap: 10 },
   cover: { width: "100%", height: 170, borderRadius: 18, backgroundColor: "#E2E8F0" },
+  reviewCard: { width: 180, gap: 4, padding: 12, borderWidth: 1, borderRadius: 14 },
   metaRow: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 4 },
   item: { borderRadius: 16 },
   itemRow: { flexDirection: "row", alignItems: "center", gap: 12 },

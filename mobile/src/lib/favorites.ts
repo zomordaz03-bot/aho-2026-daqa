@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { KEYS, getJSON, setJSON } from "./storage";
+import { auth } from "./api";
+import { favoritesRepo } from "./repository";
 
 type FavState = { stores: string[]; products: string[] };
 
@@ -10,6 +12,8 @@ function commit(next: FavState) {
   state = next;
   setJSON(KEYS.favorites, next);
   listeners.forEach((l) => l());
+  // Push in the background; failures are ignored (local wins).
+  if (auth.isAuthenticated) void favoritesRepo.sync(next);
 }
 
 function toggleIn(list: string[], id: string) {
@@ -28,4 +32,23 @@ export const favorites = {
 
 export function useFavorites(): FavState {
   return useSyncExternalStore(favorites.subscribe, favorites.get, favorites.get);
+}
+
+/**
+ * Best-effort two-way sync with the backend.
+ *
+ * Local MMKV state stays the source of truth (favorites must work offline);
+ * the server copy is merged in on launch and pushed after every toggle.
+ */
+export async function syncFavorites() {
+  if (!auth.isAuthenticated) return;
+  const remote = await favoritesRepo.pull();
+  if (remote) {
+    const merge = (a: string[] = [], b: string[] = []) => Array.from(new Set([...a, ...b]));
+    commit({
+      stores: merge(state.stores, remote.stores),
+      products: merge(state.products, remote.products),
+    });
+  }
+  favoritesRepo.sync(state);
 }

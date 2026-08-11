@@ -63,6 +63,9 @@ export interface Product {
   category: string;
   isAvailable: boolean;
   options?: ProductOption[];
+  /** Present on global search results so the product screen can load its store. */
+  storeId?: string;
+  storeName?: string;
 }
 
 export type OrderStatus =
@@ -108,4 +111,42 @@ export interface WalletTransaction {
   status: "pending" | "success" | "failed";
   reference?: string;
   createdAt: string;
+}
+
+export interface Review {
+  _id: string;
+  orderId?: string;
+  storeId?: string;
+  userName?: string;
+  rating: number; // 1..5
+  comment?: string;
+  riderRating?: number;
+  createdAt: string;
+}
+
+export interface RatingSummary {
+  average: number;
+  count: number;
+  /** Bucket counts keyed by star value ("1".."5"). */
+  breakdown?: Record<string, number>;
+}
+
+export interface Category {
+  id: string;
+  name: string;
+  nameEn?: string;
+  emoji?: string;
+  image?: string;
+  type?: string;
+  storeCount?: number;
+}
+
+export interface ReferralSummary {
+  code: string;
+  invited: number;
+  rewarded: number;
+  /** Piasters earned so far from referrals. */
+  earned: number;
+  rewardPerInvite?: number;
+  shareUrl?: string;
 }

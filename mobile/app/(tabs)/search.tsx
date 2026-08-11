@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { FlatList, StyleSheet, View } from "react-native";
-import { Chip, Searchbar, Text } from "react-native-paper";
+import { Chip, List, Searchbar, Text } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
-import { useInfiniteQuery } from "@tanstack/react-query";
-import { APP_CATEGORIES, storesInfiniteQuery } from "@/lib/queries";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { APP_CATEGORIES, productSearchQuery, storesInfiniteQuery } from "@/lib/queries";
+import { formatEGP } from "@/lib/format";
 import { StoreCard } from "@/components/StoreCard";
 import { StoreCardSkeleton } from "@/components/States";
 import { DataList } from "@/components/DataList";
@@ -22,6 +23,7 @@ export default function Search() {
   }, [q]);
 
   const query = useInfiniteQuery(storesInfiniteQuery({ q: debounced, type }));
+  const products = useQuery(productSearchQuery(debounced));
   const stores = useMemo(() => query.data?.pages.flatMap((p) => p.items) ?? [], [query.data]);
 
   const types = [
@@ -94,6 +96,29 @@ export default function Search() {
                   </Chip>
                 ))}
               </View>
+            </View>
+          ) : products.data && products.data.length > 0 ? (
+            <View style={{ gap: 8, marginBottom: 12 }}>
+              <Text variant="titleMedium" style={{ fontWeight: "800" }}>
+                منتجات مطابقة
+              </Text>
+              {products.data.slice(0, 6).map((p) => (
+                <List.Item
+                  key={p._id}
+                  title={p.name}
+                  description={`${formatEGP(p.price)}${p.storeName ? ` · ${p.storeName}` : ""}`}
+                  left={(props) => <List.Icon {...props} icon="food-outline" />}
+                  onPress={() =>
+                    router.push({
+                      pathname: "/product/[id]",
+                      params: { id: p._id, storeId: p.storeId ?? "" },
+                    })
+                  }
+                />
+              ))}
+              <Text variant="titleMedium" style={{ fontWeight: "800", marginTop: 4 }}>
+                متاجر
+              </Text>
             </View>
           ) : null
         }
