@@ -106,6 +106,18 @@ export default function Login() {
               إرسال كود التأكيد
             </Button>
 
+            <Button onPress={() => router.push("/(auth)/forgot-password")} disabled={loading}>
+              نسيت رقمي / مش وصلني كود
+            </Button>
+
+            <Button
+              mode="outlined"
+              onPress={() => router.push("/(auth)/register")}
+              disabled={loading}
+            >
+              إنشاء حساب جديد
+            </Button>
+
             <Button onPress={() => router.replace("/(tabs)/home")} disabled={loading}>
               تصفّح من غير تسجيل
             </Button>
