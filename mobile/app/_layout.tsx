@@ -62,7 +62,7 @@ export default function RootLayout() {
     migrateLegacySecrets();
     // Drop stale offline snapshots and pull the server favorites once.
     pruneCache();
-    syncFavorites();
+    syncFavorites().catch(() => {});
     applyDirection();
     setReady(true);
     SplashScreen.hideAsync().catch(() => {});
