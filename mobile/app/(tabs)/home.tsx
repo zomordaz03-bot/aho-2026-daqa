@@ -31,9 +31,14 @@ export default function Home() {
           inputStyle={{ minHeight: 44 }}
         />
 
-        <Text variant="titleMedium" style={styles.sectionTitle}>
-          الأقسام
-        </Text>
+        <View style={styles.sectionRow}>
+          <Text variant="titleMedium" style={styles.sectionTitle}>
+            الأقسام
+          </Text>
+          <Button compact onPress={() => router.push("/categories")}>
+            عرض الكل
+          </Button>
+        </View>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
