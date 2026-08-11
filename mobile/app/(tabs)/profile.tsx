@@ -101,6 +101,20 @@ export default function Profile() {
             />
             <Divider />
             <List.Item
+              title={t("المفضلة", "Favorites")}
+              left={(p) => <List.Icon {...p} icon="heart-outline" />}
+              right={(p) => <List.Icon {...p} icon="chevron-left" />}
+              onPress={() => router.push("/favorites")}
+            />
+            <Divider />
+            <List.Item
+              title={t("الكوبونات", "Coupons")}
+              left={(p) => <List.Icon {...p} icon="ticket-percent-outline" />}
+              right={(p) => <List.Icon {...p} icon="chevron-left" />}
+              onPress={() => router.push("/coupons")}
+            />
+            <Divider />
+            <List.Item
               title={t("الإشعارات", "Notifications")}
               left={(p) => <List.Icon {...p} icon="bell-outline" />}
               right={(p) => <List.Icon {...p} icon="chevron-left" />}
@@ -121,10 +135,17 @@ export default function Profile() {
             />
             <Divider />
             <List.Item
-              title={t("المساعدة والدعم", "Help & support")}
+              title={t("مركز المساعدة", "Help Center")}
               left={(p) => <List.Icon {...p} icon="lifebuoy" />}
               right={(p) => <List.Icon {...p} icon="chevron-left" />}
               onPress={() => router.push("/support")}
+            />
+            <Divider />
+            <List.Item
+              title={t("اتصل بنا", "Contact us")}
+              left={(p) => <List.Icon {...p} icon="headset" />}
+              right={(p) => <List.Icon {...p} icon="chevron-left" />}
+              onPress={() => router.push("/contact")}
             />
             <Divider />
             <List.Item
@@ -132,6 +153,20 @@ export default function Profile() {
               left={(p) => <List.Icon {...p} icon="information-outline" />}
               right={(p) => <List.Icon {...p} icon="chevron-left" />}
               onPress={() => router.push("/about")}
+            />
+            <Divider />
+            <List.Item
+              title={t("سياسة الخصوصية", "Privacy Policy")}
+              left={(p) => <List.Icon {...p} icon="shield-lock-outline" />}
+              right={(p) => <List.Icon {...p} icon="chevron-left" />}
+              onPress={() => router.push("/privacy")}
+            />
+            <Divider />
+            <List.Item
+              title={t("الشروط والأحكام", "Terms & Conditions")}
+              left={(p) => <List.Icon {...p} icon="file-document-outline" />}
+              right={(p) => <List.Icon {...p} icon="chevron-left" />}
+              onPress={() => router.push("/terms")}
             />
           </List.Section>
         </Card>

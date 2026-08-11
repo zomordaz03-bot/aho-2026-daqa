@@ -1,0 +1,115 @@
+import { useMemo, useState } from "react";
+import { FlatList, StyleSheet, View } from "react-native";
+import { Appbar, Button, SegmentedButtons, Text, useTheme } from "react-native-paper";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useRouter } from "expo-router";
+import { useQuery } from "@tanstack/react-query";
+import Animated, { FadeInDown } from "react-native-reanimated";
+import { storesQuery } from "@/lib/queries";
+import { favorites, useFavorites } from "@/lib/favorites";
+import { StoreCard } from "@/components/StoreCard";
+import { EmptyState, ErrorState, StoreCardSkeleton } from "@/components/States";
+import { usePrefs } from "@/lib/prefs";
+
+export default function Favorites() {
+  const theme = useTheme();
+  const router = useRouter();
+  const { t } = usePrefs();
+  const favs = useFavorites();
+  const [tab, setTab] = useState<"stores" | "products">("stores");
+
+  const query = useQuery(storesQuery());
+  const favStores = useMemo(
+    () => (query.data ?? []).filter((s) => favs.stores.includes(s._id)),
+    [query.data, favs.stores],
+  );
+
+  return (
+    <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
+      <Appbar.Header mode="small" statusBarHeight={0}>
+        <Appbar.BackAction
+          onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/home"))}
+        />
+        <Appbar.Content title={t("المفضلة", "Favorites")} />
+        {favs.stores.length + favs.products.length > 0 && (
+          <Appbar.Action
+            icon="broom"
+            onPress={() => {
+              favs.stores.forEach((id) => favorites.toggleStore(id));
+              favs.products.forEach((id) => favorites.toggleProduct(id));
+            }}
+          />
+        )}
+      </Appbar.Header>
+
+      <View style={{ padding: 16, paddingBottom: 4 }}>
+        <SegmentedButtons
+          value={tab}
+          onValueChange={(v) => setTab(v as typeof tab)}
+          buttons={[
+            { value: "stores", label: `${t("المتاجر", "Stores")} (${favs.stores.length})` },
+            { value: "products", label: `${t("الأصناف", "Items")} (${favs.products.length})` },
+          ]}
+        />
+      </View>
+
+      {tab === "stores" ? (
+        query.isError ? (
+          <ErrorState message={(query.error as Error)?.message} onRetry={() => query.refetch()} />
+        ) : (
+          <FlatList
+            data={favStores}
+            keyExtractor={(s) => s._id}
+            contentContainerStyle={styles.list}
+            renderItem={({ item, index }) => (
+              <Animated.View entering={FadeInDown.delay(index * 40).duration(260)}>
+                <StoreCard store={item} onPress={() => router.push(`/store/${item._id}`)} />
+              </Animated.View>
+            )}
+            ListEmptyComponent={
+              query.isLoading ? (
+                <View>
+                  <StoreCardSkeleton />
+                  <StoreCardSkeleton />
+                </View>
+              ) : (
+                <EmptyState
+                  title={t("مفيش متاجر مفضلة", "No saved stores yet")}
+                  body={t(
+                    "اضغط على القلب في أي متجر عشان يظهر هنا.",
+                    "Tap the heart on any store to save it here.",
+                  )}
+                  actionLabel={t("تصفّح المتاجر", "Browse stores")}
+                  onAction={() => router.push("/(tabs)/home")}
+                />
+              )
+            }
+          />
+        )
+      ) : favs.products.length ? (
+        <View style={styles.list}>
+          <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
+            {t(
+              "الأصناف المحفوظة بتفتح من صفحة المتجر بتاعها.",
+              "Saved items open from their store page.",
+            )}
+          </Text>
+          <Button mode="contained-tonal" onPress={() => router.push("/(tabs)/search")}>
+            {t("دوّر على صنف", "Find an item")}
+          </Button>
+        </View>
+      ) : (
+        <EmptyState
+          title={t("مفيش أصناف محفوظة", "No saved items")}
+          body={t("احفظ أصنافك المفضلة من صفحة الصنف.", "Save your favourite items from the product page.")}
+          actionLabel={t("ابدأ التصفّح", "Start browsing")}
+          onAction={() => router.push("/(tabs)/home")}
+        />
+      )}
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  list: { padding: 16, paddingBottom: 40, gap: 12 },
+});
