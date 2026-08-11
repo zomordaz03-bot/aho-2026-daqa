@@ -95,6 +95,24 @@ export default function Search() {
                 ))}
               </View>
             </View>
+          ) : products.data && products.data.length > 0 ? (
+            <View style={{ gap: 8, marginBottom: 12 }}>
+              <Text variant="titleMedium" style={{ fontWeight: "800" }}>
+                منتجات مطابقة
+              </Text>
+              {products.data.slice(0, 6).map((p) => (
+                <List.Item
+                  key={p._id}
+                  title={p.name}
+                  description={formatEGP(p.price)}
+                  left={(props) => <List.Icon {...props} icon="food-outline" />}
+                  onPress={() => router.push(`/product/${p._id}`)}
+                />
+              ))}
+              <Text variant="titleMedium" style={{ fontWeight: "800", marginTop: 4 }}>
+                متاجر
+              </Text>
+            </View>
           ) : null
         }
       />
