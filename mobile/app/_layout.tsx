@@ -81,20 +81,34 @@ export default function RootLayout() {
                   contentStyle: { backgroundColor: theme.colors.background },
                 }}
               >
-                <Stack.Screen name="index" />
+                <Stack.Screen name="index" options={{ animation: "fade" }} />
                 <Stack.Screen name="onboarding" options={{ animation: "fade" }} />
                 <Stack.Screen name="(auth)/login" />
+                <Stack.Screen name="(auth)/register" />
+                <Stack.Screen name="(auth)/forgot-password" />
                 <Stack.Screen name="(auth)/verify" />
                 <Stack.Screen name="(tabs)" options={{ animation: "fade" }} />
+                <Stack.Screen name="categories" />
+                <Stack.Screen name="restaurants" />
                 <Stack.Screen name="store/[id]" />
+                <Stack.Screen name="product/[id]" />
                 <Stack.Screen name="cart" options={{ presentation: "card" }} />
                 <Stack.Screen name="checkout" />
+                <Stack.Screen name="payment" />
+                <Stack.Screen name="order-success" options={{ animation: "fade" }} />
                 <Stack.Screen name="order/[id]" />
+                <Stack.Screen name="receipt/[id]" />
+                <Stack.Screen name="favorites" />
+                <Stack.Screen name="coupons" />
                 <Stack.Screen name="addresses" />
                 <Stack.Screen name="notifications" />
                 <Stack.Screen name="settings" />
                 <Stack.Screen name="notification-settings" />
                 <Stack.Screen name="support" />
+                <Stack.Screen name="contact" />
+                <Stack.Screen name="about" />
+                <Stack.Screen name="privacy" />
+                <Stack.Screen name="terms" />
               </Stack>
             </ErrorBoundary>
           </PaperProvider>
