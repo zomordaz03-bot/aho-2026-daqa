@@ -106,9 +106,14 @@ export default function Search() {
                 <List.Item
                   key={p._id}
                   title={p.name}
-                  description={formatEGP(p.price)}
+                  description={`${formatEGP(p.price)}${p.storeName ? ` · ${p.storeName}` : ""}`}
                   left={(props) => <List.Icon {...props} icon="food-outline" />}
-                  onPress={() => router.push(`/product/${p._id}`)}
+                  onPress={() =>
+                    router.push({
+                      pathname: "/product/[id]",
+                      params: { id: p._id, storeId: p.storeId ?? "" },
+                    })
+                  }
                 />
               ))}
               <Text variant="titleMedium" style={{ fontWeight: "800", marginTop: 4 }}>

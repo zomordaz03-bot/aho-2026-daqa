@@ -63,6 +63,9 @@ export interface Product {
   category: string;
   isAvailable: boolean;
   options?: ProductOption[];
+  /** Present on global search results so the product screen can load its store. */
+  storeId?: string;
+  storeName?: string;
 }
 
 export type OrderStatus =
