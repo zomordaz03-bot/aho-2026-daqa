@@ -9,11 +9,13 @@ import { APP_CATEGORIES, storesQuery } from "@/lib/queries";
 import { StoreCard } from "@/components/StoreCard";
 import { EmptyState, ErrorState, StoreCardSkeleton } from "@/components/States";
 import { cartCount, useCart } from "@/lib/cart";
+import { usePrefs } from "@/lib/prefs";
 
 export default function Home() {
   const theme = useTheme();
   const router = useRouter();
   const cart = useCart();
+  const { t } = usePrefs();
   const [category, setCategory] = useState<string>("");
 
   const query = useQuery(storesQuery({ category }));
@@ -23,7 +25,7 @@ export default function Home() {
     () => (
       <View style={styles.headerBlock}>
         <Searchbar
-          placeholder="دوّر على مطعم أو منتج"
+          placeholder={t("دوّر على مطعم أو منتج", "Search for a store or product")}
           value=""
           onFocus={() => router.push("/(tabs)/search")}
           onChangeText={() => {}}
@@ -33,10 +35,10 @@ export default function Home() {
 
         <View style={styles.sectionRow}>
           <Text variant="titleMedium" style={styles.sectionTitle}>
-            الأقسام
+            {t("الأقسام", "Categories")}
           </Text>
           <Button compact onPress={() => router.push("/categories")}>
-            عرض الكل
+            {t("عرض الكل", "See all")}
           </Button>
         </View>
         <ScrollView
@@ -44,7 +46,7 @@ export default function Home() {
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.catRow}
         >
-          {[{ id: "", name: "الكل", emoji: "✨" }, ...APP_CATEGORIES].map((c) => {
+          {[{ id: "", name: t("الكل", "All"), emoji: "✨" }, ...APP_CATEGORIES].map((c) => {
             const active = category === c.id;
             return (
               <Card
@@ -68,11 +70,11 @@ export default function Home() {
         </ScrollView>
 
         <Text variant="titleMedium" style={styles.sectionTitle}>
-          {category ? "متاجر القسم" : "المتاجر القريبة منك"}
+          {category ? t("متاجر القسم", "Category stores") : t("المتاجر القريبة منك", "Stores near you")}
         </Text>
       </View>
     ),
-    [category, router, theme.colors.primaryContainer],
+    [category, router, t, theme.colors.primaryContainer],
   );
 
   return (
@@ -83,7 +85,7 @@ export default function Home() {
             AHO
           </Text>
           <Text variant="labelSmall" style={{ color: theme.colors.onSurfaceVariant }}>
-            All Home Order · الدقهلية
+            All Home Order · {t("الدقهلية", "Dakahlia")}
           </Text>
         </View>
         <View style={{ flexDirection: "row" }}>
@@ -125,9 +127,9 @@ export default function Home() {
               </View>
             ) : (
               <EmptyState
-                title="مفيش متاجر في القسم ده حالياً"
-                body="جرّب قسم تاني أو ارجع لاحقاً."
-                actionLabel="عرض كل المتاجر"
+                title={t("مفيش متاجر في القسم ده حالياً", "No stores in this category yet")}
+                body={t("جرّب قسم تاني أو ارجع لاحقاً.", "Try another category or check back later.")}
+                actionLabel={t("عرض كل المتاجر", "Show all stores")}
                 onAction={() => setCategory("")}
               />
             )
