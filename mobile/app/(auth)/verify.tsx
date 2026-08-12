@@ -9,7 +9,7 @@ import { ApiError, api, auth, type AuthTokens } from "@/lib/api";
 import { ACCENT, BRAND } from "@/lib/theme";
 
 export default function Verify() {
-  const { phone } = useLocalSearchParams<{ phone?: string }>();
+  const { phone, redirect } = useLocalSearchParams<{ phone?: string; redirect?: string }>();
   const router = useRouter();
   const theme = useTheme();
   const qc = useQueryClient();
@@ -43,7 +43,10 @@ export default function Verify() {
       });
       auth.set(tokens);
       await qc.invalidateQueries();
+      // A push/deep link may have been parked behind the login gate.
+      const target = redirect ?? peekPushRoute();
       router.replace("/(tabs)/home");
+      if (target && !target.startsWith("/(tabs)/home")) router.push(target as never);
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "الكود غير صحيح.");
     } finally {
