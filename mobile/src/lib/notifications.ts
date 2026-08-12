@@ -53,7 +53,7 @@ export async function registerForPush(): Promise<string | null> {
     const { data: token } = await Notifications.getExpoPushTokenAsync();
     if (token && storage.getString(KEYS.pushToken) !== token) {
       storage.set(KEYS.pushToken, token);
-      await api("/customer/push-token", {
+      await api("/customer/devices", {
         method: "POST",
         body: JSON.stringify({ token, platform: Platform.OS }),
       }).catch(() => {
