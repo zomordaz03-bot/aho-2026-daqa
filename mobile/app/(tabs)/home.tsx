@@ -96,9 +96,14 @@ export default function Home() {
       </View>
 
       {query.isError ? (
-        <ErrorState message={(query.error as Error)?.message} onRetry={() => query.refetch()} />
+        <ErrorState error={query.error} onRetry={() => query.refetch()} />
       ) : (
         <FlatList
+          removeClippedSubviews
+          initialNumToRender={6}
+          maxToRenderPerBatch={8}
+          updateCellsBatchingPeriod={60}
+          windowSize={7}
           data={stores}
           keyExtractor={(s) => s._id}
           ListHeaderComponent={header}

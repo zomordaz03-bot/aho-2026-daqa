@@ -63,6 +63,11 @@ export default function Wallet() {
   return (
     <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
       <FlatList
+        removeClippedSubviews
+        initialNumToRender={6}
+        maxToRenderPerBatch={8}
+        updateCellsBatchingPeriod={60}
+        windowSize={7}
         data={txs.data ?? []}
         keyExtractor={(x) => x._id}
         contentContainerStyle={styles.content}
@@ -148,7 +153,7 @@ export default function Wallet() {
               <Skeleton height={70} radius={16} />
             </View>
           ) : txs.isError ? (
-            <ErrorState message={(txs.error as Error)?.message} onRetry={() => txs.refetch()} />
+            <ErrorState error={txs.error} onRetry={() => txs.refetch()} />
           ) : (
             <EmptyState
               title={t("مفيش معاملات لحد دلوقتي", "No transactions yet")}

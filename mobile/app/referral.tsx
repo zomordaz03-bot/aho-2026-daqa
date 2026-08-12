@@ -76,7 +76,10 @@ export default function Referral() {
       <View style={styles.content}>
         <Card mode="contained" style={[styles.hero, { backgroundColor: theme.colors.primary }]}>
           <Card.Content style={{ gap: 8 }}>
-            <Text variant="titleMedium" style={{ color: theme.colors.onPrimary, fontWeight: "900" }}>
+            <Text
+              variant="titleMedium"
+              style={{ color: theme.colors.onPrimary, fontWeight: "900" }}
+            >
               {t("كودك الخاص", "Your referral code")}
             </Text>
             {summary.isLoading ? (

@@ -103,6 +103,11 @@ export default function Coupons() {
       </Appbar.Header>
 
       <FlatList
+        removeClippedSubviews
+        initialNumToRender={6}
+        maxToRenderPerBatch={8}
+        updateCellsBatchingPeriod={60}
+        windowSize={7}
         data={coupons}
         keyExtractor={(c) => c.code}
         contentContainerStyle={styles.list}

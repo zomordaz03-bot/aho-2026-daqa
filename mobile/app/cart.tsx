@@ -13,7 +13,7 @@ import {
   TextInput,
   useTheme,
 } from "react-native-paper";
-import { Image } from "expo-image";
+import { AppImage } from "@/components/AppImage";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { useMutation } from "@tanstack/react-query";
@@ -99,12 +99,7 @@ export default function Cart() {
         {state.lines.map((line) => (
           <Card key={line.key} mode="outlined" style={styles.card}>
             <Card.Content style={styles.row}>
-              <Image
-                source={{ uri: line.image }}
-                style={styles.thumb}
-                contentFit="cover"
-                transition={200}
-              />
+              <AppImage uri={line.image} style={styles.thumb} recyclingKey={line.key} decorative />
               <View style={{ flex: 1, gap: 2 }}>
                 <Text variant="titleSmall" style={{ fontWeight: "800" }} numberOfLines={2}>
                   {line.name}

@@ -1,11 +1,55 @@
-import { MD3DarkTheme, MD3LightTheme, type MD3Theme } from "react-native-paper";
+import { configureFonts, MD3DarkTheme, MD3LightTheme, type MD3Theme } from "react-native-paper";
 
 export const BRAND = "#1D4ED8";
 export const ACCENT = "#F59E0B";
 
+/** 4pt spacing scale — every screen uses these instead of magic numbers. */
+export const spacing = {
+  xs: 4,
+  sm: 8,
+  md: 12,
+  lg: 16,
+  xl: 24,
+  xxl: 32,
+} as const;
+
+/** Corner radii: cards/sheets stay visually consistent across screens. */
+export const radius = {
+  sm: 8,
+  md: 12,
+  lg: 16,
+  xl: 20,
+  pill: 999,
+} as const;
+
+/** Minimum touch target (WCAG 2.5.5 / Apple HIG). */
+export const HIT_SLOP = { top: 8, bottom: 8, left: 8, right: 8 } as const;
+export const TAP_MIN = 44;
+
+/**
+ * Arabic reads better with slightly heavier headings and a touch more line
+ * height, so titles/labels get a weight bump over the MD3 defaults.
+ */
+const base = MD3LightTheme.fonts;
+const fonts = configureFonts({
+  config: {
+    displaySmall: { ...base.displaySmall, fontWeight: "800" },
+    headlineMedium: { ...base.headlineMedium, fontWeight: "800" },
+    headlineSmall: { ...base.headlineSmall, fontWeight: "800" },
+    titleLarge: { ...base.titleLarge, fontWeight: "800" },
+    titleMedium: { ...base.titleMedium, fontWeight: "700" },
+    titleSmall: { ...base.titleSmall, fontWeight: "700" },
+    labelLarge: { ...base.labelLarge, fontWeight: "700" },
+    bodyLarge: { ...base.bodyLarge, lineHeight: 26 },
+    bodyMedium: { ...base.bodyMedium, lineHeight: 22 },
+    bodySmall: { ...base.bodySmall, lineHeight: 19 },
+  },
+});
+
 export const lightTheme: MD3Theme = {
   ...MD3LightTheme,
-  roundness: 4,
+  roundness: radius.md,
+  fonts,
   colors: {
     ...MD3LightTheme.colors,
     primary: BRAND,
@@ -16,17 +60,21 @@ export const lightTheme: MD3Theme = {
     onSecondary: "#3B2400",
     secondaryContainer: "#FEF3C7",
     onSecondaryContainer: "#5A3B00",
+    tertiary: "#0F766E",
     background: "#F8FAFC",
     surface: "#FFFFFF",
     surfaceVariant: "#EEF2F7",
+    onSurfaceVariant: "#475569",
     outline: "#CBD5E1",
+    outlineVariant: "#E2E8F0",
     error: "#DC2626",
   },
 };
 
 export const darkTheme: MD3Theme = {
   ...MD3DarkTheme,
-  roundness: 4,
+  roundness: radius.md,
+  fonts,
   colors: {
     ...MD3DarkTheme.colors,
     primary: "#7CA0FF",
@@ -37,10 +85,24 @@ export const darkTheme: MD3Theme = {
     onSecondary: "#3B2400",
     secondaryContainer: "#5A3B00",
     onSecondaryContainer: "#FEF3C7",
+    tertiary: "#5EEAD4",
     background: "#0B1220",
     surface: "#111A2B",
     surfaceVariant: "#1B2740",
+    onSurfaceVariant: "#A8B6CE",
     outline: "#33415C",
+    outlineVariant: "#22304C",
     error: "#F87171",
   },
 };
+
+/** Consistent elevation for custom (non-Paper) surfaces. */
+export const shadow = {
+  card: {
+    shadowColor: "#0F172A",
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 2,
+  },
+} as const;

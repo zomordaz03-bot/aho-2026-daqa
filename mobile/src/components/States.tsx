@@ -1,10 +1,27 @@
+import { useEffect } from "react";
 import { StyleSheet, View } from "react-native";
 import { ActivityIndicator, Button, Text, useTheme } from "react-native-paper";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withRepeat,
+  withTiming,
+  cancelAnimation,
+} from "react-native-reanimated";
+import { describeError } from "@/lib/errors";
+import { radius, spacing } from "@/lib/theme";
 
 export function LoadingState({ label = "بنحمّل..." }: { label?: string }) {
   const theme = useTheme();
   return (
-    <View style={styles.center}>
+    <View
+      style={styles.center}
+      accessible
+      accessibilityRole="progressbar"
+      accessibilityLabel={label}
+    >
       <ActivityIndicator animating color={theme.colors.primary} />
       <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
         {label}
@@ -13,25 +30,42 @@ export function LoadingState({ label = "بنحمّل..." }: { label?: string }) 
   );
 }
 
+/**
+ * Error surface used by every screen. Pass the raw `error` so the copy comes
+ * from one place; `message` stays supported for hand-written cases.
+ */
 export function ErrorState({
-  message = "حصلت مشكلة أثناء التحميل.",
+  error,
+  message,
   onRetry,
 }: {
+  error?: unknown;
   message?: string;
   onRetry?: () => void;
 }) {
   const theme = useTheme();
+  const friendly = describeError(error);
+  const body = message ?? friendly.message;
+
   return (
-    <View style={styles.center}>
-      <Text variant="titleMedium">تعذّر التحميل</Text>
+    <View style={styles.center} accessible accessibilityRole="alert">
+      <View style={[styles.badge, { backgroundColor: theme.colors.errorContainer }]}>
+        <MaterialCommunityIcons
+          name="wifi-off"
+          size={26}
+          color={theme.colors.error}
+          accessibilityElementsHidden
+        />
+      </View>
+      <Text variant="titleMedium">{message ? "تعذّر التحميل" : friendly.title}</Text>
       <Text
         variant="bodyMedium"
         style={{ color: theme.colors.onSurfaceVariant, textAlign: "center" }}
       >
-        {message}
+        {body}
       </Text>
       {onRetry && (
-        <Button mode="contained" onPress={onRetry}>
+        <Button mode="contained" onPress={onRetry} accessibilityLabel="إعادة المحاولة">
           إعادة المحاولة
         </Button>
       )}
@@ -42,17 +76,27 @@ export function ErrorState({
 export function EmptyState({
   title,
   body,
+  icon = "package-variant",
   actionLabel,
   onAction,
 }: {
   title: string;
   body?: string;
+  icon?: keyof typeof MaterialCommunityIcons.glyphMap;
   actionLabel?: string;
   onAction?: () => void;
 }) {
   const theme = useTheme();
   return (
-    <View style={styles.center}>
+    <View style={styles.center} accessible accessibilityLabel={`${title}. ${body ?? ""}`}>
+      <View style={[styles.badge, { backgroundColor: theme.colors.primaryContainer }]}>
+        <MaterialCommunityIcons
+          name={icon}
+          size={28}
+          color={theme.colors.onPrimaryContainer}
+          accessibilityElementsHidden
+        />
+      </View>
       <Text variant="titleMedium">{title}</Text>
       {body && (
         <Text
@@ -71,40 +115,106 @@ export function EmptyState({
   );
 }
 
-/** Shimmer-free skeleton block sized by the caller. */
+/**
+ * Shimmering skeleton block. The pulse runs on the UI thread (Reanimated) so
+ * long lists of placeholders never block the JS thread while data loads.
+ */
 export function Skeleton({
   height = 16,
   width = "100%",
-  radius = 8,
+  radius: r = radius.sm,
+  style,
 }: {
   height?: number;
   width?: number | `${number}%`;
   radius?: number;
+  style?: object;
 }) {
   const theme = useTheme();
+  const pulse = useSharedValue(0.55);
+
+  useEffect(() => {
+    pulse.value = withRepeat(
+      withTiming(1, { duration: 850, easing: Easing.inOut(Easing.quad) }),
+      -1,
+      true,
+    );
+    return () => cancelAnimation(pulse);
+  }, [pulse]);
+
+  const animated = useAnimatedStyle(() => ({ opacity: pulse.value }));
+
   return (
-    <View
-      style={{
-        height,
-        width,
-        borderRadius: radius,
-        backgroundColor: theme.colors.surfaceVariant,
-        opacity: 0.8,
-      }}
+    <Animated.View
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={[
+        { height, width, borderRadius: r, backgroundColor: theme.colors.surfaceVariant },
+        animated,
+        style,
+      ]}
     />
   );
 }
 
 export function StoreCardSkeleton() {
   return (
-    <View style={{ gap: 8, marginBottom: 16 }}>
-      <Skeleton height={150} radius={18} />
+    <View style={{ gap: spacing.sm, marginBottom: spacing.lg }}>
+      <Skeleton height={150} radius={radius.xl} />
       <Skeleton height={18} width="60%" />
       <Skeleton height={14} width="40%" />
     </View>
   );
 }
 
+export function RowSkeleton() {
+  return (
+    <View style={styles.row}>
+      <Skeleton height={56} width={56} radius={radius.md} />
+      <View style={{ flex: 1, gap: spacing.sm }}>
+        <Skeleton height={16} width="70%" />
+        <Skeleton height={12} width="45%" />
+      </View>
+    </View>
+  );
+}
+
+/** Repeats a skeleton `count` times — keeps screens from hand-rolling loops. */
+export function SkeletonList({
+  count = 4,
+  variant = "card",
+}: {
+  count?: number;
+  variant?: "card" | "row";
+}) {
+  const Item = variant === "card" ? StoreCardSkeleton : RowSkeleton;
+  return (
+    <View>
+      {Array.from({ length: count }, (_, i) => (
+        <Item key={i} />
+      ))}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
-  center: { alignItems: "center", justifyContent: "center", gap: 10, padding: 32 },
+  center: {
+    alignItems: "center",
+    justifyContent: "center",
+    gap: spacing.md,
+    padding: spacing.xxl,
+  },
+  badge: {
+    width: 60,
+    height: 60,
+    borderRadius: radius.pill,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+    paddingVertical: spacing.md,
+  },
 });

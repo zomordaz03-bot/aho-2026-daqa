@@ -36,7 +36,7 @@ const SECTIONS: LegalSection[] = [
     ar: {
       h: "بيانات الدفع",
       b: "بيانات البطاقة بتتعالج بالكامل عند بوابة الدفع بتشفير 3D Secure، ومش بتتخزن على سيرفراتنا نهائياً.",
-      },
+    },
     en: {
       h: "Payment data",
       b: "Card details are processed entirely by the payment gateway with 3D Secure encryption and are never stored on our servers.",

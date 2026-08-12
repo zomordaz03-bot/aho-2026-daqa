@@ -65,6 +65,11 @@ export default function Restaurants() {
           inputStyle={{ minHeight: 0 }}
         />
         <FlatList
+          removeClippedSubviews
+          initialNumToRender={6}
+          maxToRenderPerBatch={8}
+          updateCellsBatchingPeriod={60}
+          windowSize={7}
           horizontal
           showsHorizontalScrollIndicator={false}
           data={sorts}
@@ -97,9 +102,14 @@ export default function Restaurants() {
       </View>
 
       {query.isError ? (
-        <ErrorState message={(query.error as Error)?.message} onRetry={() => query.refetch()} />
+        <ErrorState error={query.error} onRetry={() => query.refetch()} />
       ) : (
         <FlatList
+          removeClippedSubviews
+          initialNumToRender={6}
+          maxToRenderPerBatch={8}
+          updateCellsBatchingPeriod={60}
+          windowSize={7}
           data={stores}
           keyExtractor={(s) => s._id}
           contentContainerStyle={styles.list}

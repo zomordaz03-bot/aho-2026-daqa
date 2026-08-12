@@ -55,9 +55,14 @@ export default function Favorites() {
 
       {tab === "stores" ? (
         query.isError ? (
-          <ErrorState message={(query.error as Error)?.message} onRetry={() => query.refetch()} />
+          <ErrorState error={query.error} onRetry={() => query.refetch()} />
         ) : (
           <FlatList
+            removeClippedSubviews
+            initialNumToRender={6}
+            maxToRenderPerBatch={8}
+            updateCellsBatchingPeriod={60}
+            windowSize={7}
             data={favStores}
             keyExtractor={(s) => s._id}
             contentContainerStyle={styles.list}
@@ -101,7 +106,10 @@ export default function Favorites() {
       ) : (
         <EmptyState
           title={t("مفيش أصناف محفوظة", "No saved items")}
-          body={t("احفظ أصنافك المفضلة من صفحة الصنف.", "Save your favourite items from the product page.")}
+          body={t(
+            "احفظ أصنافك المفضلة من صفحة الصنف.",
+            "Save your favourite items from the product page.",
+          )}
           actionLabel={t("ابدأ التصفّح", "Start browsing")}
           onAction={() => router.push("/(tabs)/home")}
         />

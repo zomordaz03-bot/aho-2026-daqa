@@ -39,7 +39,11 @@ export default function Categories() {
                 onPress={() =>
                   router.push({
                     pathname: "/restaurants",
-                    params: { category: c.id, type: c.type, title: language === "ar" ? c.name : c.nameEn },
+                    params: {
+                      category: c.id,
+                      type: c.type,
+                      title: language === "ar" ? c.name : c.nameEn,
+                    },
                   })
                 }
               >
@@ -66,6 +70,12 @@ const styles = StyleSheet.create({
   content: { padding: 16, gap: 14, paddingBottom: 40 },
   grid: { flexDirection: "row", flexWrap: "wrap" },
   cardContent: { alignItems: "center", gap: 10, paddingVertical: 16 },
-  emojiWrap: { width: 62, height: 62, borderRadius: 31, alignItems: "center", justifyContent: "center" },
+  emojiWrap: {
+    width: 62,
+    height: 62,
+    borderRadius: 31,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   emoji: { fontSize: 30 },
 });

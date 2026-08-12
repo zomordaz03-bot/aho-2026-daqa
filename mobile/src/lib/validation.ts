@@ -81,3 +81,25 @@ export function validateReferralCode(code: string): Invalid {
     return { ar: "كود دعوة غير صالح", en: "That referral code isn't valid" };
   return null;
 }
+
+export function validateEmail(raw: string, required = false): Invalid {
+  const value = raw.trim();
+  if (!value) return required ? { ar: "اكتب البريد الإلكتروني", en: "Enter your email" } : null;
+  if (!/^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/.test(value))
+    return { ar: "بريد إلكتروني غير صحيح", en: "That email doesn't look right" };
+  return null;
+}
+
+export function validatePassword(raw: string): Invalid {
+  if (raw.length < 6)
+    return { ar: "كلمة السر لازم ٦ حروف على الأقل", en: "Password must be at least 6 characters" };
+  if (raw.length > 64) return { ar: "كلمة السر طويلة أوي", en: "Password is too long" };
+  return null;
+}
+
+/** Free-text order notes: optional, but bounded so the API never 400s. */
+export function validateNotes(text: string, max = 240): Invalid {
+  if (text.trim().length > max)
+    return { ar: `الملاحظات أطول من ${max} حرف`, en: `Notes are longer than ${max} characters` };
+  return null;
+}

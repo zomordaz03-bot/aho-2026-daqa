@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Dimensions, StyleSheet, View } from "react-native";
 import Animated, { FadeIn, FadeInDown } from "react-native-reanimated";
 import { Button, Text } from "react-native-paper";
-import { Image } from "expo-image";
+import { AppImage } from "@/components/AppImage";
 import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { KEYS, storage } from "@/lib/storage";
@@ -48,7 +48,7 @@ export default function Onboarding() {
 
   return (
     <View style={styles.root}>
-      <Image source={{ uri: slide.image }} style={StyleSheet.absoluteFill} contentFit="cover" />
+      <AppImage uri={slide.image} style={StyleSheet.absoluteFill} priority="high" decorative />
       <View style={styles.scrim} />
       <SafeAreaView style={styles.safe}>
         <Animated.View entering={FadeIn} style={styles.top}>

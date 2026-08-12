@@ -43,7 +43,13 @@ export default function Splash() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: BRAND, alignItems: "center", justifyContent: "center", gap: 14 },
+  root: {
+    flex: 1,
+    backgroundColor: BRAND,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 14,
+  },
   badge: {
     paddingHorizontal: 26,
     paddingVertical: 14,
