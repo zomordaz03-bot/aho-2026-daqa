@@ -16,7 +16,12 @@ import { radius, spacing } from "@/lib/theme";
 export function LoadingState({ label = "بنحمّل..." }: { label?: string }) {
   const theme = useTheme();
   return (
-    <View style={styles.center} accessible accessibilityRole="progressbar" accessibilityLabel={label}>
+    <View
+      style={styles.center}
+      accessible
+      accessibilityRole="progressbar"
+      accessibilityLabel={label}
+    >
       <ActivityIndicator animating color={theme.colors.primary} />
       <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
         {label}

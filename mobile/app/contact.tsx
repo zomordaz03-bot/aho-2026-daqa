@@ -1,5 +1,12 @@
 import { useState } from "react";
-import { KeyboardAvoidingView, Linking, Platform, ScrollView, StyleSheet, View } from "react-native";
+import {
+  KeyboardAvoidingView,
+  Linking,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  View,
+} from "react-native";
 import {
   Appbar,
   Button,
@@ -39,12 +46,18 @@ export default function Contact() {
     mutationFn: () =>
       api("/customer/support/tickets", {
         method: "POST",
-        body: JSON.stringify({ topic, orderId: orderId.trim() || undefined, message: message.trim() }),
+        body: JSON.stringify({
+          topic,
+          orderId: orderId.trim() || undefined,
+          message: message.trim(),
+        }),
       }),
     onSuccess: () => {
       setMessage("");
       setOrderId("");
-      setToast(t("وصلتنا رسالتك، هنرد خلال ساعة.", "Message received — we'll reply within an hour."));
+      setToast(
+        t("وصلتنا رسالتك، هنرد خلال ساعة.", "Message received — we'll reply within an hour."),
+      );
     },
     onError: () =>
       setToast(

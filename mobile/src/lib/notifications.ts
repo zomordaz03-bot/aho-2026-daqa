@@ -10,7 +10,8 @@ Notifications.setNotificationHandler({
   // delivered silently (still listed in the in-app inbox, no alert/sound).
   handleNotification: async (notification) => {
     const data = notification.request.content.data as
-      { type?: string; status?: string } | undefined;
+      | { type?: string; status?: string }
+      | undefined;
     const muted = data?.type === "order" && !shouldNotify(data?.status);
     return {
       shouldShowAlert: !muted,

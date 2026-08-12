@@ -102,7 +102,13 @@ function Row({ label, value }: { label: string; value: string }) {
 
 const styles = StyleSheet.create({
   content: { flexGrow: 1, alignItems: "center", justifyContent: "center", padding: 24, gap: 16 },
-  badge: { width: 108, height: 108, borderRadius: 54, alignItems: "center", justifyContent: "center" },
+  badge: {
+    width: 108,
+    height: 108,
+    borderRadius: 54,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   check: { fontSize: 52 },
   title: { fontWeight: "900", textAlign: "center" },
   sub: { textAlign: "center", maxWidth: 420 },

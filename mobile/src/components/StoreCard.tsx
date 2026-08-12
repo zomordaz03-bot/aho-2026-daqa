@@ -42,7 +42,9 @@ function StoreCardBase({ store, onPress }: { store: Store; onPress: () => void }
           size={20}
           style={styles.fav}
           onPress={() => favorites.toggleStore(store._id)}
-          accessibilityLabel={isFav ? `إزالة ${store.name} من المفضلة` : `حفظ ${store.name} في المفضلة`}
+          accessibilityLabel={
+            isFav ? `إزالة ${store.name} من المفضلة` : `حفظ ${store.name} في المفضلة`
+          }
         />
         {!store.isOpen && (
           <View style={styles.closed}>
@@ -63,7 +65,11 @@ function StoreCardBase({ store, onPress }: { store: Store; onPress: () => void }
         >
           {store.description || "توصيل سريع في الدقهلية"}
         </Text>
-        <View style={styles.meta} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <View
+          style={styles.meta}
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+        >
           <Chip compact icon="star" textStyle={styles.chipText}>
             {rating}
           </Chip>

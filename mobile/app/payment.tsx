@@ -192,7 +192,8 @@ export default function Payment() {
                       const digits = v.replace(/\D/g, "").slice(0, 4);
                       setCard((c) => ({
                         ...c,
-                        expiry: digits.length > 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits,
+                        expiry:
+                          digits.length > 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits,
                       }));
                     }}
                   />
@@ -225,7 +226,10 @@ export default function Payment() {
               <Text style={{ fontWeight: "700" }}>
                 {t("بنأكد العملية مع البنك...", "Confirming with the bank...")}
               </Text>
-              <ProgressBar progress={progress} style={{ width: "100%", height: 6, borderRadius: 3 }} />
+              <ProgressBar
+                progress={progress}
+                style={{ width: "100%", height: 6, borderRadius: 3 }}
+              />
             </Card.Content>
           </Card>
         )}

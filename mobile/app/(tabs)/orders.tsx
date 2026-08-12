@@ -125,8 +125,7 @@ export default function Orders() {
                       </Chip>
                     </View>
                     <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-                      {formatDate(item.createdAt)} · {item.items?.length ?? 0}{" "}
-                      {t("صنف", "items")}
+                      {formatDate(item.createdAt)} · {item.items?.length ?? 0} {t("صنف", "items")}
                     </Text>
                     <View style={styles.row}>
                       <Text variant="titleSmall" style={{ fontWeight: "800", flex: 1 }}>
@@ -159,7 +158,10 @@ export default function Orders() {
                     ? t("مفيش طلبات جارية", "No active orders")
                     : t("لسه مفيش طلبات سابقة", "No past orders yet")
                 }
-                body={t("أول طلب ليك على AHO على بعد ضغطة.", "Your first AHO order is one tap away.")}
+                body={t(
+                  "أول طلب ليك على AHO على بعد ضغطة.",
+                  "Your first AHO order is one tap away.",
+                )}
                 actionLabel={t("تصفّح المتاجر", "Browse stores")}
                 onAction={() => router.push("/(tabs)/home")}
               />

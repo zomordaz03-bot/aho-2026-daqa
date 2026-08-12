@@ -177,10 +177,7 @@ export default function Checkout() {
             {addresses.isLoading && !addresses.data ? (
               <Skeleton height={70} radius={14} />
             ) : addresses.isError && !addresses.data?.length ? (
-              <ErrorState
-                error={addresses.error}
-                onRetry={() => addresses.refetch()}
-              />
+              <ErrorState error={addresses.error} onRetry={() => addresses.refetch()} />
             ) : !addresses.data?.length ? (
               <EmptyState
                 title={t("مفيش عناوين", "No addresses yet")}

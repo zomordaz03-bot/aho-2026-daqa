@@ -106,7 +106,10 @@ export default function Favorites() {
       ) : (
         <EmptyState
           title={t("مفيش أصناف محفوظة", "No saved items")}
-          body={t("احفظ أصنافك المفضلة من صفحة الصنف.", "Save your favourite items from the product page.")}
+          body={t(
+            "احفظ أصنافك المفضلة من صفحة الصنف.",
+            "Save your favourite items from the product page.",
+          )}
           actionLabel={t("ابدأ التصفّح", "Start browsing")}
           onAction={() => router.push("/(tabs)/home")}
         />

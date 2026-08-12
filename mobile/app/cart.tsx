@@ -99,12 +99,7 @@ export default function Cart() {
         {state.lines.map((line) => (
           <Card key={line.key} mode="outlined" style={styles.card}>
             <Card.Content style={styles.row}>
-              <AppImage
-                uri={line.image}
-                style={styles.thumb}
-                recyclingKey={line.key}
-                decorative
-              />
+              <AppImage uri={line.image} style={styles.thumb} recyclingKey={line.key} decorative />
               <View style={{ flex: 1, gap: 2 }}>
                 <Text variant="titleSmall" style={{ fontWeight: "800" }} numberOfLines={2}>
                   {line.name}

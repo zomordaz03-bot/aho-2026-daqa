@@ -55,10 +55,14 @@ export const PAGE_SIZE = 12;
 export const storesRepo = {
   async list(filters: StoreFilters = {}) {
     const key = `stores${qs({ ...filters, q: filters.q?.trim() })}`;
-    return cached(key, async () =>
-      toList(
-        await api<ListEnvelope<Store>>(`/customer/stores${qs({ ...filters, q: filters.q?.trim() })}`),
-      ).items,
+    return cached(
+      key,
+      async () =>
+        toList(
+          await api<ListEnvelope<Store>>(
+            `/customer/stores${qs({ ...filters, q: filters.q?.trim() })}`,
+          ),
+        ).items,
     );
   },
 
@@ -132,8 +136,9 @@ export const productsRepo = {
 
 export const ordersRepo = {
   async list() {
-    return cached("orders", async () =>
-      toList(await api<ListEnvelope<Order>>("/customer/orders")).items,
+    return cached(
+      "orders",
+      async () => toList(await api<ListEnvelope<Order>>("/customer/orders")).items,
     );
   },
   async page(page = 1, limit = PAGE_SIZE): Promise<Page<Order>> {
