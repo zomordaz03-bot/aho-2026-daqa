@@ -1,0 +1,85 @@
+import { ApiError } from "./api";
+
+export type FriendlyError = {
+  /** Short headline, e.g. "مفيش نت". */
+  title: string;
+  /** One actionable sentence in Egyptian Arabic. */
+  message: string;
+  /** Whether retrying makes sense (hides the retry button for 4xx). */
+  retryable: boolean;
+};
+
+/**
+ * Turns any thrown value into a message a customer can act on.
+ *
+ * Backend messages are trusted when they are already Arabic prose; raw
+ * status codes, English stack text and network failures get a human copy.
+ */
+export function describeError(error: unknown): FriendlyError {
+  if (error instanceof ApiError) {
+    if (error.isNetwork) {
+      return {
+        title: "مفيش اتصال بالإنترنت",
+        message: "اتأكد من الشبكة أو الواي فاي وجرّب تاني.",
+        retryable: true,
+      };
+    }
+    switch (error.status) {
+      case 401:
+      case 403:
+        return {
+          title: "محتاج تسجّل دخول",
+          message: "الجلسة انتهت. سجّل دخولك تاني عشان تكمل.",
+          retryable: false,
+        };
+      case 404:
+        return {
+          title: "مش لاقيينه",
+          message: "العنصر ده مبقاش متاح. جرّب ترجع وتختار حاجة تانية.",
+          retryable: false,
+        };
+      case 408:
+        return {
+          title: "الطلب أخد وقت طويل",
+          message: "الشبكة بطيئة دلوقتي. حاول تاني بعد لحظات.",
+          retryable: true,
+        };
+      case 429:
+        return {
+          title: "محاولات كتير",
+          message: "استنى شوية صغيرة وبعدين حاول تاني.",
+          retryable: true,
+        };
+      default:
+        if (error.status >= 500) {
+          return {
+            title: "في مشكلة عندنا",
+            message: "السيرفر مش مستجيب دلوقتي. جرّب تاني كمان شوية.",
+            retryable: true,
+          };
+        }
+        return {
+          title: "الطلب ماتمّش",
+          message: isArabic(error.message) ? error.message : "راجع البيانات وحاول تاني.",
+          retryable: false,
+        };
+    }
+  }
+
+  const raw = error instanceof Error ? error.message : "";
+  return {
+    title: "حصلت مشكلة",
+    message: isArabic(raw) ? raw : "حاول تاني، ولو المشكلة فضلت كلّمنا من صفحة المساعدة.",
+    retryable: true,
+  };
+}
+
+/** Cheap heuristic: Arabic backend copy is shown as-is, English is replaced. */
+function isArabic(text: string) {
+  return /[\u0600-\u06FF]/.test(text || "");
+}
+
+/** Short inline copy for form fields and toasts. */
+export function errorMessage(error: unknown): string {
+  return describeError(error).message;
+}
