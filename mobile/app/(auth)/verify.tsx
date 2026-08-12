@@ -45,7 +45,8 @@ export default function Verify() {
       auth.set(tokens);
       await qc.invalidateQueries();
       // A push/deep link may have been parked behind the login gate.
-      const target = redirect ?? takePushRoute()?.path;
+      const queued = takePushRoute();
+      const target = redirect ?? queued?.path;
       router.replace("/(tabs)/home");
       if (target && !target.startsWith("/(tabs)/home")) router.push(target as never);
     } catch (e) {
