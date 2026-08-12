@@ -24,6 +24,7 @@ import { api } from "@/lib/api";
 import { cacheOrder, getCachedOrder, savedAgo, useNetwork } from "@/lib/offline";
 import { enqueueAction, removeAction, retryAction, useQueuedActions } from "@/lib/action-queue";
 import { useOrderRealtime } from "@/lib/realtime";
+import { estimateEta, useOrderStageAlerts } from "@/lib/live-order";
 import { ORDER_STATUS_AR, formatDate, formatEGP } from "@/lib/format";
 import { ErrorState, LoadingState } from "@/components/States";
 import type { Address, OrderStatus } from "@/lib/types";
@@ -241,8 +242,8 @@ export default function OrderDetails() {
               {formatDate(order.createdAt)}
               {!online
                 ? " · بيانات محفوظة (أوفلاين)"
-                : realtime === "live"
-                  ? " · متابعة لحظية 🟢"
+                : realtime.state === "live"
+                  ? ` · متابعة لحظية 🟢 (${realtime.transport === "sse" ? "SSE" : "WebSocket"})`
                   : query.isFetching
                     ? " · بنحدّث الحالة..."
                     : " · تحديث كل ٨ ثواني"}
@@ -310,6 +311,10 @@ export default function OrderDetails() {
         <OrderMap
           rider={order.rider}
           address={order.address}
+          route={order.route}
+          etaMinutes={etaMinutes}
+          live={realtime.state === "live"}
+          status={order.status}
           active={!cancelled && order.status !== "delivered"}
         />
 
