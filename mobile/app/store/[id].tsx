@@ -12,7 +12,7 @@ import {
   Text,
   useTheme,
 } from "react-native-paper";
-import { Image } from "expo-image";
+import { AppImage } from "@/components/AppImage";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
@@ -92,11 +92,12 @@ export default function StoreScreen() {
         contentContainerStyle={styles.list}
         ListHeaderComponent={
           <View style={{ gap: 12 }}>
-            <Image
-              source={{ uri: store.cover || store.logo }}
+            <AppImage
+              uri={store.cover || store.logo}
               style={styles.cover}
-              contentFit="cover"
-              transition={200}
+              priority="high"
+              recyclingKey={store._id}
+              decorative
             />
             <View style={{ gap: 4 }}>
               <Text variant="titleLarge" style={{ fontWeight: "900" }}>
@@ -191,7 +192,7 @@ export default function StoreScreen() {
                   {formatEGP(item.price)}
                 </Text>
               </View>
-              <Image source={{ uri: item.image }} style={styles.thumb} contentFit="cover" />
+              <AppImage uri={item.image} style={styles.thumb} recyclingKey={item._id} decorative />
             </Card.Content>
           </Card>
         )}
@@ -224,7 +225,7 @@ export default function StoreScreen() {
         >
           {selected && (
             <ScrollView contentContainerStyle={{ gap: 12 }}>
-              <Image source={{ uri: selected.image }} style={styles.sheetImg} contentFit="cover" />
+              <AppImage uri={selected.image} style={styles.sheetImg} priority="high" decorative />
               <Text variant="titleLarge" style={{ fontWeight: "800" }}>
                 {selected.name}
               </Text>

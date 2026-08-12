@@ -15,7 +15,7 @@ import {
   useTheme,
 } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Image } from "expo-image";
+import { AppImage } from "@/components/AppImage";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
 import Animated, { FadeInDown } from "react-native-reanimated";
@@ -109,11 +109,12 @@ export default function ProductDetails() {
         <>
           <ScrollView contentContainerStyle={styles.content}>
             <Animated.View entering={FadeInDown.duration(260)}>
-              <Image
-                source={{ uri: product.image || FALLBACK }}
+              <AppImage
+                uri={product.image}
+                fallback={FALLBACK}
                 style={styles.hero}
-                contentFit="cover"
-                transition={200}
+                priority="high"
+                accessibilityLabel={product.name}
               />
             </Animated.View>
 
