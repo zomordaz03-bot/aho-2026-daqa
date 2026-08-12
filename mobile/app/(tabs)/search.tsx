@@ -46,6 +46,11 @@ export default function Search() {
           style={{ borderRadius: 16 }}
         />
         <FlatList
+          removeClippedSubviews
+          initialNumToRender={6}
+          maxToRenderPerBatch={8}
+          updateCellsBatchingPeriod={60}
+          windowSize={7}
           horizontal
           showsHorizontalScrollIndicator={false}
           data={types}

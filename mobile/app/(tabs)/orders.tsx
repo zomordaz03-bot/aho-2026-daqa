@@ -86,6 +86,11 @@ export default function Orders() {
         <ErrorState error={query.error} onRetry={() => query.refetch()} />
       ) : (
         <FlatList
+          removeClippedSubviews
+          initialNumToRender={6}
+          maxToRenderPerBatch={8}
+          updateCellsBatchingPeriod={60}
+          windowSize={7}
           data={orders}
           keyExtractor={(o) => o._id}
           contentContainerStyle={styles.list}

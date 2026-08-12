@@ -87,6 +87,11 @@ export default function StoreScreen() {
       </Appbar.Header>
 
       <FlatList
+        removeClippedSubviews
+        initialNumToRender={6}
+        maxToRenderPerBatch={8}
+        updateCellsBatchingPeriod={60}
+        windowSize={7}
         data={visible}
         keyExtractor={(p) => p._id}
         contentContainerStyle={styles.list}
