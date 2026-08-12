@@ -8,12 +8,14 @@ import { useQueryClient } from "@tanstack/react-query";
 import { ApiError, api, auth, type AuthTokens } from "@/lib/api";
 import { ACCENT, BRAND } from "@/lib/theme";
 import { takePushRoute } from "@/lib/deep-links";
+import { usePrefs } from "@/lib/prefs";
 
 export default function Verify() {
   const { phone, redirect } = useLocalSearchParams<{ phone?: string; redirect?: string }>();
   const router = useRouter();
   const theme = useTheme();
   const qc = useQueryClient();
+  const { t } = usePrefs();
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [seconds, setSeconds] = useState(45);
@@ -50,7 +52,7 @@ export default function Verify() {
       router.replace("/(tabs)/home");
       if (target && !target.startsWith("/(tabs)/home")) router.push(target as never);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "الكود غير صحيح.");
+      setError(e instanceof ApiError ? e.message : t("الكود غير صحيح.", "Invalid code."));
     } finally {
       setLoading(false);
     }
@@ -59,7 +61,7 @@ export default function Verify() {
   const resend = async () => {
     setSeconds(45);
     await api("/auth/request-otp", { method: "POST", body: JSON.stringify({ phone }) }).catch(() =>
-      setError("تعذّر إعادة الإرسال."),
+      setError(t("تعذّر إعادة الإرسال.", "Couldn't resend the code.")),
     );
   };
 
@@ -68,23 +70,23 @@ export default function Verify() {
       <View style={styles.wrap}>
         <View style={[styles.card, { backgroundColor: theme.colors.surface }]}>
           <Text variant="titleLarge" style={{ fontWeight: "800" }}>
-            كود التأكيد
+            {t("كود التأكيد", "Verification code")}
           </Text>
           <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
-            بعتنا كود مكوّن من 6 أرقام على {phone}
+            {t("بعتنا كود مكوّن من 6 أرقام على", "We sent a 6-digit code to")} {phone}
           </Text>
 
           <Controller
             control={control}
             name="code"
             rules={{
-              required: "الكود مطلوب",
-              minLength: { value: 4, message: "الكود قصير" },
+              required: t("الكود مطلوب", "Code is required"),
+              minLength: { value: 4, message: t("الكود قصير", "Code is too short") },
             }}
             render={({ field, fieldState }) => (
               <View>
                 <TextInput
-                  label="الكود"
+                  label={t("الكود", "Code")}
                   mode="outlined"
                   keyboardType="number-pad"
                   maxLength={6}
@@ -114,11 +116,13 @@ export default function Verify() {
             disabled={loading || !formState.isValid}
             onPress={onSubmit}
           >
-            تأكيد الدخول
+            {t("تأكيد الدخول", "Confirm")}
           </Button>
 
           <Button disabled={seconds > 0} onPress={resend}>
-            {seconds > 0 ? `إعادة الإرسال بعد ${seconds} ثانية` : "إعادة إرسال الكود"}
+            {seconds > 0
+              ? t(`إعادة الإرسال بعد ${seconds} ثانية`, `Resend in ${seconds}s`)
+              : t("إعادة إرسال الكود", "Resend code")}
           </Button>
         </View>
       </View>
