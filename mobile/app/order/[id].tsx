@@ -56,8 +56,8 @@ export default function OrderDetails() {
 
   const base = orderTrackQuery(String(id));
 
-  // Real-time first: a WebSocket push updates the cache instantly. Polling is
-  // only used while the socket is not connected (unsupported API or bad network).
+  // Real-time first: WebSocket, then SSE. Polling only runs while no stream is
+  // connected (backend without a stream endpoint, or a flaky network).
   const realtime = useOrderRealtime(String(id), (update) => {
     qc.setQueryData(base.queryKey, (prev) => (prev ? { ...prev, ...update } : (update as never)));
   });
@@ -71,10 +71,11 @@ export default function OrderDetails() {
     refetchInterval: (q) => {
       const status = q.state.data?.status;
       if (status === "delivered" || status === "cancelled") return false;
-      return realtime === "live" ? false : 8_000;
+      return realtime.state === "live" ? false : 8_000;
     },
     refetchIntervalInBackground: false,
   });
+
 
   const order = query.data ?? cached?.order;
 
