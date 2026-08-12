@@ -8,7 +8,9 @@ import { storage } from "./storage";
 import { auth } from "./api";
 import { applyDirection } from "./prefs";
 import { notificationsApi } from "./notifications-api";
-import { logger } from "./logger";
+import { createLogger } from "./logger";
+
+const log = createLogger("deep-links");
 
 /**
  * Notification payload contract agreed with the backend.
@@ -230,7 +232,7 @@ export function useNotificationDeepLinks() {
         notificationsApi
           .markRead(taken.notificationId)
           .then(() => qc.invalidateQueries({ queryKey: ["notifications"] }))
-          .catch((e) => logger.warn("deep-link.markRead failed", e));
+          .catch((e) => log.warn("deep-link.markRead failed", e));
       }
     };
 
@@ -238,10 +240,6 @@ export function useNotificationDeepLinks() {
     const sub = AppState.addEventListener("change", (s) => {
       if (s === "active") setTimeout(drain, 120);
     });
-    const unsubAuth = auth.subscribe?.(() => setTimeout(drain, 60));
-    return () => {
-      sub.remove();
-      unsubAuth?.();
-    };
+    return () => sub.remove();
   }, [navReady, router, qc]);
 }
