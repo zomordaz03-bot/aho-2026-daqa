@@ -97,7 +97,12 @@ export interface Order {
   cancelledAt?: string;
   deliveredAt?: string;
   rider?: { name?: string; phone?: string; lat?: number; lng?: number };
+  /** Live ETA in minutes, pushed by the backend when available. */
+  etaMinutes?: number;
+  /** Optional courier route polyline (ordered points from rider to customer). */
+  route?: { lat: number; lng: number }[];
 }
+
 
 export interface WalletSummary {
   balance: number;
