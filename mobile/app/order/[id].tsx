@@ -108,14 +108,9 @@ export default function OrderDetails() {
         });
         return { queued: true } as const;
       }
-      await ordersRepo.cancel(String(id), reason);
+      await ordersRepo.cancel(String(id), reason ?? undefined);
       return { queued: false } as const;
-      // eslint-disable-next-line no-unreachable
-      await api<{ status?: OrderStatus }>(`/customer/orders/${id}/cancel`, {
-        method: "POST",
-        body: JSON.stringify(body),
-      });
-      return { queued: false } as const;
+
     },
     onSuccess: async (res) => {
       setCancelOpen(false);
