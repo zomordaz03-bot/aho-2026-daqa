@@ -1,0 +1,62 @@
+import { Image, type ImageContentFit, type ImageStyle } from "expo-image";
+import { memo } from "react";
+import type { StyleProp } from "react-native";
+
+/**
+ * One image primitive for the whole app.
+ *
+ * - memory + disk cache so revisiting a screen never re-downloads a cover
+ * - `recyclingKey` prevents the wrong picture flashing while lists recycle rows
+ * - low-cost blur placeholder instead of an empty grey hole
+ * - a single fallback URL so a broken store logo never renders a blank card
+ */
+
+const BLURHASH = "|rF?hV%2WCj[ayj[a|j[az_NaeWBj@ayfQay";
+
+export type AppImageProps = {
+  uri?: string | null;
+  fallback?: string;
+  style?: StyleProp<ImageStyle>;
+  contentFit?: ImageContentFit;
+  /** Above-the-fold hero images should pass "high". */
+  priority?: "low" | "normal" | "high";
+  transition?: number;
+  recyclingKey?: string;
+  accessibilityLabel?: string;
+  /** Decorative images stay out of the screen-reader tree. */
+  decorative?: boolean;
+};
+
+function AppImageBase({
+  uri,
+  fallback,
+  style,
+  contentFit = "cover",
+  priority = "normal",
+  transition = 180,
+  recyclingKey,
+  accessibilityLabel,
+  decorative,
+}: AppImageProps) {
+  const source = uri || fallback;
+  return (
+    <Image
+      source={source ? { uri: source } : undefined}
+      placeholder={{ blurhash: BLURHASH }}
+      placeholderContentFit="cover"
+      style={style}
+      contentFit={contentFit}
+      transition={transition}
+      priority={priority}
+      cachePolicy="memory-disk"
+      recyclingKey={recyclingKey ?? source ?? undefined}
+      accessible={!decorative}
+      accessibilityRole={decorative ? "none" : "image"}
+      accessibilityLabel={decorative ? undefined : accessibilityLabel}
+      accessibilityElementsHidden={decorative}
+      importantForAccessibility={decorative ? "no-hide-descendants" : "auto"}
+    />
+  );
+}
+
+export const AppImage = memo(AppImageBase);
