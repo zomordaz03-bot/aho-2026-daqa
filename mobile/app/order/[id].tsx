@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Platform, ScrollView, StyleSheet, View } from "react-native";
 import MapView, { Marker, PROVIDER_GOOGLE, Polyline } from "react-native-maps";
 import {
@@ -24,6 +24,7 @@ import { api } from "@/lib/api";
 import { cacheOrder, getCachedOrder, savedAgo, useNetwork } from "@/lib/offline";
 import { enqueueAction, removeAction, retryAction, useQueuedActions } from "@/lib/action-queue";
 import { useOrderRealtime } from "@/lib/realtime";
+import { estimateEta, useOrderStageAlerts } from "@/lib/live-order";
 import { ORDER_STATUS_AR, formatDate, formatEGP } from "@/lib/format";
 import { ErrorState, LoadingState } from "@/components/States";
 import type { Address, OrderStatus } from "@/lib/types";
@@ -56,8 +57,8 @@ export default function OrderDetails() {
 
   const base = orderTrackQuery(String(id));
 
-  // Real-time first: a WebSocket push updates the cache instantly. Polling is
-  // only used while the socket is not connected (unsupported API or bad network).
+  // Real-time first: WebSocket, then SSE. Polling only runs while no stream is
+  // connected (backend without a stream endpoint, or a flaky network).
   const realtime = useOrderRealtime(String(id), (update) => {
     qc.setQueryData(base.queryKey, (prev) => (prev ? { ...prev, ...update } : (update as never)));
   });
@@ -71,12 +72,16 @@ export default function OrderDetails() {
     refetchInterval: (q) => {
       const status = q.state.data?.status;
       if (status === "delivered" || status === "cancelled") return false;
-      return realtime === "live" ? false : 8_000;
+      return realtime.state === "live" ? false : 8_000;
     },
     refetchIntervalInBackground: false,
   });
 
   const order = query.data ?? cached?.order;
+  const etaMinutes = estimateEta(order);
+
+  // Native notification on every status change, even outside the app.
+  useOrderStageAlerts(String(id), order?.status, etaMinutes);
 
   // Mirror every fresh payload to disk for the next offline session.
   useEffect(() => {
@@ -235,8 +240,8 @@ export default function OrderDetails() {
               {formatDate(order.createdAt)}
               {!online
                 ? " · بيانات محفوظة (أوفلاين)"
-                : realtime === "live"
-                  ? " · متابعة لحظية 🟢"
+                : realtime.state === "live"
+                  ? ` · متابعة لحظية 🟢 (${realtime.transport === "sse" ? "SSE" : "WebSocket"})`
                   : query.isFetching
                     ? " · بنحدّث الحالة..."
                     : " · تحديث كل ٨ ثواني"}
@@ -304,6 +309,10 @@ export default function OrderDetails() {
         <OrderMap
           rider={order.rider}
           address={order.address}
+          route={order.route}
+          etaMinutes={etaMinutes}
+          live={realtime.state === "live"}
+          status={order.status}
           active={!cancelled && order.status !== "delivered"}
         />
 
@@ -491,13 +500,22 @@ const FALLBACK = { latitude: 31.0409, longitude: 31.3785 };
 function OrderMap({
   rider,
   address,
+  route,
+  etaMinutes,
+  live,
+  status,
   active,
 }: {
   rider?: { name?: string; phone?: string; lat?: number; lng?: number };
   address?: Address;
+  route?: { lat: number; lng: number }[];
+  etaMinutes?: number | null;
+  live: boolean;
+  status: OrderStatus;
   active: boolean;
 }) {
   const theme = useTheme();
+  const mapRef = useRef<MapView | null>(null);
 
   const destination = useMemo(
     () =>
@@ -508,45 +526,96 @@ function OrderMap({
     () => (rider?.lat && rider?.lng ? { latitude: rider.lat, longitude: rider.lng } : null),
     [rider?.lat, rider?.lng],
   );
+  const path = useMemo(
+    () =>
+      route && route.length > 1
+        ? route.map((p) => ({ latitude: p.lat, longitude: p.lng }))
+        : riderPoint
+          ? [riderPoint, destination]
+          : null,
+    [route, riderPoint, destination],
+  );
 
-  const region = {
-    latitude: (destination.latitude + (riderPoint?.latitude ?? destination.latitude)) / 2,
-    longitude: (destination.longitude + (riderPoint?.longitude ?? destination.longitude)) / 2,
-    latitudeDelta: riderPoint
-      ? Math.max(0.02, Math.abs(destination.latitude - riderPoint.latitude) * 2.4)
-      : 0.03,
-    longitudeDelta: riderPoint
-      ? Math.max(0.02, Math.abs(destination.longitude - riderPoint.longitude) * 2.4)
-      : 0.03,
-  };
+  const initialRegion = useMemo(
+    () => ({ ...destination, latitudeDelta: 0.03, longitudeDelta: 0.03 }),
+    [destination],
+  );
+
+  // Smoothly pan/zoom to keep courier + destination in frame on every push.
+  useEffect(() => {
+    const points = path ?? [destination];
+    const timer = setTimeout(() => {
+      mapRef.current?.fitToCoordinates(points, {
+        edgePadding: { top: 60, right: 60, bottom: 60, left: 60 },
+        animated: true,
+      });
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [path, destination]);
+
+  const hint = riderPoint
+    ? live
+      ? "الكابتن في الطريق ليك — الموقع بيتحدث لحظياً."
+      : "الكابتن في الطريق ليك — بنحدّث الموقع كل ٨ ثواني."
+    : status === "ready"
+      ? "الطلب جاهز ومستني الكابتن يستلمه."
+      : "هنعرض مكان الكابتن على الخريطة أول ما يستلم الطلب.";
 
   return (
     <Card mode="outlined" style={[styles.card, { overflow: "hidden" }]}>
       <MapView
+        ref={mapRef}
         style={styles.map}
         provider={Platform.OS === "android" ? PROVIDER_GOOGLE : undefined}
-        region={region}
+        initialRegion={initialRegion}
         pointerEvents={active ? "auto" : "none"}
         showsUserLocation={false}
         toolbarEnabled={false}
       >
         <Marker coordinate={destination} title="عنوان التوصيل" pinColor={theme.colors.primary} />
         {riderPoint && (
-          <>
-            <Marker coordinate={riderPoint} title={rider?.name ?? "الكابتن"} pinColor={ACCENT} />
-            <Polyline
-              coordinates={[riderPoint, destination]}
-              strokeColor={theme.colors.primary}
-              strokeWidth={3}
-            />
-          </>
+          <Marker
+            coordinate={riderPoint}
+            title={rider?.name ?? "الكابتن"}
+            description={etaMinutes ? `الوصول خلال ~${etaMinutes} دقيقة` : undefined}
+            pinColor={ACCENT}
+            anchor={{ x: 0.5, y: 0.5 }}
+          />
+        )}
+        {path && (
+          <Polyline
+            coordinates={path}
+            strokeColor={theme.colors.primary}
+            strokeWidth={4}
+            lineDashPattern={route && route.length > 1 ? undefined : [8, 8]}
+          />
         )}
       </MapView>
+
+      {active && (etaMinutes != null || riderPoint) && (
+        <View style={[styles.etaBar, { backgroundColor: theme.colors.primaryContainer }]}>
+          <MaterialCommunityIcons
+            name={live ? "access-point" : "clock-outline"}
+            size={16}
+            color={theme.colors.onPrimaryContainer}
+          />
+          <Text style={{ fontWeight: "800", color: theme.colors.onPrimaryContainer }}>
+            {etaMinutes != null ? `الوصول خلال ~${etaMinutes} دقيقة` : "الكابتن في الطريق"}
+          </Text>
+          {live && (
+            <Text
+              variant="bodySmall"
+              style={{ marginStart: "auto", color: theme.colors.onPrimaryContainer }}
+            >
+              مباشر
+            </Text>
+          )}
+        </View>
+      )}
+
       <Card.Content style={{ paddingVertical: 10 }}>
         <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-          {riderPoint
-            ? "الكابتن في الطريق ليك — الخريطة بتتحدث تلقائياً."
-            : "هنعرض مكان الكابتن على الخريطة أول ما يستلم الطلب."}
+          {hint}
         </Text>
       </Card.Content>
     </Card>
@@ -557,6 +626,13 @@ const styles = StyleSheet.create({
   content: { padding: 16, paddingBottom: 32, gap: 12 },
   card: { borderRadius: 16 },
   map: { width: "100%", height: 210 },
+  etaBar: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+  },
   step: { flexDirection: "row", gap: 12 },
   stepIconCol: { alignItems: "center", width: 32 },
   dot: {

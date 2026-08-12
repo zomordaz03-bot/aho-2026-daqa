@@ -11,6 +11,7 @@ import { darkTheme, lightTheme } from "@/lib/theme";
 import { usePrefs } from "@/lib/prefs";
 import { requestPushPermission } from "@/lib/push-permission";
 import { useNotificationDeepLinks } from "@/lib/deep-links";
+import { useActiveOrderAlerts } from "@/lib/live-order";
 import { startNetworkSync } from "@/lib/offline";
 import { pruneCache } from "@/lib/cache";
 import { syncFavorites } from "@/lib/favorites";
@@ -78,6 +79,7 @@ export default function RootLayout() {
         <QueryClientProvider client={client}>
           <PaperProvider theme={theme}>
             <ErrorBoundary>
+              <ActiveOrderAlerts />
               <StatusBar style={isDark ? "light" : "dark"} />
               <Stack
                 screenOptions={{
@@ -123,4 +125,13 @@ export default function RootLayout() {
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );
+}
+
+/**
+ * Keeps a live stream open on the newest active order for the whole session so
+ * status changes reach the device as OS notifications, even off-screen.
+ */
+function ActiveOrderAlerts() {
+  useActiveOrderAlerts();
+  return null;
 }
