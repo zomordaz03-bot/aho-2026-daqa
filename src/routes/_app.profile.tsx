@@ -329,7 +329,7 @@ function DeleteAccountSection() {
     setBusy(true);
     setError("");
     try {
-      await api("/customer/profile", { method: "DELETE" });
+      await api("/customer/account", { method: "DELETE" });
       try {
         cartActions.clear();
       } catch {

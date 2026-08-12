@@ -214,7 +214,7 @@ export const reviewsRepo = {
 export const referralRepo = {
   async summary(): Promise<ReferralSummary | null> {
     try {
-      return await api<ReferralSummary>("/customer/referrals");
+      return await api<ReferralSummary>("/customer/referral");
     } catch {
       return null;
     }
