@@ -3,6 +3,7 @@ import { FlatList, StyleSheet, View } from "react-native";
 import { Appbar, Badge, Card, Text, useTheme } from "react-native-paper";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { usePrefs } from "@/lib/prefs";
 import { useRouter } from "expo-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -27,6 +28,7 @@ const ICONS: Record<string, string> = {
 export default function NotificationsScreen() {
   const theme = useTheme();
   const router = useRouter();
+  const { t } = usePrefs();
   const qc = useQueryClient();
   const authed = auth.isAuthenticated;
 
@@ -88,12 +90,12 @@ export default function NotificationsScreen() {
       <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
         <Appbar.Header mode="small" statusBarHeight={0}>
           <Appbar.BackAction onPress={() => router.back()} />
-          <Appbar.Content title="الإشعارات" />
+          <Appbar.Content title={t("الإشعارات", "Notifications")} />
         </Appbar.Header>
         <EmptyState
-          title="سجّل الدخول لمتابعة إشعاراتك"
-          body="هنبلغك بكل تحديث في طلبك ومحفظتك."
-          actionLabel="تسجيل الدخول"
+          title={t("سجّل الدخول لمتابعة إشعاراتك", "Sign in to see your notifications")}
+          body={t("هنبلغك بكل تحديث في طلبك ومحفظتك.", "We'll alert you about every order and wallet update.")}
+          actionLabel={t("تسجيل الدخول", "Sign in")}
           onAction={() => router.push("/(auth)/login")}
         />
       </SafeAreaView>
@@ -105,8 +107,8 @@ export default function NotificationsScreen() {
       <Appbar.Header mode="small" statusBarHeight={0}>
         <Appbar.BackAction onPress={() => router.back()} />
         <Appbar.Content
-          title="الإشعارات"
-          subtitle={unreadCount ? `${unreadCount} غير مقروء` : undefined}
+          title={t("الإشعارات", "Notifications")}
+          subtitle={unreadCount ? t(`${unreadCount} غير مقروء`, `${unreadCount} unread`) : undefined}
         />
         {unreadCount > 0 && (
           <Appbar.Action
@@ -174,7 +176,10 @@ export default function NotificationsScreen() {
                 <Skeleton height={80} radius={16} />
               </View>
             ) : (
-              <EmptyState title="مفيش إشعارات" body="أول ما يحصل جديد في طلبك هتلاقيه هنا." />
+              <EmptyState
+                title={t("مفيش إشعارات", "No notifications")}
+                body={t("أول ما يحصل جديد في طلبك هتلاقيه هنا.", "New order updates will show up here.")}
+              />
             )
           }
         />

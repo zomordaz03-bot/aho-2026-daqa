@@ -25,7 +25,7 @@ export default function Referral() {
   const theme = useTheme();
   const router = useRouter();
   const qc = useQueryClient();
-  const { t, lang } = usePrefs();
+  const { t, language } = usePrefs();
 
   const summary = useQuery(referralQuery());
   const [code, setCode] = useState("");
@@ -50,7 +50,7 @@ export default function Referral() {
   const submit = () => {
     const invalid = validateReferralCode(code);
     if (invalid) {
-      setToast(lang === "ar" ? invalid.ar : invalid.en);
+      setToast(language === "ar" ? invalid.ar : invalid.en);
       return;
     }
     redeem.mutate(code.trim());

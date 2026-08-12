@@ -23,7 +23,7 @@ export default function OrderReview() {
   const theme = useTheme();
   const router = useRouter();
   const qc = useQueryClient();
-  const { t, lang } = usePrefs();
+  const { t, language } = usePrefs();
   const { id } = useLocalSearchParams<{ id: string }>();
   const orderId = String(id ?? "");
 
@@ -56,9 +56,9 @@ export default function OrderReview() {
 
   const send = () => {
     const badRating = validateRating(stars);
-    if (badRating) return setToast(lang === "ar" ? badRating.ar : badRating.en);
+    if (badRating) return setToast(language === "ar" ? badRating.ar : badRating.en);
     const badComment = validateComment(comment);
-    if (badComment) return setToast(lang === "ar" ? badComment.ar : badComment.en);
+    if (badComment) return setToast(language === "ar" ? badComment.ar : badComment.en);
     submit.mutate();
   };
 

@@ -20,7 +20,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Animated, { FadeIn } from "react-native-reanimated";
 import { orderTrackQuery } from "@/lib/queries";
-import { api } from "@/lib/api";
+import { ordersRepo } from "@/lib/repository";
 import { cacheOrder, getCachedOrder, savedAgo, useNetwork } from "@/lib/offline";
 import { enqueueAction, removeAction, retryAction, useQueuedActions } from "@/lib/action-queue";
 import { useOrderRealtime } from "@/lib/realtime";
@@ -107,11 +107,9 @@ export default function OrderDetails() {
         });
         return { queued: true } as const;
       }
-      await api<{ status?: OrderStatus }>(`/customer/orders/${id}/cancel`, {
-        method: "POST",
-        body: JSON.stringify(body),
-      });
+      await ordersRepo.cancel(String(id), reason ?? undefined);
       return { queued: false } as const;
+
     },
     onSuccess: async (res) => {
       setCancelOpen(false);
@@ -139,7 +137,7 @@ export default function OrderDetails() {
         });
         return { queued: true } as const;
       }
-      await api(`/customer/orders/${id}/payment`, { method: "POST", body: JSON.stringify(body) });
+      await ordersRepo.pay(String(id), body);
       return { queued: false } as const;
     },
     onSuccess: async (res) => {

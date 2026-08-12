@@ -111,7 +111,7 @@ export async function api<T = unknown>(path: string, opts: ApiOptions = {}): Pro
       "Content-Type": "application/json",
       Accept: "application/json",
     });
-    new Headers(init.headers ?? {}).forEach((v, k) => headers.set(k, v));
+    new Headers(init.headers ?? {}).forEach((value: string, key: string) => headers.set(key, value));
     const token = auth.get()?.accessToken;
     if (token && !headers.has("Authorization")) headers.set("Authorization", `Bearer ${token}`);
 

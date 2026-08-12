@@ -3,6 +3,7 @@ import { FlatList, StyleSheet, View } from "react-native";
 import { Chip, List, Searchbar, Text } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
+import { usePrefs } from "@/lib/prefs";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { APP_CATEGORIES, productSearchQuery, storesInfiniteQuery } from "@/lib/queries";
 import { formatEGP } from "@/lib/format";
@@ -12,6 +13,7 @@ import { DataList } from "@/components/DataList";
 
 export default function Search() {
   const router = useRouter();
+  const { t } = usePrefs();
   const [q, setQ] = useState("");
   const [type, setType] = useState("all");
   const [debounced, setDebounced] = useState("");
@@ -27,12 +29,12 @@ export default function Search() {
   const stores = useMemo(() => query.data?.pages.flatMap((p) => p.items) ?? [], [query.data]);
 
   const types = [
-    { id: "all", label: "الكل" },
-    { id: "restaurant", label: "مطاعم" },
-    { id: "grocery", label: "سوبر ماركت" },
-    { id: "pharmacy", label: "صيدليات" },
-    { id: "coffee", label: "قهوة" },
-    { id: "bakery", label: "حلويات" },
+    { id: "all", label: t("الكل", "All") },
+    { id: "restaurant", label: t("مطاعم", "Restaurants") },
+    { id: "grocery", label: t("سوبر ماركت", "Groceries") },
+    { id: "pharmacy", label: t("صيدليات", "Pharmacies") },
+    { id: "coffee", label: t("قهوة", "Coffee") },
+    { id: "bakery", label: t("حلويات", "Sweets") },
   ];
 
   return (
@@ -40,7 +42,7 @@ export default function Search() {
       <View style={styles.header}>
         <Searchbar
           autoFocus={false}
-          placeholder="اكتب اسم المتجر أو المنتج"
+          placeholder={t("اكتب اسم المتجر أو المنتج", "Search stores or products")}
           value={q}
           onChangeText={setQ}
           style={{ borderRadius: 16 }}
@@ -86,13 +88,13 @@ export default function Search() {
             <StoreCardSkeleton />
           </>
         }
-        emptyTitle="مفيش نتائج"
-        emptyBody="جرّب كلمة تانية أو غيّر القسم."
+        emptyTitle={t("مفيش نتائج", "No results")}
+        emptyBody={t("جرّب كلمة تانية أو غيّر القسم.", "Try another keyword or category.")}
         header={
           !debounced ? (
             <View style={{ gap: 8, marginBottom: 12 }}>
               <Text variant="titleMedium" style={{ fontWeight: "800" }}>
-                أقسام مشهورة
+                {t("أقسام مشهورة", "Popular categories")}
               </Text>
               <View style={styles.chips}>
                 {APP_CATEGORIES.map((c) => (
@@ -105,7 +107,7 @@ export default function Search() {
           ) : products.data && products.data.length > 0 ? (
             <View style={{ gap: 8, marginBottom: 12 }}>
               <Text variant="titleMedium" style={{ fontWeight: "800" }}>
-                منتجات مطابقة
+                {t("منتجات مطابقة", "Matching products")}
               </Text>
               {products.data.slice(0, 6).map((p) => (
                 <List.Item
@@ -122,7 +124,7 @@ export default function Search() {
                 />
               ))}
               <Text variant="titleMedium" style={{ fontWeight: "800", marginTop: 4 }}>
-                متاجر
+                {t("متاجر", "Stores")}
               </Text>
             </View>
           ) : null

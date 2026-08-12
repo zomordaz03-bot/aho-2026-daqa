@@ -149,6 +149,13 @@ export const ordersRepo = {
   detail(id: string) {
     return api<Order>(`/customer/orders/${id}`);
   },
+  /** Single source of truth for the payment endpoint (POST …/payment). */
+  pay(id: string, body: { status?: string; method?: string; amount?: number }) {
+    return api<Order>(`/customer/orders/${id}/payment`, {
+      method: "POST",
+      body: JSON.stringify(body),
+    });
+  },
   cancel(id: string, reason?: string) {
     return api<Order>(`/customer/orders/${id}/cancel`, {
       method: "POST",
