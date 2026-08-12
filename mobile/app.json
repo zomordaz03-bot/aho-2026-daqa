@@ -13,17 +13,27 @@
       "resizeMode": "contain",
       "backgroundColor": "#1D4ED8"
     },
-    "assetBundlePatterns": ["**/*"],
+    "assetBundlePatterns": [
+      "**/*"
+    ],
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "app.aho.delivery",
       "buildNumber": "1",
-      "config": { "usesNonExemptEncryption": false },
+      "config": {
+        "usesNonExemptEncryption": false
+      },
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "NSLocationWhenInUseUsageDescription": "نستخدم موقعك لتحديد عنوان التوصيل وأقرب المتاجر ليك.",
-        "UIBackgroundModes": ["remote-notification"]
-      }
+        "UIBackgroundModes": [
+          "remote-notification"
+        ]
+      },
+      "associatedDomains": [
+        "applinks:aho-psi.vercel.app",
+        "applinks:aho-2026-daqa.lovable.app"
+      ]
     },
     "android": {
       "package": "app.aho.delivery",
@@ -38,12 +48,36 @@
         "POST_NOTIFICATIONS"
       ],
       "config": {
-        "googleMaps": { "apiKey": "" }
-      }
+        "googleMaps": {
+          "apiKey": ""
+        }
+      },
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "aho-psi.vercel.app"
+            },
+            {
+              "scheme": "https",
+              "host": "aho-2026-daqa.lovable.app"
+            }
+          ],
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
+        }
+      ]
     },
     "extra": {
       "apiUrl": "https://aho-psi.vercel.app/api",
-      "eas": { "projectId": "" }
+      "eas": {
+        "projectId": ""
+      }
     },
     "plugins": [
       "expo-router",
@@ -62,6 +96,8 @@
         }
       ]
     ],
-    "experiments": { "typedRoutes": false }
+    "experiments": {
+      "typedRoutes": false
+    }
   }
 }

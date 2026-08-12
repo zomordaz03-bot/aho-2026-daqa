@@ -2,7 +2,7 @@ import { useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from "react-native";
 import { Button, HelperText, Text, TextInput, useTheme } from "react-native-paper";
 import { Controller, useForm } from "react-hook-form";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Animated, { FadeInUp } from "react-native-reanimated";
 import { ApiError, api } from "@/lib/api";
@@ -12,6 +12,7 @@ type FormValues = { phone: string };
 
 export default function Login() {
   const router = useRouter();
+  const { redirect } = useLocalSearchParams<{ redirect?: string }>();
   const theme = useTheme();
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -29,7 +30,7 @@ export default function Login() {
         method: "POST",
         body: JSON.stringify({ phone }),
       });
-      router.push({ pathname: "/(auth)/verify", params: { phone } });
+      router.push({ pathname: "/(auth)/verify", params: { phone, redirect } });
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "تعذّر إرسال الكود، حاول تاني.");
     } finally {
