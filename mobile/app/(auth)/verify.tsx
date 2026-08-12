@@ -7,6 +7,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useQueryClient } from "@tanstack/react-query";
 import { ApiError, api, auth, type AuthTokens } from "@/lib/api";
 import { ACCENT, BRAND } from "@/lib/theme";
+import { takePushRoute } from "@/lib/deep-links";
 
 export default function Verify() {
   const { phone, redirect } = useLocalSearchParams<{ phone?: string; redirect?: string }>();
@@ -44,7 +45,7 @@ export default function Verify() {
       auth.set(tokens);
       await qc.invalidateQueries();
       // A push/deep link may have been parked behind the login gate.
-      const target = redirect ?? peekPushRoute();
+      const target = redirect ?? takePushRoute()?.path;
       router.replace("/(tabs)/home");
       if (target && !target.startsWith("/(tabs)/home")) router.push(target as never);
     } catch (e) {
