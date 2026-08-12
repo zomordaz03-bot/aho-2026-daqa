@@ -161,7 +161,7 @@ export default function OrderDetails() {
 
   if (query.isLoading && !order) return <LoadingState label="بنتابع طلبك..." />;
   if (!order)
-    return <ErrorState message={(query.error as Error)?.message} onRetry={() => query.refetch()} />;
+    return <ErrorState error={query.error} onRetry={() => query.refetch()} />;
 
   const cancelled = order.status === "cancelled";
   const canCancel = ["pending", "accepted", "preparing"].includes(order.status);

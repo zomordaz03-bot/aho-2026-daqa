@@ -133,7 +133,7 @@ export default function Addresses() {
       </Appbar.Header>
 
       {list.isError ? (
-        <ErrorState message={(list.error as Error)?.message} onRetry={() => list.refetch()} />
+        <ErrorState error={list.error} onRetry={() => list.refetch()} />
       ) : (
         <FlatList
           data={list.data ?? []}

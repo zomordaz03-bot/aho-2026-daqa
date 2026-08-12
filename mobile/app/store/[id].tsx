@@ -70,7 +70,7 @@ export default function StoreScreen() {
 
   if (query.isLoading) return <LoadingState label="بنجهّز المنيو..." />;
   if (query.isError || !store)
-    return <ErrorState message={(query.error as Error)?.message} onRetry={() => query.refetch()} />;
+    return <ErrorState error={query.error} onRetry={() => query.refetch()} />;
 
   const fav = favs.stores.includes(store._id);
 

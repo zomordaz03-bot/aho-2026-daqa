@@ -99,7 +99,7 @@ export default function ProductDetails() {
           <Skeleton height={16} width="80%" />
         </View>
       ) : query.isError ? (
-        <ErrorState message={(query.error as Error)?.message} onRetry={() => query.refetch()} />
+        <ErrorState error={query.error} onRetry={() => query.refetch()} />
       ) : !product ? (
         <ErrorState
           message={t("الصنف مش موجود دلوقتي.", "This product is unavailable.")}

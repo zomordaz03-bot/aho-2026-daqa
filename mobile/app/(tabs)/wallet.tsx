@@ -148,7 +148,7 @@ export default function Wallet() {
               <Skeleton height={70} radius={16} />
             </View>
           ) : txs.isError ? (
-            <ErrorState message={(txs.error as Error)?.message} onRetry={() => txs.refetch()} />
+            <ErrorState error={txs.error} onRetry={() => txs.refetch()} />
           ) : (
             <EmptyState
               title={t("مفيش معاملات لحد دلوقتي", "No transactions yet")}

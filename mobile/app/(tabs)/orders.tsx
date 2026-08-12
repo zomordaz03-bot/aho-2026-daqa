@@ -83,7 +83,7 @@ export default function Orders() {
       </View>
 
       {query.isError ? (
-        <ErrorState message={(query.error as Error)?.message} onRetry={() => query.refetch()} />
+        <ErrorState error={query.error} onRetry={() => query.refetch()} />
       ) : (
         <FlatList
           data={orders}

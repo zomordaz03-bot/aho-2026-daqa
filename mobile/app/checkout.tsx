@@ -178,7 +178,7 @@ export default function Checkout() {
               <Skeleton height={70} radius={14} />
             ) : addresses.isError && !addresses.data?.length ? (
               <ErrorState
-                message={(addresses.error as Error)?.message}
+                error={addresses.error}
                 onRetry={() => addresses.refetch()}
               />
             ) : !addresses.data?.length ? (

@@ -32,7 +32,7 @@ export default function Receipt() {
 
   if (query.isLoading) return <LoadingState label="بنجهّز الإيصال..." />;
   if (query.isError || !order)
-    return <ErrorState message={(query.error as Error)?.message} onRetry={() => query.refetch()} />;
+    return <ErrorState error={query.error} onRetry={() => query.refetch()} />;
 
   const storeName = typeof order.storeId === "object" ? order.storeId.name : "متجر AHO";
   const itemsTotal = order.items?.reduce((s, i) => s + i.price * i.quantity, 0) ?? order.subtotal;
