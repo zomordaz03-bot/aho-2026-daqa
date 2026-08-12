@@ -20,7 +20,6 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Animated, { FadeIn } from "react-native-reanimated";
 import { orderTrackQuery } from "@/lib/queries";
-import { api } from "@/lib/api";
 import { ordersRepo } from "@/lib/repository";
 import { cacheOrder, getCachedOrder, savedAgo, useNetwork } from "@/lib/offline";
 import { enqueueAction, removeAction, retryAction, useQueuedActions } from "@/lib/action-queue";
