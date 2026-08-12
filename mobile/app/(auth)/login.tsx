@@ -7,6 +7,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import Animated, { FadeInUp } from "react-native-reanimated";
 import { ApiError, api } from "@/lib/api";
 import { ACCENT, BRAND } from "@/lib/theme";
+import { usePrefs } from "@/lib/prefs";
 
 type FormValues = { phone: string };
 
@@ -14,6 +15,7 @@ export default function Login() {
   const router = useRouter();
   const { redirect } = useLocalSearchParams<{ redirect?: string }>();
   const theme = useTheme();
+  const { t } = usePrefs();
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -32,7 +34,7 @@ export default function Login() {
       });
       router.push({ pathname: "/(auth)/verify", params: { phone, redirect } });
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "تعذّر إرسال الكود، حاول تاني.");
+      setError(e instanceof ApiError ? e.message : t("تعذّر إرسال الكود، حاول تاني.", "Couldn't send the code, try again."));
     } finally {
       setLoading(false);
     }
@@ -57,23 +59,23 @@ export default function Login() {
             style={[styles.card, { backgroundColor: theme.colors.surface }]}
           >
             <Text variant="titleLarge" style={{ fontWeight: "800" }}>
-              تسجيل الدخول
+              {t("تسجيل الدخول", "Sign in")}
             </Text>
             <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
-              اكتب رقم موبايلك وهنبعتلك كود تأكيد.
+              {t("اكتب رقم موبايلك وهنبعتلك كود تأكيد.", "Enter your phone number and we'll text you a code.")}
             </Text>
 
             <Controller
               control={control}
               name="phone"
               rules={{
-                required: "الرقم مطلوب",
-                pattern: { value: /^01[0-2,5]\d{8}$/, message: "رقم موبايل مصري غير صحيح" },
+                required: t("الرقم مطلوب", "Phone number is required"),
+                pattern: { value: /^01[0-2,5]\d{8}$/, message: t("رقم موبايل مصري غير صحيح", "Invalid Egyptian mobile number") },
               }}
               render={({ field, fieldState }) => (
                 <View>
                   <TextInput
-                    label="رقم الموبايل"
+                    label={t("رقم الموبايل", "Mobile number")}
                     mode="outlined"
                     keyboardType="phone-pad"
                     maxLength={11}
@@ -104,11 +106,11 @@ export default function Login() {
               disabled={loading || !formState.isValid}
               onPress={onSubmit}
             >
-              إرسال كود التأكيد
+              {t("إرسال كود التأكيد", "Send verification code")}
             </Button>
 
             <Button onPress={() => router.push("/(auth)/forgot-password")} disabled={loading}>
-              نسيت رقمي / مش وصلني كود
+              {t("نسيت رقمي / مش وصلني كود", "Didn't get a code?")}
             </Button>
 
             <Button
@@ -116,11 +118,11 @@ export default function Login() {
               onPress={() => router.push("/(auth)/register")}
               disabled={loading}
             >
-              إنشاء حساب جديد
+              {t("إنشاء حساب جديد", "Create a new account")}
             </Button>
 
             <Button onPress={() => router.replace("/(tabs)/home")} disabled={loading}>
-              تصفّح من غير تسجيل
+              {t("تصفّح من غير تسجيل", "Browse without signing in")}
             </Button>
           </Animated.View>
         </ScrollView>
