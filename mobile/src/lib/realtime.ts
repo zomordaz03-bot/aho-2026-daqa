@@ -207,7 +207,7 @@ export function useOrderRealtime(
 
     const connectSSE = () => {
       setTransport("sse");
-      stop = openSSE(withToken(`${API_URL}/customer/orders/${orderId}/events`), {
+      stop = openSSE(withToken(`${API_URL}/customer/orders/${orderId}/stream`), {
         onOpen: () => {
           if (closed) return;
           attempts = 0;
