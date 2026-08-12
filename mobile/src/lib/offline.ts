@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
+import { AppState, type AppStateStatus } from "react-native";
 import NetInfo from "@react-native-community/netinfo";
-import { onlineManager, type QueryClient } from "@tanstack/react-query";
+import { focusManager, onlineManager, type QueryClient } from "@tanstack/react-query";
 import { getJSON, setJSON, storage } from "./storage";
 import type { Order } from "./types";
 
@@ -50,6 +51,18 @@ export function startNetworkSync(client: QueryClient) {
     }),
   );
   pruneOrderCache();
+}
+
+/**
+ * React Query has no window focus events on native, so background/foreground
+ * is wired manually. Without it queries keep refetching while the app is in
+ * the background, wasting battery and API calls.
+ */
+export function startAppStateSync() {
+  const onChange = (status: AppStateStatus) => focusManager.setFocused(status === "active");
+  focusManager.setFocused(AppState.currentState === "active");
+  const sub = AppState.addEventListener("change", onChange);
+  return () => sub.remove();
 }
 
 export type NetworkState = { online: boolean; wasOffline: boolean };
