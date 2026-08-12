@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { InteractionManager } from "react-native";
 import { useColorScheme } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { PaperProvider } from "react-native-paper";
@@ -12,7 +13,7 @@ import { usePrefs } from "@/lib/prefs";
 import { requestPushPermission } from "@/lib/push-permission";
 import { useNotificationDeepLinks } from "@/lib/deep-links";
 import { useActiveOrderAlerts } from "@/lib/live-order";
-import { startNetworkSync } from "@/lib/offline";
+import { startAppStateSync, startNetworkSync } from "@/lib/offline";
 import { pruneCache } from "@/lib/cache";
 import { syncFavorites } from "@/lib/favorites";
 import { startActionQueue } from "@/lib/action-queue";
@@ -57,18 +58,24 @@ export default function RootLayout() {
   useEffect(() => startNetworkSync(client), [client]);
   // Offline write actions (cancel / payment) are sent as soon as the net is back.
   useEffect(() => startActionQueue(client), [client]);
+  // Background/foreground awareness: no refetching while the app is hidden.
+  useEffect(() => startAppStateSync(), []);
 
   useEffect(() => {
-    // One-time move of tokens into the encrypted store + RTL/LTR for the saved language.
+    // Blocking work only: tokens must be readable and the direction correct
+    // before the first frame. Everything else runs after the UI is on screen.
     migrateLegacySecrets();
-    // Drop stale offline snapshots and pull the server favorites once.
-    pruneCache();
-    syncFavorites().catch(() => {});
     applyDirection();
     setReady(true);
     SplashScreen.hideAsync().catch(() => {});
-    // Ask once per install; the settings screen handles manual re-enabling.
-    requestPushPermission().catch(() => {});
+
+    const task = InteractionManager.runAfterInteractions(() => {
+      pruneCache();
+      syncFavorites().catch(() => {});
+      // Ask once per install; the settings screen handles manual re-enabling.
+      requestPushPermission().catch(() => {});
+    });
+    return () => task.cancel();
   }, []);
 
   if (!ready) return null;
