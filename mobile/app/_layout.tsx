@@ -11,6 +11,7 @@ import { darkTheme, lightTheme } from "@/lib/theme";
 import { usePrefs } from "@/lib/prefs";
 import { requestPushPermission } from "@/lib/push-permission";
 import { useNotificationDeepLinks } from "@/lib/deep-links";
+import { useActiveOrderAlerts } from "@/lib/live-order";
 import { startNetworkSync } from "@/lib/offline";
 import { pruneCache } from "@/lib/cache";
 import { syncFavorites } from "@/lib/favorites";

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Platform, ScrollView, StyleSheet, View } from "react-native";
 import MapView, { Marker, PROVIDER_GOOGLE, Polyline } from "react-native-maps";
 import {
@@ -629,6 +629,13 @@ const styles = StyleSheet.create({
   content: { padding: 16, paddingBottom: 32, gap: 12 },
   card: { borderRadius: 16 },
   map: { width: "100%", height: 210 },
+  etaBar: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+  },
   step: { flexDirection: "row", gap: 12 },
   stepIconCol: { alignItems: "center", width: 32 },
   dot: {
