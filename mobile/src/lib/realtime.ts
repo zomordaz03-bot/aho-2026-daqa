@@ -187,7 +187,7 @@ export function useOrderRealtime(
     let retry: ReturnType<typeof setTimeout> | null = null;
     let stop: (() => void) | null = null;
     // Alternate transports so a backend that only implements one still wins.
-    let preferSSE = false;
+    let preferSSE = true; // backend contract 2026-08-11: SSE /stream is the supported transport
 
     const emit = (raw: unknown) => {
       const update = normalizeLivePayload(raw);
@@ -207,7 +207,7 @@ export function useOrderRealtime(
 
     const connectSSE = () => {
       setTransport("sse");
-      stop = openSSE(withToken(`${API_URL}/customer/orders/${orderId}/events`), {
+      stop = openSSE(withToken(`${API_URL}/customer/orders/${orderId}/stream`), {
         onOpen: () => {
           if (closed) return;
           attempts = 0;

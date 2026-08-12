@@ -149,17 +149,20 @@ export const ordersRepo = {
   detail(id: string) {
     return api<Order>(`/customer/orders/${id}`);
   },
-  /** Single source of truth for the payment endpoint (POST …/payment). */
-  pay(id: string, body: { status?: string; method?: string; amount?: number }) {
-    return api<Order>(`/customer/orders/${id}/payment`, {
+  /** Single source of truth for the payment endpoint (POST …/pay, contract 2026-08-11). */
+  pay(id: string, body: { status?: string; method?: string; amount?: number; tip?: number }) {
+    const { method, ...rest } = body;
+    return api<Order>(`/customer/orders/${id}/pay`, {
       method: "POST",
-      body: JSON.stringify(body),
+      headers: { "Idempotency-Key": `pay-${id}` },
+      body: JSON.stringify({ ...rest, paymentMethod: method ?? "cash" }),
     });
   },
   cancel(id: string, reason?: string) {
     return api<Order>(`/customer/orders/${id}/cancel`, {
       method: "POST",
-      body: JSON.stringify({ reason }),
+      headers: { "Idempotency-Key": `cancel-${id}` },
+      body: JSON.stringify({ cancelReason: reason }),
     });
   },
 };
@@ -270,6 +273,9 @@ export const favoritesRepo = {
 
 export const zonesRepo = {
   async list() {
-    return cached("zones", async () => toList(await api<ListEnvelope<Zone>>("/zones")).items);
+    return cached(
+      "zones",
+      async () => toList(await api<ListEnvelope<Zone>>("/customer/zones")).items,
+    );
   },
 };
