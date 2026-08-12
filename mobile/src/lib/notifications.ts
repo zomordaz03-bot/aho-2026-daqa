@@ -35,6 +35,11 @@ export async function registerForPush(): Promise<string | null> {
       vibrationPattern: [0, 250, 250, 250],
       lightColor: "#1D4ED8",
     });
+    await Notifications.setNotificationChannelAsync("general", {
+      name: "تنبيهات عامة",
+      importance: Notifications.AndroidImportance.DEFAULT,
+      lightColor: "#F59E0B",
+    });
   }
 
   const existing = await Notifications.getPermissionsAsync();
@@ -62,8 +67,17 @@ export async function registerForPush(): Promise<string | null> {
 }
 
 export async function notifyLocal(title: string, body: string, data?: Record<string, unknown>) {
+  // `data` is the deep-link contract consumed by routeForPush() on tap.
   await Notifications.scheduleNotificationAsync({
-    content: { title, body, sound: true, data },
+    content: {
+      title,
+      body,
+      sound: true,
+      data: data ?? {},
+      ...(Platform.OS === "android"
+        ? { channelId: data?.["type"] === "order" ? "orders" : "general" }
+        : null),
+    },
     trigger: null,
   });
 }
@@ -76,5 +90,10 @@ export async function notifyOrderStage(
   orderId?: string,
 ) {
   if (!shouldNotify(status)) return;
-  await notifyLocal(title, body, { type: "order", status, orderId });
+  await notifyLocal(title, body, {
+    type: "order",
+    status,
+    orderId,
+    ...(orderId ? { url: `/order/${orderId}` } : null),
+  });
 }
