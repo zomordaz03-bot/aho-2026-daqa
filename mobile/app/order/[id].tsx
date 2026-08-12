@@ -502,13 +502,22 @@ const FALLBACK = { latitude: 31.0409, longitude: 31.3785 };
 function OrderMap({
   rider,
   address,
+  route,
+  etaMinutes,
+  live,
+  status,
   active,
 }: {
   rider?: { name?: string; phone?: string; lat?: number; lng?: number };
   address?: Address;
+  route?: { lat: number; lng: number }[];
+  etaMinutes?: number | null;
+  live: boolean;
+  status: OrderStatus;
   active: boolean;
 }) {
   const theme = useTheme();
+  const mapRef = useRef<MapView | null>(null);
 
   const destination = useMemo(
     () =>
@@ -519,50 +528,102 @@ function OrderMap({
     () => (rider?.lat && rider?.lng ? { latitude: rider.lat, longitude: rider.lng } : null),
     [rider?.lat, rider?.lng],
   );
+  const path = useMemo(
+    () =>
+      route && route.length > 1
+        ? route.map((p) => ({ latitude: p.lat, longitude: p.lng }))
+        : riderPoint
+          ? [riderPoint, destination]
+          : null,
+    [route, riderPoint, destination],
+  );
 
-  const region = {
-    latitude: (destination.latitude + (riderPoint?.latitude ?? destination.latitude)) / 2,
-    longitude: (destination.longitude + (riderPoint?.longitude ?? destination.longitude)) / 2,
-    latitudeDelta: riderPoint
-      ? Math.max(0.02, Math.abs(destination.latitude - riderPoint.latitude) * 2.4)
-      : 0.03,
-    longitudeDelta: riderPoint
-      ? Math.max(0.02, Math.abs(destination.longitude - riderPoint.longitude) * 2.4)
-      : 0.03,
-  };
+  const initialRegion = useMemo(
+    () => ({ ...destination, latitudeDelta: 0.03, longitudeDelta: 0.03 }),
+    [destination],
+  );
+
+  // Smoothly pan/zoom to keep courier + destination in frame on every push.
+  useEffect(() => {
+    const points = path ?? [destination];
+    const timer = setTimeout(() => {
+      mapRef.current?.fitToCoordinates(points, {
+        edgePadding: { top: 60, right: 60, bottom: 60, left: 60 },
+        animated: true,
+      });
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [path, destination]);
+
+  const hint = riderPoint
+    ? live
+      ? "الكابتن في الطريق ليك — الموقع بيتحدث لحظياً."
+      : "الكابتن في الطريق ليك — بنحدّث الموقع كل ٨ ثواني."
+    : status === "ready"
+      ? "الطلب جاهز ومستني الكابتن يستلمه."
+      : "هنعرض مكان الكابتن على الخريطة أول ما يستلم الطلب.";
 
   return (
     <Card mode="outlined" style={[styles.card, { overflow: "hidden" }]}>
       <MapView
+        ref={mapRef}
         style={styles.map}
         provider={Platform.OS === "android" ? PROVIDER_GOOGLE : undefined}
-        region={region}
+        initialRegion={initialRegion}
         pointerEvents={active ? "auto" : "none"}
         showsUserLocation={false}
         toolbarEnabled={false}
       >
         <Marker coordinate={destination} title="عنوان التوصيل" pinColor={theme.colors.primary} />
         {riderPoint && (
-          <>
-            <Marker coordinate={riderPoint} title={rider?.name ?? "الكابتن"} pinColor={ACCENT} />
-            <Polyline
-              coordinates={[riderPoint, destination]}
-              strokeColor={theme.colors.primary}
-              strokeWidth={3}
-            />
-          </>
+          <Marker
+            coordinate={riderPoint}
+            title={rider?.name ?? "الكابتن"}
+            description={etaMinutes ? `الوصول خلال ~${etaMinutes} دقيقة` : undefined}
+            pinColor={ACCENT}
+            anchor={{ x: 0.5, y: 0.5 }}
+          />
+        )}
+        {path && (
+          <Polyline
+            coordinates={path}
+            strokeColor={theme.colors.primary}
+            strokeWidth={4}
+            lineDashPattern={route && route.length > 1 ? undefined : [8, 8]}
+          />
         )}
       </MapView>
+
+      {active && (etaMinutes != null || riderPoint) && (
+        <View style={[styles.etaBar, { backgroundColor: theme.colors.primaryContainer }]}>
+          <MaterialCommunityIcons
+            name={live ? "access-point" : "clock-outline"}
+            size={16}
+            color={theme.colors.onPrimaryContainer}
+          />
+          <Text style={{ fontWeight: "800", color: theme.colors.onPrimaryContainer }}>
+            {etaMinutes != null ? `الوصول خلال ~${etaMinutes} دقيقة` : "الكابتن في الطريق"}
+          </Text>
+          {live && (
+            <Text
+              variant="bodySmall"
+              style={{ marginStart: "auto", color: theme.colors.onPrimaryContainer }}
+            >
+              مباشر
+            </Text>
+          )}
+        </View>
+      )}
+
       <Card.Content style={{ paddingVertical: 10 }}>
         <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-          {riderPoint
-            ? "الكابتن في الطريق ليك — الخريطة بتتحدث تلقائياً."
-            : "هنعرض مكان الكابتن على الخريطة أول ما يستلم الطلب."}
+          {hint}
         </Text>
       </Card.Content>
     </Card>
   );
 }
+
 
 const styles = StyleSheet.create({
   content: { padding: 16, paddingBottom: 32, gap: 12 },
