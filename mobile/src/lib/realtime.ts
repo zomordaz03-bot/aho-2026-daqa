@@ -47,9 +47,15 @@ export function normalizeLivePayload(raw: unknown): OrderLiveUpdate | null {
   const locRaw = (body["location"] ?? riderRaw?.["location"] ?? riderRaw?.["coords"]) as
     | Record<string, unknown>
     | undefined;
-  const lat = Number(riderRaw?.["lat"] ?? riderRaw?.["latitude"] ?? locRaw?.["lat"] ?? locRaw?.["latitude"]);
+  const lat = Number(
+    riderRaw?.["lat"] ?? riderRaw?.["latitude"] ?? locRaw?.["lat"] ?? locRaw?.["latitude"],
+  );
   const lng = Number(
-    riderRaw?.["lng"] ?? riderRaw?.["lon"] ?? riderRaw?.["longitude"] ?? locRaw?.["lng"] ?? locRaw?.["longitude"],
+    riderRaw?.["lng"] ??
+      riderRaw?.["lon"] ??
+      riderRaw?.["longitude"] ??
+      locRaw?.["lng"] ??
+      locRaw?.["longitude"],
   );
   if (riderRaw || Number.isFinite(lat)) {
     update.rider = {
@@ -75,7 +81,10 @@ export function normalizeLivePayload(raw: unknown): OrderLiveUpdate | null {
         }
         return null;
       })
-      .filter((p): p is { lat: number; lng: number } => !!p && Number.isFinite(p.lat) && Number.isFinite(p.lng));
+      .filter(
+        (p): p is { lat: number; lng: number } =>
+          !!p && Number.isFinite(p.lat) && Number.isFinite(p.lng),
+      );
     if (points.length > 1) update.route = points;
   }
 

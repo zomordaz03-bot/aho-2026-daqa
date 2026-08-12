@@ -77,13 +77,11 @@ export default function OrderDetails() {
     refetchIntervalInBackground: false,
   });
 
-
   const order = query.data ?? cached?.order;
   const etaMinutes = estimateEta(order);
 
   // Native notification on every status change, even outside the app.
   useOrderStageAlerts(String(id), order?.status, etaMinutes);
-
 
   // Mirror every fresh payload to disk for the next offline session.
   useEffect(() => {
@@ -623,7 +621,6 @@ function OrderMap({
     </Card>
   );
 }
-
 
 const styles = StyleSheet.create({
   content: { padding: 16, paddingBottom: 32, gap: 12 },

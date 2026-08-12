@@ -48,7 +48,8 @@ export function estimateEta(order?: Partial<Order>): number | null {
   if (order?.route && order.route.length > 1) metres = routeLength(order.route);
   else if (dest?.lat && dest?.lng) {
     // Straight line under-reads real streets — pad by 30%.
-    metres = distanceMeters({ lat: rider.lat, lng: rider.lng }, { lat: dest.lat, lng: dest.lng }) * 1.3;
+    metres =
+      distanceMeters({ lat: rider.lat, lng: rider.lng }, { lat: dest.lat, lng: dest.lng }) * 1.3;
   }
   if (metres == null) return null;
   return Math.max(1, Math.round(metres / (22_000 / 60)));
@@ -67,7 +68,11 @@ const STAGE_BODY: Partial<Record<OrderStatus, string>> = {
  * Fires an OS notification (outside the app) on every status change.
  * `key` keeps one alert per order+status even across remounts.
  */
-export function useOrderStageAlerts(orderId?: string, status?: OrderStatus, etaMinutes?: number | null) {
+export function useOrderStageAlerts(
+  orderId?: string,
+  status?: OrderStatus,
+  etaMinutes?: number | null,
+) {
   const last = useRef<string | null>(null);
   useEffect(() => {
     if (!orderId || !status) return;
@@ -78,8 +83,7 @@ export function useOrderStageAlerts(orderId?: string, status?: OrderStatus, etaM
     }
     if (last.current === key) return;
     last.current = key;
-    const eta =
-      status === "picked_up" && etaMinutes ? ` الوصول خلال ~${etaMinutes} دقيقة.` : "";
+    const eta = status === "picked_up" && etaMinutes ? ` الوصول خلال ~${etaMinutes} دقيقة.` : "";
     notifyOrderStage(
       status,
       `طلب #${orderId.slice(-6)} — ${ORDER_STATUS_AR[status] ?? status}`,
