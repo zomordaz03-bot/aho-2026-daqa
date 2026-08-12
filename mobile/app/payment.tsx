@@ -17,7 +17,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Animated, { FadeInDown } from "react-native-reanimated";
-import { api } from "@/lib/api";
+import { ordersRepo } from "@/lib/repository";
 import { walletQuery } from "@/lib/queries";
 import { formatEGP } from "@/lib/format";
 import { usePrefs } from "@/lib/prefs";
@@ -55,10 +55,7 @@ export default function Payment() {
   const pay = useMutation({
     mutationFn: async () => {
       if (!params.orderId) return { ok: true };
-      return api(`/customer/orders/${params.orderId}/pay`, {
-        method: "POST",
-        body: JSON.stringify({ method, amount }),
-      });
+      return ordersRepo.pay(params.orderId, { status: "paid", method, amount });
     },
     onSuccess: async () => {
       setStage("done");
