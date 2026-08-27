@@ -450,7 +450,7 @@ function AddAddressForm({ onDone }: { onDone: () => void }) {
         className="w-full h-10 rounded-xl border border-border px-3 text-sm bg-background"
       >
         <option value="">اختر المنطقة</option>
-        {zonesQ.data?.map((z) => (
+        {(zonesQ.data ?? []).map((z: Zone) => (
           <option key={z._id} value={z._id}>
             {z.nameAr}
           </option>
