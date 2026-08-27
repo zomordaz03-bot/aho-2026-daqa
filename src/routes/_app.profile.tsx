@@ -412,8 +412,9 @@ function AddAddressForm({ onDone }: { onDone: () => void }) {
   const qc = useQueryClient();
   const zonesQ = useQuery({
     queryKey: ["zones"],
-    queryFn: () => api<Zone[]>("/customer/zones"),
+    queryFn: async () => resolveZones(await api<unknown>("/customer/zones")),
   });
+
   const [form, setForm] = useState({
     label: "المنزل",
     line1: "",
