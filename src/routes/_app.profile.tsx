@@ -5,6 +5,8 @@ import { cartActions } from "@/lib/cart";
 import { useMe } from "@/lib/auth";
 
 import type { Zone, Address } from "@/lib/types";
+import { resolveZones } from "@/lib/zones";
+
 import {
   MapPin,
   Plus,
