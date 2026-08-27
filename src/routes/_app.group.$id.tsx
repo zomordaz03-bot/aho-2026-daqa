@@ -281,13 +281,24 @@ function GroupBasket() {
         ))}
 
         {!locked && (
-          <Link
-            to="/store/$id"
-            params={{ id: group.storeId }}
-            className="flex items-center justify-center rounded-2xl border border-dashed border-border py-4 text-sm font-extrabold text-primary"
-          >
-            أضف أصنافك من المتجر
-          </Link>
+          <div className="space-y-3">
+            <Link
+              to="/store/$id"
+              params={{ id: group.storeId }}
+              className="flex items-center justify-center rounded-2xl border border-dashed border-border py-4 text-sm font-extrabold text-primary"
+            >
+              أضف أصنافك من المتجر
+            </Link>
+            {cart.items.length > 0 && (
+              <button
+                type="button"
+                onClick={pullFromCart}
+                className="w-full rounded-2xl bg-secondary py-4 text-sm font-extrabold text-secondary-foreground"
+              >
+                انقل سلتي ({cart.items.length}) للطلب الجماعي
+              </button>
+            )}
+          </div>
         )}
       </div>
 
