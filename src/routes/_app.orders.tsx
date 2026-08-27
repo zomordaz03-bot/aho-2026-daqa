@@ -53,13 +53,21 @@ function OrdersPage() {
   const [openId, setOpenId] = useState<string | null>(null);
   const q = useQuery({
     queryKey: ["orders"],
-    queryFn: () => api<Order[]>("/customer/orders"),
+    queryFn: () => api<Order[] | { items?: Order[]; orders?: Order[]; data?: Order[] }>("/customer/orders"),
     refetchInterval: 8000,
     refetchOnWindowFocus: true,
     staleTime: 0,
   });
 
-  const orders = q.data || [];
+  // Backend may return a bare array or a paginated envelope — normalise both.
+  const raw = q.data as unknown;
+  const orders: Order[] = Array.isArray(raw)
+    ? raw
+    : ((raw as { items?: Order[]; orders?: Order[]; data?: Order[] })?.items ??
+       (raw as { orders?: Order[] })?.orders ??
+       (raw as { data?: Order[] })?.data ??
+       []);
+
 
   return (
     <div>
