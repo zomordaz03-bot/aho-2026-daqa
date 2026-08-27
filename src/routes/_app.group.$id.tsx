@@ -91,6 +91,31 @@ function GroupBasket() {
     void qc.invalidateQueries({ queryKey: ["group-order"] });
   };
 
+  /** Bridge: everything the user added to their normal cart becomes their share. */
+  const pullFromCart = async () => {
+    const mine: GroupItem[] = [
+      ...me.items,
+      ...cart.items.map((i) => ({
+        key: `${i.productId}::${[...i.selectedOptions].sort().join("|")}`,
+        productId: i.productId,
+        name: i.name,
+        price: i.price + i.extraPrice,
+        quantity: i.quantity,
+        image: i.image,
+        selectedOptions: i.selectedOptions,
+      })),
+    ].reduce<GroupItem[]>((acc, item) => {
+      const found = acc.find((a) => a.key === item.key);
+      if (found) found.quantity += item.quantity;
+      else acc.push({ ...item });
+      return acc;
+    }, []);
+    await groupOrders.setMyItems(group._id, mine);
+    cartActions.clear();
+    void qc.invalidateQueries({ queryKey: ["group-order"] });
+    toast.success("تمت إضافة أصنافك للطلب الجماعي");
+  };
+
   const share = async () => {
     const text = `مرحبًا 👋 لنطلب معًا من ${group.storeName ?? "AHO"}.\nانضم وأضف ما تريد:\n${link}`;
     if (typeof navigator !== "undefined" && navigator.share) {
