@@ -66,9 +66,14 @@ function ActivityPage() {
 
   const ordersQ = useQuery({
     queryKey: ["orders"],
-    queryFn: () => api<Order[]>("/customer/orders"),
+    queryFn: async () => {
+      const raw = (await api("/customer/orders")) as unknown;
+      const env = raw as { items?: Order[]; orders?: Order[]; data?: Order[] };
+      return (Array.isArray(raw) ? raw : env?.items ?? env?.orders ?? env?.data ?? []) as Order[];
+    },
     staleTime: 30_000,
   });
+
   const txQ = useQuery({
     queryKey: ["wallet-transactions"],
     queryFn: fetchWalletTransactions,

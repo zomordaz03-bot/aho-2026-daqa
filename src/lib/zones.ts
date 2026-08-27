@@ -29,8 +29,18 @@ export const DAKAHLIA_HUBS = [
 
 export const GOVERNORATE_AR = "الدقهلية";
 
-/** قائمة المناطق المعروضة: مناطق السيرفر إن وُجدت، وإلا مراكز الدقهلية. */
-export function resolveZones(serverZones?: Zone[] | null): Zone[] {
-  if (serverZones && serverZones.length) return serverZones;
+/**
+ * قائمة المناطق المعروضة: مناطق السيرفر إن وُجدت، وإلا مراكز الدقهلية.
+ * السيرفر بيرجّع أحياناً array وأحياناً envelope { items: [...] }، فبنتعامل مع الاتنين
+ * — لو رجعنا للـ fallback المحلي بيتبعت slug للسيرفر وبيرفض العنوان.
+ */
+export function resolveZones(serverZones?: unknown): Zone[] {
+  const list = Array.isArray(serverZones)
+    ? (serverZones as Zone[])
+    : (((serverZones as { items?: Zone[]; zones?: Zone[]; data?: Zone[] })?.items ??
+        (serverZones as { zones?: Zone[] })?.zones ??
+        (serverZones as { data?: Zone[] })?.data) as Zone[] | undefined);
+  if (list && list.length) return list;
   return DAKAHLIA_HUBS.map((h) => ({ _id: h.id, nameAr: h.nameAr }) as Zone);
 }
+
