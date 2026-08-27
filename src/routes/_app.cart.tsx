@@ -19,6 +19,7 @@ import {
   Minus,
   Plus,
   ShoppingCart,
+  Users,
   TicketPercent,
   X,
   MapPin,
@@ -317,7 +318,27 @@ function CartPage() {
         </div>
       </section>
 
+      {/* Group order entry */}
+
+      <section className="px-5 mt-5">
+        <Link
+          to="/group-order"
+          className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4"
+        >
+          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--brand-accent)]/15">
+            <Users className="h-5 w-5 text-[var(--brand-accent)]" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-extrabold">الطلب الجماعي</span>
+            <span className="block text-[11px] font-semibold text-muted-foreground">
+              اطلبوا مع بعض من نفس المتجر وادفع مرة واحدة
+            </span>
+          </span>
+        </Link>
+      </section>
+
       {/* Promo code */}
+
 
       <section className="px-5 mt-5">
         <h2 className="text-sm font-bold mb-2 flex items-center gap-1.5">
