@@ -33,6 +33,7 @@ import { Route as AppOffersRouteImport } from './routes/_app.offers'
 import { Route as AppNotificationsRouteImport } from './routes/_app.notifications'
 import { Route as AppHomeRouteImport } from './routes/_app.home'
 import { Route as AppHelpRouteImport } from './routes/_app.help'
+import { Route as AppGroupOrderRouteImport } from './routes/_app.group-order'
 import { Route as AppFavoritesRouteImport } from './routes/_app.favorites'
 import { Route as AppCouponsRouteImport } from './routes/_app.coupons'
 import { Route as AppCheckoutRouteImport } from './routes/_app.checkout'
@@ -168,6 +169,11 @@ const AppHelpRoute = AppHelpRouteImport.update({
   path: '/help',
   getParentRoute: () => AppRoute,
 } as any)
+const AppGroupOrderRoute = AppGroupOrderRouteImport.update({
+  id: '/group-order',
+  path: '/group-order',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppFavoritesRoute = AppFavoritesRouteImport.update({
   id: '/favorites',
   path: '/favorites',
@@ -261,6 +267,7 @@ export interface FileRoutesByFullPath {
   '/checkout': typeof AppCheckoutRoute
   '/coupons': typeof AppCouponsRoute
   '/favorites': typeof AppFavoritesRoute
+  '/group-order': typeof AppGroupOrderRoute
   '/help': typeof AppHelpRoute
   '/home': typeof AppHomeRoute
   '/notifications': typeof AppNotificationsRoute
@@ -301,6 +308,7 @@ export interface FileRoutesByTo {
   '/checkout': typeof AppCheckoutRoute
   '/coupons': typeof AppCouponsRoute
   '/favorites': typeof AppFavoritesRoute
+  '/group-order': typeof AppGroupOrderRoute
   '/help': typeof AppHelpRoute
   '/home': typeof AppHomeRoute
   '/notifications': typeof AppNotificationsRoute
@@ -343,6 +351,7 @@ export interface FileRoutesById {
   '/_app/checkout': typeof AppCheckoutRoute
   '/_app/coupons': typeof AppCouponsRoute
   '/_app/favorites': typeof AppFavoritesRoute
+  '/_app/group-order': typeof AppGroupOrderRoute
   '/_app/help': typeof AppHelpRoute
   '/_app/home': typeof AppHomeRoute
   '/_app/notifications': typeof AppNotificationsRoute
@@ -385,6 +394,7 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/coupons'
     | '/favorites'
+    | '/group-order'
     | '/help'
     | '/home'
     | '/notifications'
@@ -425,6 +435,7 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/coupons'
     | '/favorites'
+    | '/group-order'
     | '/help'
     | '/home'
     | '/notifications'
@@ -466,6 +477,7 @@ export interface FileRouteTypes {
     | '/_app/checkout'
     | '/_app/coupons'
     | '/_app/favorites'
+    | '/_app/group-order'
     | '/_app/help'
     | '/_app/home'
     | '/_app/notifications'
@@ -677,6 +689,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppHelpRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/group-order': {
+      id: '/_app/group-order'
+      path: '/group-order'
+      fullPath: '/group-order'
+      preLoaderRoute: typeof AppGroupOrderRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/favorites': {
       id: '/_app/favorites'
       path: '/favorites'
@@ -794,6 +813,7 @@ interface AppRouteChildren {
   AppCheckoutRoute: typeof AppCheckoutRoute
   AppCouponsRoute: typeof AppCouponsRoute
   AppFavoritesRoute: typeof AppFavoritesRoute
+  AppGroupOrderRoute: typeof AppGroupOrderRoute
   AppHelpRoute: typeof AppHelpRoute
   AppHomeRoute: typeof AppHomeRoute
   AppNotificationsRoute: typeof AppNotificationsRoute
@@ -823,6 +843,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppCheckoutRoute: AppCheckoutRoute,
   AppCouponsRoute: AppCouponsRoute,
   AppFavoritesRoute: AppFavoritesRoute,
+  AppGroupOrderRoute: AppGroupOrderRoute,
   AppHelpRoute: AppHelpRoute,
   AppHomeRoute: AppHomeRoute,
   AppNotificationsRoute: AppNotificationsRoute,
