@@ -46,7 +46,18 @@ function VerifyPage() {
   const nav = useNavigate();
   const qc = useQueryClient();
   const [digits, setDigits] = useState<string[]>(Array(6).fill(""));
-  const [visibleOtp, setVisibleOtp] = useState(otp ?? "");
+  const [visibleOtp, setVisibleOtp] = useState(() => {
+    if (otp) return otp;
+    if (typeof window === "undefined") return "";
+    try {
+      const hint = sessionStorage.getItem("aho.otp.hint") ?? "";
+      sessionStorage.removeItem("aho.otp.hint");
+      return hint;
+    } catch {
+      return "";
+    }
+  });
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [resending, setResending] = useState(false);
