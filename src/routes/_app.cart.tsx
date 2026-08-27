@@ -19,6 +19,7 @@ import {
   Minus,
   Plus,
   ShoppingCart,
+  Users,
   TicketPercent,
   X,
   MapPin,
