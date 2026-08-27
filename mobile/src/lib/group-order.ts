@@ -1,0 +1,214 @@
+/**
+ * Group order ("الطلب الجماعي") client for the native app.
+ *
+ * Server-first against the contract in `AHO-Backend-Group-Order.md`; until
+ * those endpoints ship every operation falls back to a local MMKV session so
+ * the flow stays usable (flagged with `local: true`).
+ */
+import { useSyncExternalStore } from "react";
+import { api } from "./api";
+import { getJSON, setJSON, storage } from "./storage";
+
+export type GroupItem = {
+  key: string;
+  productId: string;
+  name: string;
+  price: number; // piasters, unit price incl. option extras
+  quantity: number;
+  image?: string;
+  selectedOptions?: string[];
+};
+
+export type GroupParticipant = {
+  id: string;
+  name: string;
+  isHost?: boolean;
+  isMe?: boolean;
+  items: GroupItem[];
+};
+
+export type GroupStatus = "open" | "locked" | "placed" | "cancelled";
+
+export type GroupOrder = {
+  _id: string;
+  code: string;
+  shareUrl?: string;
+  storeId: string;
+  storeName?: string;
+  deliveryFee?: number;
+  status: GroupStatus;
+  participants: GroupParticipant[];
+  createdAt: string;
+  expiresAt?: string;
+  isHost?: boolean;
+  local?: boolean;
+};
+
+const KEY = "group-orders.v1";
+const listeners = new Set<() => void>();
+
+function emit() {
+  listeners.forEach((l) => l());
+}
+
+function readAll(): Record<string, GroupOrder> {
+  return getJSON<Record<string, GroupOrder>>(KEY) ?? {};
+}
+
+function writeAll(map: Record<string, GroupOrder>) {
+  setJSON(KEY, map);
+  emit();
+}
+
+function randomCode() {
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  return Array.from(
+    { length: 6 },
+    () => alphabet[Math.floor(Math.random() * alphabet.length)],
+  ).join("");
+}
+
+export function shareUrlFor(group: Pick<GroupOrder, "_id" | "code" | "shareUrl">) {
+  return group.shareUrl ?? `https://aho-psi.vercel.app/group/${group._id}?code=${group.code}`;
+}
+
+export function groupTotals(group: GroupOrder) {
+  const items = group.participants.flatMap((p) => p.items);
+  return {
+    subtotal: items.reduce((sum, i) => sum + i.price * i.quantity, 0),
+    count: items.reduce((sum, i) => sum + i.quantity, 0),
+    people: group.participants.length,
+  };
+}
+
+export function participantSubtotal(p: GroupParticipant) {
+  return p.items.reduce((sum, i) => sum + i.price * i.quantity, 0);
+}
+
+function localCreate(input: {
+  storeId: string;
+  storeName?: string;
+  deliveryFee?: number;
+  hostName?: string;
+}): GroupOrder {
+  const id = `local-${Date.now().toString(36)}`;
+  const group: GroupOrder = {
+    _id: id,
+    code: randomCode(),
+    storeId: input.storeId,
+    storeName: input.storeName,
+    deliveryFee: input.deliveryFee,
+    status: "open",
+    createdAt: new Date().toISOString(),
+    isHost: true,
+    local: true,
+    participants: [{ id: "me", name: input.hostName || "أنت", isHost: true, isMe: true, items: [] }],
+  };
+  const map = readAll();
+  map[id] = group;
+  writeAll(map);
+  return group;
+}
+
+function localPatch(id: string, patch: (g: GroupOrder) => GroupOrder): GroupOrder | null {
+  const map = readAll();
+  const current = map[id];
+  if (!current) return null;
+  map[id] = patch(current);
+  writeAll(map);
+  return map[id];
+}
+
+export const groupOrdersRepo = {
+  async create(input: {
+    storeId: string;
+    storeName?: string;
+    deliveryFee?: number;
+    hostName?: string;
+  }) {
+    try {
+      return await api<GroupOrder>("/customer/group-orders", {
+        method: "POST",
+        body: JSON.stringify({ storeId: input.storeId }),
+      });
+    } catch {
+      return localCreate(input);
+    }
+  },
+
+  async get(id: string): Promise<GroupOrder | null> {
+    if (!id.startsWith("local-")) {
+      try {
+        return await api<GroupOrder>(`/customer/group-orders/${id}`);
+      } catch {
+        /* fall back to the local session */
+      }
+    }
+    return readAll()[id] ?? null;
+  },
+
+  async join(code: string): Promise<GroupOrder> {
+    const value = code.trim().toUpperCase();
+    try {
+      return await api<GroupOrder>("/customer/group-orders/join", {
+        method: "POST",
+        body: JSON.stringify({ code: value }),
+      });
+    } catch {
+      const found = Object.values(readAll()).find((g) => g.code.toUpperCase() === value);
+      if (found) return found;
+      throw new Error("الكود ده مش موجود أو الطلب الجماعي اتقفل");
+    }
+  },
+
+  async setMyItems(id: string, items: GroupItem[]): Promise<GroupOrder | null> {
+    if (!id.startsWith("local-")) {
+      try {
+        return await api<GroupOrder>(`/customer/group-orders/${id}/items`, {
+          method: "PUT",
+          body: JSON.stringify({ items }),
+        });
+      } catch {
+        /* fall back to the local session */
+      }
+    }
+    return localPatch(id, (g) => ({
+      ...g,
+      participants: g.participants.map((p) => (p.isMe ? { ...p, items } : p)),
+    }));
+  },
+
+  async setStatus(id: string, status: Exclude<GroupStatus, "open">): Promise<GroupOrder | null> {
+    const path = status === "cancelled" ? "cancel" : status === "locked" ? "lock" : "place";
+    if (!id.startsWith("local-")) {
+      try {
+        return await api<GroupOrder>(`/customer/group-orders/${id}/${path}`, { method: "POST" });
+      } catch {
+        /* fall back to the local session */
+      }
+    }
+    return localPatch(id, (g) => ({ ...g, status }));
+  },
+};
+
+/** Re-renders screens after any local-session mutation. */
+export function useGroupOrder(id: string): GroupOrder | null {
+  const raw = useSyncExternalStore(
+    (l) => {
+      listeners.add(l);
+      const sub = storage.addOnValueChangedListener((changed) => {
+        if (changed === KEY) l();
+      });
+      return () => {
+        listeners.delete(l);
+        sub.remove();
+      };
+    },
+    () => storage.getString(KEY) ?? "{}",
+  );
+  try {
+    return (JSON.parse(raw) as Record<string, GroupOrder>)[id] ?? null;
+  } catch {
+    return null;
+  }
+}
