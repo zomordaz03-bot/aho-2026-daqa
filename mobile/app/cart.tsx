@@ -86,6 +86,7 @@ export default function Cart() {
           title={t("السلة", "Cart")}
           subtitle={`${state.storeName ?? ""} · ${cartCount(state)} ${t("صنف", "items")}`}
         />
+        <Appbar.Action icon="account-group-outline" onPress={() => router.push("/group-order")} />
         <Appbar.Action
           icon="delete-outline"
           onPress={() => {
