@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { ScrollView, Share, StyleSheet, View } from "react-native";
-import * as Clipboard from "expo-clipboard";
 import {
   Appbar,
   Button,
@@ -103,8 +102,7 @@ export default function GroupBasket() {
     try {
       await Share.share({ message });
     } catch {
-      await Clipboard.setStringAsync(message);
-      setToast(t("تم نسخ الرابط", "Link copied"));
+      setToast(t("تعذّرت المشاركة، انسخ الكود يدويًا", "Sharing failed, copy the code manually"));
     }
   };
 
@@ -186,14 +184,7 @@ export default function GroupBasket() {
                   {group.code}
                 </Text>
               </View>
-              <IconButton
-                icon="content-copy"
-                mode="contained-tonal"
-                onPress={async () => {
-                  await Clipboard.setStringAsync(group.code);
-                  setToast(t("تم نسخ الكود", "Code copied"));
-                }}
-              />
+              <IconButton icon="share-variant" mode="contained-tonal" onPress={share} />
             </View>
             <Button
               mode="contained"
