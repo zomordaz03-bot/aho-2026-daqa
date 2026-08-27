@@ -54,22 +54,22 @@ export const PAGE_SIZE = 12;
 
 export const storesRepo = {
   async list(filters: StoreFilters = {}) {
-    const key = `stores${qs({ ...filters, q: filters.q?.trim() })}`;
+    const { q, ...rest } = filters;
+    const key = `stores${qs({ ...rest, search: q?.trim() })}`;
     return cached(
       key,
       async () =>
         toList(
-          await api<ListEnvelope<Store>>(
-            `/customer/stores${qs({ ...filters, q: filters.q?.trim() })}`,
-          ),
+          await api<ListEnvelope<Store>>(`/customer/stores${qs({ ...rest, search: q?.trim() })}`),
         ).items,
     );
   },
 
   /** Cursor-free, page-number pagination — matches the REST contract. */
   async page(filters: StoreFilters = {}, page = 1, limit = PAGE_SIZE): Promise<Page<Store>> {
+    const { q, ...rest } = filters;
     const data = await api<ListEnvelope<Store>>(
-      `/customer/stores${qs({ ...filters, q: filters.q?.trim(), page, limit })}`,
+      `/customer/stores${qs({ ...rest, search: q?.trim(), page, limit })}`,
     );
     const { items, total, hasMore } = toList(data);
     return {
@@ -126,7 +126,7 @@ export const productsRepo = {
     const term = q.trim();
     if (!term) return [];
     try {
-      return toList(await api<ListEnvelope<Product>>(`/customer/products${qs({ q: term, limit })}`))
+      return toList(await api<ListEnvelope<Product>>(`/customer/products${qs({ search: term, limit })}`))
         .items;
     } catch {
       return [];

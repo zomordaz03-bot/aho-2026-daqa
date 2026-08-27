@@ -40,7 +40,8 @@ export const Route = createFileRoute("/api/customer/stores")({
         }
 
         const params = new URLSearchParams();
-        if (parsed.data.q) params.set("q", parsed.data.q);
+        // Upstream crashes with 500 on `?q=`; the supported param is `search`.
+        if (parsed.data.q) params.set("search", parsed.data.q);
         if (parsed.data.category) params.set("category", parsed.data.category);
         if (parsed.data.type && parsed.data.type !== "all") params.set("type", parsed.data.type);
         if (parsed.data.zoneId) params.set("zoneId", parsed.data.zoneId);
