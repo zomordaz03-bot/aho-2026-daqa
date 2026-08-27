@@ -63,10 +63,19 @@ function LoginPage() {
       const otp = String(result.otp ?? "")
         .replace(/\D/g, "")
         .slice(0, 6);
+      // Keep the code out of the URL / browser history: hand it over in sessionStorage.
+      if (otp) {
+        try {
+          sessionStorage.setItem("aho.otp.hint", otp);
+        } catch {
+          /* storage disabled */
+        }
+      }
       nav({
         to: "/verify",
-        search: { phone: cleaned, otp: otp || undefined, redirect: backTo },
+        search: { phone: cleaned, redirect: backTo },
       });
+
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "تعذر إرسال الرمز");
     } finally {
