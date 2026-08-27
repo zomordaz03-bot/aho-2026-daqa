@@ -40,6 +40,7 @@ function GroupBasket() {
   const nav = useNavigate();
   const qc = useQueryClient();
   const local = useLocalGroups();
+  const cart = useCart();
   const [busy, setBusy] = useState(false);
 
   const q = useQuery({
