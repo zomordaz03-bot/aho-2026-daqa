@@ -10,7 +10,7 @@ import {
   useLocalGroups,
   type GroupItem,
 } from "@/lib/group-order";
-import { cartActions } from "@/lib/cart";
+import { cartActions, useCart } from "@/lib/cart";
 import { formatEGP } from "@/lib/format";
 import { PageHeader } from "@/components/PageHeader";
 import { Copy, Crown, Minus, Plus, Share2, ShoppingBag, Users, Loader2 } from "lucide-react";
