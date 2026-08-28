@@ -148,6 +148,17 @@ export default function Checkout() {
       setToast(tipError);
       return;
     }
+    const unavailable = quote.data?.unavailableItems ?? [];
+    if (unavailable.length) {
+      setToast(
+        t(
+          `أصناف مش متاحة: ${unavailable.map((u) => u.name ?? u.productId).join("، ")}`,
+          `Unavailable items: ${unavailable.map((u) => u.name ?? u.productId).join(", ")}`,
+        ),
+      );
+      return;
+    }
+
     if (walletShort) {
       setToast(t("رصيد AHO Pay مش كفاية", "Not enough AHO Pay balance"));
       return;
