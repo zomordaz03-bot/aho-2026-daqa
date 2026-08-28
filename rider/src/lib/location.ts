@@ -1,0 +1,115 @@
+import * as Location from "expo-location";
+import { locationRepo } from "./repository";
+import { getJSON, KEYS, remove, setJSON } from "./storage";
+import { createLogger } from "./logger";
+import type { LatLng } from "./types";
+
+/**
+ * Location pipeline for an active delivery.
+ *
+ * - foreground + background permission handling
+ * - throttled pings (distance + time based) so we don't burn battery/quota
+ * - offline queue in MMKV, flushed as a batch when the network returns
+ */
+
+const logger = createLogger("location");
+
+const MIN_INTERVAL_MS = 6_000;
+const MIN_DISTANCE_M = 25;
+const QUEUE_LIMIT = 200;
+
+type QueuedPoint = LatLng & { orderId?: string; at: string };
+
+function queue(): QueuedPoint[] {
+  return getJSON<QueuedPoint[]>(KEYS.queue) ?? [];
+}
+
+function enqueue(point: QueuedPoint) {
+  const next = [...queue(), point].slice(-QUEUE_LIMIT);
+  setJSON(KEYS.queue, next);
+}
+
+export async function flushQueue() {
+  const points = queue();
+  if (!points.length) return;
+  try {
+    await locationRepo.batch(points);
+    remove(KEYS.queue);
+    logger.debug("flushed location queue", { count: points.length });
+  } catch {
+    /* stay queued until the next flush */
+  }
+}
+
+function distanceMeters(a: LatLng, b: LatLng) {
+  const R = 6371e3;
+  const toRad = (d: number) => (d * Math.PI) / 180;
+  const dLat = toRad(b.lat - a.lat);
+  const dLng = toRad(b.lng - a.lng);
+  const h =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+
+export async function ensurePermissions(background: boolean) {
+  const fg = await Location.requestForegroundPermissionsAsync();
+  if (fg.status !== "granted") return false;
+  if (!background) return true;
+  const bg = await Location.requestBackgroundPermissionsAsync();
+  return bg.status === "granted";
+}
+
+export type Tracker = { stop: () => void };
+
+/**
+ * Starts streaming the courier position for one order.
+ * Call `stop()` on delivery/cancel — leaving it running drains the battery.
+ */
+export async function startTracking(orderId: string): Promise<Tracker | null> {
+  if (!(await ensurePermissions(true))) {
+    logger.warn("location permission denied");
+    return null;
+  }
+
+  let last: { point: LatLng; at: number } | null = null;
+
+  const subscription = await Location.watchPositionAsync(
+    { accuracy: Location.Accuracy.High, timeInterval: MIN_INTERVAL_MS, distanceInterval: 10 },
+    (position) => {
+      const point: LatLng = {
+        lat: position.coords.latitude,
+        lng: position.coords.longitude,
+      };
+      const now = Date.now();
+      if (
+        last &&
+        now - last.at < MIN_INTERVAL_MS &&
+        distanceMeters(last.point, point) < MIN_DISTANCE_M
+      ) {
+        return;
+      }
+      last = { point, at: now };
+
+      const payload = {
+        ...point,
+        orderId,
+        heading: position.coords.heading ?? undefined,
+        speed: position.coords.speed ?? undefined,
+        at: new Date(now).toISOString(),
+      };
+
+      void locationRepo.ping(payload).catch(() => {
+        enqueue({ ...point, orderId, at: payload.at });
+      });
+      void flushQueue();
+    },
+  );
+
+  return {
+    stop: () => {
+      subscription.remove();
+      void flushQueue();
+    },
+  };
+}
