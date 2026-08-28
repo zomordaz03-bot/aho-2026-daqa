@@ -91,14 +91,20 @@ export default function Checkout() {
   });
 
   const total = quote.data?.total ?? Math.max(0, subtotal + delivery + tip - discount);
+  // Every summary row mirrors the server quote so the rows always add up to `total`.
+  const quoteSubtotal = quote.data?.subtotal ?? subtotal;
+  const quoteDelivery = quote.data?.deliveryFee ?? delivery;
+  const quoteDiscount = quote.data?.discount ?? discount;
+  const quoteTax = quote.data?.tax ?? quote.data?.vat ?? 0;
   const balance = wallet.data?.balance ?? 0;
   const walletShort = method === "wallet" && balance < total;
 
-
-  const eta = useMemo(
+  const localEta = useMemo(
     () => (state.lines.length ? 25 + Math.min(20, state.lines.length * 3) : 0),
     [state.lines.length],
   );
+  const eta = quote.data?.etaMinutes ?? localEta;
+
 
   const place = useMutation({
     mutationFn: () =>
