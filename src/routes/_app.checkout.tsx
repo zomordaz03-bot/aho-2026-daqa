@@ -503,7 +503,14 @@ function CheckoutPage() {
         <div className="px-5 mt-5">
           <button
             onClick={() => place.mutate()}
-            disabled={place.isPending || !activeAddrId || belowMin || Boolean(couponError)}
+            disabled={
+              place.isPending ||
+              !activeAddrId ||
+              belowMin ||
+              Boolean(couponError) ||
+              unavailable.length > 0
+            }
+
             className="w-full h-12 rounded-xl bg-[var(--brand)] text-white font-bold shadow-brand disabled:opacity-50"
           >
             {place.isPending
