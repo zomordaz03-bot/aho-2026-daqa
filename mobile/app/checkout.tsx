@@ -23,6 +23,8 @@ import { addressesQuery, useSelectedAddress } from "@/lib/addresses";
 import { walletQuery } from "@/lib/queries";
 import { cart, cartSubtotal, useCart } from "@/lib/cart";
 import { api } from "@/lib/api";
+import { ordersRepo } from "@/lib/repository";
+
 import { formatEGP } from "@/lib/format";
 import { EmptyState, ErrorState, Skeleton } from "@/components/States";
 import { usePrefs } from "@/lib/prefs";
