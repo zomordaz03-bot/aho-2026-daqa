@@ -38,7 +38,9 @@ const STEPS: { status: OrderStatus; icon: string }[] = [
   { status: "accepted", icon: "check-circle-outline" },
   { status: "preparing", icon: "chef-hat" },
   { status: "ready", icon: "package-variant-closed" },
-  { status: "picked_up", icon: "motorbike" },
+  { status: "assigned", icon: "account-check-outline" },
+  { status: "picked_up", icon: "bag-checked" },
+  { status: "on_the_way", icon: "motorbike" },
   { status: "delivered", icon: "home-check-outline" },
 ];
 

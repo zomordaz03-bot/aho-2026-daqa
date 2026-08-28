@@ -16,7 +16,9 @@ const ORDER_STATUS_EN: Record<string, string> = {
   accepted: "Accepted",
   preparing: "Preparing",
   ready: "Ready",
-  picked_up: "On the way",
+  assigned: "Rider assigned",
+  picked_up: "Picked up",
+  on_the_way: "On the way",
   delivered: "Delivered",
   cancelled: "Cancelled",
 };

@@ -2,6 +2,7 @@ import * as Location from "expo-location";
 import { locationRepo } from "./repository";
 import { getJSON, KEYS, remove, setJSON } from "./storage";
 import { createLogger } from "./logger";
+import { getPermissionState, requestBackground } from "./permissions";
 import type { LatLng } from "./types";
 
 /**
@@ -52,12 +53,17 @@ function distanceMeters(a: LatLng, b: LatLng) {
   return 2 * R * Math.asin(Math.sqrt(h));
 }
 
+/**
+ * Foreground grant is mandatory; background is best-effort (the courier can
+ * still work with the app open). Returns false only when we cannot track at all.
+ */
 export async function ensurePermissions(background: boolean) {
-  const fg = await Location.requestForegroundPermissionsAsync();
-  if (fg.status !== "granted") return false;
-  if (!background) return true;
-  const bg = await Location.requestBackgroundPermissionsAsync();
-  return bg.status === "granted";
+  const state = background ? await requestBackground() : await getPermissionState();
+  if (state.level === "none") return false;
+  if (background && state.level !== "background") {
+    logger.warn("background denied — tracking while foregrounded only");
+  }
+  return true;
 }
 
 export type Tracker = { stop: () => void };
@@ -75,7 +81,13 @@ export async function startTracking(orderId: string): Promise<Tracker | null> {
   let last: { point: LatLng; at: number } | null = null;
 
   const subscription = await Location.watchPositionAsync(
-    { accuracy: Location.Accuracy.High, timeInterval: MIN_INTERVAL_MS, distanceInterval: 10 },
+    {
+      // Balanced ≈100m radius on Android fuses WiFi/cell and is markedly
+      // cheaper than High GPS while staying accurate enough for a scooter.
+      accuracy: Location.Accuracy.Balanced,
+      timeInterval: MIN_INTERVAL_MS,
+      distanceInterval: MIN_DISTANCE_M / 2,
+    },
     (position) => {
       const point: LatLng = {
         lat: position.coords.latitude,

@@ -7,7 +7,15 @@ import { auth } from "./api";
 import { ORDER_STATUS_AR } from "./format";
 import type { Order, OrderStatus } from "./types";
 
-const ACTIVE: OrderStatus[] = ["pending", "accepted", "preparing", "ready", "picked_up"];
+const ACTIVE: OrderStatus[] = [
+  "pending",
+  "accepted",
+  "preparing",
+  "ready",
+  "assigned",
+  "picked_up",
+  "on_the_way",
+];
 export const isActiveOrder = (s?: OrderStatus) => !!s && ACTIVE.includes(s);
 
 /** Great-circle distance in metres. */
@@ -59,7 +67,9 @@ const STAGE_BODY: Partial<Record<OrderStatus, string>> = {
   accepted: "المتجر قبل طلبك وبدأ التحضير.",
   preparing: "طلبك بيتجهّز دلوقتي 👨‍🍳",
   ready: "الطلب جاهز ومستني الكابتن.",
-  picked_up: "الكابتن استلم طلبك وفي الطريق ليك 🛵",
+  assigned: "اتعيّن كابتن لطلبك وهو رايح يستلمه 🛵",
+  picked_up: "الكابتن استلم طلبك من المتجر.",
+  on_the_way: "الكابتن في الطريق ليك 🛵",
   delivered: "تم تسليم الطلب — بالهنا والشفا! 🎉",
   cancelled: "للأسف الطلب اتلغى.",
 };
@@ -83,7 +93,7 @@ export function useOrderStageAlerts(
     }
     if (last.current === key) return;
     last.current = key;
-    const eta = status === "picked_up" && etaMinutes ? ` الوصول خلال ~${etaMinutes} دقيقة.` : "";
+    const eta = (status === "picked_up" || status === "on_the_way") && etaMinutes ? ` الوصول خلال ~${etaMinutes} دقيقة.` : "";
     notifyOrderStage(
       status,
       `طلب #${orderId.slice(-6)} — ${ORDER_STATUS_AR[status] ?? status}`,

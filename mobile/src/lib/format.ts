@@ -25,7 +25,9 @@ export const ORDER_STATUS_AR: Record<string, string> = {
   accepted: "تم القبول",
   preparing: "بيتجهّز",
   ready: "جاهز للاستلام",
-  picked_up: "الكابتن في الطريق",
+  assigned: "تم تعيين كابتن",
+  picked_up: "الكابتن استلم الطلب",
+  on_the_way: "الكابتن في الطريق",
   delivered: "تم التوصيل",
   cancelled: "ملغي",
 };

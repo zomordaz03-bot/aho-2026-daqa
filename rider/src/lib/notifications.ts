@@ -2,6 +2,7 @@ import * as Device from "expo-device";
 import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
 import { devicesRepo } from "./repository";
+import { KEYS, remove, storage } from "./storage";
 import { createLogger } from "./logger";
 
 /**
@@ -38,9 +39,12 @@ export async function registerForPush(projectId?: string) {
 
   const token = (await Notifications.getExpoPushTokenAsync(projectId ? { projectId } : undefined))
     .data;
+  storage.set(KEYS.pushToken, token);
   try {
     await devicesRepo.register(token, Platform.OS === "ios" ? "ios" : "android");
+    logger.debug("device registered");
   } catch (error) {
+    // 404 = backend has not shipped /rider/devices yet; retry on next launch.
     logger.warn("device registration failed", error);
   }
   return token;
@@ -55,4 +59,13 @@ export function routeForPush(data: Record<string, unknown> | undefined): string 
   if (orderId) return `/order/${orderId}`;
   if (type.includes("payout")) return "/(tabs)/earnings";
   return null;
+}
+
+/** Last Expo push token registered on this device (used on logout). */
+export function getCachedPushToken(): string | null {
+  return storage.getString(KEYS.pushToken) ?? null;
+}
+
+export function clearCachedPushToken() {
+  remove(KEYS.pushToken);
 }

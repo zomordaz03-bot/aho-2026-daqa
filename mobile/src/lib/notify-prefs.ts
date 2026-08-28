@@ -12,13 +12,14 @@ export const NOTIFY_STAGES: { status: OrderStatus; ar: string; en: string; icon:
   { status: "accepted", ar: "تم قبول الطلب", en: "Order accepted", icon: "check-circle-outline" },
   { status: "preparing", ar: "الطلب بيتجهّز", en: "Preparing", icon: "chef-hat" },
   { status: "ready", ar: "جاهز للاستلام", en: "Ready for pickup", icon: "package-variant-closed" },
-  { status: "picked_up", ar: "الكابتن في الطريق", en: "On the way", icon: "motorbike" },
+  { status: "assigned", ar: "تم تعيين كابتن", en: "Rider assigned", icon: "account-check-outline" },
+  { status: "on_the_way", ar: "الكابتن في الطريق", en: "On the way", icon: "motorbike" },
   { status: "delivered", ar: "تم التسليم", en: "Delivered", icon: "home-check-outline" },
   { status: "cancelled", ar: "تم إلغاء الطلب", en: "Cancelled", icon: "close-circle-outline" },
 ];
 
 const KEY = "prefs.notify.stages";
-const DEFAULT: OrderStatus[] = ["accepted", "picked_up", "delivered", "cancelled"];
+const DEFAULT: OrderStatus[] = ["accepted", "assigned", "on_the_way", "delivered", "cancelled"];
 
 const listeners = new Set<() => void>();
 let cache: OrderStatus[] | null = null;
