@@ -329,19 +329,23 @@ export default function Checkout() {
 
         <Card mode="outlined" style={styles.card}>
           <Card.Content style={{ gap: 6 }}>
-            <Row label={t("الإجمالي الفرعي", "Subtotal")} value={formatEGP(subtotal)} />
-            <Row label={t("رسوم التوصيل", "Delivery")} value={formatEGP(delivery)} />
-            {discount > 0 && (
+            <Row label={t("الإجمالي الفرعي", "Subtotal")} value={formatEGP(quoteSubtotal)} />
+            <Row label={t("رسوم التوصيل", "Delivery")} value={formatEGP(quoteDelivery)} />
+            {quoteDiscount > 0 && (
               <Row
                 label={`${t("خصم", "Discount")} ${params.code ?? ""}`}
-                value={`- ${formatEGP(discount)}`}
+                value={`- ${formatEGP(quoteDiscount)}`}
               />
+            )}
+            {quoteTax > 0 && (
+              <Row label={t("ضريبة القيمة المضافة", "VAT")} value={formatEGP(quoteTax)} />
             )}
             {tip > 0 && <Row label={t("إكرامية الكابتن", "Rider tip")} value={formatEGP(tip)} />}
             <Row
               label={t("وقت التوصيل المتوقع", "Estimated time")}
               value={`${eta} ${t("دقيقة", "min")}`}
             />
+
             <Divider style={{ marginVertical: 6 }} />
             <Row label={t("الإجمالي", "Total")} value={formatEGP(total)} bold />
           </Card.Content>
