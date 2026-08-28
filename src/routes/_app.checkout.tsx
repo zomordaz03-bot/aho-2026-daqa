@@ -400,7 +400,20 @@ function CheckoutPage() {
 
         {/* Summary */}
         <section className="px-5 mt-5">
+          {unavailable.length > 0 && (
+            <div
+              role="alert"
+              className="mb-3 flex items-start gap-2 rounded-2xl border border-destructive/30 bg-destructive/5 p-3 text-xs text-destructive"
+            >
+              <AlertCircle className="h-4 w-4 shrink-0" />
+              <span>
+                أصناف مش متاحة دلوقتي: {unavailable.map((u) => u.name ?? u.productId).join("، ")} —
+                شيلها من السلة علشان تكمل الطلب.
+              </span>
+            </div>
+          )}
           <div className="bg-card rounded-2xl border border-border p-4 space-y-2 text-sm">
+
             <div className="flex justify-between text-muted-foreground">
               <span>الإجمالي الفرعي</span>
               <span>{formatEGP(subtotal)}</span>
