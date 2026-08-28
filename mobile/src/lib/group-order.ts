@@ -178,17 +178,27 @@ export const groupOrdersRepo = {
     }));
   },
 
-  async setStatus(id: string, status: Exclude<GroupStatus, "open">): Promise<GroupOrder | null> {
+  /** `payload` is required by the server only for `placed`. */
+  async setStatus(
+    id: string,
+    status: Exclude<GroupStatus, "open">,
+    payload?: { addressId?: string; paymentMethod?: string; couponCode?: string; notes?: string },
+  ): Promise<GroupOrder | null> {
     const path = status === "cancelled" ? "cancel" : status === "locked" ? "lock" : "place";
     if (!id.startsWith("local-")) {
       try {
-        return await api<GroupOrder>(`/customer/group-orders/${id}/${path}`, { method: "POST" });
+        return await api<GroupOrder>(`/customer/group-orders/${id}/${path}`, {
+          method: "POST",
+          headers: { "Idempotency-Key": `group-${path}-${id}` },
+          body: payload ? JSON.stringify(payload) : undefined,
+        });
       } catch {
         /* fall back to the local session */
       }
     }
     return localPatch(id, (g) => ({ ...g, status }));
   },
+
 };
 
 /** Re-renders screens after any local-session mutation. */
