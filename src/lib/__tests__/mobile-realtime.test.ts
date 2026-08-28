@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { normalizeLivePayload } from "../realtime";
+import { normalizeLivePayload } from "../../../mobile/src/lib/realtime";
 
 describe("normalizeLivePayload", () => {
   it("applies an order.updated status change", () => {
