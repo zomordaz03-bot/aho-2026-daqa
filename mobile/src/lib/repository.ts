@@ -134,13 +134,44 @@ export const productsRepo = {
   },
 };
 
+export type OrderQuote = {
+  subtotal: number;
+  deliveryFee: number;
+  discount: number;
+  tax?: number;
+  vat?: number;
+  tip?: number;
+  total: number;
+  etaMinutes?: number;
+  currency?: string;
+  coupon?: { applied: boolean; code?: string; discount?: number };
+  warnings?: string[];
+  unavailableItems?: { productId: string; name?: string }[];
+};
+
 export const ordersRepo = {
+  /** Authoritative pricing — the server owns VAT, fees, discounts and total. */
+  async quote(input: {
+    storeId: string;
+    addressId?: string;
+    couponCode?: string;
+    paymentMethod?: string;
+    tip?: number;
+    items: { productId: string; quantity: number; selectedOptions?: string[] }[];
+  }): Promise<OrderQuote> {
+    const raw = await api<OrderQuote>("/customer/orders/quote", {
+      method: "POST",
+      body: JSON.stringify(input),
+    });
+    return { ...raw, tax: raw.tax ?? raw.vat ?? 0, unavailableItems: raw.unavailableItems ?? [] };
+  },
   async list() {
     return cached(
       "orders",
       async () => toList(await api<ListEnvelope<Order>>("/customer/orders")).items,
     );
   },
+
   async page(page = 1, limit = PAGE_SIZE): Promise<Page<Order>> {
     const data = await api<ListEnvelope<Order>>(`/customer/orders${qs({ page, limit })}`);
     const { items, total, hasMore } = toList(data);
