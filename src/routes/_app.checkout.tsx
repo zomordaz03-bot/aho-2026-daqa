@@ -468,8 +468,11 @@ function CheckoutPage() {
               <span className="flex items-center gap-1">
                 <Clock className="h-3.5 w-3.5" /> وقت التوصيل المتوقع
               </span>
-              <span>{formatEta(est)}</span>
+              <span data-testid="eta">
+                {sq?.etaMinutes ? `${sq.etaMinutes} دقيقة` : formatEta(est)}
+              </span>
             </div>
+
 
             <div className="h-px bg-border my-1" />
             <div className="flex justify-between font-bold text-base">
