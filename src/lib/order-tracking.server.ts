@@ -46,6 +46,21 @@ export interface TrackingSource {
   updatedAt?: string;
   statusHistory?: Array<{ status?: string; at?: string; createdAt?: string }>;
   etaMinutes?: number;
+  /** Live courier data pushed by the rider app through the backend. */
+  rider?: RiderInfo;
+  route?: RoutePoint[];
+}
+
+export interface RiderInfo {
+  name?: string;
+  phone?: string;
+  lat?: number;
+  lng?: number;
+}
+
+export interface RoutePoint {
+  lat: number;
+  lng: number;
 }
 
 export interface TrackingResult {
@@ -58,6 +73,8 @@ export interface TrackingResult {
   etaAt: string | null;
   updatedAt: string;
   events: TrackEvent[];
+  rider: RiderInfo | null;
+  route: RoutePoint[];
 }
 
 function normalizeStatus(value: unknown): TrackStatus {
@@ -65,6 +82,27 @@ function normalizeStatus(value: unknown): TrackStatus {
     .toLowerCase()
     .replace(/[\s-]/g, "_");
   return (FLOW as string[]).includes(s) || s === "cancelled" ? (s as TrackStatus) : "pending";
+}
+
+/** Keeps only finite coordinates so the UI never renders a NaN marker. */
+function normalizeRider(rider: RiderInfo | undefined): RiderInfo | null {
+  if (!rider) return null;
+  const out: RiderInfo = {};
+  if (typeof rider.name === "string" && rider.name.trim()) out.name = rider.name.trim();
+  if (typeof rider.phone === "string" && rider.phone.trim()) out.phone = rider.phone.trim();
+  if (Number.isFinite(Number(rider.lat)) && Number.isFinite(Number(rider.lng))) {
+    out.lat = Number(rider.lat);
+    out.lng = Number(rider.lng);
+  }
+  return Object.keys(out).length ? out : null;
+}
+
+function normalizeRoute(route: RoutePoint[] | undefined): RoutePoint[] {
+  if (!Array.isArray(route)) return [];
+  const points = route
+    .map((p) => ({ lat: Number(p?.lat), lng: Number(p?.lng) }))
+    .filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lng));
+  return points.length > 1 ? points : [];
 }
 
 export function buildTracking(order: TrackingSource, now = new Date()): TrackingResult {
@@ -129,5 +167,7 @@ export function buildTracking(order: TrackingSource, now = new Date()): Tracking
     etaAt,
     updatedAt: order.updatedAt ?? now.toISOString(),
     events,
+    rider: normalizeRider(order.rider),
+    route: normalizeRoute(order.route),
   };
 }

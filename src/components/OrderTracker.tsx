@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getAccessToken } from "@/lib/api";
 import { notifications } from "@/lib/notifications";
-import { Check, Clock, Loader2, XCircle } from "lucide-react";
+import { Bike, Check, Clock, Loader2, Phone, XCircle } from "lucide-react";
 
 interface TrackEvent {
   status: string;
@@ -21,6 +21,8 @@ interface Tracking {
   progress: number;
   etaMinutes: number | null;
   events: TrackEvent[];
+  /** Live courier data relayed from the rider app (may be absent). */
+  rider?: { name?: string; phone?: string; lat?: number; lng?: number } | null;
 }
 
 async function fetchTracking(id: string): Promise<Tracking> {
@@ -117,6 +119,29 @@ export function OrderTracker({ orderId }: { orderId: string }) {
             className="h-full rounded-full bg-brand-gradient transition-all duration-500"
             style={{ width: `${t.progress}%` }}
           />
+        </div>
+      )}
+
+      {t.rider && !t.cancelled && !t.delivered && (
+        <div className="mt-3 flex items-center gap-2.5 rounded-xl border border-border bg-card p-2.5">
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--brand)]/10">
+            <Bike className="h-4 w-4 text-[var(--brand)]" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-xs font-bold">{t.rider.name || "الكابتن في الطريق"}</p>
+            <p className="text-[11px] text-muted-foreground">
+              {t.rider.lat != null ? "بنتابع موقعه لحظيًا" : "تم إسناد الطلب للمندوب"}
+            </p>
+          </div>
+          {t.rider.phone && (
+            <a
+              href={`tel:${t.rider.phone}`}
+              aria-label="اتصال بالمندوب"
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--brand)] text-white"
+            >
+              <Phone className="h-3.5 w-3.5" />
+            </a>
+          )}
         </div>
       )}
 
