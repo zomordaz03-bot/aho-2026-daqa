@@ -219,7 +219,8 @@ function CheckoutPage() {
             search: {
               total: paidTotal,
               wallet: usingWallet,
-              eta: est.etaMax,
+              eta: sq?.etaMinutes ?? est.etaMax,
+
               store: store?.name ?? "",
             },
           }),
