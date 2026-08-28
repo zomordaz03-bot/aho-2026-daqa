@@ -100,20 +100,42 @@ function CheckoutPage() {
   const serverQuote = quoteQ.data?.ok ? quoteQ.data.quote : null;
   const couponError = quoteQ.data && !quoteQ.data.ok ? quoteQ.data.error : null;
 
-  const discount = serverQuote ? serverQuote.discount : localQuote.discount;
+  const localDiscount = serverQuote ? serverQuote.discount : localQuote.discount;
   const rawDeliveryDiscount = serverQuote
     ? serverQuote.deliveryDiscount
     : localQuote.deliveryDiscount;
   const est = estimateDelivery({
     store,
     address: activeAddress,
-    subtotal: Math.max(0, subtotal - discount),
+    subtotal: Math.max(0, subtotal - localDiscount),
   });
-  const deliveryFee = est.fee;
-  const deliveryDiscount = Math.min(rawDeliveryDiscount, deliveryFee);
-  const tax = est.tax;
-  const total = Math.max(0, subtotal - discount + deliveryFee - deliveryDiscount + tax);
+
+  // Authoritative pricing: the backend owns VAT, delivery fee, discount and total.
+  const orderQuoteQ = useQuery({
+    queryKey: ["order-quote", cart.storeId, activeAddrId, promo?.code, subtotal, payMethod],
+    queryFn: () =>
+      fetchOrderQuote({
+        storeId: cart.storeId!,
+        addressId: activeAddrId,
+        couponCode: couponError ? undefined : promo?.code,
+        paymentMethod: payMethod,
+        items: cart.items,
+      }),
+    enabled: Boolean(cart.storeId && activeAddrId) && subtotal > 0,
+    staleTime: 20_000,
+    retry: 1,
+  });
+  const sq = orderQuoteQ.data ?? null;
+
+  const discount = sq?.discount ?? localDiscount;
+  const deliveryFee = sq?.deliveryFee ?? est.fee;
+  const deliveryDiscount = sq ? 0 : Math.min(rawDeliveryDiscount, deliveryFee);
+  const tax = sq?.tax ?? est.tax;
+  const total =
+    sq?.total ?? Math.max(0, subtotal - discount + deliveryFee - deliveryDiscount + tax);
   const savings = discount + deliveryDiscount;
+  const unavailable = sq?.unavailableItems ?? [];
+
 
   const belowMin = minOrder > 0 && subtotal < minOrder;
   const walletBalance = availableBalance(walletQ.data?.balance ?? 0);
