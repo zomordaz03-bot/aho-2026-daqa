@@ -6,7 +6,9 @@ export type TrackStatus =
   | "accepted"
   | "preparing"
   | "ready"
+  | "assigned"
   | "picked_up"
+  | "on_the_way"
   | "delivered"
   | "cancelled";
 
@@ -19,7 +21,16 @@ export interface TrackEvent {
   current: boolean;
 }
 
-const FLOW: TrackStatus[] = ["pending", "accepted", "preparing", "ready", "picked_up", "delivered"];
+const FLOW: TrackStatus[] = [
+  "pending",
+  "accepted",
+  "preparing",
+  "ready",
+  "assigned",
+  "picked_up",
+  "on_the_way",
+  "delivered",
+];
 
 const LABELS: Record<TrackStatus, { label: string; description: string; offsetMin: number }> = {
   pending: {
@@ -30,10 +41,20 @@ const LABELS: Record<TrackStatus, { label: string; description: string; offsetMi
   accepted: { label: "تم قبول الطلب", description: "المتجر أكد الطلب وبدأ التحضير", offsetMin: 3 },
   preparing: { label: "جاري التجهيز", description: "الطلب بيتجهز دلوقتي", offsetMin: 8 },
   ready: { label: "جاهز للاستلام", description: "الطلب جاهز وبانتظار المندوب", offsetMin: 20 },
+  assigned: {
+    label: "تم تعيين كابتن",
+    description: "الكابتن في طريقه للمتجر لاستلام الطلب",
+    offsetMin: 22,
+  },
   picked_up: {
-    label: "في الطريق إليك",
-    description: "المندوب استلم الطلب وفي الطريق",
+    label: "الكابتن استلم الطلب",
+    description: "الكابتن استلم الطلب من المتجر",
     offsetMin: 26,
+  },
+  on_the_way: {
+    label: "في الطريق إليك",
+    description: "الكابتن في الطريق لعنوانك",
+    offsetMin: 30,
   },
   delivered: { label: "تم التوصيل", description: "استمتع بطلبك من AHO", offsetMin: 40 },
   cancelled: { label: "تم الإلغاء", description: "تم إلغاء هذا الطلب", offsetMin: 0 },

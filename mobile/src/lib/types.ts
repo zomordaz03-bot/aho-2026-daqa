@@ -73,7 +73,9 @@ export type OrderStatus =
   | "accepted"
   | "preparing"
   | "ready"
+  | "assigned"
   | "picked_up"
+  | "on_the_way"
   | "delivered"
   | "cancelled";
 
