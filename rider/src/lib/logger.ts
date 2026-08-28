@@ -1,0 +1,61 @@
+/**
+ * Leveled logger with secret redaction — identical contract to the customer
+ * app so both projects can share crash-reporter sinks.
+ */
+export type LogLevel = "debug" | "info" | "warn" | "error";
+
+const ORDER: Record<LogLevel, number> = { debug: 10, info: 20, warn: 30, error: 40 };
+
+declare const __DEV__: boolean;
+const MIN: LogLevel = typeof __DEV__ !== "undefined" && __DEV__ ? "debug" : "warn";
+
+const SECRET_KEYS = /^(authorization|accesstoken|refreshtoken|token|password|otp|code)$/i;
+
+function redact(value: unknown, depth = 0): unknown {
+  if (value == null || depth > 3) return value;
+  if (typeof value === "string") return value.length > 300 ? `${value.slice(0, 300)}…` : value;
+  if (Array.isArray(value)) return value.slice(0, 20).map((v) => redact(v, depth + 1));
+  if (typeof value === "object") {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      out[k] = SECRET_KEYS.test(k) ? "«redacted»" : redact(v, depth + 1);
+    }
+    return out;
+  }
+  return value;
+}
+
+type Sink = (level: LogLevel, scope: string, message: string, data?: unknown) => void;
+const sinks = new Set<Sink>();
+
+export function addLogSink(sink: Sink) {
+  sinks.add(sink);
+  return () => sinks.delete(sink);
+}
+
+function emit(level: LogLevel, scope: string, message: string, data?: unknown) {
+  if (ORDER[level] < ORDER[MIN]) return;
+  const safe = data === undefined ? undefined : redact(data);
+  const line = `[AHO-Rider/${scope}] ${message}`;
+  if (level === "error") console.error(line, safe ?? "");
+  else if (level === "warn") console.warn(line, safe ?? "");
+  else console.log(line, safe ?? "");
+  sinks.forEach((sink) => {
+    try {
+      sink(level, scope, message, safe);
+    } catch {
+      /* a broken sink must never break the app */
+    }
+  });
+}
+
+export function createLogger(scope: string) {
+  return {
+    debug: (message: string, data?: unknown) => emit("debug", scope, message, data),
+    info: (message: string, data?: unknown) => emit("info", scope, message, data),
+    warn: (message: string, data?: unknown) => emit("warn", scope, message, data),
+    error: (message: string, data?: unknown) => emit("error", scope, message, data),
+  };
+}
+
+export const log = createLogger("app");
