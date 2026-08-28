@@ -34,7 +34,9 @@ const STATUS_LABEL: Record<Order["status"], string> = {
   accepted: "تم القبول",
   preparing: "قيد التجهيز",
   ready: "جاهز للاستلام",
-  picked_up: "في الطريق",
+  assigned: "تم تعيين كابتن",
+  picked_up: "الكابتن استلم الطلب",
+  on_the_way: "في الطريق",
   delivered: "تم التوصيل",
   cancelled: "ملغي",
 };
@@ -44,7 +46,9 @@ const STATUS_COLOR: Record<Order["status"], string> = {
   accepted: "bg-blue-100 text-blue-800",
   preparing: "bg-blue-100 text-blue-800",
   ready: "bg-purple-100 text-purple-800",
+  assigned: "bg-indigo-100 text-indigo-800",
   picked_up: "bg-indigo-100 text-indigo-800",
+  on_the_way: "bg-indigo-100 text-indigo-800",
   delivered: "bg-green-100 text-green-800",
   cancelled: "bg-red-100 text-red-800",
 };
