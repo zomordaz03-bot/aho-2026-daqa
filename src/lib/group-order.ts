@@ -184,17 +184,30 @@ export const groupOrders = {
     }));
   },
 
-  async setStatus(id: string, status: Exclude<GroupStatus, "open">): Promise<GroupOrder | null> {
+  /**
+   * `payload` is required by the server only for `placed`
+   * (`{ addressId, paymentMethod, couponCode?, notes? }`).
+   */
+  async setStatus(
+    id: string,
+    status: Exclude<GroupStatus, "open">,
+    payload?: { addressId?: string; paymentMethod?: string; couponCode?: string; notes?: string },
+  ): Promise<GroupOrder | null> {
     const path = status === "cancelled" ? "cancel" : status === "locked" ? "lock" : "place";
     if (!id.startsWith("local-")) {
       try {
-        return await api<GroupOrder>(`/customer/group-orders/${id}/${path}`, { method: "POST" });
+        return await api<GroupOrder>(`/customer/group-orders/${id}/${path}`, {
+          method: "POST",
+          headers: { "Idempotency-Key": `group-${path}-${id}` },
+          body: payload ? JSON.stringify(payload) : undefined,
+        });
       } catch {
         /* fall through */
       }
     }
     return localPatch(id, (g) => ({ ...g, status }));
   },
+
 };
 
 /** Live view over the local fallback so screens re-render after edits. */

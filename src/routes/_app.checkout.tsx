@@ -5,6 +5,8 @@ import type { Store, Zone } from "@/lib/types";
 import { useMe } from "@/lib/auth";
 import { cartActions, useCart, cartSubtotal, cartCount } from "@/lib/cart";
 import { usePromo, promoActions, promoDiscount, quoteCoupon } from "@/lib/promo";
+import { fetchOrderQuote } from "@/lib/quote";
+
 import {
   addressSelection,
   useSelectedAddressId,
@@ -100,20 +102,42 @@ function CheckoutPage() {
   const serverQuote = quoteQ.data?.ok ? quoteQ.data.quote : null;
   const couponError = quoteQ.data && !quoteQ.data.ok ? quoteQ.data.error : null;
 
-  const discount = serverQuote ? serverQuote.discount : localQuote.discount;
+  const localDiscount = serverQuote ? serverQuote.discount : localQuote.discount;
   const rawDeliveryDiscount = serverQuote
     ? serverQuote.deliveryDiscount
     : localQuote.deliveryDiscount;
   const est = estimateDelivery({
     store,
     address: activeAddress,
-    subtotal: Math.max(0, subtotal - discount),
+    subtotal: Math.max(0, subtotal - localDiscount),
   });
-  const deliveryFee = est.fee;
-  const deliveryDiscount = Math.min(rawDeliveryDiscount, deliveryFee);
-  const tax = est.tax;
-  const total = Math.max(0, subtotal - discount + deliveryFee - deliveryDiscount + tax);
+
+  // Authoritative pricing: the backend owns VAT, delivery fee, discount and total.
+  const orderQuoteQ = useQuery({
+    queryKey: ["order-quote", cart.storeId, activeAddrId, promo?.code, subtotal, payMethod],
+    queryFn: () =>
+      fetchOrderQuote({
+        storeId: cart.storeId!,
+        addressId: activeAddrId,
+        couponCode: couponError ? undefined : promo?.code,
+        paymentMethod: payMethod,
+        items: cart.items,
+      }),
+    enabled: Boolean(cart.storeId && activeAddrId) && subtotal > 0,
+    staleTime: 20_000,
+    retry: 1,
+  });
+  const sq = orderQuoteQ.data ?? null;
+
+  const discount = sq?.discount ?? localDiscount;
+  const deliveryFee = sq?.deliveryFee ?? est.fee;
+  const deliveryDiscount = sq ? 0 : Math.min(rawDeliveryDiscount, deliveryFee);
+  const tax = sq?.tax ?? est.tax;
+  const total =
+    sq?.total ?? Math.max(0, subtotal - discount + deliveryFee - deliveryDiscount + tax);
   const savings = discount + deliveryDiscount;
+  const unavailable = sq?.unavailableItems ?? [];
+
 
   const belowMin = minOrder > 0 && subtotal < minOrder;
   const walletBalance = availableBalance(walletQ.data?.balance ?? 0);
@@ -376,7 +400,20 @@ function CheckoutPage() {
 
         {/* Summary */}
         <section className="px-5 mt-5">
+          {unavailable.length > 0 && (
+            <div
+              role="alert"
+              className="mb-3 flex items-start gap-2 rounded-2xl border border-destructive/30 bg-destructive/5 p-3 text-xs text-destructive"
+            >
+              <AlertCircle className="h-4 w-4 shrink-0" />
+              <span>
+                أصناف مش متاحة دلوقتي: {unavailable.map((u) => u.name ?? u.productId).join("، ")} —
+                شيلها من السلة علشان تكمل الطلب.
+              </span>
+            </div>
+          )}
           <div className="bg-card rounded-2xl border border-border p-4 space-y-2 text-sm">
+
             <div className="flex justify-between text-muted-foreground">
               <span>الإجمالي الفرعي</span>
               <span>{formatEGP(subtotal)}</span>
@@ -466,7 +503,14 @@ function CheckoutPage() {
         <div className="px-5 mt-5">
           <button
             onClick={() => place.mutate()}
-            disabled={place.isPending || !activeAddrId || belowMin || Boolean(couponError)}
+            disabled={
+              place.isPending ||
+              !activeAddrId ||
+              belowMin ||
+              Boolean(couponError) ||
+              unavailable.length > 0
+            }
+
             className="w-full h-12 rounded-xl bg-[var(--brand)] text-white font-bold shadow-brand disabled:opacity-50"
           >
             {place.isPending

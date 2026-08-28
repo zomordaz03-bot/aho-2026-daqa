@@ -23,6 +23,8 @@ import { addressesQuery, useSelectedAddress } from "@/lib/addresses";
 import { walletQuery } from "@/lib/queries";
 import { cart, cartSubtotal, useCart } from "@/lib/cart";
 import { api } from "@/lib/api";
+import { ordersRepo } from "@/lib/repository";
+
 import { formatEGP } from "@/lib/format";
 import { EmptyState, ErrorState, Skeleton } from "@/components/States";
 import { usePrefs } from "@/lib/prefs";
@@ -67,9 +69,31 @@ export default function Checkout() {
   const tip =
     tipPreset === "custom" ? (customTipValid ? Math.round(customTipValue * 100) : 0) : tipPreset;
 
-  const total = Math.max(0, subtotal + delivery + tip - discount);
+  // Server-authoritative pricing; the local sum is only a fallback.
+  const quote = useQuery({
+    queryKey: ["order-quote", state.storeId, address?._id, params.code, method, tip, subtotal],
+    queryFn: () =>
+      ordersRepo.quote({
+        storeId: state.storeId!,
+        addressId: address?._id,
+        couponCode: params.code || undefined,
+        paymentMethod: method,
+        tip: tip || undefined,
+        items: state.lines.map((l) => ({
+          productId: l.productId,
+          quantity: l.quantity,
+          selectedOptions: l.options ?? [],
+        })),
+      }),
+    enabled: Boolean(state.storeId && address?._id) && state.lines.length > 0,
+    staleTime: 20_000,
+    retry: 1,
+  });
+
+  const total = quote.data?.total ?? Math.max(0, subtotal + delivery + tip - discount);
   const balance = wallet.data?.balance ?? 0;
   const walletShort = method === "wallet" && balance < total;
+
 
   const eta = useMemo(
     () => (state.lines.length ? 25 + Math.min(20, state.lines.length * 3) : 0),
@@ -124,6 +148,17 @@ export default function Checkout() {
       setToast(tipError);
       return;
     }
+    const unavailable = quote.data?.unavailableItems ?? [];
+    if (unavailable.length) {
+      setToast(
+        t(
+          `أصناف مش متاحة: ${unavailable.map((u) => u.name ?? u.productId).join("، ")}`,
+          `Unavailable items: ${unavailable.map((u) => u.name ?? u.productId).join(", ")}`,
+        ),
+      );
+      return;
+    }
+
     if (walletShort) {
       setToast(t("رصيد AHO Pay مش كفاية", "Not enough AHO Pay balance"));
       return;
