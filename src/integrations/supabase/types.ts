@@ -14,6 +14,60 @@ export type Database = {
   }
   public: {
     Tables: {
+      plus_subscriptions: {
+        Row: {
+          auto_renew: boolean
+          cancelled_at: string | null
+          created_at: string
+          current_period_end: string | null
+          cycle: string
+          external_user_id: string
+          id: string
+          last_event: string | null
+          plan: string
+          price_piasters: number
+          provider_reference: string | null
+          renewal_price_piasters: number
+          status: string
+          trial_ends_at: string | null
+          updated_at: string
+        }
+        Insert: {
+          auto_renew?: boolean
+          cancelled_at?: string | null
+          created_at?: string
+          current_period_end?: string | null
+          cycle?: string
+          external_user_id: string
+          id?: string
+          last_event?: string | null
+          plan?: string
+          price_piasters?: number
+          provider_reference?: string | null
+          renewal_price_piasters?: number
+          status?: string
+          trial_ends_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          auto_renew?: boolean
+          cancelled_at?: string | null
+          created_at?: string
+          current_period_end?: string | null
+          cycle?: string
+          external_user_id?: string
+          id?: string
+          last_event?: string | null
+          plan?: string
+          price_piasters?: number
+          provider_reference?: string | null
+          renewal_price_piasters?: number
+          status?: string
+          trial_ends_at?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       user_carts: {
         Row: {
           created_at: string
