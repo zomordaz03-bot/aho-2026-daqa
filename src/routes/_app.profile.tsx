@@ -67,6 +67,19 @@ function ProfilePage() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["me"] }),
   });
 
+  const plus = useQuery({
+    queryKey: PLUS_QUERY_KEY,
+    queryFn: async () => {
+      try {
+        return await plusApi.get();
+      } catch {
+        return null;
+      }
+    },
+    staleTime: 15_000,
+  });
+  const plusActive = isPlusActive(plus.data);
+
   const [editName, setEditName] = useState(false);
   const initial = (me?.name || "A").trim().charAt(0).toUpperCase();
 
