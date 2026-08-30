@@ -6,6 +6,13 @@ import { useMe } from "@/lib/auth";
 
 import type { Zone, Address } from "@/lib/types";
 import { resolveZones } from "@/lib/zones";
+import {
+  PLUS_QUERY_KEY,
+  formatPlusDate,
+  isPlusActive,
+  plusApi,
+  plusStatusLabel,
+} from "@/lib/plus";
 
 import {
   MapPin,
@@ -67,6 +74,19 @@ function ProfilePage() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["me"] }),
   });
 
+  const plus = useQuery({
+    queryKey: PLUS_QUERY_KEY,
+    queryFn: async () => {
+      try {
+        return await plusApi.get();
+      } catch {
+        return null;
+      }
+    },
+    staleTime: 15_000,
+  });
+  const plusActive = isPlusActive(plus.data);
+
   const [editName, setEditName] = useState(false);
   const initial = (me?.name || "A").trim().charAt(0).toUpperCase();
 
@@ -105,7 +125,18 @@ function ProfilePage() {
       {/* Menu list */}
       <section className="mt-3 bg-card">
         <MenuRow to="/notifications" icon={Bell} label="الإشعارات" />
-        <MenuRow to="/aho-plus" icon={Crown} label="AHO Plus" badge="جديد" />
+        <MenuRow
+          to="/aho-plus"
+          icon={Crown}
+          label="AHO Plus"
+          {...(plusActive
+            ? {
+                trailing: `${plusStatusLabel(plus.data)} · حتى ${formatPlusDate(
+                  plus.data?.currentPeriodEnd,
+                )}`,
+              }
+            : { badge: "جديد" })}
+        />
         <MenuRow to="/rewards" icon={Gift} label="مكافآت AHO" trailing="نقاطك" />
 
         <MenuRow to="/orders" icon={ClipboardList} label="طلباتي السابقة" />
