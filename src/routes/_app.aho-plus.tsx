@@ -537,7 +537,6 @@ function AhoPlusPage() {
               تأكيد
             </AlertDialogAction>
           </AlertDialogFooter>
-        </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
     </div>
