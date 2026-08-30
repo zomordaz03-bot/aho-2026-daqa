@@ -39,6 +39,7 @@ import { Route as AppCouponsRouteImport } from './routes/_app.coupons'
 import { Route as AppCheckoutRouteImport } from './routes/_app.checkout'
 import { Route as AppCategoriesRouteImport } from './routes/_app.categories'
 import { Route as AppCartRouteImport } from './routes/_app.cart'
+import { Route as AppAhoPlusRouteImport } from './routes/_app.aho-plus'
 import { Route as AppAddressesRouteImport } from './routes/_app.addresses'
 import { Route as AppActivityRouteImport } from './routes/_app.activity'
 import { Route as AppAboutRouteImport } from './routes/_app.about'
@@ -200,6 +201,11 @@ const AppCartRoute = AppCartRouteImport.update({
   path: '/cart',
   getParentRoute: () => AppRoute,
 } as any)
+const AppAhoPlusRoute = AppAhoPlusRouteImport.update({
+  id: '/aho-plus',
+  path: '/aho-plus',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppAddressesRoute = AppAddressesRouteImport.update({
   id: '/addresses',
   path: '/addresses',
@@ -268,6 +274,7 @@ export interface FileRoutesByFullPath {
   '/about': typeof AppAboutRoute
   '/activity': typeof AppActivityRoute
   '/addresses': typeof AppAddressesRoute
+  '/aho-plus': typeof AppAhoPlusRoute
   '/cart': typeof AppCartRoute
   '/categories': typeof AppCategoriesRoute
   '/checkout': typeof AppCheckoutRoute
@@ -310,6 +317,7 @@ export interface FileRoutesByTo {
   '/about': typeof AppAboutRoute
   '/activity': typeof AppActivityRoute
   '/addresses': typeof AppAddressesRoute
+  '/aho-plus': typeof AppAhoPlusRoute
   '/cart': typeof AppCartRoute
   '/categories': typeof AppCategoriesRoute
   '/checkout': typeof AppCheckoutRoute
@@ -354,6 +362,7 @@ export interface FileRoutesById {
   '/_app/about': typeof AppAboutRoute
   '/_app/activity': typeof AppActivityRoute
   '/_app/addresses': typeof AppAddressesRoute
+  '/_app/aho-plus': typeof AppAhoPlusRoute
   '/_app/cart': typeof AppCartRoute
   '/_app/categories': typeof AppCategoriesRoute
   '/_app/checkout': typeof AppCheckoutRoute
@@ -398,6 +407,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/activity'
     | '/addresses'
+    | '/aho-plus'
     | '/cart'
     | '/categories'
     | '/checkout'
@@ -440,6 +450,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/activity'
     | '/addresses'
+    | '/aho-plus'
     | '/cart'
     | '/categories'
     | '/checkout'
@@ -483,6 +494,7 @@ export interface FileRouteTypes {
     | '/_app/about'
     | '/_app/activity'
     | '/_app/addresses'
+    | '/_app/aho-plus'
     | '/_app/cart'
     | '/_app/categories'
     | '/_app/checkout'
@@ -743,6 +755,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppCartRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/aho-plus': {
+      id: '/_app/aho-plus'
+      path: '/aho-plus'
+      fullPath: '/aho-plus'
+      preLoaderRoute: typeof AppAhoPlusRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/addresses': {
       id: '/_app/addresses'
       path: '/addresses'
@@ -827,6 +846,7 @@ interface AppRouteChildren {
   AppAboutRoute: typeof AppAboutRoute
   AppActivityRoute: typeof AppActivityRoute
   AppAddressesRoute: typeof AppAddressesRoute
+  AppAhoPlusRoute: typeof AppAhoPlusRoute
   AppCartRoute: typeof AppCartRoute
   AppCategoriesRoute: typeof AppCategoriesRoute
   AppCheckoutRoute: typeof AppCheckoutRoute
@@ -858,6 +878,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppAboutRoute: AppAboutRoute,
   AppActivityRoute: AppActivityRoute,
   AppAddressesRoute: AppAddressesRoute,
+  AppAhoPlusRoute: AppAhoPlusRoute,
   AppCartRoute: AppCartRoute,
   AppCategoriesRoute: AppCategoriesRoute,
   AppCheckoutRoute: AppCheckoutRoute,
