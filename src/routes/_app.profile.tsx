@@ -105,6 +105,7 @@ function ProfilePage() {
       {/* Menu list */}
       <section className="mt-3 bg-card">
         <MenuRow to="/notifications" icon={Bell} label="الإشعارات" />
+        <MenuRow to="/aho-plus" icon={Crown} label="AHO Plus" badge="جديد" />
         <MenuRow to="/rewards" icon={Gift} label="مكافآت AHO" trailing="نقاطك" />
 
         <MenuRow to="/orders" icon={ClipboardList} label="طلباتي السابقة" />
