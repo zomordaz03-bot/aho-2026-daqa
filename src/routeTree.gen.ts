@@ -50,6 +50,7 @@ import { Route as AppTransactionIdRouteImport } from './routes/_app.transaction.
 import { Route as AppStoreIdRouteImport } from './routes/_app.store.$id'
 import { Route as AppProductIdRouteImport } from './routes/_app.product.$id'
 import { Route as AppGroupIdRouteImport } from './routes/_app.group.$id'
+import { Route as ApiPublicPlusWebhookRouteImport } from './routes/api/public/plus/webhook'
 import { Route as ApiPublicCouponsValidateRouteImport } from './routes/api/public/coupons/validate'
 import { Route as ApiOrdersIdTrackRouteImport } from './routes/api/orders.$id.track'
 
@@ -257,6 +258,11 @@ const AppGroupIdRoute = AppGroupIdRouteImport.update({
   path: '/group/$id',
   getParentRoute: () => AppRoute,
 } as any)
+const ApiPublicPlusWebhookRoute = ApiPublicPlusWebhookRouteImport.update({
+  id: '/api/public/plus/webhook',
+  path: '/api/public/plus/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicCouponsValidateRoute =
   ApiPublicCouponsValidateRouteImport.update({
     id: '/api/public/coupons/validate',
@@ -312,6 +318,7 @@ export interface FileRoutesByFullPath {
   '/api/proxy/$': typeof ApiProxySplatRoute
   '/api/orders/$id/track': typeof ApiOrdersIdTrackRoute
   '/api/public/coupons/validate': typeof ApiPublicCouponsValidateRoute
+  '/api/public/plus/webhook': typeof ApiPublicPlusWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -356,6 +363,7 @@ export interface FileRoutesByTo {
   '/api/proxy/$': typeof ApiProxySplatRoute
   '/api/orders/$id/track': typeof ApiOrdersIdTrackRoute
   '/api/public/coupons/validate': typeof ApiPublicCouponsValidateRoute
+  '/api/public/plus/webhook': typeof ApiPublicPlusWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -402,6 +410,7 @@ export interface FileRoutesById {
   '/api/proxy/$': typeof ApiProxySplatRoute
   '/api/orders/$id/track': typeof ApiOrdersIdTrackRoute
   '/api/public/coupons/validate': typeof ApiPublicCouponsValidateRoute
+  '/api/public/plus/webhook': typeof ApiPublicPlusWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -448,6 +457,7 @@ export interface FileRouteTypes {
     | '/api/proxy/$'
     | '/api/orders/$id/track'
     | '/api/public/coupons/validate'
+    | '/api/public/plus/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -492,6 +502,7 @@ export interface FileRouteTypes {
     | '/api/proxy/$'
     | '/api/orders/$id/track'
     | '/api/public/coupons/validate'
+    | '/api/public/plus/webhook'
   id:
     | '__root__'
     | '/'
@@ -537,6 +548,7 @@ export interface FileRouteTypes {
     | '/api/proxy/$'
     | '/api/orders/$id/track'
     | '/api/public/coupons/validate'
+    | '/api/public/plus/webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -554,6 +566,7 @@ export interface RootRouteChildren {
   ApiProxySplatRoute: typeof ApiProxySplatRoute
   ApiOrdersIdTrackRoute: typeof ApiOrdersIdTrackRoute
   ApiPublicCouponsValidateRoute: typeof ApiPublicCouponsValidateRoute
+  ApiPublicPlusWebhookRoute: typeof ApiPublicPlusWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -845,6 +858,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppGroupIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/api/public/plus/webhook': {
+      id: '/api/public/plus/webhook'
+      path: '/api/public/plus/webhook'
+      fullPath: '/api/public/plus/webhook'
+      preLoaderRoute: typeof ApiPublicPlusWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/coupons/validate': {
       id: '/api/public/coupons/validate'
       path: '/api/public/coupons/validate'
@@ -943,6 +963,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiProxySplatRoute: ApiProxySplatRoute,
   ApiOrdersIdTrackRoute: ApiOrdersIdTrackRoute,
   ApiPublicCouponsValidateRoute: ApiPublicCouponsValidateRoute,
+  ApiPublicPlusWebhookRoute: ApiPublicPlusWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

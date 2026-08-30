@@ -46,7 +46,15 @@ export const Route = createFileRoute("/api/public/plus/webhook")({
         if (!parsed.success) return json({ ok: false, error: "invalid payload" }, 400);
         const { event, customerId, periodEnd } = parsed.data;
 
-        const patch: Record<string, unknown> = {
+        const patch: {
+          last_event: string;
+          updated_at: string;
+          status?: string;
+          auto_renew?: boolean;
+          trial_ends_at?: string | null;
+          current_period_end?: string | null;
+          cancelled_at?: string | null;
+        } = {
           last_event: event,
           updated_at: new Date().toISOString(),
         };
