@@ -23,6 +23,7 @@ import {
   Store,
   ChevronLeft,
   Bell,
+  Crown,
   ShieldCheck,
   FileText,
 } from "lucide-react";
