@@ -1,38 +1,206 @@
 import type { Zone } from "@/lib/types";
 
 /**
- * مناطق التشغيل الرسمية لـ AHO — محافظة الدقهلية (19 hub).
- * تُستخدم كقائمة احتياطية عندما لا يرجّع السيرفر مناطق،
- * وكمرجع لعرض نطاق الخدمة داخل التطبيق.
+ * مناطق التشغيل الرسمية لـ AHO — محافظة الدقهلية (19 منطقة) موزّعة على 7 هَبّات تشغيل.
+ * كل هَب بيخدم دائرة نصف قطرها ~15 كم، وأي مسافة أعلى من 25 كم بتتحوّل للهَب التالي.
  */
-export const DAKAHLIA_HUBS = [
-  { id: "mansoura", nameAr: "المنصورة" },
-  { id: "talkha", nameAr: "طلخا" },
-  { id: "mit-ghamr", nameAr: "ميت غمر" },
-  { id: "dekernes", nameAr: "دكرنس" },
-  { id: "aga", nameAr: "أجا" },
-  { id: "senbellawein", nameAr: "السنبلاوين" },
-  { id: "belqas", nameAr: "بلقاس" },
-  { id: "sherbin", nameAr: "شربين" },
-  { id: "manzala", nameAr: "المنزلة" },
-  { id: "minyat-el-nasr", nameAr: "منية النصر" },
-  { id: "tami-el-amdid", nameAr: "تمي الأمديد" },
-  { id: "gamalia", nameAr: "الجمالية" },
-  { id: "bani-obeid", nameAr: "بني عبيد" },
-  { id: "mahallat-damana", nameAr: "محلة دمنة" },
-  { id: "mit-salsil", nameAr: "ميت سلسيل" },
-  { id: "gamasa", nameAr: "جمصة" },
-  { id: "nabroh", nameAr: "نبروه" },
-  { id: "matareya", nameAr: "المطرية" },
-  { id: "kurdi", nameAr: "الكردي" },
-] as const;
-
 export const GOVERNORATE_AR = "الدقهلية";
 
+/** أقصى مسافة يخدمها الهَب مباشرة (كم). */
+export const HUB_RADIUS_KM = 15;
+/** فوق كده الطلب بيتحوّل لأقرب هَب تاني. */
+export const HANDOVER_KM = 25;
+
+export interface HubZone {
+  id: string;
+  nameAr: string;
+  /** المسافة التقريبية من مركز الهَب (كم). */
+  km: number;
+}
+
+export interface Hub {
+  id: string;
+  nameAr: string;
+  /** المناطق التابعة للهَب. */
+  zones: HubZone[];
+  /** المسافات التقريبية لباقي الهَبّات (كم). */
+  neighbors: Record<string, number>;
+}
+
+export const HUBS: Hub[] = [
+  {
+    id: "mansoura",
+    nameAr: "المنصورة",
+    zones: [
+      { id: "mansoura", nameAr: "المنصورة", km: 2 },
+      { id: "talkha", nameAr: "طلخا", km: 6 },
+      { id: "mahallat-damana", nameAr: "محلة دمنة", km: 9 },
+      { id: "nabroh", nameAr: "نبروه", km: 13 },
+    ],
+    neighbors: { belqas: 25, aga: 22, "mit-ghamr": 30, dekernes: 22, "minyat-el-nasr": 20, manzala: 45 },
+  },
+  {
+    id: "belqas",
+    nameAr: "بلقاس",
+    zones: [
+      { id: "belqas", nameAr: "بلقاس", km: 2 },
+      { id: "gamasa", nameAr: "جمصة", km: 25 },
+      { id: "sherbin", nameAr: "شربين", km: 20 },
+    ],
+    neighbors: { mansoura: 25, "minyat-el-nasr": 22, manzala: 35, dekernes: 30, aga: 40, "mit-ghamr": 55 },
+  },
+  {
+    id: "aga",
+    nameAr: "أجا",
+    zones: [
+      { id: "aga", nameAr: "أجا", km: 2 },
+      { id: "senbellawein", nameAr: "السنبلاوين", km: 12 },
+      { id: "tami-el-amdid", nameAr: "تمي الأمديد", km: 18 },
+    ],
+    neighbors: { mansoura: 22, "mit-ghamr": 25, dekernes: 20, belqas: 40, "minyat-el-nasr": 30, manzala: 50 },
+  },
+  {
+    id: "mit-ghamr",
+    nameAr: "ميت غمر",
+    zones: [
+      { id: "mit-ghamr", nameAr: "ميت غمر", km: 2 },
+      { id: "kurdi", nameAr: "الكردي", km: 12 },
+    ],
+    neighbors: { aga: 25, mansoura: 30, dekernes: 35, belqas: 55, "minyat-el-nasr": 45, manzala: 60 },
+  },
+  {
+    id: "dekernes",
+    nameAr: "دكرنس",
+    zones: [
+      { id: "dekernes", nameAr: "دكرنس", km: 2 },
+      { id: "bani-obeid", nameAr: "بني عبيد", km: 10 },
+    ],
+    neighbors: { mansoura: 22, aga: 20, "minyat-el-nasr": 18, manzala: 30, belqas: 30, "mit-ghamr": 35 },
+  },
+  {
+    id: "minyat-el-nasr",
+    nameAr: "منية النصر",
+    zones: [
+      { id: "minyat-el-nasr", nameAr: "منية النصر", km: 2 },
+      { id: "mit-salsil", nameAr: "ميت سلسيل", km: 12 },
+      { id: "gamalia", nameAr: "الجمالية", km: 20 },
+    ],
+    neighbors: { mansoura: 20, dekernes: 18, belqas: 22, manzala: 25, aga: 30, "mit-ghamr": 45 },
+  },
+  {
+    id: "manzala",
+    nameAr: "المنزلة",
+    zones: [
+      { id: "manzala", nameAr: "المنزلة", km: 2 },
+      { id: "matareya", nameAr: "المطرية", km: 14 },
+    ],
+    neighbors: { "minyat-el-nasr": 25, dekernes: 30, belqas: 35, mansoura: 45, aga: 50, "mit-ghamr": 60 },
+  },
+];
+
+/** كل مناطق التشغيل (19 منطقة) — تُستخدم كقائمة احتياطية لو السيرفر مرجّعش مناطق. */
+export const DAKAHLIA_HUBS = HUBS.flatMap((h) =>
+  h.zones.map((z) => ({ id: z.id, nameAr: z.nameAr })),
+);
+
+export function hubOfZone(zoneId?: string | null): Hub | null {
+  if (!zoneId) return null;
+  return HUBS.find((h) => h.zones.some((z) => z.id === zoneId)) ?? null;
+}
+
+export function zoneEntry(zoneId?: string | null): HubZone | null {
+  if (!zoneId) return null;
+  for (const h of HUBS) {
+    const z = h.zones.find((x) => x.id === zoneId);
+    if (z) return z;
+  }
+  return null;
+}
+
+/** مسافة تقريبية بين منطقتين حسب خطة الهَبّات (كم). */
+export function distanceKm(fromZoneId?: string | null, toZoneId?: string | null): number | null {
+  const a = zoneEntry(fromZoneId);
+  const b = zoneEntry(toZoneId);
+  if (!a || !b) return null;
+  if (a.id === b.id) return Math.min(a.km, 2);
+
+  const ha = hubOfZone(a.id)!;
+  const hb = hubOfZone(b.id)!;
+  if (ha.id === hb.id) return Math.abs(a.km - b.km) || Math.max(a.km, b.km);
+
+  const hubGap = ha.neighbors[hb.id] ?? hb.neighbors[ha.id] ?? 40;
+  return a.km + hubGap + b.km;
+}
+
+export type DeliveryTierId = "bike" | "fast" | "normal" | "high" | "handover";
+
+export interface DeliveryTier {
+  id: DeliveryTierId;
+  nameAr: string;
+  maxKm: number;
+  /** الرسوم بالقروش. */
+  fee: number;
+  etaMin: number;
+  etaMax: number;
+  note: string;
+}
+
+/** نطاقات التوصيل حسب المسافة داخل الهَب. */
+export const DELIVERY_TIERS: DeliveryTier[] = [
+  {
+    id: "bike",
+    nameAr: "عجلة",
+    maxKm: 2,
+    fee: 800,
+    etaMin: 10,
+    etaMax: 20,
+    note: "توصيل بالعجلة داخل نفس المنطقة",
+  },
+  {
+    id: "fast",
+    nameAr: "سريع",
+    maxKm: 5,
+    fee: 1200,
+    etaMin: 15,
+    etaMax: 25,
+    note: "نطاق سريع — أقل من 5 كم",
+  },
+  {
+    id: "normal",
+    nameAr: "عادي",
+    maxKm: 10,
+    fee: 2000,
+    etaMin: 25,
+    etaMax: 40,
+    note: "نطاق عادي — حتى 10 كم",
+  },
+  {
+    id: "high",
+    nameAr: "رسوم أعلى",
+    maxKm: HUB_RADIUS_KM,
+    fee: 3000,
+    etaMin: 40,
+    etaMax: 60,
+    note: "نطاق بعيد داخل الهَب — حتى 15 كم",
+  },
+  {
+    id: "handover",
+    nameAr: "تحويل لهَب تاني",
+    maxKm: HANDOVER_KM,
+    fee: 4200,
+    etaMin: 60,
+    etaMax: 90,
+    note: "الطلب بيتحوّل لأقرب هَب — مسافة أطول",
+  },
+];
+
+export function tierForKm(km: number): DeliveryTier | null {
+  return DELIVERY_TIERS.find((t) => km <= t.maxKm) ?? null;
+}
+
 /**
- * قائمة المناطق المعروضة: مناطق السيرفر إن وُجدت، وإلا مراكز الدقهلية.
- * السيرفر بيرجّع أحياناً array وأحياناً envelope { items: [...] }، فبنتعامل مع الاتنين
- * — لو رجعنا للـ fallback المحلي بيتبعت slug للسيرفر وبيرفض العنوان.
+ * قائمة المناطق المعروضة: مناطق السيرفر إن وُجدت، وإلا مناطق الدقهلية المحلية.
+ * السيرفر بيرجّع أحياناً array وأحياناً envelope { items: [...] }.
  */
 export function resolveZones(serverZones?: unknown): Zone[] {
   const list = Array.isArray(serverZones)
@@ -43,4 +211,3 @@ export function resolveZones(serverZones?: unknown): Zone[] {
   if (list && list.length) return list;
   return DAKAHLIA_HUBS.map((h) => ({ _id: h.id, nameAr: h.nameAr }) as Zone);
 }
-
