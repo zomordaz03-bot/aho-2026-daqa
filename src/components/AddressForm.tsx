@@ -63,15 +63,27 @@ export function AddressForm({ address, onDone, onCancel }: Props) {
         className="w-full h-10 rounded-xl border border-border px-3 text-sm bg-background focus:outline-none focus:ring-2 focus:ring-[var(--brand)]/40"
       >
         <option value="">اختر المركز / المنطقة</option>
-        {zones.map((z) => (
-          <option key={z._id} value={z._id}>
-            {z.nameAr}
-          </option>
-        ))}
+        {grouped
+          ? HUBS.map((h) => (
+              <optgroup key={h.id} label={`هَب ${h.nameAr}`}>
+                {h.zones.map((z) => (
+                  <option key={z.id} value={z.id}>
+                    {z.nameAr}
+                  </option>
+                ))}
+              </optgroup>
+            ))
+          : zones.map((z) => (
+              <option key={z._id} value={z._id}>
+                {z.nameAr}
+              </option>
+            ))}
       </select>
       <p className="text-[11px] text-muted-foreground">
-        نخدم حالياً {DAKAHLIA_HUBS.length} مركز داخل محافظة {GOVERNORATE_AR}
+        نخدم {DAKAHLIA_HUBS.length} منطقة داخل محافظة {GOVERNORATE_AR} موزّعة على {HUBS.length} هَبّات
+        تشغيل — كل هَب بيغطي {HUB_RADIUS_KM} كم.
       </p>
+
 
       <input
         placeholder="العنوان بالتفصيل (شارع، مبنى، شقة)"
