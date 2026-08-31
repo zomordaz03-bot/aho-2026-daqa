@@ -29,6 +29,9 @@ export function AddressForm({ address, onDone, onCancel }: Props) {
   });
 
   const zones = resolveZones(zonesQ.data);
+  /** نعرض المناطق مجمّعة تحت الهَبّات فقط لو كل مناطق السيرفر معروفة عندنا. */
+  const grouped = zones.every((z) => !!hubOfZone(z._id));
+
 
   const [form, setForm] = useState({
     label: address?.label || "المنزل",
