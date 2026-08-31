@@ -460,6 +460,17 @@ function CheckoutPage() {
                 <span>{formatEGP(deliveryFee)}</span>
               )}
             </div>
+            {est.tierName && (
+              <div className="flex justify-between text-[11px] text-muted-foreground">
+                <span>
+                  نطاق التوصيل · {est.tierName}
+                  {est.hubName && ` · هَب ${est.hubName}`}
+                </span>
+                <span>{est.distanceKm != null ? `~${Math.round(est.distanceKm)} كم` : ""}</span>
+              </div>
+            )}
+            {est.outOfRange && <p className="text-[11px] font-bold text-destructive">{est.note}</p>}
+
             <div className="flex justify-between text-muted-foreground">
               <span>ضريبة القيمة المضافة (14% على التوصيل)</span>
               <span>{formatEGP(tax)}</span>

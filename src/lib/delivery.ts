@@ -1,5 +1,14 @@
 import { useSyncExternalStore } from "react";
 import type { Address, Store, Zone } from "@/lib/types";
+import {
+  HANDOVER_KM,
+  distanceKm,
+  hubOfZone,
+  tierForKm,
+  zoneEntry,
+  type DeliveryTierId,
+} from "@/lib/zones";
+
 
 /** ---------- selected delivery address (persisted) ---------- */
 
@@ -58,6 +67,15 @@ export interface DeliveryEstimate {
   hasAddress: boolean;
   zoneName: string | null;
   note: string;
+  /** المسافة التقريبية بين المتجر والعنوان (كم) حسب خطة الهَبّات. */
+  distanceKm: number | null;
+  /** نطاق التوصيل: عجلة / سريع / عادي / رسوم أعلى / تحويل لهَب تاني. */
+  tierId: DeliveryTierId | null;
+  tierName: string | null;
+  /** الهَب اللي بيخدم عنوان العميل. */
+  hubName: string | null;
+  /** أكبر من 25 كم = خارج نطاق الخدمة. */
+  outOfRange: boolean;
 }
 
 interface EstimateInput {
@@ -68,8 +86,8 @@ interface EstimateInput {
 }
 
 /**
- * Estimate delivery fee + ETA from the store and the selected address zone.
- * Farther (different) zones cost more and take longer; big orders get a break.
+ * حساب رسوم ووقت التوصيل حسب خطة هَبّات الدقهلية:
+ * 2 كم عجلة · 5 كم سريع · 10 كم عادي · 15 كم رسوم أعلى · أكثر من 25 كم خارج النطاق.
  */
 export function estimateDelivery({
   store,
@@ -77,40 +95,51 @@ export function estimateDelivery({
   subtotal = 0,
 }: EstimateInput): DeliveryEstimate {
   const baseFee = store?.deliveryFee ?? 0;
-  const baseEta = store?.etaMinutes ?? 30;
+  const baseEta = store?.etaMinutes ?? 0;
 
   const storeZone = zoneIdOf(store?.zoneId);
   const addrZone = zoneIdOf(address?.zoneId);
   const hasAddress = !!address;
   const sameZone = !!storeZone && !!addrZone && storeZone === addrZone;
+  const hub = hubOfZone(addrZone);
 
+  const km = hasAddress ? distanceKm(storeZone, addrZone) : null;
+  const tier = km == null ? null : tierForKm(km);
+  const outOfRange = km != null && km > HANDOVER_KM;
+
+  let fee = baseFee;
   let zoneSurcharge = 0;
-  let etaExtra = 0;
+  let etaMin = baseEta || 30;
+  let etaMax = etaMin + 15;
   let note = "اختر عنوان التوصيل لحساب الرسوم والوقت بدقة";
 
-  if (hasAddress) {
-    if (sameZone) {
-      zoneSurcharge = 0;
-      etaExtra = 0;
-      note = "المتجر في نفس الحي — أسرع توصيل وأقل رسوم";
-    } else if (storeZone && addrZone) {
-      zoneSurcharge = Math.round(baseFee * 0.5) + 1000; // +50% + 10 ج.م
-      etaExtra = 15;
-      note = "العنوان خارج حي المتجر — رسوم ووقت إضافي";
-    } else {
-      zoneSurcharge = 500; // 5 ج.م تقدير
-      etaExtra = 10;
-      note = "تقدير مبدئي — منطقة المتجر غير محددة";
+  if (outOfRange) {
+    note = `العنوان خارج نطاق الخدمة (أكثر من ${HANDOVER_KM} كم من أقرب هَب)`;
+  } else if (tier) {
+    fee = Math.max(baseFee, tier.fee);
+    zoneSurcharge = Math.max(0, fee - baseFee);
+    etaMin = Math.max(baseEta, tier.etaMin);
+    etaMax = Math.max(etaMin + 10, tier.etaMax);
+    note = tier.note;
+    if (tier.id === "handover") {
+      note += ` · تحويل من هَب ${hubOfZone(storeZone)?.nameAr ?? ""} لأقرب هَب`;
     }
+    if (km != null) note += ` · ~${Math.round(km)} كم`;
 
     // خصم مسافة للطلبات الكبيرة
     if (subtotal >= 30000 && zoneSurcharge > 0) {
-      zoneSurcharge = Math.round(zoneSurcharge / 2);
+      const cut = Math.round(zoneSurcharge / 2);
+      zoneSurcharge -= cut;
+      fee -= cut;
       note += " · خصم 50% على الرسوم الإضافية لطلبك الكبير";
     }
+  } else if (hasAddress) {
+    zoneSurcharge = 500;
+    fee = baseFee + zoneSurcharge;
+    etaMax = etaMin + 20;
+    note = "تقدير مبدئي — منطقة المتجر غير محددة";
   }
 
-  const fee = baseFee + zoneSurcharge;
   const tax = Math.round(fee * VAT_RATE);
 
   return {
@@ -118,14 +147,20 @@ export function estimateDelivery({
     baseFee,
     zoneSurcharge,
     tax,
-    etaMin: baseEta + etaExtra,
-    etaMax: baseEta + etaExtra + 15,
+    etaMin,
+    etaMax,
     sameZone,
     hasAddress,
-    zoneName: zoneNameOf(address?.zoneId),
+    zoneName: zoneNameOf(address?.zoneId) ?? zoneEntry(addrZone)?.nameAr ?? null,
     note,
+    distanceKm: km,
+    tierId: tier?.id ?? null,
+    tierName: tier?.nameAr ?? null,
+    hubName: hub?.nameAr ?? null,
+    outOfRange,
   };
 }
+
 
 export function formatEta(e: DeliveryEstimate) {
   return `${e.etaMin}–${e.etaMax} دقيقة`;
