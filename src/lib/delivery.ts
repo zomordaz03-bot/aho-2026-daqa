@@ -1,5 +1,14 @@
 import { useSyncExternalStore } from "react";
 import type { Address, Store, Zone } from "@/lib/types";
+import {
+  HANDOVER_KM,
+  distanceKm,
+  hubOfZone,
+  tierForKm,
+  zoneEntry,
+  type DeliveryTierId,
+} from "@/lib/zones";
+
 
 /** ---------- selected delivery address (persisted) ---------- */
 
