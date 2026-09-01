@@ -10,7 +10,7 @@ import { formatEGP } from "@/lib/format";
 import { Package, ChevronLeft } from "lucide-react";
 
 export const Route = createFileRoute("/_app/orders")({
-  validateSearch: (s: Record<string, unknown>) => ({
+  validateSearch: (s: { track?: string }): { track?: string } => ({
     track: typeof s.track === "string" ? s.track : undefined,
   }),
   head: () => ({
