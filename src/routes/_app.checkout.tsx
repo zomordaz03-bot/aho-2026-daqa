@@ -446,7 +446,8 @@ function CheckoutPage() {
             {discount > 0 && (
               <div className="flex justify-between text-emerald-600 font-bold">
                 <span className="flex items-center gap-1">
-                  <TicketPercent className="h-3.5 w-3.5" /> خصم الأصناف ({promo?.code})
+                  <TicketPercent className="h-3.5 w-3.5" />{" "}
+                  {promo?.code ? `خصم الأصناف (${promo.code})` : "خصم العروض"}
                 </span>
                 <span>- {formatEGP(discount)}</span>
               </div>
