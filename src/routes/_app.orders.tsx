@@ -54,7 +54,8 @@ const STATUS_COLOR: Record<Order["status"], string> = {
 };
 
 function OrdersPage() {
-  const [openId, setOpenId] = useState<string | null>(null);
+  const { track } = Route.useSearch();
+  const [openId, setOpenId] = useState<string | null>(track ?? null);
   const q = useQuery({
     queryKey: ["orders"],
     queryFn: () => api<Order[] | { items?: Order[]; orders?: Order[]; data?: Order[] }>("/customer/orders"),
