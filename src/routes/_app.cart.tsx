@@ -14,6 +14,7 @@ import {
 } from "@/lib/delivery";
 import { AddressForm } from "@/components/AddressForm";
 import { formatEGP } from "@/lib/format";
+import { usePlusSubscription } from "@/lib/plus";
 import {
   Trash2,
   Minus,
@@ -93,7 +94,8 @@ function CartPage() {
 
   const subtotal = useMemo(() => cartSubtotal(cart.items), [cart.items]);
   const store = storeQ.data?.store;
-  const preDiscountEst = estimateDelivery({ store, address: activeAddress, subtotal });
+  const plusSub = usePlusSubscription().data ?? null;
+  const preDiscountEst = estimateDelivery({ store, address: activeAddress, subtotal, plus: plusSub });
   const { discount, deliveryDiscount: rawDeliveryDiscount } = promoDiscount(
     promo,
     subtotal,
@@ -103,6 +105,7 @@ function CartPage() {
     store,
     address: activeAddress,
     subtotal: Math.max(0, subtotal - discount),
+    plus: plusSub,
   });
   const deliveryFee = est.fee;
   const deliveryDiscount = Math.min(rawDeliveryDiscount, deliveryFee);
@@ -470,6 +473,17 @@ function CartPage() {
           )}
           {est.outOfRange && (
             <p className="text-[11px] font-bold text-destructive">{est.note}</p>
+          )}
+          {est.plusDiscount > 0 && (
+            <div className="flex justify-between text-emerald-600 font-bold">
+              <span>خصم AHO Plus على التوصيل</span>
+              <span>- {formatEGP(est.plusDiscount)}</span>
+            </div>
+          )}
+          {est.plusRemaining > 0 && (
+            <p className="text-[11px] text-[var(--brand)]">
+              كمّل {formatEGP(est.plusRemaining)} وخلي التوصيل مجاني مع AHO Plus
+            </p>
           )}
           {est.zoneSurcharge > 0 && (
             <div className="flex justify-between text-[11px] text-muted-foreground">

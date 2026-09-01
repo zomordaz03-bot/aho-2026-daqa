@@ -145,6 +145,7 @@ export type OrderQuote = {
   etaMinutes?: number;
   currency?: string;
   coupon?: { applied: boolean; code?: string; discount?: number };
+  plus?: { applied: boolean; plan?: string; deliveryDiscount?: number };
   warnings?: string[];
   unavailableItems?: { productId: string; name?: string }[];
 };
@@ -157,6 +158,8 @@ export const ordersRepo = {
     couponCode?: string;
     paymentMethod?: string;
     tip?: number;
+    /** اشتراك AHO Plus الفعّال — الباك اند بيطبّق التوصيل المجاني في التسعير. */
+    plus?: { plan: "single" | "family" };
     items: { productId: string; quantity: number; selectedOptions?: string[] }[];
   }): Promise<OrderQuote> {
     const raw = await api<OrderQuote>("/customer/orders/quote", {

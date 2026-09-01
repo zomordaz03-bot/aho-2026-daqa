@@ -1,4 +1,5 @@
 // AHO Plus subscription client helpers.
+import { useQuery } from "@tanstack/react-query";
 export type PlusPlan = "single" | "family";
 export type PlusCycle = "monthly" | "yearly";
 export type PlusStatus = "none" | "trialing" | "active" | "past_due" | "cancelled";
@@ -90,5 +91,70 @@ export function formatPlusDate(iso: string | null | undefined) {
     day: "numeric",
     month: "long",
     year: "numeric",
+  });
+}
+
+/** ---------- Plus delivery benefit ---------- */
+
+/**
+ * الحد الأدنى للطلب علشان التوصيل يبقى مجاني لمشتركي AHO Plus (بالقروش).
+ * فردي: من 150 جنيه · عائلي: من 100 جنيه.
+ */
+export const PLUS_FREE_DELIVERY_MIN: Record<PlusPlan, number> = {
+  single: 15000,
+  family: 10000,
+};
+
+/** أقصى مبلغ توصيل بيتغطيه الاشتراك على الطلب الواحد (بالقروش). */
+export const PLUS_DELIVERY_CAP = 3000;
+
+export type PlusDeliveryBenefit = {
+  /** المشترك مستحق الخصم على الطلب ده. */
+  applied: boolean;
+  /** قيمة الخصم على رسوم التوصيل بالقروش. */
+  discount: number;
+  /** الحد الأدنى المطلوب للطلب. */
+  minSubtotal: number;
+  /** الفاضل لحد ما يستحق التوصيل المجاني (0 لو مستحق). */
+  remaining: number;
+  plan: PlusPlan | null;
+};
+
+export function plusDeliveryBenefit(input: {
+  sub?: PlusSubscription | null;
+  subtotal: number;
+  deliveryFee: number;
+}): PlusDeliveryBenefit {
+  const { sub, subtotal, deliveryFee } = input;
+  const plan = sub?.plan ?? null;
+  if (!isPlusActive(sub) || !plan) {
+    return { applied: false, discount: 0, minSubtotal: 0, remaining: 0, plan: null };
+  }
+  const minSubtotal = PLUS_FREE_DELIVERY_MIN[plan];
+  if (subtotal < minSubtotal) {
+    return { applied: false, discount: 0, minSubtotal, remaining: minSubtotal - subtotal, plan };
+  }
+  return {
+    applied: deliveryFee > 0,
+    discount: Math.min(deliveryFee, PLUS_DELIVERY_CAP),
+    minSubtotal,
+    remaining: 0,
+    plan,
+  };
+}
+
+/** حالة اشتراك المستخدم — بتُستخدم في السلة والدفع لحساب رسوم التوصيل. */
+export function usePlusSubscription() {
+  return useQuery({
+    queryKey: PLUS_QUERY_KEY,
+    queryFn: async () => {
+      try {
+        return await plusApi.get();
+      } catch {
+        return null;
+      }
+    },
+    staleTime: 60_000,
+    retry: false,
   });
 }
