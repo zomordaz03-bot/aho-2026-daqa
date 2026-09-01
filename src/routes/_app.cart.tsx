@@ -14,6 +14,7 @@ import {
 } from "@/lib/delivery";
 import { AddressForm } from "@/components/AddressForm";
 import { formatEGP } from "@/lib/format";
+import { usePlusSubscription } from "@/lib/plus";
 import {
   Trash2,
   Minus,

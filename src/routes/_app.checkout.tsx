@@ -6,6 +6,7 @@ import { useMe } from "@/lib/auth";
 import { cartActions, useCart, cartSubtotal, cartCount } from "@/lib/cart";
 import { usePromo, promoActions, promoDiscount, quoteCoupon } from "@/lib/promo";
 import { fetchOrderQuote } from "@/lib/quote";
+import { usePlusSubscription, isPlusActive } from "@/lib/plus";
 
 import {
   addressSelection,
@@ -88,7 +89,9 @@ function CheckoutPage() {
   const subtotal = useMemo(() => cartSubtotal(cart.items), [cart.items]);
   const store = storeQ.data?.store;
   const minOrder = store?.minOrder ?? 0;
-  const baseEst = estimateDelivery({ store, address: activeAddress, subtotal });
+  const plusSub = usePlusSubscription().data ?? null;
+  const plusActive = isPlusActive(plusSub);
+  const baseEst = estimateDelivery({ store, address: activeAddress, subtotal, plus: plusSub });
   const localQuote = promoDiscount(promo, subtotal, baseEst.fee);
 
   // Final server-side re-check of the coupon against the current cart value.
@@ -110,17 +113,27 @@ function CheckoutPage() {
     store,
     address: activeAddress,
     subtotal: Math.max(0, subtotal - localDiscount),
+    plus: plusSub,
   });
 
   // Authoritative pricing: the backend owns VAT, delivery fee, discount and total.
   const orderQuoteQ = useQuery({
-    queryKey: ["order-quote", cart.storeId, activeAddrId, promo?.code, subtotal, payMethod],
+    queryKey: [
+      "order-quote",
+      cart.storeId,
+      activeAddrId,
+      promo?.code,
+      subtotal,
+      payMethod,
+      plusActive ? plusSub?.plan : null,
+    ],
     queryFn: () =>
       fetchOrderQuote({
         storeId: cart.storeId!,
         addressId: activeAddrId,
         couponCode: couponError ? undefined : promo?.code,
         paymentMethod: payMethod,
+        plus: plusActive && plusSub ? { active: true, plan: plusSub.plan } : null,
         items: cart.items,
       }),
     enabled: Boolean(cart.storeId && activeAddrId) && subtotal > 0,
