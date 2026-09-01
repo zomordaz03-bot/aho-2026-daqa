@@ -142,3 +142,19 @@ export function plusDeliveryBenefit(input: {
     plan,
   };
 }
+
+/** حالة اشتراك المستخدم — بتُستخدم في السلة والدفع لحساب رسوم التوصيل. */
+export function usePlusSubscription() {
+  return useQuery({
+    queryKey: PLUS_QUERY_KEY,
+    queryFn: async () => {
+      try {
+        return await plusApi.get();
+      } catch {
+        return null;
+      }
+    },
+    staleTime: 60_000,
+    retry: false,
+  });
+}
