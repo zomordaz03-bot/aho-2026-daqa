@@ -483,6 +483,24 @@ function CheckoutPage() {
               </div>
             )}
             {est.outOfRange && <p className="text-[11px] font-bold text-destructive">{est.note}</p>}
+            {(sq?.plus?.deliveryDiscount ?? (sq ? 0 : est.plusDiscount)) > 0 && (
+              <div className="flex justify-between text-emerald-600 font-bold">
+                <span>خصم AHO Plus على التوصيل</span>
+                <span>- {formatEGP(sq?.plus?.deliveryDiscount ?? est.plusDiscount)}</span>
+              </div>
+            )}
+            {!plusActive && est.plusRemaining === 0 && (
+              <Link to="/aho-plus" className="block text-[11px] font-bold text-[var(--brand)]">
+                اشترك في AHO Plus وخلي التوصيل مجاني على طلباتك
+              </Link>
+            )}
+            {plusActive && est.plusRemaining > 0 && (
+              <p className="text-[11px] text-[var(--brand)]">
+                كمّل {formatEGP(est.plusRemaining)} علشان التوصيل يبقى مجاني مع AHO Plus
+              </p>
+            )}
+
+
 
             <div className="flex justify-between text-muted-foreground">
               <span>ضريبة القيمة المضافة (14% على التوصيل)</span>
