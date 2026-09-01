@@ -17,6 +17,8 @@ export type OrderQuote = {
   etaMinutes?: number;
   currency?: string;
   coupon?: { applied: boolean; code?: string; discount?: number };
+  /** خصم اشتراك AHO Plus على رسوم التوصيل (بالقروش) لو الباك اند طبّقه. */
+  plus?: { applied: boolean; plan?: string; deliveryDiscount?: number };
   warnings?: string[];
   unavailableItems?: { productId: string; name?: string }[];
 };
@@ -28,6 +30,8 @@ export async function fetchOrderQuote(input: {
   addressId?: string;
   couponCode?: string;
   paymentMethod?: string;
+  /** اشتراك AHO Plus الفعّال — الباك اند بيطبّق التوصيل المجاني في التسعير. */
+  plus?: { active: boolean; plan: "single" | "family" } | null;
   items: CartItem[];
 }): Promise<OrderQuote> {
   const raw = await api<RawQuote>("/customer/orders/quote", {
@@ -37,6 +41,7 @@ export async function fetchOrderQuote(input: {
       addressId: input.addressId,
       couponCode: input.couponCode,
       paymentMethod: input.paymentMethod,
+      plus: input.plus?.active ? { plan: input.plus.plan } : undefined,
       items: input.items.map((i) => ({
         productId: i.productId,
         quantity: i.quantity,
