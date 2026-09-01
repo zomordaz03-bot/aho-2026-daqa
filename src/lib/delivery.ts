@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import type { Address, Store, Zone } from "@/lib/types";
+import { plusDeliveryBenefit, type PlusSubscription } from "@/lib/plus";
 import {
   HANDOVER_KM,
   distanceKm,
@@ -76,6 +77,14 @@ export interface DeliveryEstimate {
   hubName: string | null;
   /** أكبر من 25 كم = خارج نطاق الخدمة. */
   outOfRange: boolean;
+  /** رسوم التوصيل قبل خصم AHO Plus. */
+  feeBeforePlus: number;
+  /** قيمة خصم اشتراك AHO Plus على التوصيل. */
+  plusDiscount: number;
+  /** الحد الأدنى للطلب علشان يستحق توصيل Plus المجاني (0 لو مش مشترك). */
+  plusMinSubtotal: number;
+  /** الفاضل على الحد الأدنى لتفعيل توصيل Plus المجاني. */
+  plusRemaining: number;
 }
 
 interface EstimateInput {
@@ -83,6 +92,8 @@ interface EstimateInput {
   address?: Address | null;
   /** subtotal after discount, in piasters */
   subtotal?: number;
+  /** اشتراك AHO Plus الحالي — بيعفي رسوم التوصيل فوق حد معيّن. */
+  plus?: PlusSubscription | null;
 }
 
 /**
@@ -93,6 +104,7 @@ export function estimateDelivery({
   store,
   address,
   subtotal = 0,
+  plus = null,
 }: EstimateInput): DeliveryEstimate {
   const baseFee = store?.deliveryFee ?? 0;
   const baseEta = store?.etaMinutes ?? 0;
@@ -140,10 +152,21 @@ export function estimateDelivery({
     note = "تقدير مبدئي — منطقة المتجر غير محددة";
   }
 
+  const benefit = plusDeliveryBenefit({ sub: plus, subtotal, deliveryFee: fee });
+  const feeBeforePlus = fee;
+  if (benefit.discount > 0 && !outOfRange) {
+    fee = Math.max(0, fee - benefit.discount);
+    note += fee === 0 ? " · توصيل مجاني مع AHO Plus" : " · خصم AHO Plus على التوصيل";
+  }
+
   const tax = Math.round(fee * VAT_RATE);
 
   return {
     fee,
+    feeBeforePlus,
+    plusDiscount: outOfRange ? 0 : benefit.discount,
+    plusMinSubtotal: benefit.minSubtotal,
+    plusRemaining: benefit.remaining,
     baseFee,
     zoneSurcharge,
     tax,
