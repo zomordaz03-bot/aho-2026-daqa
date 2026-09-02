@@ -211,3 +211,35 @@ export function resolveZones(serverZones?: unknown): Zone[] {
   if (list && list.length) return list;
   return DAKAHLIA_HUBS.map((h) => ({ _id: h.id, nameAr: h.nameAr }) as Zone);
 }
+
+/**
+ * إحداثيات تقريبية لمراكز مناطق التشغيل — بتُستخدم كوجهة احتياطية على الخريطة
+ * لما الباك اند ميبعتش lat/lng مع عنوان الطلب.
+ */
+export const ZONE_COORDS: Record<string, { lat: number; lng: number }> = {
+  mansoura: { lat: 31.0409, lng: 31.3785 },
+  talkha: { lat: 31.0545, lng: 31.3778 },
+  "mahallat-damana": { lat: 31.0956, lng: 31.4306 },
+  nabroh: { lat: 31.1069, lng: 31.4739 },
+  belqas: { lat: 31.2081, lng: 31.3556 },
+  gamasa: { lat: 31.4472, lng: 31.5019 },
+  sherbin: { lat: 31.1897, lng: 31.5222 },
+  aga: { lat: 30.9481, lng: 31.2903 },
+  senbellawein: { lat: 30.8792, lng: 31.4544 },
+  "tami-el-amdid": { lat: 31.0075, lng: 31.6069 },
+  "mit-ghamr": { lat: 30.7181, lng: 31.2589 },
+  kurdi: { lat: 30.7972, lng: 31.3167 },
+  dekernes: { lat: 31.0906, lng: 31.5942 },
+  "bani-obeid": { lat: 31.0378, lng: 31.5342 },
+  "minyat-el-nasr": { lat: 31.1483, lng: 31.5153 },
+  "mit-salsil": { lat: 31.1747, lng: 31.6733 },
+  gamalia: { lat: 31.1928, lng: 31.8672 },
+  manzala: { lat: 31.1583, lng: 31.9333 },
+  matareya: { lat: 31.1808, lng: 32.0331 },
+};
+
+/** إحداثيات منطقة التشغيل لو موجودة. */
+export function zoneCoords(zoneId?: string | null) {
+  if (!zoneId) return null;
+  return ZONE_COORDS[zoneId] ?? null;
+}
