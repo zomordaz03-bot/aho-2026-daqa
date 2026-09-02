@@ -52,6 +52,7 @@ import { Route as AppProductIdRouteImport } from './routes/_app.product.$id'
 import { Route as AppOrderIdRouteImport } from './routes/_app.order.$id'
 import { Route as AppGroupIdRouteImport } from './routes/_app.group.$id'
 import { Route as ApiPublicPlusWebhookRouteImport } from './routes/api/public/plus/webhook'
+import { Route as ApiPublicMapsDirectionsRouteImport } from './routes/api/public/maps/directions'
 import { Route as ApiPublicCouponsValidateRouteImport } from './routes/api/public/coupons/validate'
 import { Route as ApiOrdersIdTrackRouteImport } from './routes/api/orders.$id.track'
 import { Route as ApiPublicMapsTilesZXYRouteImport } from './routes/api/public/maps/tiles.$z.$x.$y'
@@ -270,6 +271,11 @@ const ApiPublicPlusWebhookRoute = ApiPublicPlusWebhookRouteImport.update({
   path: '/api/public/plus/webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicMapsDirectionsRoute = ApiPublicMapsDirectionsRouteImport.update({
+  id: '/api/public/maps/directions',
+  path: '/api/public/maps/directions',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicCouponsValidateRoute =
   ApiPublicCouponsValidateRouteImport.update({
     id: '/api/public/coupons/validate',
@@ -331,6 +337,7 @@ export interface FileRoutesByFullPath {
   '/api/proxy/$': typeof ApiProxySplatRoute
   '/api/orders/$id/track': typeof ApiOrdersIdTrackRoute
   '/api/public/coupons/validate': typeof ApiPublicCouponsValidateRoute
+  '/api/public/maps/directions': typeof ApiPublicMapsDirectionsRoute
   '/api/public/plus/webhook': typeof ApiPublicPlusWebhookRoute
   '/api/public/maps/tiles/$z/$x/$y': typeof ApiPublicMapsTilesZXYRoute
 }
@@ -378,6 +385,7 @@ export interface FileRoutesByTo {
   '/api/proxy/$': typeof ApiProxySplatRoute
   '/api/orders/$id/track': typeof ApiOrdersIdTrackRoute
   '/api/public/coupons/validate': typeof ApiPublicCouponsValidateRoute
+  '/api/public/maps/directions': typeof ApiPublicMapsDirectionsRoute
   '/api/public/plus/webhook': typeof ApiPublicPlusWebhookRoute
   '/api/public/maps/tiles/$z/$x/$y': typeof ApiPublicMapsTilesZXYRoute
 }
@@ -427,6 +435,7 @@ export interface FileRoutesById {
   '/api/proxy/$': typeof ApiProxySplatRoute
   '/api/orders/$id/track': typeof ApiOrdersIdTrackRoute
   '/api/public/coupons/validate': typeof ApiPublicCouponsValidateRoute
+  '/api/public/maps/directions': typeof ApiPublicMapsDirectionsRoute
   '/api/public/plus/webhook': typeof ApiPublicPlusWebhookRoute
   '/api/public/maps/tiles/$z/$x/$y': typeof ApiPublicMapsTilesZXYRoute
 }
@@ -476,6 +485,7 @@ export interface FileRouteTypes {
     | '/api/proxy/$'
     | '/api/orders/$id/track'
     | '/api/public/coupons/validate'
+    | '/api/public/maps/directions'
     | '/api/public/plus/webhook'
     | '/api/public/maps/tiles/$z/$x/$y'
   fileRoutesByTo: FileRoutesByTo
@@ -523,6 +533,7 @@ export interface FileRouteTypes {
     | '/api/proxy/$'
     | '/api/orders/$id/track'
     | '/api/public/coupons/validate'
+    | '/api/public/maps/directions'
     | '/api/public/plus/webhook'
     | '/api/public/maps/tiles/$z/$x/$y'
   id:
@@ -571,6 +582,7 @@ export interface FileRouteTypes {
     | '/api/proxy/$'
     | '/api/orders/$id/track'
     | '/api/public/coupons/validate'
+    | '/api/public/maps/directions'
     | '/api/public/plus/webhook'
     | '/api/public/maps/tiles/$z/$x/$y'
   fileRoutesById: FileRoutesById
@@ -590,6 +602,7 @@ export interface RootRouteChildren {
   ApiProxySplatRoute: typeof ApiProxySplatRoute
   ApiOrdersIdTrackRoute: typeof ApiOrdersIdTrackRoute
   ApiPublicCouponsValidateRoute: typeof ApiPublicCouponsValidateRoute
+  ApiPublicMapsDirectionsRoute: typeof ApiPublicMapsDirectionsRoute
   ApiPublicPlusWebhookRoute: typeof ApiPublicPlusWebhookRoute
   ApiPublicMapsTilesZXYRoute: typeof ApiPublicMapsTilesZXYRoute
 }
@@ -897,6 +910,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicPlusWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/maps/directions': {
+      id: '/api/public/maps/directions'
+      path: '/api/public/maps/directions'
+      fullPath: '/api/public/maps/directions'
+      preLoaderRoute: typeof ApiPublicMapsDirectionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/coupons/validate': {
       id: '/api/public/coupons/validate'
       path: '/api/public/coupons/validate'
@@ -1004,6 +1024,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiProxySplatRoute: ApiProxySplatRoute,
   ApiOrdersIdTrackRoute: ApiOrdersIdTrackRoute,
   ApiPublicCouponsValidateRoute: ApiPublicCouponsValidateRoute,
+  ApiPublicMapsDirectionsRoute: ApiPublicMapsDirectionsRoute,
   ApiPublicPlusWebhookRoute: ApiPublicPlusWebhookRoute,
   ApiPublicMapsTilesZXYRoute: ApiPublicMapsTilesZXYRoute,
 }
