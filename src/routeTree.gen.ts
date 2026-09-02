@@ -54,6 +54,7 @@ import { Route as AppGroupIdRouteImport } from './routes/_app.group.$id'
 import { Route as ApiPublicPlusWebhookRouteImport } from './routes/api/public/plus/webhook'
 import { Route as ApiPublicCouponsValidateRouteImport } from './routes/api/public/coupons/validate'
 import { Route as ApiOrdersIdTrackRouteImport } from './routes/api/orders.$id.track'
+import { Route as ApiPublicMapsTilesZXYRouteImport } from './routes/api/public/maps/tiles.$z.$x.$y'
 
 const VerifyRoute = VerifyRouteImport.update({
   id: '/verify',
@@ -280,6 +281,11 @@ const ApiOrdersIdTrackRoute = ApiOrdersIdTrackRouteImport.update({
   path: '/api/orders/$id/track',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicMapsTilesZXYRoute = ApiPublicMapsTilesZXYRouteImport.update({
+  id: '/api/public/maps/tiles/$z/$x/$y',
+  path: '/api/public/maps/tiles/$z/$x/$y',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -326,6 +332,7 @@ export interface FileRoutesByFullPath {
   '/api/orders/$id/track': typeof ApiOrdersIdTrackRoute
   '/api/public/coupons/validate': typeof ApiPublicCouponsValidateRoute
   '/api/public/plus/webhook': typeof ApiPublicPlusWebhookRoute
+  '/api/public/maps/tiles/$z/$x/$y': typeof ApiPublicMapsTilesZXYRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -372,6 +379,7 @@ export interface FileRoutesByTo {
   '/api/orders/$id/track': typeof ApiOrdersIdTrackRoute
   '/api/public/coupons/validate': typeof ApiPublicCouponsValidateRoute
   '/api/public/plus/webhook': typeof ApiPublicPlusWebhookRoute
+  '/api/public/maps/tiles/$z/$x/$y': typeof ApiPublicMapsTilesZXYRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -420,6 +428,7 @@ export interface FileRoutesById {
   '/api/orders/$id/track': typeof ApiOrdersIdTrackRoute
   '/api/public/coupons/validate': typeof ApiPublicCouponsValidateRoute
   '/api/public/plus/webhook': typeof ApiPublicPlusWebhookRoute
+  '/api/public/maps/tiles/$z/$x/$y': typeof ApiPublicMapsTilesZXYRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -468,6 +477,7 @@ export interface FileRouteTypes {
     | '/api/orders/$id/track'
     | '/api/public/coupons/validate'
     | '/api/public/plus/webhook'
+    | '/api/public/maps/tiles/$z/$x/$y'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -514,6 +524,7 @@ export interface FileRouteTypes {
     | '/api/orders/$id/track'
     | '/api/public/coupons/validate'
     | '/api/public/plus/webhook'
+    | '/api/public/maps/tiles/$z/$x/$y'
   id:
     | '__root__'
     | '/'
@@ -561,6 +572,7 @@ export interface FileRouteTypes {
     | '/api/orders/$id/track'
     | '/api/public/coupons/validate'
     | '/api/public/plus/webhook'
+    | '/api/public/maps/tiles/$z/$x/$y'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -579,6 +591,7 @@ export interface RootRouteChildren {
   ApiOrdersIdTrackRoute: typeof ApiOrdersIdTrackRoute
   ApiPublicCouponsValidateRoute: typeof ApiPublicCouponsValidateRoute
   ApiPublicPlusWebhookRoute: typeof ApiPublicPlusWebhookRoute
+  ApiPublicMapsTilesZXYRoute: typeof ApiPublicMapsTilesZXYRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -898,6 +911,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiOrdersIdTrackRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/maps/tiles/$z/$x/$y': {
+      id: '/api/public/maps/tiles/$z/$x/$y'
+      path: '/api/public/maps/tiles/$z/$x/$y'
+      fullPath: '/api/public/maps/tiles/$z/$x/$y'
+      preLoaderRoute: typeof ApiPublicMapsTilesZXYRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -985,6 +1005,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiOrdersIdTrackRoute: ApiOrdersIdTrackRoute,
   ApiPublicCouponsValidateRoute: ApiPublicCouponsValidateRoute,
   ApiPublicPlusWebhookRoute: ApiPublicPlusWebhookRoute,
+  ApiPublicMapsTilesZXYRoute: ApiPublicMapsTilesZXYRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
