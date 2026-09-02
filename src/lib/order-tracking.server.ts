@@ -100,6 +100,8 @@ export interface TrackingResult {
   events: TrackEvent[];
   rider: RiderInfo | null;
   route: RoutePoint[];
+  /** Where the courier is heading; null when the address has no coordinates. */
+  destination: RoutePoint | null;
 }
 
 function normalizeStatus(value: unknown): TrackStatus {
@@ -120,6 +122,12 @@ function normalizeRider(rider: RiderInfo | undefined): RiderInfo | null {
     out.lng = Number(rider.lng);
   }
   return Object.keys(out).length ? out : null;
+}
+
+function normalizePoint(p: { lat?: number; lng?: number } | null | undefined): RoutePoint | null {
+  const lat = Number(p?.lat);
+  const lng = Number(p?.lng);
+  return Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : null;
 }
 
 function normalizeRoute(route: RoutePoint[] | undefined): RoutePoint[] {
@@ -194,5 +202,6 @@ export function buildTracking(order: TrackingSource, now = new Date()): Tracking
     events,
     rider: normalizeRider(order.rider),
     route: normalizeRoute(order.route),
+    destination: normalizePoint(order.destination) ?? normalizePoint(order.address),
   };
 }
