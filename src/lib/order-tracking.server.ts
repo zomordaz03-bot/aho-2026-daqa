@@ -72,7 +72,7 @@ export interface TrackingSource {
   rider?: RiderInfo;
   route?: RoutePoint[];
   /** Delivery address of the order (used as the map destination). */
-  address?: { lat?: number; lng?: number; line1?: string } | null;
+  address?: { lat?: number; lng?: number; line1?: string; zoneId?: string; zone?: string } | null;
   destination?: RoutePoint | null;
 }
 
@@ -203,6 +203,10 @@ export function buildTracking(order: TrackingSource, now = new Date()): Tracking
     events,
     rider: normalizeRider(order.rider),
     route: normalizeRoute(order.route),
-    destination: normalizePoint(order.destination) ?? normalizePoint(order.address),
+    destination:
+      normalizePoint(order.destination) ??
+      normalizePoint(order.address) ??
+      // آخر حل: مركز منطقة التشغيل علشان الخريطة تفضل تشتغل
+      zoneCoords(order.address?.zoneId ?? order.address?.zone),
   };
 }
