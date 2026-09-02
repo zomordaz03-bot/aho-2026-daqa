@@ -31,8 +31,15 @@ export const Route = createFileRoute("/api/public/maps/tiles/$z/$x/$y")({
           retina ? "@2x" : ""
         }?access_token=${encodeURIComponent(token)}`;
 
-        const res = await fetch(upstream);
-        if (!res.ok) return new Response("tile unavailable", { status: 502 });
+        let res = await fetch(upstream);
+        if (!res.ok) {
+          // Token missing the styles:tiles scope (403) or Mapbox down:
+          // fall back to OSM so the courier map still renders.
+          res = await fetch(`https://tile.openstreetmap.org/${z}/${x}/${y}.png`, {
+            headers: { "user-agent": "AHO-Delivery/1.0 (+https://aho-2026-daqa.lovable.app)" },
+          });
+          if (!res.ok) return new Response("tile unavailable", { status: 502 });
+        }
 
         return new Response(res.body, {
           status: 200,
