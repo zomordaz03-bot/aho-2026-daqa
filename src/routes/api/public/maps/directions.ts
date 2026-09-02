@@ -18,9 +18,6 @@ export const Route = createFileRoute("/api/public/maps/directions")({
   server: {
     handlers: {
       GET: async ({ request }) => {
-        const token = process.env["MAPBOX_ACCESS_TOKEN"];
-        if (!token) return Response.json({ error: "الخرائط غير مفعّلة" }, { status: 503 });
-
         const url = new URL(request.url);
         const parsed = Query.safeParse({
           from: url.searchParams.get("from") ?? "",
@@ -31,6 +28,7 @@ export const Route = createFileRoute("/api/public/maps/directions")({
           return Response.json({ error: "إحداثيات غير صالحة" }, { status: 400 });
         }
 
+        const token = process.env["MAPBOX_ACCESS_TOKEN"] ?? "";
         const { from, to, profile = "driving" } = parsed.data;
         const path = `${from[0]},${from[1]};${to[0]},${to[1]}`;
         const upstream =
@@ -38,8 +36,16 @@ export const Route = createFileRoute("/api/public/maps/directions")({
           `?geometries=geojson&overview=full&language=ar&access_token=${encodeURIComponent(token)}`;
 
         try {
-          const res = await fetch(upstream);
-          if (!res.ok) return Response.json({ error: "تعذر حساب المسار" }, { status: 502 });
+          let res = token ? await fetch(upstream) : null;
+          if (!res || !res.ok) {
+            // Token missing the directions scope: fall back to public OSRM so
+            // the courier still gets a street route instead of a straight line.
+            res = await fetch(
+              `https://router.project-osrm.org/route/v1/${profile === "cycling" ? "bike" : "driving"}/${path}` +
+                `?geometries=geojson&overview=full`,
+            );
+            if (!res.ok) return Response.json({ error: "تعذر حساب المسار" }, { status: 502 });
+          }
           const body = (await res.json()) as {
             routes?: Array<{
               distance?: number;
