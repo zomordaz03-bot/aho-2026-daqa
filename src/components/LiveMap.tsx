@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import maplibregl from "maplibre-gl";
+import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { tileTemplate, type LatLng } from "@/lib/maps";
 
@@ -90,7 +90,7 @@ export function LiveMap({ destination, rider, route = [], className }: Props) {
       }
 
       const line = route.length > 1 ? route : rider && destination ? [rider, destination] : [];
-      const data: GeoJSON.Feature<GeoJSON.LineString> = {
+      const data = {
         type: "Feature",
         properties: {},
         geometry: { type: "LineString", coordinates: line.map((p) => [p.lng, p.lat]) },
