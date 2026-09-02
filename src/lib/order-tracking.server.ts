@@ -70,7 +70,11 @@ export interface TrackingSource {
   /** Live courier data pushed by the rider app through the backend. */
   rider?: RiderInfo;
   route?: RoutePoint[];
+  /** Delivery address of the order (used as the map destination). */
+  address?: { lat?: number; lng?: number; line1?: string } | null;
+  destination?: RoutePoint | null;
 }
+
 
 export interface RiderInfo {
   name?: string;
