@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Platform, ScrollView, StyleSheet, View } from "react-native";
-import MapView, { Marker, PROVIDER_GOOGLE, Polyline } from "react-native-maps";
+import MapView, { Marker, Polyline, UrlTile } from "react-native-maps";
 import {
   Appbar,
   Banner,
@@ -29,6 +29,7 @@ import { ORDER_STATUS_AR, formatDate, formatEGP } from "@/lib/format";
 import { ErrorState, LoadingState } from "@/components/States";
 import type { Address, OrderStatus } from "@/lib/types";
 import { ACCENT } from "@/lib/theme";
+import { fetchDirections, tileUrlTemplate, type LatLng } from "@/lib/maps";
 
 /** Delivery pipeline shown as a vertical timeline. */
 const CANCEL_REASONS = ["غيّرت رأيي", "الطلب اتأخر", "طلبت بالغلط", "عايز أعدّل الطلب"];
@@ -525,15 +526,46 @@ function OrderMap({
     () => (rider?.lat && rider?.lng ? { latitude: rider.lat, longitude: rider.lng } : null),
     [rider?.lat, rider?.lng],
   );
-  const path = useMemo(
-    () =>
-      route && route.length > 1
-        ? route.map((p) => ({ latitude: p.lat, longitude: p.lng }))
-        : riderPoint
-          ? [riderPoint, destination]
-          : null,
-    [route, riderPoint, destination],
-  );
+  const hasServerRoute = Boolean(route && route.length > 1);
+  const [mapboxRoute, setMapboxRoute] = useState<LatLng[] | null>(null);
+  const [mapboxEta, setMapboxEta] = useState<number | null>(null);
+
+  // No polyline from the backend? Ask the AHO maps proxy (Mapbox Directions)
+  // for a street-accurate path + ETA. Re-queried as the courier moves.
+  useEffect(() => {
+    if (hasServerRoute || !riderPoint) {
+      setMapboxRoute(null);
+      setMapboxEta(null);
+      return;
+    }
+    const controller = new AbortController();
+    fetchDirections(
+      { lat: riderPoint.latitude, lng: riderPoint.longitude },
+      { lat: destination.latitude, lng: destination.longitude },
+      controller.signal,
+    ).then((res) => {
+      if (controller.signal.aborted) return;
+      setMapboxRoute(res?.route ?? null);
+      setMapboxEta(res?.etaMinutes ?? null);
+    });
+    return () => controller.abort();
+  }, [
+    hasServerRoute,
+    riderPoint?.latitude,
+    riderPoint?.longitude,
+    destination.latitude,
+    destination.longitude,
+  ]);
+
+  const path = useMemo(() => {
+    if (route && route.length > 1) return route.map((p) => ({ latitude: p.lat, longitude: p.lng }));
+    if (mapboxRoute && mapboxRoute.length > 1)
+      return mapboxRoute.map((p) => ({ latitude: p.lat, longitude: p.lng }));
+    return riderPoint ? [riderPoint, destination] : null;
+  }, [route, mapboxRoute, riderPoint, destination]);
+
+  const straightLine = !hasServerRoute && !(mapboxRoute && mapboxRoute.length > 1);
+  const shownEta = etaMinutes ?? mapboxEta;
 
   const initialRegion = useMemo(
     () => ({ ...destination, latitudeDelta: 0.03, longitudeDelta: 0.03 }),
@@ -565,18 +597,22 @@ function OrderMap({
       <MapView
         ref={mapRef}
         style={styles.map}
-        provider={Platform.OS === "android" ? PROVIDER_GOOGLE : undefined}
+        provider={undefined}
+        mapType={Platform.OS === "android" ? "none" : "standard"}
+        rotateEnabled={false}
         initialRegion={initialRegion}
         pointerEvents={active ? "auto" : "none"}
         showsUserLocation={false}
         toolbarEnabled={false}
       >
+        {/* Mapbox raster tiles proxied by the AHO backend (token stays server-side). */}
+        <UrlTile urlTemplate={tileUrlTemplate(theme.dark)} tileSize={512} maximumZ={20} zIndex={-1} />
         <Marker coordinate={destination} title="عنوان التوصيل" pinColor={theme.colors.primary} />
         {riderPoint && (
           <Marker
             coordinate={riderPoint}
             title={rider?.name ?? "الكابتن"}
-            description={etaMinutes ? `الوصول خلال ~${etaMinutes} دقيقة` : undefined}
+            description={shownEta ? `الوصول خلال ~${shownEta} دقيقة` : undefined}
             pinColor={ACCENT}
             anchor={{ x: 0.5, y: 0.5 }}
           />
@@ -586,12 +622,12 @@ function OrderMap({
             coordinates={path}
             strokeColor={theme.colors.primary}
             strokeWidth={4}
-            lineDashPattern={route && route.length > 1 ? undefined : [8, 8]}
+            lineDashPattern={straightLine ? [8, 8] : undefined}
           />
         )}
       </MapView>
 
-      {active && (etaMinutes != null || riderPoint) && (
+      {active && (shownEta != null || riderPoint) && (
         <View style={[styles.etaBar, { backgroundColor: theme.colors.primaryContainer }]}>
           <MaterialCommunityIcons
             name={live ? "access-point" : "clock-outline"}
@@ -599,7 +635,7 @@ function OrderMap({
             color={theme.colors.onPrimaryContainer}
           />
           <Text style={{ fontWeight: "800", color: theme.colors.onPrimaryContainer }}>
-            {etaMinutes != null ? `الوصول خلال ~${etaMinutes} دقيقة` : "الكابتن في الطريق"}
+            {shownEta != null ? `الوصول خلال ~${shownEta} دقيقة` : "الكابتن في الطريق"}
           </Text>
           {live && (
             <Text
