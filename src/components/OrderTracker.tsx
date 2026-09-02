@@ -3,6 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import { getAccessToken } from "@/lib/api";
 import { notifications } from "@/lib/notifications";
 import { Bike, Check, Clock, Loader2, Phone, XCircle } from "lucide-react";
+import { LiveMap } from "@/components/LiveMap";
+import { fetchDirections, type LatLng } from "@/lib/maps";
 
 interface TrackEvent {
   status: string;
@@ -23,6 +25,8 @@ interface Tracking {
   events: TrackEvent[];
   /** Live courier data relayed from the rider app (may be absent). */
   rider?: { name?: string; phone?: string; lat?: number; lng?: number } | null;
+  route?: LatLng[];
+  destination?: LatLng | null;
 }
 
 async function fetchTracking(id: string): Promise<Tracking> {
@@ -53,6 +57,24 @@ export function OrderTracker({ orderId }: { orderId: string }) {
     },
     refetchOnWindowFocus: true,
     staleTime: 0,
+  });
+
+  const rider = q.data?.rider;
+  const riderPoint: LatLng | null =
+    rider?.lat != null && rider?.lng != null ? { lat: rider.lat, lng: rider.lng } : null;
+  const destination = q.data?.destination ?? null;
+
+  // مسار حقيقي على الشوارع من Mapbox لما الباك اند ميبعتش polyline
+  const directions = useQuery({
+    queryKey: [
+      "order-route",
+      orderId,
+      riderPoint ? `${riderPoint.lat.toFixed(3)},${riderPoint.lng.toFixed(3)}` : null,
+      destination ? `${destination.lat},${destination.lng}` : null,
+    ],
+    enabled: Boolean(riderPoint && destination && !(q.data?.route && q.data.route.length > 1)),
+    queryFn: () => fetchDirections(riderPoint!, destination!),
+    staleTime: 30_000,
   });
 
   // إشعار داخل التطبيق مع كل تغيير في حالة الطلب
@@ -143,6 +165,14 @@ export function OrderTracker({ orderId }: { orderId: string }) {
             </a>
           )}
         </div>
+      )}
+
+      {!t.cancelled && !t.delivered && (riderPoint || destination) && (
+        <LiveMap
+          destination={destination}
+          rider={riderPoint}
+          route={t.route && t.route.length > 1 ? t.route : (directions.data?.route ?? [])}
+        />
       )}
 
       <ol className="mt-3 space-y-2.5">

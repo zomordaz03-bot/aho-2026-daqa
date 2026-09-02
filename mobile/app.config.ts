@@ -12,6 +12,8 @@ const EAS_PROJECT_ID = process.env.EAS_PROJECT_ID ?? base.expo.extra.eas.project
 const GOOGLE_MAPS_ANDROID_KEY =
   process.env.GOOGLE_MAPS_ANDROID_KEY ?? base.expo.android.config.googleMaps.apiKey;
 const GOOGLE_MAPS_IOS_KEY = process.env.GOOGLE_MAPS_IOS_KEY ?? "";
+// Mapbox tiles/routing are proxied by the AHO web backend so no map token ships in the app.
+const MAPS_PROXY_URL = process.env.AHO_MAPS_PROXY_URL ?? "https://aho-2026-daqa.lovable.app";
 
 const config: ExpoConfig = {
   ...(base.expo as unknown as ExpoConfig),
@@ -29,6 +31,7 @@ const config: ExpoConfig = {
   extra: {
     ...base.expo.extra,
     apiUrl: API_URL,
+    mapsProxyUrl: MAPS_PROXY_URL,
     eas: { projectId: EAS_PROJECT_ID },
   },
 };
