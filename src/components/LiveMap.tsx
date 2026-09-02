@@ -94,7 +94,8 @@ export function LiveMap({ destination, rider, route = [], className }: Props) {
         type: "Feature",
         properties: {},
         geometry: { type: "LineString", coordinates: line.map((p) => [p.lng, p.lat]) },
-      };
+      } as unknown as Parameters<maplibregl.GeoJSONSource["setData"]>[0];
+
       const src = m.getSource("route") as maplibregl.GeoJSONSource | undefined;
       if (src) src.setData(data);
       else if (line.length > 1) {
