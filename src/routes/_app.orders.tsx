@@ -40,6 +40,7 @@ const STATUS_LABEL: Record<Order["status"], string> = {
   assigned: "تم تعيين كابتن",
   picked_up: "الكابتن استلم الطلب",
   on_the_way: "في الطريق",
+  arrived: "الكابتن وصل",
   delivered: "تم التوصيل",
   cancelled: "ملغي",
 };
@@ -52,6 +53,7 @@ const STATUS_COLOR: Record<Order["status"], string> = {
   assigned: "bg-indigo-100 text-indigo-800",
   picked_up: "bg-indigo-100 text-indigo-800",
   on_the_way: "bg-indigo-100 text-indigo-800",
+  arrived: "bg-indigo-100 text-indigo-800",
   delivered: "bg-green-100 text-green-800",
   cancelled: "bg-red-100 text-red-800",
 };
