@@ -47,21 +47,31 @@ export function normalizeLivePayload(raw: unknown): OrderLiveUpdate | null {
   const locRaw = (body["location"] ?? riderRaw?.["location"] ?? riderRaw?.["coords"]) as
     | Record<string, unknown>
     | undefined;
+  // حدث rider_location بيجي مسطّح: { lat, lng, heading, etaMinutes }
   const lat = Number(
-    riderRaw?.["lat"] ?? riderRaw?.["latitude"] ?? locRaw?.["lat"] ?? locRaw?.["latitude"],
+    riderRaw?.["lat"] ??
+      riderRaw?.["latitude"] ??
+      locRaw?.["lat"] ??
+      locRaw?.["latitude"] ??
+      body["lat"] ??
+      body["latitude"],
   );
   const lng = Number(
     riderRaw?.["lng"] ??
       riderRaw?.["lon"] ??
       riderRaw?.["longitude"] ??
       locRaw?.["lng"] ??
-      locRaw?.["longitude"],
+      locRaw?.["longitude"] ??
+      body["lng"] ??
+      body["longitude"],
   );
+  const heading = Number(riderRaw?.["heading"] ?? body["heading"]);
   if (riderRaw || Number.isFinite(lat)) {
     update.rider = {
       ...(typeof riderRaw?.["name"] === "string" ? { name: riderRaw["name"] as string } : {}),
       ...(typeof riderRaw?.["phone"] === "string" ? { phone: riderRaw["phone"] as string } : {}),
       ...(Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : {}),
+      ...(Number.isFinite(heading) ? { heading } : {}),
     };
     if (!Object.keys(update.rider).length) delete update.rider;
   }

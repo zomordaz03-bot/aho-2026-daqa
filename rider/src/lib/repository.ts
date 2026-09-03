@@ -24,11 +24,20 @@ function qs(params: Record<string, string | number | boolean | undefined>) {
 }
 
 export const authRepo = {
-  requestOtp: (phone: string) =>
-    api<{ sent: boolean }>("/auth/request-otp", {
-      method: "POST",
-      body: JSON.stringify({ phone, role: "rider" }),
-    }),
+  /** عقد 2026-09-03: /rider/auth/login هو المسار المعتمد، و/auth/request-otp fallback. */
+  requestOtp: async (phone: string) => {
+    try {
+      return await api<{ sent: boolean }>("/rider/auth/login", {
+        method: "POST",
+        body: JSON.stringify({ phone }),
+      });
+    } catch {
+      return api<{ sent: boolean }>("/auth/request-otp", {
+        method: "POST",
+        body: JSON.stringify({ phone, role: "rider" }),
+      });
+    }
+  },
   verifyOtp: (phone: string, code: string) =>
     api<{ accessToken: string; refreshToken: string; user: RiderProfile }>("/auth/verify-otp", {
       method: "POST",
@@ -69,8 +78,22 @@ export const ordersRepo = {
   reject: (id: string, reason?: string) =>
     api(`/rider/orders/${id}/reject`, { method: "POST", body: JSON.stringify({ reason }) }),
 
-  /** Single status transition endpoint: picked_up | on_the_way | delivered. */
-  updateStatus: (id: string, status: Extract<RiderOrderStatus, "picked_up" | "on_the_way" | "delivered">) =>
+  /**
+   * Lifecycle actions (backend contract 2026-09-03). Each has a dedicated
+   * endpoint; the generic PATCH /status stays as a fallback.
+   */
+  pickup: (id: string) => lifecycle(id, "pickup", "picked_up"),
+  onTheWay: (id: string) => lifecycle(id, "on-the-way", "on_the_way"),
+  /** الوصول لعنوان العميل (geofence 400م) — العميل بيشوفها arrived. */
+  arrived: (id: string) => lifecycle(id, "arrived", "arrived"),
+  deliver: (id: string) => lifecycle(id, "deliver", "delivered"),
+  cancel: (id: string, reason?: string) =>
+    api<RiderOrder>(`/rider/orders/${id}/cancel`, {
+      method: "POST",
+      body: JSON.stringify({ reason }),
+    }),
+
+  updateStatus: (id: string, status: RiderOrderStatus) =>
     api<RiderOrder>(`/rider/orders/${id}/status`, {
       method: "PATCH",
       headers: { "Idempotency-Key": `${id}-${status}` },
@@ -82,10 +105,30 @@ export const ordersRepo = {
     api(`/rider/orders/${id}/collect`, { method: "POST", body: JSON.stringify({ amount }) }),
 };
 
+async function lifecycle(id: string, path: string, status: string) {
+  try {
+    return await api<RiderOrder>(`/rider/orders/${id}/${path}`, {
+      method: "POST",
+      headers: { "Idempotency-Key": `${id}-${status}` },
+    });
+  } catch {
+    return api<RiderOrder>(`/rider/orders/${id}/status`, {
+      method: "PATCH",
+      headers: { "Idempotency-Key": `${id}-${status}` },
+      body: JSON.stringify({ status }),
+    });
+  }
+}
+
 export const locationRepo = {
   /** Fire-and-forget ping; backend fans it out to the customer via SSE. */
   ping: (point: LatLng & { orderId?: string; heading?: number; speed?: number; at?: string }) =>
-    api("/rider/location", { method: "POST", body: JSON.stringify(point), retry: false }),
+    api("/rider/location", {
+      method: "POST",
+      // الباك اند بيقبل timestamp (ISO/Unix) و`at` لسه مدعوم.
+      body: JSON.stringify({ timestamp: point.at ?? new Date().toISOString(), ...point }),
+      retry: false,
+    }),
   /** Buffered pings flushed after an offline window. */
   batch: (points: Array<LatLng & { orderId?: string; at: string }>) =>
     api("/rider/location/batch", { method: "POST", body: JSON.stringify({ points }), retry: false }),
@@ -104,7 +147,10 @@ export const earningsRepo = {
 
 export const devicesRepo = {
   register: (token: string, platform: "ios" | "android") =>
-    api("/rider/devices", { method: "POST", body: JSON.stringify({ token, platform }) }),
+    api("/rider/devices", {
+      method: "POST",
+      body: JSON.stringify({ pushToken: token, token, platform }),
+    }),
   unregister: (token: string) =>
     api("/rider/devices", { method: "DELETE", body: JSON.stringify({ token }) }),
 };

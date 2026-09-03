@@ -25,6 +25,15 @@ Notifications.setNotificationHandler({
  * Requests OS push permission, registers the Expo push token and hands it to
  * the backend so order/wallet events can reach the device natively.
  */
+function deviceId() {
+  let id = storage.getString(KEYS.deviceId);
+  if (!id) {
+    id = `${Platform.OS}-${Math.random().toString(36).slice(2)}${Date.now().toString(36)}`;
+    storage.set(KEYS.deviceId, id);
+  }
+  return id;
+}
+
 export async function registerForPush(): Promise<string | null> {
   if (!Device.isDevice) return null;
 
@@ -55,7 +64,14 @@ export async function registerForPush(): Promise<string | null> {
       storage.set(KEYS.pushToken, token);
       await api("/customer/devices", {
         method: "POST",
-        body: JSON.stringify({ token, platform: Platform.OS }),
+        // عقد 2026-09-03: pushToken + deviceId ثابت (token لسه مدعوم كـ alias)
+        body: JSON.stringify({
+          pushToken: token,
+          token,
+          platform: Platform.OS === "ios" ? "ios" : "android",
+          deviceId: deviceId(),
+          locale: "ar",
+        }),
       }).catch(() => {
         /* backend endpoint optional — token stays cached locally */
       });

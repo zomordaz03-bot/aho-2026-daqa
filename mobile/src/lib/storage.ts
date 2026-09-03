@@ -31,4 +31,5 @@ export const KEYS = {
   address: "prefs.address",
   addresses: "addresses.v1",
   pushToken: "push.token",
+  deviceId: "device.id",
 } as const;
