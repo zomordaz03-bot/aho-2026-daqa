@@ -36,6 +36,8 @@ const ORDER_STATUS: Record<Order["status"], { label: string; tone: string }> = {
   assigned: { label: "تم تعيين كابتن", tone: "bg-indigo-500/10 text-indigo-600" },
   picked_up: { label: "الكابتن استلم الطلب", tone: "bg-[var(--brand)]/10 text-[var(--brand)]" },
   on_the_way: { label: "في الطريق إليك", tone: "bg-[var(--brand)]/10 text-[var(--brand)]" },
+  arrived: { label: "الكابتن وصل", tone: "bg-[var(--brand)]/10 text-[var(--brand)]" },
+
   delivered: { label: "تم التوصيل", tone: "bg-emerald-500/10 text-emerald-600" },
   cancelled: { label: "ملغي", tone: "bg-destructive/10 text-destructive" },
 };
