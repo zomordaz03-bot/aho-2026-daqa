@@ -15,6 +15,7 @@ const ACTIVE: OrderStatus[] = [
   "assigned",
   "picked_up",
   "on_the_way",
+  "arrived",
 ];
 export const isActiveOrder = (s?: OrderStatus) => !!s && ACTIVE.includes(s);
 
@@ -70,6 +71,7 @@ const STAGE_BODY: Partial<Record<OrderStatus, string>> = {
   assigned: "اتعيّن كابتن لطلبك وهو رايح يستلمه 🛵",
   picked_up: "الكابتن استلم طلبك من المتجر.",
   on_the_way: "الكابتن في الطريق ليك 🛵",
+  arrived: "الكابتن وصل عند عنوانك — استعد لاستلام الطلب 📍",
   delivered: "تم تسليم الطلب — بالهنا والشفا! 🎉",
   cancelled: "للأسف الطلب اتلغى.",
 };
