@@ -5,6 +5,7 @@ import { notifications } from "@/lib/notifications";
 import { Bike, Check, Clock, Loader2, Phone, XCircle } from "lucide-react";
 import { LiveMap } from "@/components/LiveMap";
 import { fetchDirections, type LatLng } from "@/lib/maps";
+import { useOrderStream } from "@/lib/order-stream";
 
 interface TrackEvent {
   status: string;
@@ -24,7 +25,7 @@ interface Tracking {
   etaMinutes: number | null;
   events: TrackEvent[];
   /** Live courier data relayed from the rider app (may be absent). */
-  rider?: { name?: string; phone?: string; lat?: number; lng?: number } | null;
+  rider?: { name?: string; phone?: string; lat?: number; lng?: number; heading?: number } | null;
   route?: LatLng[];
   destination?: LatLng | null;
 }
@@ -45,6 +46,8 @@ function timeOf(at: string | null) {
 }
 
 export function OrderTracker({ orderId }: { orderId: string }) {
+  // SSE يخلي التحديث فوري؛ الـ polling يفضل شبكة أمان لو الستريم مش متاح.
+  const liveRef = useRef(false);
   const q = useQuery({
     queryKey: ["order-tracking", orderId],
     queryFn: () => fetchTracking(orderId),
@@ -53,11 +56,21 @@ export function OrderTracker({ orderId }: { orderId: string }) {
       const d = query.state.data;
       if (!d || d.delivered || d.cancelled) return false;
       if (typeof document !== "undefined" && document.visibilityState === "hidden") return false;
-      return 5000;
+      return liveRef.current ? 20000 : 5000;
     },
     refetchOnWindowFocus: true,
     staleTime: 0,
   });
+
+  const refetch = q.refetch;
+  const streaming = useOrderStream(
+    orderId,
+    () => {
+      void refetch();
+    },
+    !(q.data?.delivered || q.data?.cancelled),
+  );
+  liveRef.current = streaming;
 
   const rider = q.data?.rider;
   const riderPoint: LatLng | null =
