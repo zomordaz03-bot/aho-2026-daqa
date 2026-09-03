@@ -1,11 +1,12 @@
 import { useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getAccessToken } from "@/lib/api";
-import { notifications } from "@/lib/notifications";
+import { notifyOrderStatus } from "@/lib/order-notify";
 import { Bike, Check, Clock, Loader2, Phone, XCircle } from "lucide-react";
 import { LiveMap } from "@/components/LiveMap";
 import { fetchDirections, type LatLng } from "@/lib/maps";
 import { useOrderStream } from "@/lib/order-stream";
+
 
 interface TrackEvent {
   status: string;
@@ -90,26 +91,23 @@ export function OrderTracker({ orderId }: { orderId: string }) {
     staleTime: 30_000,
   });
 
-  // إشعار داخل التطبيق مع كل تغيير في حالة الطلب
-  const lastStatus = useRef<string | null>(null);
+  // إشعار (داخل التطبيق + على شاشة الجهاز) مع كل مرحلة جديدة للطلب
   const status = q.data?.status ?? null;
-  const currentLabel = q.data?.events.find((e) => e.current)?.label ?? "";
+  const etaMinutes = q.data?.etaMinutes ?? null;
+  const riderName = q.data?.rider?.name ?? null;
+  const doneStatuses = q.data?.events
+    .filter((e) => e.done)
+    .map((e) => e.status)
+    .join(",");
   useEffect(() => {
-    if (!status) return;
-    if (lastStatus.current === null) {
-      lastStatus.current = status;
-      return;
+    if (!status || !doneStatuses) return;
+    // نبعت أي مرحلة اتعدّت ولسه ماتبعتش (مثلاً لو التطبيق كان مقفول)
+    for (const s of doneStatuses.split(",")) {
+      notifyOrderStatus(orderId, s, { etaMinutes, riderName });
     }
-    if (lastStatus.current === status) return;
-    lastStatus.current = status;
-    notifications.push({
-      kind: "order",
-      status: q.data?.cancelled ? "error" : q.data?.delivered ? "success" : "pending",
-      title: `تحديث على طلبك #${String(orderId).slice(-5)}`,
-      body: currentLabel || "اتغيرت حالة الطلب",
-      href: "/orders",
-    });
-  }, [status, currentLabel, orderId, q.data?.cancelled, q.data?.delivered]);
+    notifyOrderStatus(orderId, status, { etaMinutes, riderName });
+  }, [status, doneStatuses, orderId, etaMinutes, riderName]);
+
 
   if (q.isLoading) {
     return (
