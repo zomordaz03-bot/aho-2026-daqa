@@ -12,10 +12,6 @@ import type { User } from "@/lib/types";
 
 const searchSchema = z.object({
   phone: z.string().optional().default(""),
-  otp: z
-    .string()
-    .optional()
-    .transform((value) => value?.replace(/\D/g, "").slice(0, 6)),
   redirect: z.string().optional(),
 });
 
@@ -42,28 +38,15 @@ export const Route = createFileRoute("/verify")({
 });
 
 function VerifyPage() {
-  const { phone, otp, redirect } = Route.useSearch();
+  const { phone, redirect } = Route.useSearch();
   const nav = useNavigate();
   const qc = useQueryClient();
   const [digits, setDigits] = useState<string[]>(Array(6).fill(""));
-  const [visibleOtp, setVisibleOtp] = useState(() => {
-    if (otp) return otp;
-    if (typeof window === "undefined") return "";
-    try {
-      const hint = sessionStorage.getItem("aho.otp.hint") ?? "";
-      sessionStorage.removeItem("aho.otp.hint");
-      return hint;
-    } catch {
-      return "";
-    }
-  });
-
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [resending, setResending] = useState(false);
   const [cooldown, setCooldown] = useState(30);
   const refs = useRef<Array<HTMLInputElement | null>>([]);
-  const displayOtp = visibleOtp.replace(/\D/g, "").slice(0, 6);
 
   // فتح الصفحة من غير رقم موبايل → رجّع المستخدم لصفحة الدخول بدل شاشة خطأ.
   useEffect(() => {
@@ -73,11 +56,6 @@ function VerifyPage() {
   useEffect(() => {
     refs.current[0]?.focus();
   }, []);
-
-  useEffect(() => {
-    if (displayOtp.length !== 6) return;
-    setDigits(displayOtp.split(""));
-  }, [displayOtp]);
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -148,11 +126,10 @@ function VerifyPage() {
     if (cooldown > 0) return;
     setResending(true);
     try {
-      const result = await api<{ message?: string; otp?: string }>("/auth/request-otp", {
+      await api<{ ok?: boolean }>("/auth/request-otp", {
         method: "POST",
         body: JSON.stringify({ phone }),
       });
-      setVisibleOtp(result.otp ?? "");
       setCooldown(30);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "تعذر إرسال الرمز");
@@ -178,15 +155,6 @@ function VerifyPage() {
             {phone}
           </span>
         </p>
-
-        {displayOtp && (
-          <div className="mt-5 rounded-2xl border border-[var(--brand)]/20 bg-[var(--brand)]/10 px-4 py-3 text-center">
-            <p className="text-xs font-semibold text-muted-foreground">رمز التحقق</p>
-            <p dir="ltr" className="mt-1 text-2xl font-black tracking-[0.25em] text-[var(--brand)]">
-              {displayOtp}
-            </p>
-          </div>
-        )}
 
         <form onSubmit={submit} className="mt-8">
           <div dir="ltr" className="flex justify-between gap-2" onPaste={onPaste}>

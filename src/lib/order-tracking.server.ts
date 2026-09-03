@@ -10,6 +10,7 @@ export type TrackStatus =
   | "assigned"
   | "picked_up"
   | "on_the_way"
+  | "arrived"
   | "delivered"
   | "cancelled";
 
@@ -30,6 +31,7 @@ const FLOW: TrackStatus[] = [
   "assigned",
   "picked_up",
   "on_the_way",
+  "arrived",
   "delivered",
 ];
 
@@ -57,6 +59,11 @@ const LABELS: Record<TrackStatus, { label: string; description: string; offsetMi
     description: "الكابتن في الطريق لعنوانك",
     offsetMin: 30,
   },
+  arrived: {
+    label: "الكابتن وصل",
+    description: "الكابتن عند عنوانك، استعد لاستلام الطلب",
+    offsetMin: 38,
+  },
   delivered: { label: "تم التوصيل", description: "استمتع بطلبك من AHO", offsetMin: 40 },
   cancelled: { label: "تم الإلغاء", description: "تم إلغاء هذا الطلب", offsetMin: 0 },
 };
@@ -82,6 +89,8 @@ export interface RiderInfo {
   phone?: string;
   lat?: number;
   lng?: number;
+  /** اتجاه حركة الكابتن بالدرجات (من POST /rider/location). */
+  heading?: number;
 }
 
 export interface RoutePoint {
@@ -106,9 +115,11 @@ export interface TrackingResult {
 }
 
 function normalizeStatus(value: unknown): TrackStatus {
-  const s = String(value || "pending")
+  let s = String(value || "pending")
     .toLowerCase()
     .replace(/[\s-]/g, "_");
+  // الباك اند بيسمي حالة الوصول داخليًا arrived_customer.
+  if (s === "arrived_customer" || s === "arrived_at_customer") s = "arrived";
   return (FLOW as string[]).includes(s) || s === "cancelled" ? (s as TrackStatus) : "pending";
 }
 
@@ -122,6 +133,7 @@ function normalizeRider(rider: RiderInfo | undefined): RiderInfo | null {
     out.lat = Number(rider.lat);
     out.lng = Number(rider.lng);
   }
+  if (Number.isFinite(Number(rider.heading))) out.heading = Number(rider.heading);
   return Object.keys(out).length ? out : null;
 }
 
