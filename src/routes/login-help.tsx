@@ -44,15 +44,12 @@ function LoginHelpPage() {
     }
     setLoading(true);
     try {
-      const result = await api<{ otp?: string }>("/auth/request-otp", {
+      await api<{ ok?: boolean }>("/auth/request-otp", {
         method: "POST",
         body: JSON.stringify({ phone: cleaned }),
       });
-      const otp = String(result.otp ?? "")
-        .replace(/\D/g, "")
-        .slice(0, 6);
       setSent(true);
-      nav({ to: "/verify", search: { phone: cleaned, otp: otp || undefined } });
+      nav({ to: "/verify", search: { phone: cleaned } });
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "تعذر إرسال رابط الاستعادة");
     } finally {
