@@ -28,6 +28,7 @@ export const ORDER_STATUS_AR: Record<string, string> = {
   assigned: "تم تعيين كابتن",
   picked_up: "الكابتن استلم الطلب",
   on_the_way: "الكابتن في الطريق",
+  arrived: "الكابتن وصل",
   delivered: "تم التوصيل",
   cancelled: "ملغي",
 };

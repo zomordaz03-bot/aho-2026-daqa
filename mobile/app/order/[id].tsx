@@ -42,6 +42,7 @@ const STEPS: { status: OrderStatus; icon: string }[] = [
   { status: "assigned", icon: "account-check-outline" },
   { status: "picked_up", icon: "bag-checked" },
   { status: "on_the_way", icon: "motorbike" },
+  { status: "arrived", icon: "map-marker-check-outline" },
   { status: "delivered", icon: "home-check-outline" },
 ];
 
