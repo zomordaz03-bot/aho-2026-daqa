@@ -9,7 +9,6 @@ import { Loader2, Phone, Shield, Zap, Handshake } from "lucide-react";
 
 type RequestOtpResponse = {
   message?: string;
-  otp?: string;
 };
 
 const loginSearchSchema = z.object({
@@ -56,21 +55,11 @@ function LoginPage() {
     }
     setLoading(true);
     try {
-      const result = await api<RequestOtpResponse>("/auth/request-otp", {
+      // الباك اند بقى بيبعت الكود SMS بس ومش بيرجّعه في الـ response.
+      await api<RequestOtpResponse>("/auth/request-otp", {
         method: "POST",
         body: JSON.stringify({ phone: cleaned }),
       });
-      const otp = String(result.otp ?? "")
-        .replace(/\D/g, "")
-        .slice(0, 6);
-      // Keep the code out of the URL / browser history: hand it over in sessionStorage.
-      if (otp) {
-        try {
-          sessionStorage.setItem("aho.otp.hint", otp);
-        } catch {
-          /* storage disabled */
-        }
-      }
       nav({
         to: "/verify",
         search: { phone: cleaned, redirect: backTo },
