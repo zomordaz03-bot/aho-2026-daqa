@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as VerifyRouteImport } from './routes/verify'
+import { Route as RegisterRouteImport } from './routes/register'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as LogoutRouteImport } from './routes/logout'
 import { Route as LoginHelpRouteImport } from './routes/login-help'
@@ -60,6 +61,11 @@ import { Route as ApiPublicMapsTilesZXYRouteImport } from './routes/api/public/m
 const VerifyRoute = VerifyRouteImport.update({
   id: '/verify',
   path: '/verify',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RegisterRoute = RegisterRouteImport.update({
+  id: '/register',
+  path: '/register',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OnboardingRoute = OnboardingRouteImport.update({
@@ -300,6 +306,7 @@ export interface FileRoutesByFullPath {
   '/login-help': typeof LoginHelpRoute
   '/logout': typeof LogoutRoute
   '/onboarding': typeof OnboardingRoute
+  '/register': typeof RegisterRoute
   '/verify': typeof VerifyRoute
   '/about': typeof AppAboutRoute
   '/activity': typeof AppActivityRoute
@@ -348,6 +355,7 @@ export interface FileRoutesByTo {
   '/login-help': typeof LoginHelpRoute
   '/logout': typeof LogoutRoute
   '/onboarding': typeof OnboardingRoute
+  '/register': typeof RegisterRoute
   '/verify': typeof VerifyRoute
   '/about': typeof AppAboutRoute
   '/activity': typeof AppActivityRoute
@@ -398,6 +406,7 @@ export interface FileRoutesById {
   '/login-help': typeof LoginHelpRoute
   '/logout': typeof LogoutRoute
   '/onboarding': typeof OnboardingRoute
+  '/register': typeof RegisterRoute
   '/verify': typeof VerifyRoute
   '/_app/about': typeof AppAboutRoute
   '/_app/activity': typeof AppActivityRoute
@@ -448,6 +457,7 @@ export interface FileRouteTypes {
     | '/login-help'
     | '/logout'
     | '/onboarding'
+    | '/register'
     | '/verify'
     | '/about'
     | '/activity'
@@ -496,6 +506,7 @@ export interface FileRouteTypes {
     | '/login-help'
     | '/logout'
     | '/onboarding'
+    | '/register'
     | '/verify'
     | '/about'
     | '/activity'
@@ -545,6 +556,7 @@ export interface FileRouteTypes {
     | '/login-help'
     | '/logout'
     | '/onboarding'
+    | '/register'
     | '/verify'
     | '/_app/about'
     | '/_app/activity'
@@ -595,6 +607,7 @@ export interface RootRouteChildren {
   LoginHelpRoute: typeof LoginHelpRoute
   LogoutRoute: typeof LogoutRoute
   OnboardingRoute: typeof OnboardingRoute
+  RegisterRoute: typeof RegisterRoute
   VerifyRoute: typeof VerifyRoute
   ApiCartRoute: typeof ApiCartRoute
   ApiPlusRoute: typeof ApiPlusRoute
@@ -614,6 +627,13 @@ declare module '@tanstack/react-router' {
       path: '/verify'
       fullPath: '/verify'
       preLoaderRoute: typeof VerifyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/register': {
+      id: '/register'
+      path: '/register'
+      fullPath: '/register'
+      preLoaderRoute: typeof RegisterRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/onboarding': {
@@ -1017,6 +1037,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginHelpRoute: LoginHelpRoute,
   LogoutRoute: LogoutRoute,
   OnboardingRoute: OnboardingRoute,
+  RegisterRoute: RegisterRoute,
   VerifyRoute: VerifyRoute,
   ApiCartRoute: ApiCartRoute,
   ApiPlusRoute: ApiPlusRoute,

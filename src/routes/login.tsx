@@ -2,14 +2,15 @@ import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { z } from "zod";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { api, ApiError } from "@/lib/api";
+import { useQueryClient } from "@tanstack/react-query";
+import { api, ApiError, setAuthTokens } from "@/lib/api";
+import { syncCartFromServer } from "@/lib/cart";
 import { AhoLogo } from "@/components/AhoLogo";
-import { isSafeRedirect, peekRedirect } from "@/lib/redirect";
-import { Loader2, Phone, Shield, Zap, Handshake } from "lucide-react";
+import { isSafeRedirect, peekRedirect, resolveRedirect } from "@/lib/redirect";
+import { Loader2, Phone, Shield, Zap, Handshake, Lock, Eye, EyeOff } from "lucide-react";
+import type { User } from "@/lib/types";
 
-type RequestOtpResponse = {
-  message?: string;
-};
+type LoginResponse = { user?: User; accessToken?: string; refreshToken?: string };
 
 const loginSearchSchema = z.object({
   redirect: fallback(z.string().optional(), undefined).optional(),
@@ -21,12 +22,12 @@ export const Route = createFileRoute("/login")({
       { title: "تسجيل الدخول — AHO" },
       {
         name: "description",
-        content: "سجّل دخولك برقم موبايلك واستمتع بالطلب والتوصيل السريع من تطبيق AHO.",
+        content: "سجّل دخولك برقم موبايلك وكلمة المرور واستمتع بالطلب والتوصيل السريع من AHO.",
       },
       { property: "og:title", content: "تسجيل الدخول — AHO" },
       {
         property: "og:description",
-        content: "سجّل دخولك برقم موبايلك واستمتع بالطلب والتوصيل السريع من تطبيق AHO.",
+        content: "سجّل دخولك برقم موبايلك وكلمة المرور واستمتع بالطلب والتوصيل السريع من AHO.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -39,9 +40,12 @@ export const Route = createFileRoute("/login")({
 
 function LoginPage() {
   const nav = useNavigate();
+  const qc = useQueryClient();
   const { redirect } = Route.useSearch();
   const backTo = isSafeRedirect(redirect) ? redirect : (peekRedirect() ?? undefined);
   const [phone, setPhone] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -53,20 +57,27 @@ function LoginPage() {
       setError("رقم الهاتف غير صحيح. مثال: 01012345678");
       return;
     }
+    if (password.length < 6) {
+      setError("كلمة المرور لازم تكون 6 حروف أو أرقام على الأقل");
+      return;
+    }
     setLoading(true);
     try {
-      // الباك اند بقى بيبعت الكود SMS بس ومش بيرجّعه في الـ response.
-      await api<RequestOtpResponse>("/auth/request-otp", {
+      const result = await api<LoginResponse>("/auth/login", {
         method: "POST",
-        body: JSON.stringify({ phone: cleaned }),
+        body: JSON.stringify({ phone: cleaned, password, client: "web" }),
       });
-      nav({
-        to: "/verify",
-        search: { phone: cleaned, redirect: backTo },
-      });
-
+      if (result?.accessToken) {
+        setAuthTokens({ accessToken: result.accessToken, refreshToken: result.refreshToken });
+      }
+      if (result?.user) {
+        await qc.cancelQueries({ queryKey: ["me"] });
+        qc.setQueryData(["me"], result.user);
+      }
+      await syncCartFromServer();
+      nav({ href: resolveRedirect(backTo), replace: true });
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "تعذر إرسال الرمز");
+      setError(e instanceof ApiError ? e.message : "تعذر تسجيل الدخول");
     } finally {
       setLoading(false);
     }
@@ -101,7 +112,9 @@ function LoginPage() {
         >
           <h2 className="text-lg font-bold mb-1">تسجيل الدخول</h2>
 
-          <p className="text-sm text-muted-foreground mb-5">ادخل رقم هاتفك وهنبعتلك رمز تأكيد</p>
+          <p className="text-sm text-muted-foreground mb-5">
+            ادخل رقم هاتفك وكلمة المرور الخاصة بحسابك
+          </p>
 
           <label className="block">
             <span className="text-xs font-semibold text-muted-foreground">رقم الهاتف</span>
@@ -111,6 +124,7 @@ function LoginPage() {
                 type="tel"
                 dir="ltr"
                 inputMode="numeric"
+                autoComplete="username"
                 placeholder="01012345678"
                 value={phone}
                 disabled={loading}
@@ -120,21 +134,53 @@ function LoginPage() {
             </div>
           </label>
 
+          <label className="mt-4 block">
+            <span className="text-xs font-semibold text-muted-foreground">كلمة المرور</span>
+            <div className="mt-1.5 relative">
+              <Lock className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <input
+                type={showPassword ? "text" : "password"}
+                autoComplete="current-password"
+                placeholder="••••••••"
+                value={password}
+                disabled={loading}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full h-12 rounded-xl border border-input bg-background pr-10 pl-11 text-base focus:outline-none focus:ring-2 focus:ring-[var(--brand)] focus:border-transparent text-right disabled:opacity-60"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-label={showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
+          </label>
+
           {error && <p className="mt-3 text-sm text-destructive font-medium">{error}</p>}
 
           <button
             type="submit"
-            disabled={loading || !phone.trim()}
+            disabled={loading || !phone.trim() || !password}
             aria-busy={loading}
             className="mt-5 w-full h-12 rounded-xl bg-[var(--brand)] text-[var(--brand-foreground)] font-bold text-base shadow-brand hover:opacity-95 active:scale-[0.99] transition disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >
             {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-            {loading ? "جارٍ إرسال الرمز..." : "إرسال رمز التحقق"}
+            {loading ? "جارٍ تسجيل الدخول..." : "دخول"}
           </button>
 
           <Link
+            to="/register"
+            search={{ redirect: backTo }}
+            className="mt-4 block text-center text-sm font-bold text-[var(--brand)]"
+          >
+            معندكش حساب؟ سجّل دلوقتي
+          </Link>
+
+          <Link
             to="/login-help"
-            className="mt-4 block text-center text-sm font-semibold text-[var(--brand)]"
+            className="mt-3 block text-center text-sm font-semibold text-muted-foreground"
           >
             مش عارف تدخل؟ اضغط هنا
           </Link>

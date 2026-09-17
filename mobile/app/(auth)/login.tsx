@@ -5,36 +5,50 @@ import { Controller, useForm } from "react-hook-form";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Animated, { FadeInUp } from "react-native-reanimated";
-import { ApiError, api } from "@/lib/api";
+import { useQueryClient } from "@tanstack/react-query";
+import { ApiError, api, auth, type AuthTokens } from "@/lib/api";
 import { ACCENT, BRAND } from "@/lib/theme";
+import { takePushRoute } from "@/lib/deep-links";
 import { usePrefs } from "@/lib/prefs";
 
-type FormValues = { phone: string };
+type FormValues = { phone: string; password: string };
 
+/** OTP sign-in is disabled until the SMS provider is live — phone + password only. */
 export default function Login() {
   const router = useRouter();
   const { redirect } = useLocalSearchParams<{ redirect?: string }>();
   const theme = useTheme();
+  const qc = useQueryClient();
   const { t } = usePrefs();
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [secure, setSecure] = useState(true);
 
   const { control, handleSubmit, formState } = useForm<FormValues>({
-    defaultValues: { phone: "" },
+    defaultValues: { phone: "", password: "" },
     mode: "onChange",
   });
 
-  const onSubmit = handleSubmit(async ({ phone }) => {
+  const onSubmit = handleSubmit(async ({ phone, password }) => {
     setError(null);
     setLoading(true);
     try {
-      await api("/auth/request-otp", {
+      const res = await api<AuthTokens>("/auth/login", {
         method: "POST",
-        body: JSON.stringify({ phone }),
+        body: JSON.stringify({ phone, password, client: "mobile" }),
       });
-      router.push({ pathname: "/(auth)/verify", params: { phone, redirect } });
+      auth.set(res);
+      await qc.invalidateQueries();
+      const queued = takePushRoute();
+      const target = redirect ?? queued?.path;
+      router.replace("/(tabs)/home");
+      if (target && !target.startsWith("/(tabs)/home")) router.push(target as never);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : t("تعذّر إرسال الكود، حاول تاني.", "Couldn't send the code, try again."));
+      setError(
+        e instanceof ApiError
+          ? e.message
+          : t("تعذّر تسجيل الدخول، حاول تاني.", "Couldn't sign in, try again."),
+      );
     } finally {
       setLoading(false);
     }
@@ -62,7 +76,10 @@ export default function Login() {
               {t("تسجيل الدخول", "Sign in")}
             </Text>
             <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
-              {t("اكتب رقم موبايلك وهنبعتلك كود تأكيد.", "Enter your phone number and we'll text you a code.")}
+              {t(
+                "اكتب رقم موبايلك وكلمة المرور الخاصة بحسابك.",
+                "Enter your phone number and password.",
+              )}
             </Text>
 
             <Controller
@@ -70,7 +87,10 @@ export default function Login() {
               name="phone"
               rules={{
                 required: t("الرقم مطلوب", "Phone number is required"),
-                pattern: { value: /^01[0-2,5]\d{8}$/, message: t("رقم موبايل مصري غير صحيح", "Invalid Egyptian mobile number") },
+                pattern: {
+                  value: /^01[0-2,5]\d{8}$/,
+                  message: t("رقم موبايل مصري غير صحيح", "Invalid Egyptian mobile number"),
+                },
               }}
               render={({ field, fieldState }) => (
                 <View>
@@ -83,6 +103,42 @@ export default function Login() {
                     onChangeText={field.onChange}
                     onBlur={field.onBlur}
                     left={<TextInput.Icon icon="phone" />}
+                    error={Boolean(fieldState.error)}
+                  />
+                  <HelperText type="error" visible={Boolean(fieldState.error)}>
+                    {fieldState.error?.message}
+                  </HelperText>
+                </View>
+              )}
+            />
+
+            <Controller
+              control={control}
+              name="password"
+              rules={{
+                required: t("كلمة المرور مطلوبة", "Password is required"),
+                minLength: {
+                  value: 6,
+                  message: t("6 حروف أو أرقام على الأقل", "At least 6 characters"),
+                },
+              }}
+              render={({ field, fieldState }) => (
+                <View>
+                  <TextInput
+                    label={t("كلمة المرور", "Password")}
+                    mode="outlined"
+                    secureTextEntry={secure}
+                    autoCapitalize="none"
+                    value={field.value}
+                    onChangeText={field.onChange}
+                    onBlur={field.onBlur}
+                    left={<TextInput.Icon icon="lock-outline" />}
+                    right={
+                      <TextInput.Icon
+                        icon={secure ? "eye-outline" : "eye-off-outline"}
+                        onPress={() => setSecure((v) => !v)}
+                      />
+                    }
                     error={Boolean(fieldState.error)}
                   />
                   <HelperText type="error" visible={Boolean(fieldState.error)}>
@@ -106,11 +162,11 @@ export default function Login() {
               disabled={loading || !formState.isValid}
               onPress={onSubmit}
             >
-              {t("إرسال كود التأكيد", "Send verification code")}
+              {t("دخول", "Sign in")}
             </Button>
 
             <Button onPress={() => router.push("/(auth)/forgot-password")} disabled={loading}>
-              {t("نسيت رقمي / مش وصلني كود", "Didn't get a code?")}
+              {t("نسيت كلمة المرور؟", "Forgot your password?")}
             </Button>
 
             <Button
