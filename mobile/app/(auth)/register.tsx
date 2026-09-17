@@ -5,34 +5,52 @@ import { Controller, useForm } from "react-hook-form";
 import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Animated, { FadeInUp } from "react-native-reanimated";
-import { ApiError, api } from "@/lib/api";
+import { useQueryClient } from "@tanstack/react-query";
+import { ApiError, api, auth, type AuthTokens } from "@/lib/api";
 import { usePrefs } from "@/lib/prefs";
 import { ACCENT, BRAND } from "@/lib/theme";
 
-type FormValues = { name: string; phone: string; email: string };
+type FormValues = {
+  name: string;
+  phone: string;
+  email: string;
+  password: string;
+  confirm: string;
+};
 
+/** Password sign-up — OTP is off until the SMS provider is live. */
 export default function Register() {
   const router = useRouter();
   const theme = useTheme();
+  const qc = useQueryClient();
   const { t } = usePrefs();
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [agree, setAgree] = useState(false);
+  const [secure, setSecure] = useState(true);
 
-  const { control, handleSubmit, formState } = useForm<FormValues>({
-    defaultValues: { name: "", phone: "", email: "" },
+  const { control, handleSubmit, formState, watch } = useForm<FormValues>({
+    defaultValues: { name: "", phone: "", email: "", password: "", confirm: "" },
     mode: "onChange",
   });
 
-  const onSubmit = handleSubmit(async ({ name, phone, email }) => {
+  const onSubmit = handleSubmit(async ({ name, phone, email, password }) => {
     setError(null);
     setLoading(true);
     try {
-      await api("/auth/request-otp", {
+      const res = await api<AuthTokens>("/auth/register", {
         method: "POST",
-        body: JSON.stringify({ phone, name: name.trim(), email: email.trim() || undefined }),
+        body: JSON.stringify({
+          name: name.trim(),
+          phone,
+          email: email.trim() || undefined,
+          password,
+          client: "mobile",
+        }),
       });
-      router.push({ pathname: "/(auth)/verify", params: { phone, name: name.trim() } });
+      auth.set(res);
+      await qc.invalidateQueries();
+      router.replace("/(tabs)/home");
     } catch (e) {
       setError(
         e instanceof ApiError
@@ -67,8 +85,8 @@ export default function Register() {
             </Text>
             <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
               {t(
-                "هنبعتلك كود تأكيد على رقم موبايلك.",
-                "We'll send a verification code to your phone.",
+                "اختار كلمة مرور واستخدمها مع رقم موبايلك في الدخول.",
+                "Pick a password and use it with your phone number to sign in.",
               )}
             </Text>
 
@@ -147,6 +165,71 @@ export default function Register() {
                     onChangeText={field.onChange}
                     onBlur={field.onBlur}
                     left={<TextInput.Icon icon="email-outline" />}
+                    error={Boolean(fieldState.error)}
+                  />
+                  <HelperText type="error" visible={Boolean(fieldState.error)}>
+                    {fieldState.error?.message}
+                  </HelperText>
+                </View>
+              )}
+            />
+
+            <Controller
+              control={control}
+              name="password"
+              rules={{
+                required: t("كلمة المرور مطلوبة", "Password is required"),
+                minLength: {
+                  value: 6,
+                  message: t("6 حروف أو أرقام على الأقل", "At least 6 characters"),
+                },
+              }}
+              render={({ field, fieldState }) => (
+                <View>
+                  <TextInput
+                    label={t("كلمة المرور", "Password")}
+                    mode="outlined"
+                    secureTextEntry={secure}
+                    autoCapitalize="none"
+                    value={field.value}
+                    onChangeText={field.onChange}
+                    onBlur={field.onBlur}
+                    left={<TextInput.Icon icon="lock-outline" />}
+                    right={
+                      <TextInput.Icon
+                        icon={secure ? "eye-outline" : "eye-off-outline"}
+                        onPress={() => setSecure((v) => !v)}
+                      />
+                    }
+                    error={Boolean(fieldState.error)}
+                  />
+                  <HelperText type="error" visible={Boolean(fieldState.error)}>
+                    {fieldState.error?.message}
+                  </HelperText>
+                </View>
+              )}
+            />
+
+            <Controller
+              control={control}
+              name="confirm"
+              rules={{
+                required: t("أكّد كلمة المرور", "Confirm your password"),
+                validate: (value) =>
+                  value === watch("password") ||
+                  t("كلمتا المرور غير متطابقتين", "Passwords don't match"),
+              }}
+              render={({ field, fieldState }) => (
+                <View>
+                  <TextInput
+                    label={t("تأكيد كلمة المرور", "Confirm password")}
+                    mode="outlined"
+                    secureTextEntry={secure}
+                    autoCapitalize="none"
+                    value={field.value}
+                    onChangeText={field.onChange}
+                    onBlur={field.onBlur}
+                    left={<TextInput.Icon icon="lock-check-outline" />}
                     error={Boolean(fieldState.error)}
                   />
                   <HelperText type="error" visible={Boolean(fieldState.error)}>
