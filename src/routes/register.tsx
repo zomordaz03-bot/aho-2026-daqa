@@ -142,6 +142,25 @@ function RegisterPage() {
           </label>
 
           <label className="mt-4 block">
+            <span className="text-xs font-semibold text-muted-foreground">البريد الإلكتروني</span>
+            <div className="mt-1.5 relative">
+              <Mail className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <input
+                type="email"
+                dir="ltr"
+                inputMode="email"
+                autoComplete="email"
+                placeholder="name@example.com"
+                value={email}
+                disabled={loading}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full h-12 rounded-xl border border-input bg-background pr-10 pl-4 text-base focus:outline-none focus:ring-2 focus:ring-[var(--brand)] focus:border-transparent text-left disabled:opacity-60"
+              />
+            </div>
+          </label>
+
+
+          <label className="mt-4 block">
             <span className="text-xs font-semibold text-muted-foreground">رقم الهاتف</span>
             <div className="mt-1.5 relative">
               <Phone className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
