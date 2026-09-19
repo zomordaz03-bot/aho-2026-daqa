@@ -46,6 +46,7 @@ import { Route as AppAddressesRouteImport } from './routes/_app.addresses'
 import { Route as AppActivityRouteImport } from './routes/_app.activity'
 import { Route as AppAboutRouteImport } from './routes/_app.about'
 import { Route as ApiProxySplatRouteImport } from './routes/api/proxy.$'
+import { Route as ApiPaymentsEasykashRouteImport } from './routes/api/payments/easykash'
 import { Route as ApiCustomerStoresRouteImport } from './routes/api/customer/stores'
 import { Route as AppTransactionIdRouteImport } from './routes/_app.transaction.$id'
 import { Route as AppStoreIdRouteImport } from './routes/_app.store.$id'
@@ -56,6 +57,7 @@ import { Route as ApiPublicPlusWebhookRouteImport } from './routes/api/public/pl
 import { Route as ApiPublicMapsDirectionsRouteImport } from './routes/api/public/maps/directions'
 import { Route as ApiPublicCouponsValidateRouteImport } from './routes/api/public/coupons/validate'
 import { Route as ApiOrdersIdTrackRouteImport } from './routes/api/orders.$id.track'
+import { Route as ApiPublicPaymentsEasykashWebhookRouteImport } from './routes/api/public/payments/easykash/webhook'
 import { Route as ApiPublicMapsTilesZXYRouteImport } from './routes/api/public/maps/tiles.$z.$x.$y'
 
 const VerifyRoute = VerifyRouteImport.update({
@@ -242,6 +244,11 @@ const ApiProxySplatRoute = ApiProxySplatRouteImport.update({
   path: '/api/proxy/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPaymentsEasykashRoute = ApiPaymentsEasykashRouteImport.update({
+  id: '/api/payments/easykash',
+  path: '/api/payments/easykash',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiCustomerStoresRoute = ApiCustomerStoresRouteImport.update({
   id: '/api/customer/stores',
   path: '/api/customer/stores',
@@ -293,6 +300,12 @@ const ApiOrdersIdTrackRoute = ApiOrdersIdTrackRouteImport.update({
   path: '/api/orders/$id/track',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicPaymentsEasykashWebhookRoute =
+  ApiPublicPaymentsEasykashWebhookRouteImport.update({
+    id: '/api/public/payments/easykash/webhook',
+    path: '/api/public/payments/easykash/webhook',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicMapsTilesZXYRoute = ApiPublicMapsTilesZXYRouteImport.update({
   id: '/api/public/maps/tiles/$z/$x/$y',
   path: '/api/public/maps/tiles/$z/$x/$y',
@@ -341,11 +354,13 @@ export interface FileRoutesByFullPath {
   '/store/$id': typeof AppStoreIdRoute
   '/transaction/$id': typeof AppTransactionIdRoute
   '/api/customer/stores': typeof ApiCustomerStoresRoute
+  '/api/payments/easykash': typeof ApiPaymentsEasykashRoute
   '/api/proxy/$': typeof ApiProxySplatRoute
   '/api/orders/$id/track': typeof ApiOrdersIdTrackRoute
   '/api/public/coupons/validate': typeof ApiPublicCouponsValidateRoute
   '/api/public/maps/directions': typeof ApiPublicMapsDirectionsRoute
   '/api/public/plus/webhook': typeof ApiPublicPlusWebhookRoute
+  '/api/public/payments/easykash/webhook': typeof ApiPublicPaymentsEasykashWebhookRoute
   '/api/public/maps/tiles/$z/$x/$y': typeof ApiPublicMapsTilesZXYRoute
 }
 export interface FileRoutesByTo {
@@ -390,11 +405,13 @@ export interface FileRoutesByTo {
   '/store/$id': typeof AppStoreIdRoute
   '/transaction/$id': typeof AppTransactionIdRoute
   '/api/customer/stores': typeof ApiCustomerStoresRoute
+  '/api/payments/easykash': typeof ApiPaymentsEasykashRoute
   '/api/proxy/$': typeof ApiProxySplatRoute
   '/api/orders/$id/track': typeof ApiOrdersIdTrackRoute
   '/api/public/coupons/validate': typeof ApiPublicCouponsValidateRoute
   '/api/public/maps/directions': typeof ApiPublicMapsDirectionsRoute
   '/api/public/plus/webhook': typeof ApiPublicPlusWebhookRoute
+  '/api/public/payments/easykash/webhook': typeof ApiPublicPaymentsEasykashWebhookRoute
   '/api/public/maps/tiles/$z/$x/$y': typeof ApiPublicMapsTilesZXYRoute
 }
 export interface FileRoutesById {
@@ -441,11 +458,13 @@ export interface FileRoutesById {
   '/_app/store/$id': typeof AppStoreIdRoute
   '/_app/transaction/$id': typeof AppTransactionIdRoute
   '/api/customer/stores': typeof ApiCustomerStoresRoute
+  '/api/payments/easykash': typeof ApiPaymentsEasykashRoute
   '/api/proxy/$': typeof ApiProxySplatRoute
   '/api/orders/$id/track': typeof ApiOrdersIdTrackRoute
   '/api/public/coupons/validate': typeof ApiPublicCouponsValidateRoute
   '/api/public/maps/directions': typeof ApiPublicMapsDirectionsRoute
   '/api/public/plus/webhook': typeof ApiPublicPlusWebhookRoute
+  '/api/public/payments/easykash/webhook': typeof ApiPublicPaymentsEasykashWebhookRoute
   '/api/public/maps/tiles/$z/$x/$y': typeof ApiPublicMapsTilesZXYRoute
 }
 export interface FileRouteTypes {
@@ -492,11 +511,13 @@ export interface FileRouteTypes {
     | '/store/$id'
     | '/transaction/$id'
     | '/api/customer/stores'
+    | '/api/payments/easykash'
     | '/api/proxy/$'
     | '/api/orders/$id/track'
     | '/api/public/coupons/validate'
     | '/api/public/maps/directions'
     | '/api/public/plus/webhook'
+    | '/api/public/payments/easykash/webhook'
     | '/api/public/maps/tiles/$z/$x/$y'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -541,11 +562,13 @@ export interface FileRouteTypes {
     | '/store/$id'
     | '/transaction/$id'
     | '/api/customer/stores'
+    | '/api/payments/easykash'
     | '/api/proxy/$'
     | '/api/orders/$id/track'
     | '/api/public/coupons/validate'
     | '/api/public/maps/directions'
     | '/api/public/plus/webhook'
+    | '/api/public/payments/easykash/webhook'
     | '/api/public/maps/tiles/$z/$x/$y'
   id:
     | '__root__'
@@ -591,11 +614,13 @@ export interface FileRouteTypes {
     | '/_app/store/$id'
     | '/_app/transaction/$id'
     | '/api/customer/stores'
+    | '/api/payments/easykash'
     | '/api/proxy/$'
     | '/api/orders/$id/track'
     | '/api/public/coupons/validate'
     | '/api/public/maps/directions'
     | '/api/public/plus/webhook'
+    | '/api/public/payments/easykash/webhook'
     | '/api/public/maps/tiles/$z/$x/$y'
   fileRoutesById: FileRoutesById
 }
@@ -612,11 +637,13 @@ export interface RootRouteChildren {
   ApiCartRoute: typeof ApiCartRoute
   ApiPlusRoute: typeof ApiPlusRoute
   ApiCustomerStoresRoute: typeof ApiCustomerStoresRoute
+  ApiPaymentsEasykashRoute: typeof ApiPaymentsEasykashRoute
   ApiProxySplatRoute: typeof ApiProxySplatRoute
   ApiOrdersIdTrackRoute: typeof ApiOrdersIdTrackRoute
   ApiPublicCouponsValidateRoute: typeof ApiPublicCouponsValidateRoute
   ApiPublicMapsDirectionsRoute: typeof ApiPublicMapsDirectionsRoute
   ApiPublicPlusWebhookRoute: typeof ApiPublicPlusWebhookRoute
+  ApiPublicPaymentsEasykashWebhookRoute: typeof ApiPublicPaymentsEasykashWebhookRoute
   ApiPublicMapsTilesZXYRoute: typeof ApiPublicMapsTilesZXYRoute
 }
 
@@ -881,6 +908,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiProxySplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/payments/easykash': {
+      id: '/api/payments/easykash'
+      path: '/api/payments/easykash'
+      fullPath: '/api/payments/easykash'
+      preLoaderRoute: typeof ApiPaymentsEasykashRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/customer/stores': {
       id: '/api/customer/stores'
       path: '/api/customer/stores'
@@ -949,6 +983,13 @@ declare module '@tanstack/react-router' {
       path: '/api/orders/$id/track'
       fullPath: '/api/orders/$id/track'
       preLoaderRoute: typeof ApiOrdersIdTrackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/payments/easykash/webhook': {
+      id: '/api/public/payments/easykash/webhook'
+      path: '/api/public/payments/easykash/webhook'
+      fullPath: '/api/public/payments/easykash/webhook'
+      preLoaderRoute: typeof ApiPublicPaymentsEasykashWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/maps/tiles/$z/$x/$y': {
@@ -1042,11 +1083,13 @@ const rootRouteChildren: RootRouteChildren = {
   ApiCartRoute: ApiCartRoute,
   ApiPlusRoute: ApiPlusRoute,
   ApiCustomerStoresRoute: ApiCustomerStoresRoute,
+  ApiPaymentsEasykashRoute: ApiPaymentsEasykashRoute,
   ApiProxySplatRoute: ApiProxySplatRoute,
   ApiOrdersIdTrackRoute: ApiOrdersIdTrackRoute,
   ApiPublicCouponsValidateRoute: ApiPublicCouponsValidateRoute,
   ApiPublicMapsDirectionsRoute: ApiPublicMapsDirectionsRoute,
   ApiPublicPlusWebhookRoute: ApiPublicPlusWebhookRoute,
+  ApiPublicPaymentsEasykashWebhookRoute: ApiPublicPaymentsEasykashWebhookRoute,
   ApiPublicMapsTilesZXYRoute: ApiPublicMapsTilesZXYRoute,
 }
 export const routeTree = rootRouteImport
