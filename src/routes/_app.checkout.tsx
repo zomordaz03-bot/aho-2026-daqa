@@ -184,12 +184,12 @@ function CheckoutPage() {
         }
       }
 
-      return api("/customer/orders", {
+      return api<{ _id?: string; id?: string }>("/customer/orders", {
         method: "POST",
         body: JSON.stringify({
           storeId: cart.storeId,
           addressId: activeAddrId,
-          paymentMethod: usingWallet ? "wallet" : "cash",
+          paymentMethod: usingWallet ? "wallet" : payMethod === "online" ? "card" : "cash",
           notes: notes || undefined,
           couponCode: couponError ? undefined : promo?.code,
           items: cart.items.map((i) => ({
@@ -200,9 +200,19 @@ function CheckoutPage() {
         }),
       });
     },
-    onSuccess: async () => {
+    onSuccess: async (created) => {
       const paidTotal = total;
       const title = `دفع طلب من ${store?.name ?? "متجر"}`;
+
+      // الدفع الإلكتروني: الطلب اتسجل، ونكمل على بوابة الدفع الآمنة.
+      if (payMethod === "online") {
+        const orderId = String(created?._id ?? created?.id ?? "");
+        cartActions.clear();
+        promoActions.remove();
+        setOnlinePay({ orderId, total: paidTotal });
+        return;
+      }
+
 
       if (usingWallet && holdRef.current) {
         await captureHold(holdRef.current, title);
