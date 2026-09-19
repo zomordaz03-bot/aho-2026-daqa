@@ -2,12 +2,11 @@ import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { z } from "zod";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
-import { api, ApiError, setAuthTokens } from "@/lib/api";
-import { syncCartFromServer } from "@/lib/cart";
+import { api, ApiError } from "@/lib/api";
 import { AhoLogo } from "@/components/AhoLogo";
-import { isSafeRedirect, peekRedirect, resolveRedirect } from "@/lib/redirect";
-import { Loader2, Phone, Shield, Zap, Handshake, Lock, Eye, EyeOff } from "lucide-react";
+import { isSafeRedirect, peekRedirect } from "@/lib/redirect";
+import { sendOtp, setPendingAuth } from "@/lib/otp";
+import { Loader2, Mail, Shield, Zap, Handshake, Lock, Eye, EyeOff } from "lucide-react";
 import type { User } from "@/lib/types";
 
 type LoginResponse = { user?: User; accessToken?: string; refreshToken?: string };
@@ -22,12 +21,12 @@ export const Route = createFileRoute("/login")({
       { title: "تسجيل الدخول — AHO" },
       {
         name: "description",
-        content: "سجّل دخولك برقم موبايلك وكلمة المرور واستمتع بالطلب والتوصيل السريع من AHO.",
+        content: "سجّل دخولك ببريدك الإلكتروني وكلمة المرور واستمتع بالطلب والتوصيل السريع من AHO.",
       },
       { property: "og:title", content: "تسجيل الدخول — AHO" },
       {
         property: "og:description",
-        content: "سجّل دخولك برقم موبايلك وكلمة المرور واستمتع بالطلب والتوصيل السريع من AHO.",
+        content: "سجّل دخولك ببريدك الإلكتروني وكلمة المرور واستمتع بالطلب والتوصيل السريع من AHO.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -40,10 +39,9 @@ export const Route = createFileRoute("/login")({
 
 function LoginPage() {
   const nav = useNavigate();
-  const qc = useQueryClient();
   const { redirect } = Route.useSearch();
   const backTo = isSafeRedirect(redirect) ? redirect : (peekRedirect() ?? undefined);
-  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -52,9 +50,9 @@ function LoginPage() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    const cleaned = phone.trim();
-    if (!/^(01\d{9}|\+201\d{9})$/.test(cleaned)) {
-      setError("رقم الهاتف غير صحيح. مثال: 01012345678");
+    const cleaned = email.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cleaned)) {
+      setError("البريد الإلكتروني غير صحيح. مثال: name@example.com");
       return;
     }
     if (password.length < 6) {
@@ -65,19 +63,26 @@ function LoginPage() {
     try {
       const result = await api<LoginResponse>("/auth/login", {
         method: "POST",
-        body: JSON.stringify({ phone: cleaned, password, client: "web" }),
+        body: JSON.stringify({ email: cleaned, password, client: "web" }),
       });
-      if (result?.accessToken) {
-        setAuthTokens({ accessToken: result.accessToken, refreshToken: result.refreshToken });
-      }
-      if (result?.user) {
-        await qc.cancelQueries({ queryKey: ["me"] });
-        qc.setQueryData(["me"], result.user);
-      }
-      await syncCartFromServer();
-      nav({ href: resolveRedirect(backTo), replace: true });
+      await sendOtp(cleaned, "login");
+      setPendingAuth({
+        email: cleaned,
+        purpose: "login",
+        user: result?.user,
+        accessToken: result?.accessToken,
+        refreshToken: result?.refreshToken,
+        redirect: backTo,
+      });
+      nav({ to: "/verify", search: { email: cleaned, redirect: backTo }, replace: true });
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "تعذر تسجيل الدخول");
+      setError(
+        e instanceof ApiError
+          ? e.message
+          : e instanceof Error
+            ? e.message
+            : "تعذر تسجيل الدخول",
+      );
     } finally {
       setLoading(false);
     }
@@ -113,23 +118,23 @@ function LoginPage() {
           <h2 className="text-lg font-bold mb-1">تسجيل الدخول</h2>
 
           <p className="text-sm text-muted-foreground mb-5">
-            ادخل رقم هاتفك وكلمة المرور الخاصة بحسابك
+            ادخل بريدك الإلكتروني وكلمة المرور، وهنبعتلك كود تحقق على بريدك
           </p>
 
           <label className="block">
-            <span className="text-xs font-semibold text-muted-foreground">رقم الهاتف</span>
+            <span className="text-xs font-semibold text-muted-foreground">البريد الإلكتروني</span>
             <div className="mt-1.5 relative">
-              <Phone className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Mail className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <input
-                type="tel"
+                type="email"
                 dir="ltr"
-                inputMode="numeric"
-                autoComplete="username"
-                placeholder="01012345678"
-                value={phone}
+                inputMode="email"
+                autoComplete="email"
+                placeholder="name@example.com"
+                value={email}
                 disabled={loading}
-                onChange={(e) => setPhone(e.target.value)}
-                className="w-full h-12 rounded-xl border border-input bg-background pr-10 pl-4 text-base focus:outline-none focus:ring-2 focus:ring-[var(--brand)] focus:border-transparent text-right disabled:opacity-60"
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full h-12 rounded-xl border border-input bg-background pr-10 pl-4 text-base focus:outline-none focus:ring-2 focus:ring-[var(--brand)] focus:border-transparent text-left disabled:opacity-60"
               />
             </div>
           </label>
@@ -162,7 +167,7 @@ function LoginPage() {
 
           <button
             type="submit"
-            disabled={loading || !phone.trim() || !password}
+            disabled={loading || !email.trim() || !password}
             aria-busy={loading}
             className="mt-5 w-full h-12 rounded-xl bg-[var(--brand)] text-[var(--brand-foreground)] font-bold text-base shadow-brand hover:opacity-95 active:scale-[0.99] transition disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >
