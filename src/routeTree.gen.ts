@@ -49,6 +49,7 @@ import { Route as AppAboutRouteImport } from './routes/_app.about'
 import { Route as ApiProxySplatRouteImport } from './routes/api/proxy.$'
 import { Route as ApiPaymentsEasykashRouteImport } from './routes/api/payments/easykash'
 import { Route as ApiCustomerStoresRouteImport } from './routes/api/customer/stores'
+import { Route as ApiAuthOtpRouteImport } from './routes/api/auth/otp'
 import { Route as AppTransactionIdRouteImport } from './routes/_app.transaction.$id'
 import { Route as AppStoreIdRouteImport } from './routes/_app.store.$id'
 import { Route as AppProductIdRouteImport } from './routes/_app.product.$id'
@@ -260,6 +261,11 @@ const ApiCustomerStoresRoute = ApiCustomerStoresRouteImport.update({
   path: '/api/customer/stores',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAuthOtpRoute = ApiAuthOtpRouteImport.update({
+  id: '/api/auth/otp',
+  path: '/api/auth/otp',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppTransactionIdRoute = AppTransactionIdRouteImport.update({
   id: '/transaction/$id',
   path: '/transaction/$id',
@@ -360,6 +366,7 @@ export interface FileRoutesByFullPath {
   '/product/$id': typeof AppProductIdRoute
   '/store/$id': typeof AppStoreIdRoute
   '/transaction/$id': typeof AppTransactionIdRoute
+  '/api/auth/otp': typeof ApiAuthOtpRoute
   '/api/customer/stores': typeof ApiCustomerStoresRoute
   '/api/payments/easykash': typeof ApiPaymentsEasykashRoute
   '/api/proxy/$': typeof ApiProxySplatRoute
@@ -412,6 +419,7 @@ export interface FileRoutesByTo {
   '/product/$id': typeof AppProductIdRoute
   '/store/$id': typeof AppStoreIdRoute
   '/transaction/$id': typeof AppTransactionIdRoute
+  '/api/auth/otp': typeof ApiAuthOtpRoute
   '/api/customer/stores': typeof ApiCustomerStoresRoute
   '/api/payments/easykash': typeof ApiPaymentsEasykashRoute
   '/api/proxy/$': typeof ApiProxySplatRoute
@@ -466,6 +474,7 @@ export interface FileRoutesById {
   '/_app/product/$id': typeof AppProductIdRoute
   '/_app/store/$id': typeof AppStoreIdRoute
   '/_app/transaction/$id': typeof AppTransactionIdRoute
+  '/api/auth/otp': typeof ApiAuthOtpRoute
   '/api/customer/stores': typeof ApiCustomerStoresRoute
   '/api/payments/easykash': typeof ApiPaymentsEasykashRoute
   '/api/proxy/$': typeof ApiProxySplatRoute
@@ -520,6 +529,7 @@ export interface FileRouteTypes {
     | '/product/$id'
     | '/store/$id'
     | '/transaction/$id'
+    | '/api/auth/otp'
     | '/api/customer/stores'
     | '/api/payments/easykash'
     | '/api/proxy/$'
@@ -572,6 +582,7 @@ export interface FileRouteTypes {
     | '/product/$id'
     | '/store/$id'
     | '/transaction/$id'
+    | '/api/auth/otp'
     | '/api/customer/stores'
     | '/api/payments/easykash'
     | '/api/proxy/$'
@@ -625,6 +636,7 @@ export interface FileRouteTypes {
     | '/_app/product/$id'
     | '/_app/store/$id'
     | '/_app/transaction/$id'
+    | '/api/auth/otp'
     | '/api/customer/stores'
     | '/api/payments/easykash'
     | '/api/proxy/$'
@@ -648,6 +660,7 @@ export interface RootRouteChildren {
   VerifyRoute: typeof VerifyRoute
   ApiCartRoute: typeof ApiCartRoute
   ApiPlusRoute: typeof ApiPlusRoute
+  ApiAuthOtpRoute: typeof ApiAuthOtpRoute
   ApiCustomerStoresRoute: typeof ApiCustomerStoresRoute
   ApiPaymentsEasykashRoute: typeof ApiPaymentsEasykashRoute
   ApiProxySplatRoute: typeof ApiProxySplatRoute
@@ -941,6 +954,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiCustomerStoresRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/auth/otp': {
+      id: '/api/auth/otp'
+      path: '/api/auth/otp'
+      fullPath: '/api/auth/otp'
+      preLoaderRoute: typeof ApiAuthOtpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_app/transaction/$id': {
       id: '/_app/transaction/$id'
       path: '/transaction/$id'
@@ -1103,6 +1123,7 @@ const rootRouteChildren: RootRouteChildren = {
   VerifyRoute: VerifyRoute,
   ApiCartRoute: ApiCartRoute,
   ApiPlusRoute: ApiPlusRoute,
+  ApiAuthOtpRoute: ApiAuthOtpRoute,
   ApiCustomerStoresRoute: ApiCustomerStoresRoute,
   ApiPaymentsEasykashRoute: ApiPaymentsEasykashRoute,
   ApiProxySplatRoute: ApiProxySplatRoute,
