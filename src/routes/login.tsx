@@ -118,23 +118,23 @@ function LoginPage() {
           <h2 className="text-lg font-bold mb-1">تسجيل الدخول</h2>
 
           <p className="text-sm text-muted-foreground mb-5">
-            ادخل رقم هاتفك وكلمة المرور الخاصة بحسابك
+            ادخل بريدك الإلكتروني وكلمة المرور، وهنبعتلك كود تحقق على بريدك
           </p>
 
           <label className="block">
-            <span className="text-xs font-semibold text-muted-foreground">رقم الهاتف</span>
+            <span className="text-xs font-semibold text-muted-foreground">البريد الإلكتروني</span>
             <div className="mt-1.5 relative">
-              <Phone className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Mail className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <input
-                type="tel"
+                type="email"
                 dir="ltr"
-                inputMode="numeric"
-                autoComplete="username"
-                placeholder="01012345678"
-                value={phone}
+                inputMode="email"
+                autoComplete="email"
+                placeholder="name@example.com"
+                value={email}
                 disabled={loading}
-                onChange={(e) => setPhone(e.target.value)}
-                className="w-full h-12 rounded-xl border border-input bg-background pr-10 pl-4 text-base focus:outline-none focus:ring-2 focus:ring-[var(--brand)] focus:border-transparent text-right disabled:opacity-60"
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full h-12 rounded-xl border border-input bg-background pr-10 pl-4 text-base focus:outline-none focus:ring-2 focus:ring-[var(--brand)] focus:border-transparent text-left disabled:opacity-60"
               />
             </div>
           </label>
@@ -167,7 +167,7 @@ function LoginPage() {
 
           <button
             type="submit"
-            disabled={loading || !phone.trim() || !password}
+            disabled={loading || !email.trim() || !password}
             aria-busy={loading}
             className="mt-5 w-full h-12 rounded-xl bg-[var(--brand)] text-[var(--brand-foreground)] font-bold text-base shadow-brand hover:opacity-95 active:scale-[0.99] transition disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >
