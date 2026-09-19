@@ -14,6 +14,60 @@ export type Database = {
   }
   public: {
     Tables: {
+      payment_intents: {
+        Row: {
+          amount_piasters: number
+          created_at: string
+          currency: string
+          external_user_id: string
+          id: string
+          metadata: Json
+          paid_at: string | null
+          payment_method: string | null
+          provider: string
+          provider_reference: string | null
+          purpose: string
+          redirect_url: string | null
+          reference: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          amount_piasters: number
+          created_at?: string
+          currency?: string
+          external_user_id: string
+          id?: string
+          metadata?: Json
+          paid_at?: string | null
+          payment_method?: string | null
+          provider?: string
+          provider_reference?: string | null
+          purpose?: string
+          redirect_url?: string | null
+          reference: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          amount_piasters?: number
+          created_at?: string
+          currency?: string
+          external_user_id?: string
+          id?: string
+          metadata?: Json
+          paid_at?: string | null
+          payment_method?: string | null
+          provider?: string
+          provider_reference?: string | null
+          purpose?: string
+          redirect_url?: string | null
+          reference?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       plus_subscriptions: {
         Row: {
           auto_renew: boolean
