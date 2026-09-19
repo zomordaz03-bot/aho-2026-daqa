@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { PaymentGatewaySheet } from "@/components/PaymentGatewaySheet";
+import { EasyKashSheet } from "@/components/EasyKashSheet";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
@@ -441,14 +441,11 @@ function TopUpSheet({ onClose }: { onClose: () => void }) {
               الحد الأدنى للشحن 10 ج.م · الدفع عبر بطاقة أو محفظة موبايل أو فوري
             </p>
             {gateway && (
-              <PaymentGatewaySheet
+              <EasyKashSheet
                 amount={amount}
+                purpose="wallet_topup"
                 title="شحن رصيد AHO Pay"
                 onClose={() => setGateway(false)}
-                onSuccess={() => {
-                  setGateway(false);
-                  topup.mutate();
-                }}
               />
             )}
           </>

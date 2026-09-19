@@ -31,6 +31,7 @@ import {
   ShoppingCart,
   TicketPercent,
   Wallet,
+  CreditCard,
   AlertCircle,
   Loader2,
   Bike,
@@ -38,6 +39,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
+import { EasyKashSheet } from "@/components/EasyKashSheet";
 
 export const Route = createFileRoute("/_app/checkout")({
   head: () => ({
@@ -66,8 +68,9 @@ function CheckoutPage() {
   const nav = useNavigate();
   const qc = useQueryClient();
   const [notes, setNotes] = useState("");
-  const [payMethod, setPayMethod] = useState<"cash" | "wallet">("cash");
+  const [payMethod, setPayMethod] = useState<"cash" | "wallet" | "online">("cash");
   const [successInfo, setSuccessInfo] = useState<{ total: number; wallet: boolean } | null>(null);
+  const [onlinePay, setOnlinePay] = useState<{ orderId: string; total: number } | null>(null);
 
   const walletQ = useQuery({ queryKey: ["wallet"], queryFn: fetchWallet, staleTime: 30_000 });
   const selectedId = useSelectedAddressId();
@@ -182,12 +185,12 @@ function CheckoutPage() {
         }
       }
 
-      return api("/customer/orders", {
+      return api<{ _id?: string; id?: string }>("/customer/orders", {
         method: "POST",
         body: JSON.stringify({
           storeId: cart.storeId,
           addressId: activeAddrId,
-          paymentMethod: usingWallet ? "wallet" : "cash",
+          paymentMethod: usingWallet ? "wallet" : payMethod === "online" ? "card" : "cash",
           notes: notes || undefined,
           couponCode: couponError ? undefined : promo?.code,
           items: cart.items.map((i) => ({
@@ -198,9 +201,19 @@ function CheckoutPage() {
         }),
       });
     },
-    onSuccess: async () => {
+    onSuccess: async (created) => {
       const paidTotal = total;
       const title = `دفع طلب من ${store?.name ?? "متجر"}`;
+
+      // الدفع الإلكتروني: الطلب اتسجل، ونكمل على بوابة الدفع الآمنة.
+      if (payMethod === "online") {
+        const orderId = String(created?._id ?? created?.id ?? "");
+        cartActions.clear();
+        promoActions.remove();
+        setOnlinePay({ orderId, total: paidTotal });
+        return;
+      }
+
 
       if (usingWallet && holdRef.current) {
         await captureHold(holdRef.current, title);
@@ -392,7 +405,24 @@ function CheckoutPage() {
                 </Link>
               )}
             </button>
+            <button
+              onClick={() => setPayMethod("online")}
+              className={`w-full flex items-center gap-3 rounded-2xl border p-3 text-sm text-right transition ${
+                payMethod === "online"
+                  ? "border-[var(--brand)] bg-[var(--brand)]/5 ring-2 ring-[var(--brand)]/20"
+                  : "border-border bg-card"
+              }`}
+            >
+              <CreditCard className="h-5 w-5 text-[var(--brand)]" />
+              <span className="flex-1">
+                <span className="block font-bold">بطاقة / محفظة موبايل / فوري</span>
+                <span className="block text-xs text-muted-foreground">
+                  دفع آمن أونلاين قبل توصيل الطلب
+                </span>
+              </span>
+            </button>
           </div>
+
           {usingWallet && (
             <p className="mt-2 text-xs font-bold text-emerald-600">
               هيتخصم {formatEGP(total)} من رصيد AHO Pay · المتبقي{" "}
@@ -562,7 +592,7 @@ function CheckoutPage() {
           >
             {place.isPending
               ? "جاري إرسال الطلب..."
-              : `${usingWallet ? "ادفع بـ AHO Pay" : "أكد الطلب"} · ${formatEGP(total)}`}
+              : `${usingWallet ? "ادفع بـ AHO Pay" : payMethod === "online" ? "ادفع أونلاين" : "أكد الطلب"} · ${formatEGP(total)}`}
           </button>
         </div>
       </div>
@@ -585,6 +615,19 @@ function CheckoutPage() {
             </button>
           </div>
         </div>
+      )}
+
+      {onlinePay && (
+        <EasyKashSheet
+          amount={onlinePay.total}
+          purpose="order"
+          metadata={{ orderId: onlinePay.orderId, store: store?.name ?? "" }}
+          title="دفع الطلب أونلاين"
+          onClose={() => {
+            setOnlinePay(null);
+            nav({ to: "/orders" });
+          }}
+        />
       )}
     </div>
   );

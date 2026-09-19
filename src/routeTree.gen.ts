@@ -28,6 +28,7 @@ import { Route as AppRewardsRouteImport } from './routes/_app.rewards'
 import { Route as AppRestaurantsRouteImport } from './routes/_app.restaurants'
 import { Route as AppProfileRouteImport } from './routes/_app.profile'
 import { Route as AppPrivacyRouteImport } from './routes/_app.privacy'
+import { Route as AppPaymentResultRouteImport } from './routes/_app.payment-result'
 import { Route as AppPartnerRouteImport } from './routes/_app.partner'
 import { Route as AppOrdersRouteImport } from './routes/_app.orders'
 import { Route as AppOrderConfirmationRouteImport } from './routes/_app.order-confirmation'
@@ -152,6 +153,11 @@ const AppProfileRoute = AppProfileRouteImport.update({
 const AppPrivacyRoute = AppPrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPaymentResultRoute = AppPaymentResultRouteImport.update({
+  id: '/payment-result',
+  path: '/payment-result',
   getParentRoute: () => AppRoute,
 } as any)
 const AppPartnerRoute = AppPartnerRouteImport.update({
@@ -338,6 +344,7 @@ export interface FileRoutesByFullPath {
   '/order-confirmation': typeof AppOrderConfirmationRoute
   '/orders': typeof AppOrdersRoute
   '/partner': typeof AppPartnerRoute
+  '/payment-result': typeof AppPaymentResultRoute
   '/privacy': typeof AppPrivacyRoute
   '/profile': typeof AppProfileRoute
   '/restaurants': typeof AppRestaurantsRoute
@@ -389,6 +396,7 @@ export interface FileRoutesByTo {
   '/order-confirmation': typeof AppOrderConfirmationRoute
   '/orders': typeof AppOrdersRoute
   '/partner': typeof AppPartnerRoute
+  '/payment-result': typeof AppPaymentResultRoute
   '/privacy': typeof AppPrivacyRoute
   '/profile': typeof AppProfileRoute
   '/restaurants': typeof AppRestaurantsRoute
@@ -442,6 +450,7 @@ export interface FileRoutesById {
   '/_app/order-confirmation': typeof AppOrderConfirmationRoute
   '/_app/orders': typeof AppOrdersRoute
   '/_app/partner': typeof AppPartnerRoute
+  '/_app/payment-result': typeof AppPaymentResultRoute
   '/_app/privacy': typeof AppPrivacyRoute
   '/_app/profile': typeof AppProfileRoute
   '/_app/restaurants': typeof AppRestaurantsRoute
@@ -495,6 +504,7 @@ export interface FileRouteTypes {
     | '/order-confirmation'
     | '/orders'
     | '/partner'
+    | '/payment-result'
     | '/privacy'
     | '/profile'
     | '/restaurants'
@@ -546,6 +556,7 @@ export interface FileRouteTypes {
     | '/order-confirmation'
     | '/orders'
     | '/partner'
+    | '/payment-result'
     | '/privacy'
     | '/profile'
     | '/restaurants'
@@ -598,6 +609,7 @@ export interface FileRouteTypes {
     | '/_app/order-confirmation'
     | '/_app/orders'
     | '/_app/partner'
+    | '/_app/payment-result'
     | '/_app/privacy'
     | '/_app/profile'
     | '/_app/restaurants'
@@ -780,6 +792,13 @@ declare module '@tanstack/react-router' {
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof AppPrivacyRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/payment-result': {
+      id: '/_app/payment-result'
+      path: '/payment-result'
+      fullPath: '/payment-result'
+      preLoaderRoute: typeof AppPaymentResultRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/partner': {
@@ -1020,6 +1039,7 @@ interface AppRouteChildren {
   AppOrderConfirmationRoute: typeof AppOrderConfirmationRoute
   AppOrdersRoute: typeof AppOrdersRoute
   AppPartnerRoute: typeof AppPartnerRoute
+  AppPaymentResultRoute: typeof AppPaymentResultRoute
   AppPrivacyRoute: typeof AppPrivacyRoute
   AppProfileRoute: typeof AppProfileRoute
   AppRestaurantsRoute: typeof AppRestaurantsRoute
@@ -1053,6 +1073,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppOrderConfirmationRoute: AppOrderConfirmationRoute,
   AppOrdersRoute: AppOrdersRoute,
   AppPartnerRoute: AppPartnerRoute,
+  AppPaymentResultRoute: AppPaymentResultRoute,
   AppPrivacyRoute: AppPrivacyRoute,
   AppProfileRoute: AppProfileRoute,
   AppRestaurantsRoute: AppRestaurantsRoute,
