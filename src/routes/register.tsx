@@ -2,12 +2,11 @@ import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { z } from "zod";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
-import { api, ApiError, setAuthTokens } from "@/lib/api";
-import { syncCartFromServer } from "@/lib/cart";
+import { api, ApiError } from "@/lib/api";
 import { AhoLogo } from "@/components/AhoLogo";
-import { isSafeRedirect, peekRedirect, resolveRedirect } from "@/lib/redirect";
-import { Loader2, Phone, Lock, User as UserIcon, Eye, EyeOff, ArrowRight } from "lucide-react";
+import { isSafeRedirect, peekRedirect } from "@/lib/redirect";
+import { sendOtp, setPendingAuth } from "@/lib/otp";
+import { Loader2, Phone, Mail, Lock, User as UserIcon, Eye, EyeOff, ArrowRight } from "lucide-react";
 import type { User } from "@/lib/types";
 
 type RegisterResponse = { user?: User; accessToken?: string; refreshToken?: string };
@@ -22,12 +21,12 @@ export const Route = createFileRoute("/register")({
       { title: "إنشاء حساب — AHO" },
       {
         name: "description",
-        content: "اعمل حساب جديد على AHO برقم موبايلك وكلمة مرور وابدأ تطلب كل احتياجات بيتك.",
+        content: "اعمل حساب جديد على AHO ببريدك الإلكتروني وكلمة مرور وابدأ تطلب كل احتياجات بيتك.",
       },
       { property: "og:title", content: "إنشاء حساب — AHO" },
       {
         property: "og:description",
-        content: "اعمل حساب جديد على AHO برقم موبايلك وكلمة مرور وابدأ تطلب كل احتياجات بيتك.",
+        content: "اعمل حساب جديد على AHO ببريدك الإلكتروني وكلمة مرور وابدأ تطلب كل احتياجات بيتك.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -40,11 +39,11 @@ export const Route = createFileRoute("/register")({
 
 function RegisterPage() {
   const nav = useNavigate();
-  const qc = useQueryClient();
   const { redirect } = Route.useSearch();
   const backTo = isSafeRedirect(redirect) ? redirect : (peekRedirect() ?? undefined);
 
   const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -56,8 +55,13 @@ function RegisterPage() {
     e.preventDefault();
     setError(null);
     const cleanedPhone = phone.trim();
+    const cleanedEmail = email.trim().toLowerCase();
     if (name.trim().length < 2) {
       setError("اكتب اسمك بالكامل");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cleanedEmail)) {
+      setError("البريد الإلكتروني غير صحيح. مثال: name@example.com");
       return;
     }
     if (!/^(01\d{9}|\+201\d{9})$/.test(cleanedPhone)) {
@@ -78,22 +82,30 @@ function RegisterPage() {
         method: "POST",
         body: JSON.stringify({
           name: name.trim(),
+          email: cleanedEmail,
           phone: cleanedPhone,
           password,
           client: "web",
         }),
       });
-      if (result?.accessToken) {
-        setAuthTokens({ accessToken: result.accessToken, refreshToken: result.refreshToken });
-      }
-      if (result?.user) {
-        await qc.cancelQueries({ queryKey: ["me"] });
-        qc.setQueryData(["me"], result.user);
-      }
-      await syncCartFromServer();
-      nav({ href: resolveRedirect(backTo), replace: true });
+      await sendOtp(cleanedEmail, "register");
+      setPendingAuth({
+        email: cleanedEmail,
+        purpose: "register",
+        user: result?.user,
+        accessToken: result?.accessToken,
+        refreshToken: result?.refreshToken,
+        redirect: backTo,
+      });
+      nav({ to: "/verify", search: { email: cleanedEmail, redirect: backTo }, replace: true });
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "تعذر إنشاء الحساب");
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : err instanceof Error
+            ? err.message
+            : "تعذر إنشاء الحساب",
+      );
     } finally {
       setLoading(false);
     }
@@ -128,6 +140,25 @@ function RegisterPage() {
               />
             </div>
           </label>
+
+          <label className="mt-4 block">
+            <span className="text-xs font-semibold text-muted-foreground">البريد الإلكتروني</span>
+            <div className="mt-1.5 relative">
+              <Mail className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <input
+                type="email"
+                dir="ltr"
+                inputMode="email"
+                autoComplete="email"
+                placeholder="name@example.com"
+                value={email}
+                disabled={loading}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full h-12 rounded-xl border border-input bg-background pr-10 pl-4 text-base focus:outline-none focus:ring-2 focus:ring-[var(--brand)] focus:border-transparent text-left disabled:opacity-60"
+              />
+            </div>
+          </label>
+
 
           <label className="mt-4 block">
             <span className="text-xs font-semibold text-muted-foreground">رقم الهاتف</span>
