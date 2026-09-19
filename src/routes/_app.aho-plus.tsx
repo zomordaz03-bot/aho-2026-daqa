@@ -13,7 +13,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { PageHeader } from "@/components/PageHeader";
-import { PaymentGatewaySheet } from "@/components/PaymentGatewaySheet";
+import { EasyKashSheet } from "@/components/EasyKashSheet";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { formatEGP } from "@/lib/format";
@@ -461,14 +461,18 @@ function AhoPlusPage() {
 
       {/* Payment */}
       {gateway && (
-        <PaymentGatewaySheet
+        <EasyKashSheet
           amount={price.intro * 100}
+          purpose="plus_subscription"
+          metadata={{
+            plan: selected,
+            cycle,
+            pricePiasters: price.intro * 100,
+            renewalPricePiasters: price.then * 100,
+            trialDays: TRIAL_DAYS,
+          }}
           title="تفعيل AHO Plus"
           onClose={() => setGateway(false)}
-          onSuccess={(method, reference) => {
-            setGateway(false);
-            subscribe.mutate({ method, reference });
-          }}
         />
       )}
 
