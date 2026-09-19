@@ -31,6 +31,7 @@ import {
   ShoppingCart,
   TicketPercent,
   Wallet,
+  CreditCard,
   AlertCircle,
   Loader2,
   Bike,
