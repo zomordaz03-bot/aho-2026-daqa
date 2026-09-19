@@ -592,7 +592,7 @@ function CheckoutPage() {
           >
             {place.isPending
               ? "جاري إرسال الطلب..."
-              : `${usingWallet ? "ادفع بـ AHO Pay" : "أكد الطلب"} · ${formatEGP(total)}`}
+              : `${usingWallet ? "ادفع بـ AHO Pay" : payMethod === "online" ? "ادفع أونلاين" : "أكد الطلب"} · ${formatEGP(total)}`}
           </button>
         </div>
       </div>
@@ -615,6 +615,19 @@ function CheckoutPage() {
             </button>
           </div>
         </div>
+      )}
+
+      {onlinePay && (
+        <EasyKashSheet
+          amount={onlinePay.total}
+          purpose="order"
+          metadata={{ orderId: onlinePay.orderId, store: store?.name ?? "" }}
+          title="دفع الطلب أونلاين"
+          onClose={() => {
+            setOnlinePay(null);
+            nav({ to: "/orders" });
+          }}
+        />
       )}
     </div>
   );
