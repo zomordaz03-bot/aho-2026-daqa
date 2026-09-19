@@ -404,7 +404,24 @@ function CheckoutPage() {
                 </Link>
               )}
             </button>
+            <button
+              onClick={() => setPayMethod("online")}
+              className={`w-full flex items-center gap-3 rounded-2xl border p-3 text-sm text-right transition ${
+                payMethod === "online"
+                  ? "border-[var(--brand)] bg-[var(--brand)]/5 ring-2 ring-[var(--brand)]/20"
+                  : "border-border bg-card"
+              }`}
+            >
+              <CreditCard className="h-5 w-5 text-[var(--brand)]" />
+              <span className="flex-1">
+                <span className="block font-bold">بطاقة / محفظة موبايل / فوري</span>
+                <span className="block text-xs text-muted-foreground">
+                  دفع آمن أونلاين قبل توصيل الطلب
+                </span>
+              </span>
+            </button>
           </div>
+
           {usingWallet && (
             <p className="mt-2 text-xs font-bold text-emerald-600">
               هيتخصم {formatEGP(total)} من رصيد AHO Pay · المتبقي{" "}
