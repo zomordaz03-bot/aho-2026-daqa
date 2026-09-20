@@ -239,21 +239,24 @@ function CheckoutPage() {
       promoActions.remove();
       walletQ.refetch();
       qc.invalidateQueries({ queryKey: ["wallet-transactions"] });
-      setSuccessInfo({ total: paidTotal, wallet: usingWallet });
-      setTimeout(
-        () =>
-          nav({
-            to: "/order-confirmation",
-            search: {
-              total: paidTotal,
-              wallet: usingWallet,
-              eta: sq?.etaMinutes ?? est.etaMax,
-
-              store: store?.name ?? "",
-            },
-          }),
-        1500,
-      );
+      qc.invalidateQueries({ queryKey: ["orders"] });
+      setSuccessInfo({ total: paidTotal, wallet: usingWallet, orderId: newOrderId });
+      setTimeout(() => {
+        if (newOrderId) {
+          // الدفع كاش/محفظة: نروح على شاشة تتبع الطلب والمندوب مباشرة.
+          nav({ to: "/orders", search: { track: newOrderId } });
+          return;
+        }
+        nav({
+          to: "/order-confirmation",
+          search: {
+            total: paidTotal,
+            wallet: usingWallet,
+            eta: sq?.etaMinutes ?? est.etaMax,
+            store: store?.name ?? "",
+          },
+        });
+      }, 1200);
     },
     onError: async () => {
       if (holdRef.current) {
