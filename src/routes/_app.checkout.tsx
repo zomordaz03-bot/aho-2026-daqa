@@ -669,8 +669,10 @@ function CheckoutPage() {
                 <span>{est.distanceKm != null ? `~${Math.round(est.distanceKm)} كم` : ""}</span>
               </div>
             )}
-            {est.outOfRange && <p className="text-[11px] font-bold text-destructive">{est.note}</p>}
-            {(sq?.plus?.deliveryDiscount ?? (sq ? 0 : est.plusDiscount)) > 0 && (
+            {!isPickup && est.outOfRange && (
+              <p className="text-[11px] font-bold text-destructive">{est.note}</p>
+            )}
+            {!isPickup && (sq?.plus?.deliveryDiscount ?? (sq ? 0 : est.plusDiscount)) > 0 && (
               <div className="flex justify-between text-emerald-600 font-bold">
                 <span>خصم AHO Plus على التوصيل</span>
                 <span>- {formatEGP(sq?.plus?.deliveryDiscount ?? est.plusDiscount)}</span>
