@@ -69,7 +69,11 @@ function CheckoutPage() {
   const qc = useQueryClient();
   const [notes, setNotes] = useState("");
   const [payMethod, setPayMethod] = useState<"cash" | "wallet" | "online">("cash");
-  const [successInfo, setSuccessInfo] = useState<{ total: number; wallet: boolean } | null>(null);
+  const [successInfo, setSuccessInfo] = useState<{
+    total: number;
+    wallet: boolean;
+    orderId?: string;
+  } | null>(null);
   const [onlinePay, setOnlinePay] = useState<{ orderId: string; total: number } | null>(null);
 
   const walletQ = useQuery({ queryKey: ["wallet"], queryFn: fetchWallet, staleTime: 30_000 });
@@ -160,6 +164,17 @@ function CheckoutPage() {
   const walletEnough = walletBalance >= total;
   const usingWallet = payMethod === "wallet" && walletEnough;
 
+  // سبب واضح يمنع تأكيد الطلب — من غيره الزرار كان بيتقفل من غير ما العميل يعرف ليه.
+  const blockReason = !activeAddrId
+    ? "اختر عنوان التوصيل أولاً"
+    : belowMin
+      ? `الحد الأدنى للطلب من هذا المتجر ${formatEGP(minOrder)}`
+      : unavailable.length > 0
+        ? "في أصناف غير متاحة دلوقتي، شيلها من السلة وكمّل"
+        : payMethod === "wallet" && !walletEnough
+          ? "رصيد AHO Pay غير كافٍ — اشحن المحفظة أو اختر الدفع عند الاستلام"
+          : null;
+
   const holdRef = useRef<WalletHold | null>(null);
 
   const place = useMutation({
@@ -203,6 +218,7 @@ function CheckoutPage() {
     },
     onSuccess: async (created) => {
       const paidTotal = total;
+      const newOrderId = String(created?._id ?? created?.id ?? "");
       const title = `دفع طلب من ${store?.name ?? "متجر"}`;
 
       // الدفع الإلكتروني: الطلب اتسجل، ونكمل على بوابة الدفع الآمنة.
@@ -228,6 +244,7 @@ function CheckoutPage() {
         href: "/orders",
       });
       requestEmailNotification({
+
         event: usingWallet ? "wallet_payment_succeeded" : "order_placed",
         amount: paidTotal,
         status: "completed",
@@ -237,21 +254,24 @@ function CheckoutPage() {
       promoActions.remove();
       walletQ.refetch();
       qc.invalidateQueries({ queryKey: ["wallet-transactions"] });
-      setSuccessInfo({ total: paidTotal, wallet: usingWallet });
-      setTimeout(
-        () =>
-          nav({
-            to: "/order-confirmation",
-            search: {
-              total: paidTotal,
-              wallet: usingWallet,
-              eta: sq?.etaMinutes ?? est.etaMax,
-
-              store: store?.name ?? "",
-            },
-          }),
-        1500,
-      );
+      qc.invalidateQueries({ queryKey: ["orders"] });
+      setSuccessInfo({ total: paidTotal, wallet: usingWallet, orderId: newOrderId });
+      setTimeout(() => {
+        if (newOrderId) {
+          // الدفع كاش/محفظة: نروح على شاشة تتبع الطلب والمندوب مباشرة.
+          nav({ to: "/orders", search: { track: newOrderId } });
+          return;
+        }
+        nav({
+          to: "/order-confirmation",
+          search: {
+            total: paidTotal,
+            wallet: usingWallet,
+            eta: sq?.etaMinutes ?? est.etaMax,
+            store: store?.name ?? "",
+          },
+        });
+      }, 1200);
     },
     onError: async () => {
       if (holdRef.current) {
@@ -566,28 +586,20 @@ function CheckoutPage() {
             </button>
           </div>
         )}
-        {belowMin && (
-          <p className="mx-5 mt-3 text-sm text-destructive">
-            الحد الأدنى للطلب من هذا المتجر {formatEGP(minOrder)}
-          </p>
-        )}
         {place.isError && (
           <p className="mx-5 mt-3 text-sm text-destructive">
             {(place.error as Error)?.message || "تعذر إتمام الطلب"}
           </p>
         )}
 
+        {blockReason && !place.isError && (
+          <p className="mx-5 mt-3 text-sm text-destructive">{blockReason}</p>
+        )}
+
         <div className="px-5 mt-5">
           <button
             onClick={() => place.mutate()}
-            disabled={
-              place.isPending ||
-              !activeAddrId ||
-              belowMin ||
-              Boolean(couponError) ||
-              unavailable.length > 0
-            }
-
+            disabled={place.isPending || Boolean(blockReason)}
             className="w-full h-12 rounded-xl bg-[var(--brand)] text-white font-bold shadow-brand disabled:opacity-50"
           >
             {place.isPending
@@ -608,7 +620,11 @@ function CheckoutPage() {
                 : `الدفع عند الاستلام · ${formatEGP(successInfo.total)}`}
             </p>
             <button
-              onClick={() => nav({ to: "/orders" })}
+              onClick={() =>
+                successInfo.orderId
+                  ? nav({ to: "/orders", search: { track: successInfo.orderId } })
+                  : nav({ to: "/orders" })
+              }
               className="mt-5 h-11 w-full rounded-xl bg-[var(--brand)] font-bold text-white"
             >
               تتبع الطلب
