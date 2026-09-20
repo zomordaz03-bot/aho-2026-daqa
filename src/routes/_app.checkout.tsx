@@ -146,32 +146,38 @@ function CheckoutPage() {
       promo?.code,
       subtotal,
       payMethod,
+      mode,
       plusActive ? plusSub?.plan : null,
     ],
     queryFn: () =>
       fetchOrderQuote({
         storeId: cart.storeId!,
-        addressId: activeAddrId,
+        addressId: isPickup ? undefined : activeAddrId,
+        fulfillment: mode,
         couponCode: couponError ? undefined : promo?.code,
         paymentMethod: payMethod,
         plus: plusActive && plusSub ? { active: true, plan: plusSub.plan } : null,
         items: cart.items,
       }),
-    enabled: Boolean(cart.storeId && activeAddrId) && subtotal > 0,
+    enabled: Boolean(cart.storeId && (isPickup || activeAddrId)) && subtotal > 0,
     staleTime: 20_000,
     retry: 1,
   });
   const sq = orderQuoteQ.data ?? null;
 
   const discount = sq?.discount ?? localDiscount;
-  const deliveryFee = sq?.deliveryFee ?? est.fee;
-  const deliveryDiscount = sq ? 0 : Math.min(rawDeliveryDiscount, deliveryFee);
-  const tax = sq?.tax ?? est.tax;
-  const total =
-    sq?.total ?? Math.max(0, subtotal - discount + deliveryFee - deliveryDiscount + tax);
-  const savings = discount + deliveryDiscount;
+  // الاستلام الذاتي: مفيش مندوب، يبقى مفيش رسوم توصيل ولا ضريبة عليها.
+  const deliveryFee = isPickup ? 0 : (sq?.deliveryFee ?? est.fee);
+  const deliveryDiscount = isPickup ? 0 : sq ? 0 : Math.min(rawDeliveryDiscount, deliveryFee);
+  const tax = isPickup ? 0 : (sq?.tax ?? est.tax);
+  const total = isPickup
+    ? Math.max(0, subtotal - discount)
+    : (sq?.total ?? Math.max(0, subtotal - discount + deliveryFee - deliveryDiscount + tax));
+  const pickupSaving = isPickup ? est.fee : 0;
+  const savings = discount + deliveryDiscount + pickupSaving;
   const unavailable = sq?.unavailableItems ?? [];
-
+  const readyMinutes = pickupReadyMinutes(store);
+  const pickupAddress = storeAddressLine(store);
 
   const belowMin = minOrder > 0 && subtotal < minOrder;
   const walletBalance = availableBalance(walletQ.data?.balance ?? 0);
@@ -179,7 +185,7 @@ function CheckoutPage() {
   const usingWallet = payMethod === "wallet" && walletEnough;
 
   // سبب واضح يمنع تأكيد الطلب — من غيره الزرار كان بيتقفل من غير ما العميل يعرف ليه.
-  const blockReason = !activeAddrId
+  const blockReason = !isPickup && !activeAddrId
     ? "اختر عنوان التوصيل أولاً"
     : belowMin
       ? `الحد الأدنى للطلب من هذا المتجر ${formatEGP(minOrder)}`
