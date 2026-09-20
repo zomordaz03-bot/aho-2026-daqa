@@ -491,6 +491,33 @@ export const DELIVERY_TIERS: DeliveryTier[] = [
     etaMax: 90,
     note: "الطلب بيتحوّل لأقرب هَب — مسافة أطول",
   },
+  {
+    id: "intercity",
+    nameAr: "بين المدن",
+    maxKm: 80,
+    fee: 6500,
+    etaMin: 90,
+    etaMax: 150,
+    note: "توصيل بين المدن — حتى 80 كم",
+  },
+  {
+    id: "longhaul",
+    nameAr: "بين المحافظات",
+    maxKm: 300,
+    fee: 11000,
+    etaMin: 180,
+    etaMax: 360,
+    note: "توصيل بين المحافظات — حتى 300 كم",
+  },
+  {
+    id: "national",
+    nameAr: "شحن لكل مصر",
+    maxKm: MAX_DELIVERY_KM,
+    fee: 18000,
+    etaMin: 720,
+    etaMax: 2880,
+    note: "شحن لكل محافظات مصر — من يوم لـ 3 أيام",
+  },
 ];
 
 export function tierForKm(km: number): DeliveryTier | null {
