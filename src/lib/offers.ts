@@ -134,7 +134,7 @@ async function fetchFlashDeals(storeIds: string[]): Promise<FlashDeal[]> {
     );
     const list = Array.isArray(res) ? res : res?.offers || res?.items || [];
     const deals = list.map(normalizeOffer).filter(Boolean) as FlashDeal[];
-    if (deals.length) return deals.slice(0, 8);
+    if (deals.length) return [...zone, ...deals].slice(0, 8);
   } catch {
     /* fallback below */
   }
