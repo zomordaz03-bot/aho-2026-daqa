@@ -224,7 +224,8 @@ function CheckoutPage() {
         method: "POST",
         body: JSON.stringify({
           storeId: cart.storeId,
-          addressId: activeAddrId,
+          addressId: isPickup ? undefined : activeAddrId,
+          fulfillment: mode,
           paymentMethod: usingWallet ? "wallet" : payMethod === "online" ? "card" : "cash",
           notes: notes || undefined,
           couponCode: couponError ? undefined : promo?.code,
