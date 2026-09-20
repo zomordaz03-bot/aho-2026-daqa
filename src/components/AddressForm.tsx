@@ -136,6 +136,28 @@ export function AddressForm({ address, onDone, onCancel }: Props) {
         onChange={(e) => setForm({ ...form, line2: e.target.value })}
         className="w-full h-10 rounded-xl border border-border px-3 text-sm bg-background focus:outline-none focus:ring-2 focus:ring-[var(--brand)]/40"
       />
+      <div className="flex items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={useMyLocation}
+          disabled={geoState === "loading"}
+          className="h-9 px-3 rounded-xl border border-[var(--brand)]/40 text-xs font-bold text-[var(--brand)] bg-background disabled:opacity-50"
+        >
+          {geoState === "loading" ? "جاري تحديد الموقع..." : "استخدم موقعي الحالي"}
+        </button>
+        <span className="text-[11px] text-muted-foreground">
+          {pinned
+            ? "تم تحديد موقعك بدقة ✓"
+            : coords
+              ? "هنستخدم مركز المنطقة المختارة"
+              : "اختر المنطقة الأول"}
+        </span>
+      </div>
+      {geoState === "error" && (
+        <p className="text-[11px] text-destructive">
+          مش قادرين نوصل لموقعك — فعّل صلاحية الموقع أو كمّل بمركز المنطقة.
+        </p>
+      )}
       {save.isError && (
         <p className="text-xs text-destructive">
           {(save.error as Error)?.message || "تعذر حفظ العنوان"}
