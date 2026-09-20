@@ -199,7 +199,7 @@ function CheckoutPage() {
 
   const place = useMutation({
     mutationFn: async () => {
-      if (!cart.storeId || !activeAddrId) throw new Error("بيانات ناقصة");
+      if (!cart.storeId || (!isPickup && !activeAddrId)) throw new Error("بيانات ناقصة");
 
       // قفل مؤقت للمبلغ قبل ما نبدأ الدفع علشان منخصمش مرتين
       if (usingWallet && !holdRef.current) {
