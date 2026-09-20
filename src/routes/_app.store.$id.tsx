@@ -64,7 +64,10 @@ function StorePage() {
 
   const q = useQuery({
     queryKey: ["store", id],
-    queryFn: () => api<{ store: Store; menu: Record<string, Product[]> }>(`/customer/stores/${id}`),
+    queryFn: async () => {
+      if (id === ZONE_Z_ID) return { store: ZONE_Z_STORE, menu: ZONE_Z_MENU };
+      return api<{ store: Store; menu: Record<string, Product[]> }>(`/customer/stores/${id}`);
+    },
   });
 
   const [openProduct, setOpenProduct] = useState<Product | null>(null);
