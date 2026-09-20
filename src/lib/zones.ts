@@ -562,6 +562,13 @@ export const ZONE_COORDS: Record<string, { lat: number; lng: number }> = {
   gamalia: { lat: 31.1928, lng: 31.8672 },
   manzala: { lat: 31.1583, lng: 31.9333 },
   matareya: { lat: 31.1808, lng: 32.0331 },
+  // باقي محافظات مصر
+  ...Object.fromEntries(
+    GOVERNORATE_DEFS.flatMap((g) => [
+      [g.id, { lat: g.lat, lng: g.lng }] as const,
+      ...g.cities.map((c) => [c.id, { lat: c.lat, lng: c.lng }] as const),
+    ]),
+  ),
 };
 
 /** مرادفات أكواد المناطق بين السيرفر والقائمة المحلية. */
