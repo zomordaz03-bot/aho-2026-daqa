@@ -117,7 +117,7 @@ export function estimateDelivery({
 
   const km = hasAddress ? distanceKm(storeZone, addrZone) : null;
   const tier = km == null ? null : tierForKm(km);
-  const outOfRange = km != null && km > HANDOVER_KM;
+  const outOfRange = km != null && km > MAX_DELIVERY_KM;
 
   let fee = baseFee;
   let zoneSurcharge = 0;
