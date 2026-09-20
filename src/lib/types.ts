@@ -107,4 +107,7 @@ export interface Order {
   notes?: string;
   createdAt: string;
   address?: Address;
+  /** "pickup" = العميل هيستلم بنفسه من الفرع. */
+  fulfillment?: "delivery" | "pickup";
+  pickupCode?: string;
 }
