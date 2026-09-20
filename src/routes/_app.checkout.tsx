@@ -678,29 +678,34 @@ function CheckoutPage() {
                 <span>- {formatEGP(sq?.plus?.deliveryDiscount ?? est.plusDiscount)}</span>
               </div>
             )}
-            {!plusActive && est.plusRemaining === 0 && (
+            {!isPickup && !plusActive && est.plusRemaining === 0 && (
               <Link to="/aho-plus" className="block text-[11px] font-bold text-[var(--brand)]">
                 اشترك في AHO Plus وخلي التوصيل مجاني على طلباتك
               </Link>
             )}
-            {plusActive && est.plusRemaining > 0 && (
+            {!isPickup && plusActive && est.plusRemaining > 0 && (
               <p className="text-[11px] text-[var(--brand)]">
                 كمّل {formatEGP(est.plusRemaining)} علشان التوصيل يبقى مجاني مع AHO Plus
               </p>
             )}
 
-
-
-            <div className="flex justify-between text-muted-foreground">
-              <span>ضريبة القيمة المضافة (14% على التوصيل)</span>
-              <span>{formatEGP(tax)}</span>
-            </div>
+            {!isPickup && (
+              <div className="flex justify-between text-muted-foreground">
+                <span>ضريبة القيمة المضافة (14% على التوصيل)</span>
+                <span>{formatEGP(tax)}</span>
+              </div>
+            )}
             <div className="flex justify-between text-muted-foreground">
               <span className="flex items-center gap-1">
-                <Clock className="h-3.5 w-3.5" /> وقت التوصيل المتوقع
+                <Clock className="h-3.5 w-3.5" />{" "}
+                {isPickup ? "جاهز للاستلام خلال" : "وقت التوصيل المتوقع"}
               </span>
               <span data-testid="eta">
-                {sq?.etaMinutes ? `${sq.etaMinutes} دقيقة` : formatEta(est)}
+                {isPickup
+                  ? `${readyMinutes} دقيقة`
+                  : sq?.etaMinutes
+                    ? `${sq.etaMinutes} دقيقة`
+                    : formatEta(est)}
               </span>
             </div>
 
