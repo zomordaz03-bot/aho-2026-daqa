@@ -6,7 +6,7 @@
  * the flow stays usable (flagged with `local: true`).
  */
 import { useSyncExternalStore } from "react";
-import { api } from "./api";
+import { api, auth } from "./api";
 import { getJSON, setJSON, storage } from "./storage";
 
 export type GroupItem = {
