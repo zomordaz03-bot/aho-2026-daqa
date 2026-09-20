@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 import type { Address, Store, Zone } from "@/lib/types";
 import { plusDeliveryBenefit, type PlusSubscription } from "@/lib/plus";
 import {
-  HANDOVER_KM,
+  MAX_DELIVERY_KM,
   distanceKm,
   hubOfZone,
   tierForKm,
