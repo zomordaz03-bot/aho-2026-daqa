@@ -32,13 +32,17 @@ export async function fetchOrderQuote(input: {
   paymentMethod?: string;
   /** اشتراك AHO Plus الفعّال — الباك اند بيطبّق التوصيل المجاني في التسعير. */
   plus?: { active: boolean; plan: "single" | "family" } | null;
+  /** "pickup" = استلام ذاتي من الفرع، من غير رسوم توصيل. */
+  fulfillment?: "delivery" | "pickup";
   items: CartItem[];
 }): Promise<OrderQuote> {
+  const pickup = input.fulfillment === "pickup";
   const raw = await api<RawQuote>("/customer/orders/quote", {
     method: "POST",
     body: JSON.stringify({
       storeId: input.storeId,
-      addressId: input.addressId,
+      addressId: pickup ? undefined : input.addressId,
+      fulfillment: input.fulfillment ?? "delivery",
       couponCode: input.couponCode,
       paymentMethod: input.paymentMethod,
       plus: input.plus?.active ? { plan: input.plus.plan } : undefined,
