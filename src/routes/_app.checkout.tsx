@@ -203,6 +203,7 @@ function CheckoutPage() {
     },
     onSuccess: async (created) => {
       const paidTotal = total;
+      const newOrderId = String(created?._id ?? created?.id ?? "");
       const title = `دفع طلب من ${store?.name ?? "متجر"}`;
 
       // الدفع الإلكتروني: الطلب اتسجل، ونكمل على بوابة الدفع الآمنة.
