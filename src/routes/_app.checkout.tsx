@@ -495,6 +495,7 @@ function CheckoutPage() {
             </div>
           )}
         </section>
+        )}
 
         {/* Items recap */}
         <section className="px-5 mt-5">
