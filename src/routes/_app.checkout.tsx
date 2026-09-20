@@ -354,7 +354,107 @@ function CheckoutPage() {
       </header>
 
       <div className="mx-auto max-w-2xl">
+        {/* Delivery vs. self pickup */}
+        <section className="px-5 -mt-4">
+          <div
+            role="radiogroup"
+            aria-label="طريقة استلام الطلب"
+            className="grid grid-cols-2 gap-2 rounded-2xl border border-border bg-card p-1.5 shadow-sm"
+          >
+            <button
+              role="radio"
+              aria-checked={!isPickup}
+              onClick={() => fulfillmentActions.set("delivery")}
+              className={`flex items-center justify-center gap-2 rounded-xl px-3 py-3 text-sm font-bold transition ${
+                !isPickup
+                  ? "bg-[var(--brand)] text-white shadow-brand"
+                  : "text-muted-foreground hover:bg-muted"
+              }`}
+            >
+              <Bike className="h-4 w-4" />
+              توصيل لحد عندك
+            </button>
+            <button
+              role="radio"
+              aria-checked={isPickup}
+              onClick={() => fulfillmentActions.set("pickup")}
+              className={`relative flex items-center justify-center gap-2 rounded-xl px-3 py-3 text-sm font-bold transition ${
+                isPickup
+                  ? "bg-[var(--brand)] text-white shadow-brand"
+                  : "text-muted-foreground hover:bg-muted"
+              }`}
+            >
+              <StoreIcon className="h-4 w-4" />
+              استلم بنفسك
+              {!isPickup && est.fee > 0 && (
+                <span className="absolute -top-2 start-2 rounded-full bg-emerald-500 px-1.5 py-0.5 text-[10px] font-black text-white">
+                  بدون رسوم
+                </span>
+              )}
+            </button>
+          </div>
+          <p className="mt-2 text-[11px] text-muted-foreground">
+            {isPickup
+              ? `اطلب دلوقتي، والمتجر يجهزلك خلال ~${readyMinutes} دقيقة وتعدي تاخده بنفسك.`
+              : "المندوب هيوصل طلبك لحد باب البيت."}
+          </p>
+        </section>
+
+        {/* Pickup branch card */}
+        {isPickup && (
+          <section className="px-5 mt-5">
+            <h2 className="mb-2 flex items-center gap-1.5 text-sm font-bold">
+              <StoreIcon className="h-4 w-4 text-[var(--brand-accent)]" />
+              مكان الاستلام
+            </h2>
+            <div className="rounded-2xl border border-[var(--brand)]/30 bg-[var(--brand)]/5 p-4">
+              <div className="flex items-start gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--brand)]/10">
+                  <PackageCheck className="h-5 w-5 text-[var(--brand)]" />
+                </div>
+                <div className="min-w-0">
+                  <p className="font-bold text-sm">{store?.name ?? "المتجر"}</p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    {pickupAddress ?? "هتلاقي عنوان الفرع في تفاصيل الطلب بعد التأكيد"}
+                  </p>
+                  <p className="mt-2 flex items-center gap-1.5 text-xs font-bold text-emerald-600">
+                    <Clock className="h-3.5 w-3.5" /> جاهز للاستلام خلال ~{readyMinutes} دقيقة
+                  </p>
+                </div>
+              </div>
+              <div className="mt-3 flex gap-2">
+                {(store?.lat != null && store?.lng != null) || pickupAddress ? (
+                  <a
+                    href={
+                      store?.lat != null && store?.lng != null
+                        ? `https://www.google.com/maps/dir/?api=1&destination=${store.lat},${store.lng}`
+                        : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${store?.name ?? ""} ${pickupAddress ?? ""}`)}`
+                    }
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-card text-xs font-bold text-[var(--brand)] border border-border"
+                  >
+                    <Navigation className="h-4 w-4" /> اتجاهات الوصول
+                  </a>
+                ) : null}
+                {store?.phone && (
+                  <a
+                    href={`tel:${store.phone}`}
+                    className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-card text-xs font-bold text-[var(--brand)] border border-border"
+                  >
+                    <Phone className="h-4 w-4" /> اتصل بالفرع
+                  </a>
+                )}
+              </div>
+              <p className="mt-3 rounded-xl bg-card/70 p-2.5 text-[11px] text-muted-foreground">
+                هيوصلك إشعار أول ما الطلب يجهز، وقول كود الاستلام للكاشير علشان تاخد طلبك فورًا.
+              </p>
+            </div>
+          </section>
+        )}
+
         {/* Address */}
+        {!isPickup && (
         <section className="px-5 mt-5">
           <h2 className="text-sm font-bold mb-2 flex items-center gap-1.5">
             <MapPin className="h-4 w-4 text-[var(--brand-accent)]" />
