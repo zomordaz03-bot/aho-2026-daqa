@@ -1,6 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import type { Product, Store } from "@/lib/types";
+import { ZONE_Z_FLASH_IDS, ZONE_Z_ID, ZONE_Z_STORE, zoneZProduct } from "@/lib/zone-z";
 
 export type FlashDeal = {
   id: string;
