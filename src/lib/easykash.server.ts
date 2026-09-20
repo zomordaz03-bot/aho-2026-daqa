@@ -95,6 +95,8 @@ export async function createEasyKashPayment(
   const providerReference = (data["easykashRef"] ??
     data["EasykashRef"] ??
     data["referenceCode"] ??
+    // DirectPayV1 only returns the hosted URL; its last segment is the gateway ref.
+    url.split("/").filter(Boolean).pop() ??
     null) as string | null;
 
   return { redirectUrl: url, providerReference: providerReference ? String(providerReference) : null };
