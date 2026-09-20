@@ -4,7 +4,7 @@
 // The API key never leaves the server; the browser only ever receives the
 // hosted checkout URL that EasyKash returns.
 
-const PAY_ENDPOINT = "https://back.easykash.net/api/directpay/pay";
+const PAY_ENDPOINT = "https://back.easykash.net/api/directpayv1/pay";
 
 export type EasyKashMethod = "card" | "mobile_wallet" | "kiosk";
 
@@ -95,6 +95,8 @@ export async function createEasyKashPayment(
   const providerReference = (data["easykashRef"] ??
     data["EasykashRef"] ??
     data["referenceCode"] ??
+    // DirectPayV1 only returns the hosted URL; its last segment is the gateway ref.
+    url.split("/").filter(Boolean).pop() ??
     null) as string | null;
 
   return { redirectUrl: url, providerReference: providerReference ? String(providerReference) : null };
