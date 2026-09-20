@@ -126,7 +126,7 @@ export function estimateDelivery({
   let note = "اختر عنوان التوصيل لحساب الرسوم والوقت بدقة";
 
   if (outOfRange) {
-    note = `العنوان خارج نطاق الخدمة (أكثر من ${HANDOVER_KM} كم من أقرب هَب)`;
+    note = `العنوان خارج نطاق الخدمة (أكثر من ${MAX_DELIVERY_KM} كم)`;
   } else if (tier) {
     fee = Math.max(baseFee, tier.fee);
     zoneSurcharge = Math.max(0, fee - baseFee);
