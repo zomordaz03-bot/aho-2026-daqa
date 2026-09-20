@@ -322,11 +322,14 @@ export const groupOrders = {
     const path = status === "cancelled" ? "cancel" : status === "locked" ? "lock" : "place";
     if (!id.startsWith("local-")) {
       try {
-        return await api<GroupOrder>(`/customer/group-orders/${id}/${path}`, {
-          method: "POST",
-          headers: { "Idempotency-Key": `group-${path}-${id}` },
-          body: payload ? JSON.stringify(payload) : undefined,
-        });
+        const group = normalizeGroup(
+          await api<unknown>(`/customer/group-orders/${id}/${path}`, {
+            method: "POST",
+            headers: { "Idempotency-Key": `group-${path}-${id}` },
+            body: payload ? JSON.stringify(payload) : undefined,
+          }),
+        );
+        if (group) return group;
       } catch {
         /* fall through */
       }
