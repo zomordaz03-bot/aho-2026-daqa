@@ -586,11 +586,6 @@ function CheckoutPage() {
             </button>
           </div>
         )}
-        {belowMin && (
-          <p className="mx-5 mt-3 text-sm text-destructive">
-            الحد الأدنى للطلب من هذا المتجر {formatEGP(minOrder)}
-          </p>
-        )}
         {place.isError && (
           <p className="mx-5 mt-3 text-sm text-destructive">
             {(place.error as Error)?.message || "تعذر إتمام الطلب"}
