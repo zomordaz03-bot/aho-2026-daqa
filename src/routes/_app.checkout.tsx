@@ -781,7 +781,7 @@ function CheckoutPage() {
               }
               className="mt-5 h-11 w-full rounded-xl bg-[var(--brand)] font-bold text-white"
             >
-              تتبع الطلب
+              {successInfo.pickup ? "متابعة تجهيز الطلب" : "تتبع الطلب"}
             </button>
           </div>
         </div>
