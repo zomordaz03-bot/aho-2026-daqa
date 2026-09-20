@@ -147,7 +147,7 @@ async function fetchFlashDeals(storeIds: string[]): Promise<FlashDeal[]> {
     ),
   );
 
-  const deals: FlashDeal[] = [];
+  const deals: FlashDeal[] = [...zone];
   for (const r of results) {
     if (r.status === "fulfilled" && r.value?.store) {
       deals.push(...dealsFromStoreMenu(r.value.store, r.value.menu));
