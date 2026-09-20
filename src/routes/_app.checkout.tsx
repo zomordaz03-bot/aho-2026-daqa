@@ -640,9 +640,18 @@ function CheckoutPage() {
             <div className="flex justify-between text-muted-foreground">
               <span>
                 رسوم التوصيل
-                {est.zoneName && <span className="text-[11px]"> · {est.zoneName}</span>}
+                {!isPickup && est.zoneName && (
+                  <span className="text-[11px]"> · {est.zoneName}</span>
+                )}
               </span>
-              {deliveryDiscount > 0 ? (
+              {isPickup ? (
+                <span>
+                  {est.fee > 0 && (
+                    <span className="line-through opacity-60">{formatEGP(est.fee)}</span>
+                  )}{" "}
+                  <span className="text-emerald-600 font-bold">استلام ذاتي · 0</span>
+                </span>
+              ) : deliveryDiscount > 0 ? (
                 <span>
                   <span className="line-through opacity-60">{formatEGP(deliveryFee)}</span>{" "}
                   <span className="text-emerald-600 font-bold">مجاني</span>
@@ -651,7 +660,7 @@ function CheckoutPage() {
                 <span>{formatEGP(deliveryFee)}</span>
               )}
             </div>
-            {est.tierName && (
+            {!isPickup && est.tierName && (
               <div className="flex justify-between text-[11px] text-muted-foreground">
                 <span>
                   نطاق التوصيل · {est.tierName}
