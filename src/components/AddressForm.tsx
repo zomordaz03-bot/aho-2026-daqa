@@ -40,20 +40,47 @@ export function AddressForm({ address, onDone, onCancel }: Props) {
     line2: address?.line2 || "",
     zoneId: zoneIdOf(address?.zoneId) || "",
   });
+  /** إحداثيات دقيقة لو العميل حدّد موقعه؛ غير كده بنستخدم مركز المنطقة. */
+  const [pinned, setPinned] = useState<{ lat: number; lng: number } | null>(
+    typeof address?.lat === "number" && typeof address?.lng === "number"
+      ? { lat: address.lat, lng: address.lng }
+      : null,
+  );
+  const [geoState, setGeoState] = useState<"idle" | "loading" | "error">("idle");
+
+  const selectedZone = zones.find((z) => z._id === form.zoneId) ?? null;
+  /** السيرفر بيرفض العنوان من غير lat/lng، فبنبعت مركز المنطقة كقيمة افتراضية. */
+  const coords = pinned ?? coordsForZone(selectedZone) ?? null;
+
+  function useMyLocation() {
+    if (typeof navigator === "undefined" || !navigator.geolocation) {
+      setGeoState("error");
+      return;
+    }
+    setGeoState("loading");
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setPinned({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+        setGeoState("idle");
+      },
+      () => setGeoState("error"),
+      { enableHighAccuracy: true, timeout: 10000 },
+    );
+  }
 
   const save = useMutation({
-    mutationFn: () =>
-      address
-        ? api<Address>(`/customer/addresses/${address._id}`, {
-            method: "PATCH",
-            body: JSON.stringify(form),
-          })
-        : api<Address>("/customer/addresses", {
-            method: "POST",
-            body: JSON.stringify(form),
-          }),
+    mutationFn: () => {
+      if (!coords) throw new Error("محتاجين نحدد موقع المنطقة — جرّب زرار «استخدم موقعي الحالي»");
+      const body = JSON.stringify({ ...form, lat: coords.lat, lng: coords.lng });
+      return address
+        ? api<Address>(`/customer/addresses/${address._id}`, { method: "PATCH", body })
+        : api<Address>("/customer/addresses", { method: "POST", body });
+    },
     onSuccess: async (saved) => {
-      await qc.invalidateQueries({ queryKey: ["me"] });
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ["me"] }),
+        qc.invalidateQueries({ queryKey: ["addresses"] }),
+      ]);
       onDone(saved);
     },
   });
