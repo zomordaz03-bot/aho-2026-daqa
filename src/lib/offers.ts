@@ -1,6 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import type { Product, Store } from "@/lib/types";
+import { ZONE_Z_FLASH_IDS, ZONE_Z_ID, ZONE_Z_STORE, zoneZProduct } from "@/lib/zone-z";
 
 export type FlashDeal = {
   id: string;
@@ -101,7 +102,31 @@ function dealsFromStoreMenu(store: Store, menu: Record<string, Product[]>): Flas
   });
 }
 
+/** عروض Zone Z — تظهر دايمًا في مقدمة الفلاش */
+function zoneZDeals(): FlashDeal[] {
+  return ZONE_Z_FLASH_IDS.map((id, i) => {
+    const p = zoneZProduct(id);
+    if (!p) return null;
+    const pct = [25, 20, 15][i] ?? 20;
+    const total = 40;
+    return {
+      id: p._id,
+      title: p.name,
+      storeId: ZONE_Z_ID,
+      storeName: ZONE_Z_STORE.name,
+      image: p.image,
+      price: Math.round(p.price * (1 - pct / 100)),
+      oldPrice: p.price,
+      discount: pct,
+      sold: 18 + i * 4,
+      total,
+    } satisfies FlashDeal;
+  }).filter(Boolean) as FlashDeal[];
+}
+
 async function fetchFlashDeals(storeIds: string[]): Promise<FlashDeal[]> {
+  const zone = zoneZDeals();
+
   // 1) endpoint العروض لو الباك اند مفعّله
   try {
     const res = await api<{ offers?: RawOffer[]; items?: RawOffer[] } | RawOffer[]>(
@@ -109,7 +134,7 @@ async function fetchFlashDeals(storeIds: string[]): Promise<FlashDeal[]> {
     );
     const list = Array.isArray(res) ? res : res?.offers || res?.items || [];
     const deals = list.map(normalizeOffer).filter(Boolean) as FlashDeal[];
-    if (deals.length) return deals.slice(0, 8);
+    if (deals.length) return [...zone, ...deals].slice(0, 8);
   } catch {
     /* fallback below */
   }
@@ -122,7 +147,7 @@ async function fetchFlashDeals(storeIds: string[]): Promise<FlashDeal[]> {
     ),
   );
 
-  const deals: FlashDeal[] = [];
+  const deals: FlashDeal[] = [...zone];
   for (const r of results) {
     if (r.status === "fulfilled" && r.value?.store) {
       deals.push(...dealsFromStoreMenu(r.value.store, r.value.menu));
