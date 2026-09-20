@@ -126,25 +126,141 @@ function localPatch(id: string, patch: (g: GroupOrder) => GroupOrder): GroupOrde
 }
 
 /* ------------------------------------------------------------------ */
+/* Server shape normalisation                                           */
+/* ------------------------------------------------------------------ */
+
+/** Current user id, decoded from the stored JWT (`sub`). */
+function currentUserId(): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = localStorage.getItem("aho_auth_tokens");
+    const token = raw ? (JSON.parse(raw) as { accessToken?: string }).accessToken : null;
+    const payload = token?.split(".")[1];
+    if (!payload) return null;
+    const json = atob(payload.replace(/-/g, "+").replace(/_/g, "/"));
+    const sub = (JSON.parse(json) as { sub?: string }).sub;
+    return sub ? String(sub) : null;
+  } catch {
+    return null;
+  }
+}
+
+type RawItem = Record<string, unknown>;
+type RawMember = Record<string, unknown>;
+
+function itemKey(productId: string, options: string[]) {
+  return `${productId}::${[...options].sort().join("|")}`;
+}
+
+function normalizeItem(raw: RawItem, index: number): GroupItem {
+  const productId = String(raw["productId"] ?? raw["product"] ?? raw["_id"] ?? index);
+  const options = Array.isArray(raw["selectedOptions"])
+    ? (raw["selectedOptions"] as unknown[]).map(String)
+    : [];
+  return {
+    key: String(raw["key"] ?? itemKey(productId, options)),
+    productId,
+    name: String(raw["name"] ?? "صنف"),
+    price: Number(raw["price"] ?? 0),
+    quantity: Number(raw["quantity"] ?? 1),
+    image: typeof raw["image"] === "string" ? (raw["image"] as string) : undefined,
+    selectedOptions: options,
+  };
+}
+
+/**
+ * The backend returns `members` (with `userId`), the UI works with
+ * `participants`. Anything unexpected is coerced rather than thrown so the
+ * screen never crashes on a contract change.
+ */
+export function normalizeGroup(input: unknown): GroupOrder | null {
+  if (!input || typeof input !== "object") return null;
+  const box = input as Record<string, unknown>;
+  const g = ((box["group"] ?? box["groupOrder"] ?? box) || {}) as Record<string, unknown>;
+  const id = g["_id"] ?? g["id"];
+  if (!id) return null;
+
+  const meId = currentUserId();
+  const hostId = g["hostId"] != null ? String(g["hostId"]) : null;
+  const rawMembers = (Array.isArray(g["members"])
+    ? g["members"]
+    : Array.isArray(g["participants"])
+      ? g["participants"]
+      : []) as RawMember[];
+
+  const participants: GroupParticipant[] = rawMembers.map((m, i) => {
+    const pid = String(m["userId"] ?? m["id"] ?? `p${i}`);
+    const items = (Array.isArray(m["items"]) ? (m["items"] as RawItem[]) : []).map(normalizeItem);
+    return {
+      id: pid,
+      name: String(m["name"] ?? "مشارك"),
+      isHost: m["isHost"] === true || (hostId != null && pid === hostId),
+      isMe: typeof m["isMe"] === "boolean" ? (m["isMe"] as boolean) : meId != null && pid === meId,
+      items,
+    };
+  });
+
+  if (participants.length && !participants.some((p) => p.isMe)) {
+    const host = participants.find((p) => p.isHost);
+    (host ?? participants[0]).isMe = meId == null;
+  }
+
+  const rawShare = typeof g["shareUrl"] === "string" ? (g["shareUrl"] as string) : undefined;
+  return {
+    _id: String(id),
+    code: String(g["code"] ?? ""),
+    // The server's shareUrl points at an API endpoint; only keep app links.
+    shareUrl: rawShare && !rawShare.includes("/api/") ? rawShare : undefined,
+    storeId: String(g["storeId"] ?? ""),
+    storeName: typeof g["storeName"] === "string" ? (g["storeName"] as string) : undefined,
+    status: (["open", "locked", "placed", "cancelled"] as const).includes(
+      g["status"] as GroupStatus,
+    )
+      ? (g["status"] as GroupStatus)
+      : "open",
+    participants,
+    createdAt: String(g["createdAt"] ?? new Date().toISOString()),
+    expiresAt: typeof g["expiresAt"] === "string" ? (g["expiresAt"] as string) : undefined,
+    isHost: hostId != null && meId != null ? hostId === meId : undefined,
+  };
+}
+
+/** Items payload the server accepts. */
+function itemsPayload(items: GroupItem[]) {
+  return items
+    .filter((i) => i.productId && i.quantity > 0)
+    .map((i) => ({
+      productId: i.productId,
+      quantity: i.quantity,
+      selectedOptions: i.selectedOptions ?? [],
+    }));
+}
+
+/* ------------------------------------------------------------------ */
 /* Repository                                                           */
 /* ------------------------------------------------------------------ */
 
 export const groupOrders = {
   async create(input: { storeId: string; storeName?: string; hostName?: string }) {
     try {
-      return await api<GroupOrder>("/customer/group-orders", {
+      const res = await api<unknown>("/customer/group-orders", {
         method: "POST",
         body: JSON.stringify({ storeId: input.storeId }),
       });
+      const group = normalizeGroup(res);
+      if (group)
+        return { ...group, storeName: group.storeName ?? input.storeName, isHost: true };
     } catch {
-      return localCreate(input);
+      /* fall through */
     }
+    return localCreate(input);
   },
 
   async get(id: string): Promise<GroupOrder | null> {
     if (!id.startsWith("local-")) {
       try {
-        return await api<GroupOrder>(`/customer/group-orders/${id}`);
+        const group = normalizeGroup(await api<unknown>(`/customer/group-orders/${id}`));
+        if (group) return group;
       } catch {
         /* fall through */
       }
@@ -153,27 +269,37 @@ export const groupOrders = {
   },
 
   async join(code: string): Promise<GroupOrder> {
+    const clean = code.trim().toUpperCase();
     try {
-      return await api<GroupOrder>("/customer/group-orders/join", {
-        method: "POST",
-        body: JSON.stringify({ code: code.trim().toUpperCase() }),
-      });
-    } catch {
-      const found = Object.values(readLocal()).find(
-        (g) => g.code.toUpperCase() === code.trim().toUpperCase(),
+      const group = normalizeGroup(
+        await api<unknown>("/customer/group-orders/join", {
+          method: "POST",
+          body: JSON.stringify({ code: clean }),
+        }),
       );
+      if (group) return group;
+      throw new Error("رد غير متوقع");
+    } catch (e) {
+      const found = Object.values(readLocal()).find((g) => g.code.toUpperCase() === clean);
       if (found) return found;
-      throw new Error("الكود ده مش موجود أو الطلب الجماعي اتقفل");
+      throw new Error(
+        e instanceof Error && e.message && !e.message.includes("رد غير متوقع")
+          ? e.message
+          : "الكود ده مش موجود أو الطلب الجماعي اتقفل",
+      );
     }
   },
 
   async setMyItems(id: string, items: GroupItem[]): Promise<GroupOrder | null> {
     if (!id.startsWith("local-")) {
       try {
-        return await api<GroupOrder>(`/customer/group-orders/${id}/items`, {
-          method: "PUT",
-          body: JSON.stringify({ items }),
-        });
+        const group = normalizeGroup(
+          await api<unknown>(`/customer/group-orders/${id}/items`, {
+            method: "PUT",
+            body: JSON.stringify({ items: itemsPayload(items) }),
+          }),
+        );
+        if (group) return group;
       } catch {
         /* fall through */
       }
@@ -196,11 +322,14 @@ export const groupOrders = {
     const path = status === "cancelled" ? "cancel" : status === "locked" ? "lock" : "place";
     if (!id.startsWith("local-")) {
       try {
-        return await api<GroupOrder>(`/customer/group-orders/${id}/${path}`, {
-          method: "POST",
-          headers: { "Idempotency-Key": `group-${path}-${id}` },
-          body: payload ? JSON.stringify(payload) : undefined,
-        });
+        const group = normalizeGroup(
+          await api<unknown>(`/customer/group-orders/${id}/${path}`, {
+            method: "POST",
+            headers: { "Idempotency-Key": `group-${path}-${id}` },
+            body: payload ? JSON.stringify(payload) : undefined,
+          }),
+        );
+        if (group) return group;
       } catch {
         /* fall through */
       }
