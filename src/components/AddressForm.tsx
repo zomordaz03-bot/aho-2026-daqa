@@ -7,6 +7,7 @@ import {
   GOVERNORATE_AR,
   HUBS,
   HUB_RADIUS_KM,
+  coordsForZone,
   hubOfZone,
   resolveZones,
 } from "@/lib/zones";
@@ -39,20 +40,47 @@ export function AddressForm({ address, onDone, onCancel }: Props) {
     line2: address?.line2 || "",
     zoneId: zoneIdOf(address?.zoneId) || "",
   });
+  /** إحداثيات دقيقة لو العميل حدّد موقعه؛ غير كده بنستخدم مركز المنطقة. */
+  const [pinned, setPinned] = useState<{ lat: number; lng: number } | null>(
+    typeof address?.lat === "number" && typeof address?.lng === "number"
+      ? { lat: address.lat, lng: address.lng }
+      : null,
+  );
+  const [geoState, setGeoState] = useState<"idle" | "loading" | "error">("idle");
+
+  const selectedZone = zones.find((z) => z._id === form.zoneId) ?? null;
+  /** السيرفر بيرفض العنوان من غير lat/lng، فبنبعت مركز المنطقة كقيمة افتراضية. */
+  const coords = pinned ?? coordsForZone(selectedZone) ?? null;
+
+  function useMyLocation() {
+    if (typeof navigator === "undefined" || !navigator.geolocation) {
+      setGeoState("error");
+      return;
+    }
+    setGeoState("loading");
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setPinned({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+        setGeoState("idle");
+      },
+      () => setGeoState("error"),
+      { enableHighAccuracy: true, timeout: 10000 },
+    );
+  }
 
   const save = useMutation({
-    mutationFn: () =>
-      address
-        ? api<Address>(`/customer/addresses/${address._id}`, {
-            method: "PATCH",
-            body: JSON.stringify(form),
-          })
-        : api<Address>("/customer/addresses", {
-            method: "POST",
-            body: JSON.stringify(form),
-          }),
+    mutationFn: () => {
+      if (!coords) throw new Error("محتاجين نحدد موقع المنطقة — جرّب زرار «استخدم موقعي الحالي»");
+      const body = JSON.stringify({ ...form, lat: coords.lat, lng: coords.lng });
+      return address
+        ? api<Address>(`/customer/addresses/${address._id}`, { method: "PATCH", body })
+        : api<Address>("/customer/addresses", { method: "POST", body });
+    },
     onSuccess: async (saved) => {
-      await qc.invalidateQueries({ queryKey: ["me"] });
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ["me"] }),
+        qc.invalidateQueries({ queryKey: ["addresses"] }),
+      ]);
       onDone(saved);
     },
   });
@@ -108,6 +136,28 @@ export function AddressForm({ address, onDone, onCancel }: Props) {
         onChange={(e) => setForm({ ...form, line2: e.target.value })}
         className="w-full h-10 rounded-xl border border-border px-3 text-sm bg-background focus:outline-none focus:ring-2 focus:ring-[var(--brand)]/40"
       />
+      <div className="flex items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={useMyLocation}
+          disabled={geoState === "loading"}
+          className="h-9 px-3 rounded-xl border border-[var(--brand)]/40 text-xs font-bold text-[var(--brand)] bg-background disabled:opacity-50"
+        >
+          {geoState === "loading" ? "جاري تحديد الموقع..." : "استخدم موقعي الحالي"}
+        </button>
+        <span className="text-[11px] text-muted-foreground">
+          {pinned
+            ? "تم تحديد موقعك بدقة ✓"
+            : coords
+              ? "هنستخدم مركز المنطقة المختارة"
+              : "اختر المنطقة الأول"}
+        </span>
+      </div>
+      {geoState === "error" && (
+        <p className="text-[11px] text-destructive">
+          مش قادرين نوصل لموقعك — فعّل صلاحية الموقع أو كمّل بمركز المنطقة.
+        </p>
+      )}
       {save.isError && (
         <p className="text-xs text-destructive">
           {(save.error as Error)?.message || "تعذر حفظ العنوان"}

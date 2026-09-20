@@ -238,8 +238,52 @@ export const ZONE_COORDS: Record<string, { lat: number; lng: number }> = {
   matareya: { lat: 31.1808, lng: 32.0331 },
 };
 
+/** مرادفات أكواد المناطق بين السيرفر والقائمة المحلية. */
+const ZONE_CODE_ALIASES: Record<string, string> = {
+  nabrouh: "nabroh",
+  "mahalla-demna": "mahallat-damana",
+  "temay-el-amdeed": "tami-el-amdid",
+  "el-kurdi": "kurdi",
+  "bani-ebeid": "bani-obeid",
+  sinbillawayn: "senbellawein",
+  gamaliya: "gamalia",
+  matariyya: "matareya",
+};
+
 /** إحداثيات منطقة التشغيل لو موجودة. */
 export function zoneCoords(zoneId?: string | null) {
   if (!zoneId) return null;
-  return ZONE_COORDS[zoneId] ?? null;
+  const key = ZONE_CODE_ALIASES[zoneId] ?? zoneId;
+  return ZONE_COORDS[key] ?? null;
+}
+
+/**
+ * إحداثيات تقريبية لمنطقة قادمة من السيرفر: من الحقول المباشرة، ثم من الكود،
+ * ثم من مركز الهَب التابعة له. بتُستخدم كقيمة مبدئية لحفظ العنوان.
+ */
+export function coordsForZone(
+  zone?:
+    | {
+        _id?: string;
+        code?: string;
+        lat?: number;
+        lng?: number;
+        center?: { lat?: number; lng?: number };
+        hub?: { code?: string; center?: { lat?: number; lng?: number } };
+      }
+    | null,
+): { lat: number; lng: number } | null {
+  if (!zone) return null;
+  if (typeof zone.lat === "number" && typeof zone.lng === "number") {
+    return { lat: zone.lat, lng: zone.lng };
+  }
+  if (typeof zone.center?.lat === "number" && typeof zone.center?.lng === "number") {
+    return { lat: zone.center.lat, lng: zone.center.lng };
+  }
+  const byCode = zoneCoords(zone.code) ?? zoneCoords(zone._id);
+  if (byCode) return byCode;
+  if (typeof zone.hub?.center?.lat === "number" && typeof zone.hub?.center?.lng === "number") {
+    return { lat: zone.hub.center.lat, lng: zone.hub.center.lng };
+  }
+  return zoneCoords(zone.hub?.code);
 }

@@ -14,6 +14,8 @@ export interface Address {
   line1: string;
   line2?: string;
   zoneId: string | Zone;
+  lat?: number;
+  lng?: number;
   isDefault?: boolean;
 }
 
