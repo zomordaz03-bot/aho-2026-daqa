@@ -78,7 +78,8 @@ function GroupBasket() {
     );
   }
 
-  const me = group.participants.find((p) => p.isMe) ?? group.participants[0];
+  const me = group.participants.find((p) => p.isMe) ??
+    group.participants[0] ?? { id: "me", name: "أنت", isMe: true, items: [] };
   const totals = groupTotals(group);
   const link = shareUrlFor(group);
   const locked = group.status !== "open";
