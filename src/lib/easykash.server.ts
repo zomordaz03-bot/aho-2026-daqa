@@ -4,7 +4,7 @@
 // The API key never leaves the server; the browser only ever receives the
 // hosted checkout URL that EasyKash returns.
 
-const PAY_ENDPOINT = "https://back.easykash.net/api/directpay/pay";
+const PAY_ENDPOINT = "https://back.easykash.net/api/directpayv1/pay";
 
 export type EasyKashMethod = "card" | "mobile_wallet" | "kiosk";
 
