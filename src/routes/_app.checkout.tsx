@@ -80,10 +80,13 @@ function CheckoutPage() {
   const qc = useQueryClient();
   const [notes, setNotes] = useState("");
   const [payMethod, setPayMethod] = useState<"cash" | "wallet" | "online">("cash");
+  const mode = useFulfillment();
+  const isPickup = mode === "pickup";
   const [successInfo, setSuccessInfo] = useState<{
     total: number;
     wallet: boolean;
     orderId?: string;
+    pickup?: boolean;
   } | null>(null);
   const [onlinePay, setOnlinePay] = useState<{ orderId: string; total: number } | null>(null);
 
