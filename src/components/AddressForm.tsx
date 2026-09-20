@@ -4,8 +4,7 @@ import type { Address, Zone } from "@/lib/types";
 import { zoneIdOf } from "@/lib/delivery";
 import {
   DAKAHLIA_HUBS,
-  GOVERNORATE_AR,
-  HUBS,
+  GOVERNORATES,
   HUB_RADIUS_KM,
   coordsForZone,
   hubOfZone,
