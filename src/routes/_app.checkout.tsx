@@ -620,7 +620,11 @@ function CheckoutPage() {
                 : `الدفع عند الاستلام · ${formatEGP(successInfo.total)}`}
             </p>
             <button
-              onClick={() => nav({ to: "/orders" })}
+              onClick={() =>
+                successInfo.orderId
+                  ? nav({ to: "/orders", search: { track: successInfo.orderId } })
+                  : nav({ to: "/orders" })
+              }
               className="mt-5 h-11 w-full rounded-xl bg-[var(--brand)] font-bold text-white"
             >
               تتبع الطلب
