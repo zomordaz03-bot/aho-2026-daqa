@@ -586,17 +586,14 @@ function CheckoutPage() {
           </p>
         )}
 
+        {blockReason && !place.isError && (
+          <p className="mx-5 mt-3 text-sm text-destructive">{blockReason}</p>
+        )}
+
         <div className="px-5 mt-5">
           <button
             onClick={() => place.mutate()}
-            disabled={
-              place.isPending ||
-              !activeAddrId ||
-              belowMin ||
-              Boolean(couponError) ||
-              unavailable.length > 0
-            }
-
+            disabled={place.isPending || Boolean(blockReason)}
             className="w-full h-12 rounded-xl bg-[var(--brand)] text-white font-bold shadow-brand disabled:opacity-50"
           >
             {place.isPending
