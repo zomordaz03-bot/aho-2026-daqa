@@ -32,7 +32,9 @@ export async function fetchStores(p: StoreQueryParams): Promise<Store[]> {
   if (!res.ok || body.ok === false) {
     throw new ApiError(body.message || body.error || "فشل تحميل المتاجر", res.status);
   }
-  return body.data?.items ?? [];
+  const items = (body.data?.items ?? []).filter((s) => s._id !== ZONE_Z_ID);
+  // Zone Z — شريك مميّز يظهر أول القائمة
+  return zoneZMatches(p) ? [ZONE_Z_STORE, ...items] : items;
 }
 
 export function storesQueryOptions(p: StoreQueryParams) {
