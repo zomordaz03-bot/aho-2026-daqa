@@ -108,10 +108,284 @@ const DAKAHLIA_HUBS_DEF: Hub[] = [
   },
 ];
 
-/** كل مناطق التشغيل (19 منطقة) — تُستخدم كقائمة احتياطية لو السيرفر مرجّعش مناطق. */
+interface GovDef {
+  id: string;
+  nameAr: string;
+  lat: number;
+  lng: number;
+  /** مدن ومراكز المحافظة — أول مدينة هي مركز الهَب. */
+  cities: Array<{ id: string; nameAr: string; lat: number; lng: number }>;
+}
+
+/** شبكة التغطية القومية — هَب لكل محافظة مع أهم مدنها. */
+const GOVERNORATE_DEFS: GovDef[] = [
+  {
+    id: "cairo", nameAr: "القاهرة", lat: 30.0444, lng: 31.2357,
+    cities: [
+      { id: "cairo-downtown", nameAr: "وسط البلد", lat: 30.0459, lng: 31.2393 },
+      { id: "nasr-city", nameAr: "مدينة نصر", lat: 30.0626, lng: 31.3497 },
+      { id: "heliopolis", nameAr: "مصر الجديدة", lat: 30.0878, lng: 31.3241 },
+      { id: "maadi", nameAr: "المعادي", lat: 29.9603, lng: 31.2569 },
+      { id: "new-cairo", nameAr: "القاهرة الجديدة", lat: 30.0074, lng: 31.4913 },
+      { id: "shorouk", nameAr: "الشروق", lat: 30.1234, lng: 31.6156 },
+      { id: "helwan", nameAr: "حلوان", lat: 29.8419, lng: 31.3342 },
+    ],
+  },
+  {
+    id: "giza", nameAr: "الجيزة", lat: 30.0131, lng: 31.2089,
+    cities: [
+      { id: "giza-city", nameAr: "الجيزة", lat: 30.0131, lng: 31.2089 },
+      { id: "dokki", nameAr: "الدقي", lat: 30.0385, lng: 31.2119 },
+      { id: "mohandessin", nameAr: "المهندسين", lat: 30.0571, lng: 31.2004 },
+      { id: "6-october", nameAr: "6 أكتوبر", lat: 29.9285, lng: 30.9188 },
+      { id: "sheikh-zayed", nameAr: "الشيخ زايد", lat: 30.0444, lng: 30.9714 },
+      { id: "haram", nameAr: "الهرم", lat: 29.9869, lng: 31.1522 },
+    ],
+  },
+  {
+    id: "qalyubia", nameAr: "القليوبية", lat: 30.4595, lng: 31.1786,
+    cities: [
+      { id: "banha", nameAr: "بنها", lat: 30.4595, lng: 31.1786 },
+      { id: "shubra-el-kheima", nameAr: "شبرا الخيمة", lat: 30.1286, lng: 31.2422 },
+      { id: "qalyub", nameAr: "قليوب", lat: 30.1792, lng: 31.2056 },
+      { id: "obour", nameAr: "العبور", lat: 30.2286, lng: 31.4708 },
+    ],
+  },
+  {
+    id: "alexandria", nameAr: "الإسكندرية", lat: 31.2001, lng: 29.9187,
+    cities: [
+      { id: "alex-center", nameAr: "الإسكندرية", lat: 31.2001, lng: 29.9187 },
+      { id: "montaza", nameAr: "المنتزه", lat: 31.2847, lng: 30.0136 },
+      { id: "borg-el-arab", nameAr: "برج العرب", lat: 30.9167, lng: 29.5667 },
+      { id: "agami", nameAr: "العجمي", lat: 31.1069, lng: 29.7694 },
+    ],
+  },
+  {
+    id: "beheira", nameAr: "البحيرة", lat: 31.0341, lng: 30.4682,
+    cities: [
+      { id: "damanhour", nameAr: "دمنهور", lat: 31.0341, lng: 30.4682 },
+      { id: "kafr-el-dawwar", nameAr: "كفر الدوار", lat: 31.1341, lng: 30.1281 },
+      { id: "rashid", nameAr: "رشيد", lat: 31.4044, lng: 30.4164 },
+      { id: "edku", nameAr: "إدكو", lat: 31.3039, lng: 30.2947 },
+    ],
+  },
+  {
+    id: "kafr-el-sheikh", nameAr: "كفر الشيخ", lat: 31.1117, lng: 30.9397,
+    cities: [
+      { id: "kafr-el-sheikh-city", nameAr: "كفر الشيخ", lat: 31.1117, lng: 30.9397 },
+      { id: "desouk", nameAr: "دسوق", lat: 31.1314, lng: 30.6472 },
+      { id: "baltim", nameAr: "بلطيم", lat: 31.5578, lng: 31.0894 },
+    ],
+  },
+  {
+    id: "gharbia", nameAr: "الغربية", lat: 30.7885, lng: 31.0019,
+    cities: [
+      { id: "tanta", nameAr: "طنطا", lat: 30.7885, lng: 31.0019 },
+      { id: "mahalla", nameAr: "المحلة الكبرى", lat: 30.9706, lng: 31.1669 },
+      { id: "kafr-el-zayat", nameAr: "كفر الزيات", lat: 30.8247, lng: 30.8153 },
+      { id: "zefta", nameAr: "زفتى", lat: 30.7128, lng: 31.2439 },
+    ],
+  },
+  {
+    id: "menoufia", nameAr: "المنوفية", lat: 30.5972, lng: 30.9876,
+    cities: [
+      { id: "shibin-el-kom", nameAr: "شبين الكوم", lat: 30.5545, lng: 31.0094 },
+      { id: "sadat-city", nameAr: "مدينة السادات", lat: 30.3647, lng: 30.5194 },
+      { id: "menouf", nameAr: "منوف", lat: 30.4658, lng: 30.9308 },
+      { id: "ashmoun", nameAr: "أشمون", lat: 30.2981, lng: 30.9744 },
+    ],
+  },
+  {
+    id: "sharqia", nameAr: "الشرقية", lat: 30.5877, lng: 31.5020,
+    cities: [
+      { id: "zagazig", nameAr: "الزقازيق", lat: 30.5877, lng: 31.5020 },
+      { id: "10th-ramadan", nameAr: "العاشر من رمضان", lat: 30.2965, lng: 31.7419 },
+      { id: "bilbeis", nameAr: "بلبيس", lat: 30.4189, lng: 31.5575 },
+      { id: "minya-el-qamh", nameAr: "منيا القمح", lat: 30.4642, lng: 31.4425 },
+    ],
+  },
+  {
+    id: "damietta", nameAr: "دمياط", lat: 31.4165, lng: 31.8133,
+    cities: [
+      { id: "damietta-city", nameAr: "دمياط", lat: 31.4165, lng: 31.8133 },
+      { id: "new-damietta", nameAr: "دمياط الجديدة", lat: 31.4414, lng: 31.6608 },
+      { id: "ras-el-bar", nameAr: "رأس البر", lat: 31.5106, lng: 31.8347 },
+    ],
+  },
+  {
+    id: "port-said", nameAr: "بورسعيد", lat: 31.2653, lng: 32.3019,
+    cities: [
+      { id: "port-said-city", nameAr: "بورسعيد", lat: 31.2653, lng: 32.3019 },
+      { id: "port-fouad", nameAr: "بورفؤاد", lat: 31.2478, lng: 32.3231 },
+    ],
+  },
+  {
+    id: "ismailia", nameAr: "الإسماعيلية", lat: 30.5965, lng: 32.2715,
+    cities: [
+      { id: "ismailia-city", nameAr: "الإسماعيلية", lat: 30.5965, lng: 32.2715 },
+      { id: "fayed", nameAr: "فايد", lat: 30.3231, lng: 32.3011 },
+      { id: "qantara", nameAr: "القنطرة", lat: 30.8592, lng: 32.3186 },
+    ],
+  },
+  {
+    id: "suez", nameAr: "السويس", lat: 29.9668, lng: 32.5498,
+    cities: [
+      { id: "suez-city", nameAr: "السويس", lat: 29.9668, lng: 32.5498 },
+      { id: "ain-sokhna", nameAr: "العين السخنة", lat: 29.6000, lng: 32.3167 },
+    ],
+  },
+  {
+    id: "north-sinai", nameAr: "شمال سيناء", lat: 31.1313, lng: 33.8031,
+    cities: [
+      { id: "arish", nameAr: "العريش", lat: 31.1313, lng: 33.8031 },
+      { id: "bir-el-abd", nameAr: "بئر العبد", lat: 31.0167, lng: 33.0000 },
+    ],
+  },
+  {
+    id: "south-sinai", nameAr: "جنوب سيناء", lat: 27.9158, lng: 34.3300,
+    cities: [
+      { id: "sharm-el-sheikh", nameAr: "شرم الشيخ", lat: 27.9158, lng: 34.3300 },
+      { id: "dahab", nameAr: "دهب", lat: 28.5091, lng: 34.5136 },
+      { id: "tor-sinai", nameAr: "طور سيناء", lat: 28.2417, lng: 33.6222 },
+    ],
+  },
+  {
+    id: "red-sea", nameAr: "البحر الأحمر", lat: 27.2579, lng: 33.8116,
+    cities: [
+      { id: "hurghada", nameAr: "الغردقة", lat: 27.2579, lng: 33.8116 },
+      { id: "safaga", nameAr: "سفاجا", lat: 26.7333, lng: 33.9333 },
+      { id: "marsa-alam", nameAr: "مرسى علم", lat: 25.0676, lng: 34.8903 },
+    ],
+  },
+  {
+    id: "matrouh", nameAr: "مطروح", lat: 31.3543, lng: 27.2373,
+    cities: [
+      { id: "marsa-matrouh", nameAr: "مرسى مطروح", lat: 31.3543, lng: 27.2373 },
+      { id: "el-alamein", nameAr: "العلمين", lat: 30.8300, lng: 28.9500 },
+      { id: "siwa", nameAr: "سيوة", lat: 29.2041, lng: 25.5195 },
+    ],
+  },
+  {
+    id: "fayoum", nameAr: "الفيوم", lat: 29.3084, lng: 30.8428,
+    cities: [
+      { id: "fayoum-city", nameAr: "الفيوم", lat: 29.3084, lng: 30.8428 },
+      { id: "sinnuris", nameAr: "سنورس", lat: 29.4103, lng: 30.8681 },
+    ],
+  },
+  {
+    id: "beni-suef", nameAr: "بني سويف", lat: 29.0661, lng: 31.0994,
+    cities: [
+      { id: "beni-suef-city", nameAr: "بني سويف", lat: 29.0661, lng: 31.0994 },
+      { id: "el-wasta", nameAr: "الواسطى", lat: 29.3369, lng: 31.2019 },
+    ],
+  },
+  {
+    id: "minya", nameAr: "المنيا", lat: 28.1099, lng: 30.7503,
+    cities: [
+      { id: "minya-city", nameAr: "المنيا", lat: 28.1099, lng: 30.7503 },
+      { id: "mallawi", nameAr: "ملوي", lat: 27.7314, lng: 30.8419 },
+      { id: "beni-mazar", nameAr: "بني مزار", lat: 28.5044, lng: 30.8006 },
+    ],
+  },
+  {
+    id: "assiut", nameAr: "أسيوط", lat: 27.1809, lng: 31.1837,
+    cities: [
+      { id: "assiut-city", nameAr: "أسيوط", lat: 27.1809, lng: 31.1837 },
+      { id: "abnub", nameAr: "أبنوب", lat: 27.2683, lng: 31.1494 },
+      { id: "dairut", nameAr: "ديروط", lat: 27.5544, lng: 30.8100 },
+    ],
+  },
+  {
+    id: "sohag", nameAr: "سوهاج", lat: 26.5591, lng: 31.6957,
+    cities: [
+      { id: "sohag-city", nameAr: "سوهاج", lat: 26.5591, lng: 31.6957 },
+      { id: "akhmim", nameAr: "أخميم", lat: 26.5667, lng: 31.7458 },
+      { id: "girga", nameAr: "جرجا", lat: 26.3386, lng: 31.8914 },
+    ],
+  },
+  {
+    id: "qena", nameAr: "قنا", lat: 26.1551, lng: 32.7160,
+    cities: [
+      { id: "qena-city", nameAr: "قنا", lat: 26.1551, lng: 32.7160 },
+      { id: "nag-hammadi", nameAr: "نجع حمادي", lat: 26.0490, lng: 32.2394 },
+      { id: "qus", nameAr: "قوص", lat: 25.9156, lng: 32.7614 },
+    ],
+  },
+  {
+    id: "luxor", nameAr: "الأقصر", lat: 25.6872, lng: 32.6396,
+    cities: [
+      { id: "luxor-city", nameAr: "الأقصر", lat: 25.6872, lng: 32.6396 },
+      { id: "esna", nameAr: "إسنا", lat: 25.2934, lng: 32.5542 },
+    ],
+  },
+  {
+    id: "aswan", nameAr: "أسوان", lat: 24.0889, lng: 32.8998,
+    cities: [
+      { id: "aswan-city", nameAr: "أسوان", lat: 24.0889, lng: 32.8998 },
+      { id: "kom-ombo", nameAr: "كوم أمبو", lat: 24.4764, lng: 32.9444 },
+      { id: "abu-simbel", nameAr: "أبو سمبل", lat: 22.3372, lng: 31.6258 },
+    ],
+  },
+  {
+    id: "new-valley", nameAr: "الوادي الجديد", lat: 25.4514, lng: 30.5464,
+    cities: [
+      { id: "kharga", nameAr: "الخارجة", lat: 25.4514, lng: 30.5464 },
+      { id: "dakhla", nameAr: "الداخلة", lat: 25.5000, lng: 29.0000 },
+    ],
+  },
+];
+
+const R_EARTH = 6371;
+function haversine(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
+  const rad = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * rad;
+  const dLng = (b.lng - a.lng) * rad;
+  const s =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLng / 2) ** 2;
+  return 2 * R_EARTH * Math.asin(Math.sqrt(s)) * 1.25; // معامل الطرق
+}
+
+const NATIONAL_HUBS: Hub[] = GOVERNORATE_DEFS.map((g) => ({
+  id: g.id,
+  nameAr: g.cities[0]?.nameAr ?? g.nameAr,
+  governorateAr: g.nameAr,
+  lat: g.lat,
+  lng: g.lng,
+  zones: g.cities.map((c) => ({
+    id: c.id,
+    nameAr: c.nameAr,
+    km: Math.max(2, Math.round(haversine({ lat: g.lat, lng: g.lng }, c))),
+  })),
+  neighbors: {},
+}));
+
+export const HUBS: Hub[] = [
+  ...DAKAHLIA_HUBS_DEF.map((h) => ({ ...h, governorateAr: "الدقهلية" })),
+  ...NATIONAL_HUBS,
+];
+
+/** كل مناطق التشغيل على مستوى الجمهورية — قائمة احتياطية لو السيرفر مرجّعش مناطق. */
 export const DAKAHLIA_HUBS = HUBS.flatMap((h) =>
   h.zones.map((z) => ({ id: z.id, nameAr: z.nameAr })),
 );
+
+/** نفس القائمة باسم أوضح — كل مناطق التشغيل في مصر. */
+export const EGYPT_ZONES = DAKAHLIA_HUBS;
+
+/** المحافظات المغطّاة ومناطقها — تُستخدم في اختيار العنوان. */
+export const GOVERNORATES: Array<{ id: string; nameAr: string; zones: HubZone[] }> = [
+  {
+    id: "dakahlia",
+    nameAr: "الدقهلية",
+    zones: DAKAHLIA_HUBS_DEF.flatMap((h) => h.zones),
+  },
+  ...GOVERNORATE_DEFS.map((g) => ({
+    id: g.id,
+    nameAr: g.nameAr,
+    zones: g.cities.map((c) => ({ id: c.id, nameAr: c.nameAr, km: 0 })),
+  })),
+];
 
 export function hubOfZone(zoneId?: string | null): Hub | null {
   if (!zoneId) return null;
