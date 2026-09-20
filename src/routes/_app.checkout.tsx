@@ -229,6 +229,7 @@ function CheckoutPage() {
         href: "/orders",
       });
       requestEmailNotification({
+
         event: usingWallet ? "wallet_payment_succeeded" : "order_placed",
         amount: paidTotal,
         status: "completed",
