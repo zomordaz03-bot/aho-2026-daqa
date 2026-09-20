@@ -72,7 +72,7 @@ export function buildQrPosterSvg(url: string) {
   <text x="${W / 2}" y="150" text-anchor="middle" font-family="Cairo, Segoe UI, Helvetica, Arial, sans-serif" font-size="104" font-weight="900" letter-spacing="6" fill="#ffffff">AHO</text>
   <text x="${W / 2}" y="200" text-anchor="middle" font-family="Cairo, Segoe UI, Helvetica, Arial, sans-serif" font-size="30" font-weight="700" letter-spacing="10" fill="${ACCENT}">ALL HOME ORDER</text>
   <text x="${W / 2}" y="272" text-anchor="middle" font-family="Cairo, Segoe UI, Helvetica, Arial, sans-serif" font-size="38" font-weight="800" fill="#ffffff">امسح الكود وحمّل التطبيق</text>
-  <text x="${W / 2}" y="322" text-anchor="middle" font-family="Cairo, Segoe UI, Helvetica, Arial, sans-serif" font-size="26" font-weight="600" fill="#ffffff" opacity="0.85">أول تطبيق طلبات في محافظة الدقهلية</text>
+  <text x="${W / 2}" y="322" text-anchor="middle" font-family="Cairo, Segoe UI, Helvetica, Arial, sans-serif" font-size="26" font-weight="600" fill="#ffffff" opacity="0.85">تطبيق طلبات بيغطي كل محافظات مصر</text>
 
   <rect x="${qrX - 40}" y="${qrY - 40}" width="${qrSize + 80}" height="${qrSize + 80}" rx="48" fill="#ffffff"/>
   <rect x="${qrX - 22}" y="${qrY - 22}" width="${qrSize + 44}" height="${qrSize + 44}" rx="34" fill="none" stroke="${ACCENT}" stroke-width="6"/>

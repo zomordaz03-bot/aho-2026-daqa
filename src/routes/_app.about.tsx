@@ -8,12 +8,12 @@ export const Route = createFileRoute("/_app/about")({
       { title: "حول تطبيق AHO — All Home Order" },
       {
         name: "description",
-        content: "AHO أول تطبيق توصيل طلبات في محافظة الدقهلية: مطاعم، سوبر ماركت، صيدليات وأكتر.",
+        content: "AHO تطبيق توصيل طلبات في كل محافظات مصر: مطاعم، سوبر ماركت، صيدليات وأكتر.",
       },
       { property: "og:title", content: "حول تطبيق AHO" },
       {
         property: "og:description",
-        content: "All Home Order — كل طلبات البيت من مكان واحد في الدقهلية.",
+        content: "All Home Order — كل طلبات البيت من مكان واحد في كل مصر.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -34,20 +34,20 @@ function AboutPage() {
           </div>
           <h2 className="mt-3 text-lg font-black">All Home Order</h2>
           <p className="mt-1 text-xs font-semibold text-primary-foreground/85">
-            أول تطبيق توصيل طلبات من نوعه في محافظة الدقهلية
+            تطبيق توصيل طلبات بيغطي كل محافظات مصر
           </p>
         </div>
 
         <p className="mt-5 text-sm leading-relaxed text-muted-foreground">
           AHO اتعمل عشان يجمعلك كل طلبات البيت في مكان واحد: مطاعم، سوبر ماركت، خضار وفاكهة، صيدليات
-          وحلويات — من المنصورة لطلخا لميت غمر ولكل مراكز الدقهلية، بتوصيل سريع وأسعار واضحة من غير
+          وحلويات — من المنصورة لطلخا لميت غمر ولكل محافظات مصر، بتوصيل سريع وأسعار واضحة من غير
           مفاجآت.
         </p>
 
         <div className="mt-5 space-y-2">
           <Feature
             icon={MapPin}
-            title="تغطية كل الدقهلية"
+            title="تغطية كل كل مصر"
             desc="19 منطقة تشغيل ومستمرين في التوسّع"
           />
           <Feature icon={Rocket} title="توصيل سريع" desc="متوسط وقت التوصيل من 25 لـ 45 دقيقة" />

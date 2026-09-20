@@ -35,7 +35,7 @@ export const COUPONS: CouponRule[] = [
   },
   {
     code: "DAKAHLIA",
-    label: "خصم 15% لأهالي الدقهلية",
+    label: "خصم 15% لعملاء كل مصر",
     percent: 15,
     minSubtotal: 12000,
     maxDiscount: 7500,

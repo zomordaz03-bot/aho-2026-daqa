@@ -10,7 +10,7 @@ export const Route = createFileRoute("/_app/rewards")({
       { title: "مكافآت AHO — اجمع نقاطك واستبدلها" },
       {
         name: "description",
-        content: "اجمع نقاط مع كل طلب من متاجر الدقهلية واستبدلها بخصومات وتوصيل مجاني من AHO.",
+        content: "اجمع نقاط مع كل طلب من متاجر كل مصر واستبدلها بخصومات وتوصيل مجاني من AHO.",
       },
       { property: "og:title", content: "مكافآت AHO" },
       {

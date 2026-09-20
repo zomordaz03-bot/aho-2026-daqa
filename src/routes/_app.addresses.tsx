@@ -16,7 +16,7 @@ export const Route = createFileRoute("/_app/addresses")({
       { title: "عناوين التوصيل — AHO" },
       {
         name: "description",
-        content: "أضف وعدّل عناوين التوصيل الخاصة بك داخل محافظة الدقهلية لطلب أسرع.",
+        content: "أضف وعدّل عناوين التوصيل الخاصة بك في كل محافظات مصر لطلب أسرع.",
       },
       { property: "og:title", content: "عناوين التوصيل — AHO" },
       { property: "og:description", content: "إدارة عناوينك المحفوظة لتوصيل أسرع وأدق." },
@@ -83,7 +83,7 @@ function AddressesPage() {
     <div className="pb-10">
       <PageHeader
         title="عناوين التوصيل"
-        subtitle={`التوصيل داخل ${GOVERNORATE_AR}`}
+        subtitle={`التوصيل لـ${GOVERNORATE_AR}`}
         action={
           <button
             onClick={() => {

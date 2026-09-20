@@ -31,8 +31,8 @@ export default function About() {
             <Text style={{ color: ACCENT, fontWeight: "800" }}>All Home Order</Text>
             <Text style={{ color: theme.colors.onPrimary, opacity: 0.9 }}>
               {t(
-                "أول تطبيق توصيل من محافظة الدقهلية — أكل، سوبر ماركت، صيدليات وكل اللي بيتك محتاجه لحد باب البيت.",
-                "The first delivery app built in Dakahlia — food, groceries, pharmacies and everything your home needs.",
+                "تطبيق توصيل بيغطي كل محافظات مصر — أكل، سوبر ماركت، صيدليات وكل اللي بيتك محتاجه لحد باب البيت.",
+                "The first delivery app built in Egypt — food, groceries, pharmacies and everything your home needs.",
               )}
             </Text>
           </Card.Content>

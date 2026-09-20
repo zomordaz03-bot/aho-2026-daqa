@@ -412,11 +412,26 @@ export function distanceKm(fromZoneId?: string | null, toZoneId?: string | null)
   const hb = hubOfZone(b.id)!;
   if (ha.id === hb.id) return Math.abs(a.km - b.km) || Math.max(a.km, b.km);
 
-  const hubGap = ha.neighbors[hb.id] ?? hb.neighbors[ha.id] ?? 40;
-  return a.km + hubGap + b.km;
+  const known = ha.neighbors[hb.id] ?? hb.neighbors[ha.id];
+  if (known != null) return a.km + known + b.km;
+
+  // مسافة بين المحافظات — تُحسب من إحداثيات الهَبّات
+  const ca = zoneCoords(a.id) ?? (ha.lat != null ? { lat: ha.lat, lng: ha.lng! } : null);
+  const cb = zoneCoords(b.id) ?? (hb.lat != null ? { lat: hb.lat, lng: hb.lng! } : null);
+  if (ca && cb) return Math.round(haversine(ca, cb));
+
+  return a.km + 40 + b.km;
 }
 
-export type DeliveryTierId = "bike" | "fast" | "normal" | "high" | "handover";
+export type DeliveryTierId =
+  | "bike"
+  | "fast"
+  | "normal"
+  | "high"
+  | "handover"
+  | "intercity"
+  | "longhaul"
+  | "national";
 
 export interface DeliveryTier {
   id: DeliveryTierId;
@@ -476,6 +491,33 @@ export const DELIVERY_TIERS: DeliveryTier[] = [
     etaMax: 90,
     note: "الطلب بيتحوّل لأقرب هَب — مسافة أطول",
   },
+  {
+    id: "intercity",
+    nameAr: "بين المدن",
+    maxKm: 80,
+    fee: 6500,
+    etaMin: 90,
+    etaMax: 150,
+    note: "توصيل بين المدن — حتى 80 كم",
+  },
+  {
+    id: "longhaul",
+    nameAr: "بين المحافظات",
+    maxKm: 300,
+    fee: 11000,
+    etaMin: 180,
+    etaMax: 360,
+    note: "توصيل بين المحافظات — حتى 300 كم",
+  },
+  {
+    id: "national",
+    nameAr: "شحن لكل مصر",
+    maxKm: MAX_DELIVERY_KM,
+    fee: 18000,
+    etaMin: 720,
+    etaMax: 2880,
+    note: "شحن لكل محافظات مصر — من يوم لـ 3 أيام",
+  },
 ];
 
 export function tierForKm(km: number): DeliveryTier | null {
@@ -520,6 +562,13 @@ export const ZONE_COORDS: Record<string, { lat: number; lng: number }> = {
   gamalia: { lat: 31.1928, lng: 31.8672 },
   manzala: { lat: 31.1583, lng: 31.9333 },
   matareya: { lat: 31.1808, lng: 32.0331 },
+  // باقي محافظات مصر
+  ...Object.fromEntries(
+    GOVERNORATE_DEFS.flatMap((g) => [
+      [g.id, { lat: g.lat, lng: g.lng }] as const,
+      ...g.cities.map((c) => [c.id, { lat: c.lat, lng: c.lng }] as const),
+    ]),
+  ),
 };
 
 /** مرادفات أكواد المناطق بين السيرفر والقائمة المحلية. */

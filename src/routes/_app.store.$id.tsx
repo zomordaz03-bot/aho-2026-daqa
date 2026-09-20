@@ -37,12 +37,12 @@ export const Route = createFileRoute("/_app/store/$id")({
       { title: "قائمة المتجر — AHO" },
       {
         name: "description",
-        content: "تصفح منيو المتجر، اختر أصنافك وأضفها للسلة مع توصيل سريع في الدقهلية.",
+        content: "تصفح منيو المتجر، اختر أصنافك وأضفها للسلة مع توصيل سريع في كل مصر.",
       },
       { property: "og:title", content: "قائمة المتجر — AHO" },
       {
         property: "og:description",
-        content: "تصفح منيو المتجر، اختر أصنافك وأضفها للسلة مع توصيل سريع في الدقهلية.",
+        content: "تصفح منيو المتجر، اختر أصنافك وأضفها للسلة مع توصيل سريع في كل مصر.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

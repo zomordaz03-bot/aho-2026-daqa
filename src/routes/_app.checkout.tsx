@@ -58,12 +58,12 @@ export const Route = createFileRoute("/_app/checkout")({
       { title: "إتمام الطلب — AHO" },
       {
         name: "description",
-        content: "اختر عنوان التوصيل وطريقة الدفع وأكد طلبك مع توصيل سريع داخل الدقهلية.",
+        content: "اختر عنوان التوصيل وطريقة الدفع وأكد طلبك مع توصيل سريع في كل مصر.",
       },
       { property: "og:title", content: "إتمام الطلب — AHO" },
       {
         property: "og:description",
-        content: "اختر عنوان التوصيل وطريقة الدفع وأكد طلبك مع توصيل سريع داخل الدقهلية.",
+        content: "اختر عنوان التوصيل وطريقة الدفع وأكد طلبك مع توصيل سريع في كل مصر.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

@@ -93,7 +93,7 @@ const BENEFITS: Record<PlusPlan, { icon: typeof Bike; title: string; body: strin
     {
       icon: BadgePercent,
       title: "خصومات حصرية",
-      body: "عروض مخصصة لأعضاء Plus من متاجر الدقهلية على مدار الشهر.",
+      body: "عروض مخصصة لأعضاء Plus من متاجر كل مصر على مدار الشهر.",
     },
     {
       icon: Headphones,

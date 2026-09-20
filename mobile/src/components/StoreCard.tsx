@@ -63,7 +63,7 @@ function StoreCardBase({ store, onPress }: { store: Store; onPress: () => void }
           numberOfLines={1}
           style={{ color: theme.colors.onSurfaceVariant }}
         >
-          {store.description || "توصيل سريع في الدقهلية"}
+          {store.description || "توصيل سريع في كل مصر"}
         </Text>
         <View
           style={styles.meta}

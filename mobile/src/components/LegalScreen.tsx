@@ -63,7 +63,7 @@ export function LegalScreen({
           variant="bodySmall"
           style={{ color: theme.colors.onSurfaceVariant, textAlign: "center" }}
         >
-          AHO — All Home Order · {t("الدقهلية، مصر", "Dakahlia, Egypt")}
+          AHO — All Home Order · {t("كل محافظات مصر", "All Egypt")}
         </Text>
       </ScrollView>
     </SafeAreaView>

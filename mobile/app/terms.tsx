@@ -91,8 +91,8 @@ export default function Terms() {
       title={t("الشروط والأحكام", "Terms & Conditions")}
       updated={t("يناير ٢٠٢٦", "January 2026")}
       intro={t(
-        "الشروط دي بتنظّم استخدامك لتطبيق AHO لطلب الأكل والمنتجات والتوصيل داخل الدقهلية.",
-        "These terms govern your use of AHO for ordering food, products, and delivery across Dakahlia.",
+        "الشروط دي بتنظّم استخدامك لتطبيق AHO لطلب الأكل والمنتجات والتوصيل في كل مصر.",
+        "These terms govern your use of AHO for ordering food, products, and delivery across Egypt.",
       )}
       sections={SECTIONS}
     />

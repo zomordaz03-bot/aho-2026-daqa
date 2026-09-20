@@ -36,7 +36,7 @@ export function receiptHtml(order: Order, storeName: string) {
     .tag { display:inline-block; background:#F59E0B22; color:#B45309; border-radius:999px; padding:4px 10px; font-size:12px; }
   </style></head><body>
     <h1>AHO</h1>
-    <div class="sub">All Home Order — أول تطبيق توصيل في الدقهلية</div>
+    <div class="sub">All Home Order — أول تطبيق توصيل يغطي كل مصر</div>
     <span class="tag">${escape(ORDER_STATUS_AR[order.status] ?? order.status)}</span>
     <div class="box">
       ${line("المتجر", escape(storeName))}

@@ -5,7 +5,7 @@ import { Button, Text, useTheme } from "react-native-paper";
 import * as Location from "expo-location";
 import { ACCENT } from "@/lib/theme";
 
-/** Mansoura, Dakahlia — the operating centre of AHO. */
+/** Mansoura, Egypt — the operating centre of AHO. */
 const FALLBACK = { latitude: 31.0409, longitude: 31.3785 };
 
 export type Coords = { lat: number; lng: number };

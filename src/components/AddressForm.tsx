@@ -4,8 +4,7 @@ import type { Address, Zone } from "@/lib/types";
 import { zoneIdOf } from "@/lib/delivery";
 import {
   DAKAHLIA_HUBS,
-  GOVERNORATE_AR,
-  HUBS,
+  GOVERNORATES,
   HUB_RADIUS_KM,
   coordsForZone,
   hubOfZone,
@@ -101,11 +100,11 @@ export function AddressForm({ address, onDone, onCancel }: Props) {
         onChange={(e) => setForm({ ...form, zoneId: e.target.value })}
         className="w-full h-10 rounded-xl border border-border px-3 text-sm bg-background focus:outline-none focus:ring-2 focus:ring-[var(--brand)]/40"
       >
-        <option value="">اختر المركز / المنطقة</option>
+        <option value="">اختر المحافظة / المنطقة</option>
         {grouped
-          ? HUBS.map((h) => (
-              <optgroup key={h.id} label={`هَب ${h.nameAr}`}>
-                {h.zones.map((z) => (
+          ? GOVERNORATES.map((g) => (
+              <optgroup key={g.id} label={g.nameAr}>
+                {g.zones.map((z) => (
                   <option key={z.id} value={z.id}>
                     {z.nameAr}
                   </option>
@@ -119,8 +118,8 @@ export function AddressForm({ address, onDone, onCancel }: Props) {
             ))}
       </select>
       <p className="text-[11px] text-muted-foreground">
-        نخدم {DAKAHLIA_HUBS.length} منطقة داخل محافظة {GOVERNORATE_AR} موزّعة على {HUBS.length} هَبّات
-        تشغيل — كل هَب بيغطي {HUB_RADIUS_KM} كم.
+        بنوصّل لـ {GOVERNORATES.length} محافظة في كل مصر ({DAKAHLIA_HUBS.length} منطقة) — التوصيل
+        السريع داخل نطاق {HUB_RADIUS_KM} كم من أقرب فرع، وباقي المحافظات بشحن بين المدن.
       </p>
 
 

@@ -13,7 +13,7 @@ const { width } = Dimensions.get("window");
 
 const SLIDES = [
   {
-    title: { ar: "أول تطبيق توصيل في الدقهلية", en: "Dakahlia's first delivery app" },
+    title: { ar: "أول تطبيق توصيل يغطي كل مصر", en: "Delivering across all Egypt" },
     body: {
       ar: "من المنصورة لطلخا لميت غمر — AHO بيوصلك أي حاجة من أقرب مكان ليك.",
       en: "From Mansoura to Talkha to Mit Ghamr — AHO brings you anything from the nearest spot.",

@@ -12,7 +12,7 @@ export const Route = createFileRoute("/_app/favorites")({
       { title: "المفضلة — AHO" },
       {
         name: "description",
-        content: "متاجرك وأصنافك المفضلة في تطبيق AHO للطلب السريع في الدقهلية.",
+        content: "متاجرك وأصنافك المفضلة في تطبيق AHO للطلب السريع في كل مصر.",
       },
       { property: "og:title", content: "المفضلة — AHO" },
       { property: "og:description", content: "ارجع لمتاجرك المفضلة واطلب في ثواني." },

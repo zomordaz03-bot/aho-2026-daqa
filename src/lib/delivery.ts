@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 import type { Address, Store, Zone } from "@/lib/types";
 import { plusDeliveryBenefit, type PlusSubscription } from "@/lib/plus";
 import {
-  HANDOVER_KM,
+  MAX_DELIVERY_KM,
   distanceKm,
   hubOfZone,
   tierForKm,
@@ -97,8 +97,9 @@ interface EstimateInput {
 }
 
 /**
- * حساب رسوم ووقت التوصيل حسب خطة هَبّات الدقهلية:
- * 2 كم عجلة · 5 كم سريع · 10 كم عادي · 15 كم رسوم أعلى · أكثر من 25 كم خارج النطاق.
+ * حساب رسوم ووقت التوصيل على مستوى الجمهورية:
+ * 2 كم عجلة · 5 كم سريع · 10 كم عادي · 15 كم رسوم أعلى · 25 كم تحويل هَب ·
+ * 80 كم بين المدن · 300 كم بين المحافظات · لحد 1200 كم شحن لكل مصر.
  */
 export function estimateDelivery({
   store,
@@ -117,7 +118,7 @@ export function estimateDelivery({
 
   const km = hasAddress ? distanceKm(storeZone, addrZone) : null;
   const tier = km == null ? null : tierForKm(km);
-  const outOfRange = km != null && km > HANDOVER_KM;
+  const outOfRange = km != null && km > MAX_DELIVERY_KM;
 
   let fee = baseFee;
   let zoneSurcharge = 0;
@@ -126,7 +127,7 @@ export function estimateDelivery({
   let note = "اختر عنوان التوصيل لحساب الرسوم والوقت بدقة";
 
   if (outOfRange) {
-    note = `العنوان خارج نطاق الخدمة (أكثر من ${HANDOVER_KM} كم من أقرب هَب)`;
+    note = `العنوان خارج نطاق الخدمة (أكثر من ${MAX_DELIVERY_KM} كم)`;
   } else if (tier) {
     fee = Math.max(baseFee, tier.fee);
     zoneSurcharge = Math.max(0, fee - baseFee);

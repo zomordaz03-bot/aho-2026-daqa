@@ -8,7 +8,7 @@ export const Route = createFileRoute("/_app/privacy")({
       { title: "سياسة الخصوصية — AHO" },
       {
         name: "description",
-        content: "كيف بنجمع بياناتك ونستخدمها ونحميها في تطبيق AHO للتوصيل في الدقهلية.",
+        content: "كيف بنجمع بياناتك ونستخدمها ونحميها في تطبيق AHO للتوصيل في كل مصر.",
       },
       { property: "og:title", content: "سياسة الخصوصية — AHO" },
       { property: "og:description", content: "بياناتك في أمان — اعرف إزاي بنتعامل معها." },
