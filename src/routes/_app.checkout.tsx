@@ -276,7 +276,12 @@ function CheckoutPage() {
       walletQ.refetch();
       qc.invalidateQueries({ queryKey: ["wallet-transactions"] });
       qc.invalidateQueries({ queryKey: ["orders"] });
-      setSuccessInfo({ total: paidTotal, wallet: usingWallet, orderId: newOrderId });
+      setSuccessInfo({
+        total: paidTotal,
+        wallet: usingWallet,
+        orderId: newOrderId,
+        pickup: isPickup,
+      });
       setTimeout(() => {
         if (newOrderId) {
           // الدفع كاش/محفظة: نروح على شاشة تتبع الطلب والمندوب مباشرة.
