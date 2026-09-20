@@ -85,7 +85,7 @@ export default function Home() {
             AHO
           </Text>
           <Text variant="labelSmall" style={{ color: theme.colors.onSurfaceVariant }}>
-            All Home Order · {t("الدقهلية", "Dakahlia")}
+            All Home Order · {t("كل مصر", "All Egypt")}
           </Text>
         </View>
         <View style={{ flexDirection: "row" }}>

@@ -12,11 +12,11 @@ const FAQ = [
   {
     ar: {
       q: "إمتى يوصل طلبي؟",
-      a: "متوسط التوصيل داخل الدقهلية من 25 لـ 45 دقيقة حسب المنطقة وزحمة المتجر.",
+      a: "متوسط التوصيل في كل مصر من 25 لـ 45 دقيقة حسب المنطقة وزحمة المتجر.",
     },
     en: {
       q: "When will my order arrive?",
-      a: "Average delivery inside Dakahlia is 25–45 minutes depending on your zone.",
+      a: "Average delivery inside Egypt is 25–45 minutes depending on your zone.",
     },
   },
   {

@@ -12,12 +12,12 @@ export const Route = createFileRoute("/_app/coupons")({
       { title: "القسائم والكوبونات — AHO" },
       {
         name: "description",
-        content: "كل أكواد الخصم والقسائم المتاحة لطلبات AHO في محافظة الدقهلية في مكان واحد.",
+        content: "كل أكواد الخصم والقسائم المتاحة لطلبات AHO في كل محافظات مصر في مكان واحد.",
       },
       { property: "og:title", content: "القسائم والكوبونات — AHO" },
       {
         property: "og:description",
-        content: "اكواد خصم وتوصيل مجاني على طلباتك من متاجر الدقهلية.",
+        content: "اكواد خصم وتوصيل مجاني على طلباتك من متاجر كل مصر.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

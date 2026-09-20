@@ -35,7 +35,7 @@ export const Route = createFileRoute("/install")({
       { property: "og:title", content: "حمّل تطبيق AHO" },
       {
         property: "og:description",
-        content: "ثبّت AHO على الآيفون أو الأندرويد بضغطة واحدة — أول تطبيق طلبات في الدقهلية.",
+        content: "ثبّت AHO على الآيفون أو الأندرويد بضغطة واحدة — تطبيق طلبات بيغطي كل محافظات مصر.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -229,7 +229,7 @@ function InstallPage() {
           حمّل تطبيق AHO
         </h1>
         <p className="mt-2 text-center text-sm text-primary-foreground/85">
-          أول تطبيق طلبات في محافظة الدقهلية — ثبّته على شاشتك الرئيسية في ثوانٍ، بدون متجر تطبيقات.
+          تطبيق طلبات بيغطي كل محافظات مصر — ثبّته على شاشتك الرئيسية في ثوانٍ، بدون متجر تطبيقات.
         </p>
 
         <div className="mt-7 w-full rounded-3xl bg-card p-5 shadow-2xl">

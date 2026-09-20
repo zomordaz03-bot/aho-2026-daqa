@@ -64,7 +64,7 @@ export default function Receipt() {
               AHO
             </Text>
             <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-              All Home Order · الدقهلية
+              All Home Order · كل مصر
             </Text>
             <Divider style={{ marginVertical: 8 }} />
             <Line label="المتجر" value={storeName} />

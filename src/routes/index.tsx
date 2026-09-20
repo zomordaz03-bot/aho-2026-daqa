@@ -10,12 +10,12 @@ export const Route = createFileRoute("/")({
       { title: "AHO — All Home Order" },
       {
         name: "description",
-        content: "أول تطبيق طلبات وتوصيل في محافظة الدقهلية. كل طلبات البيت من مكان واحد.",
+        content: "تطبيق طلبات وتوصيل في كل محافظات مصر. كل طلبات البيت من مكان واحد.",
       },
       { property: "og:title", content: "AHO — All Home Order" },
       {
         property: "og:description",
-        content: "أول تطبيق طلبات وتوصيل في محافظة الدقهلية. كل طلبات البيت من مكان واحد.",
+        content: "تطبيق طلبات وتوصيل في كل محافظات مصر. كل طلبات البيت من مكان واحد.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

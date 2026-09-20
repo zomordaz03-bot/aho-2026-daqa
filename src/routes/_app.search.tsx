@@ -32,7 +32,7 @@ export const Route = createFileRoute("/_app/search")({
       { title: "البحث — AHO" },
       {
         name: "description",
-        content: "ابحث عن مطعم أو متجر أو صنف داخل تطبيق AHO للتوصيل في الدقهلية.",
+        content: "ابحث عن مطعم أو متجر أو صنف داخل تطبيق AHO للتوصيل في كل مصر.",
       },
       { property: "og:title", content: "البحث — AHO" },
       { property: "og:description", content: "ابحث بسرعة عن أي متجر أو صنف واطلبه دلوقتي." },

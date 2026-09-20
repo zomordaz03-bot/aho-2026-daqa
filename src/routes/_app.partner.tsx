@@ -12,12 +12,12 @@ export const Route = createFileRoute("/_app/partner")({
       {
         name: "description",
         content:
-          "سجّل متجرك على AHO ووصل لآلاف العملاء في محافظة الدقهلية بعمولة واضحة وتسويق مجاني.",
+          "سجّل متجرك على AHO ووصل لآلاف العملاء في كل محافظات مصر بعمولة واضحة وتسويق مجاني.",
       },
       { property: "og:title", content: "انضم كشريك في AHO" },
       {
         property: "og:description",
-        content: "زوّد مبيعاتك ووصل لعملاء جدد في كل مراكز الدقهلية.",
+        content: "زوّد مبيعاتك ووصل لعملاء جدد في كل محافظات مصر.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

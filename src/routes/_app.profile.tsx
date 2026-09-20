@@ -108,7 +108,7 @@ function ProfilePage() {
             <h1 className="text-xl font-extrabold text-foreground">{me?.name || "أهلاً بيك"}</h1>
             <p className="mt-0.5 flex items-center justify-center gap-1.5 text-sm text-muted-foreground">
               <span>🇪🇬</span>
-              <span>الدقهلية، مصر</span>
+              <span>كل محافظات مصر</span>
             </p>
           </div>
 

@@ -8,12 +8,12 @@ export const Route = createFileRoute("/_app/categories")({
       { title: "الأقسام — AHO" },
       {
         name: "description",
-        content: "تصفح كل أقسام AHO: مطاعم، بيتزا، برجر، حلويات، سوبر ماركت وصيدليات في الدقهلية.",
+        content: "تصفح كل أقسام AHO: مطاعم، بيتزا، برجر، حلويات، سوبر ماركت وصيدليات في كل مصر.",
       },
       { property: "og:title", content: "الأقسام — AHO" },
       {
         property: "og:description",
-        content: "اختر القسم اللي يعجبك واطلب من أقرب متجر ليك في الدقهلية.",
+        content: "اختر القسم اللي يعجبك واطلب من أقرب متجر ليك في كل مصر.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

@@ -61,7 +61,7 @@ function TermsPage() {
             <FileText className="h-5 w-5 text-[var(--brand)]" />
           </span>
           <p className="text-xs font-bold leading-relaxed text-muted-foreground">
-            باستخدامك AHO — أول تطبيق توصيل في الدقهلية — أنت موافق على الشروط دي.
+            باستخدامك AHO — أول تطبيق توصيل يغطي كل مصر — أنت موافق على الشروط دي.
           </p>
         </div>
 

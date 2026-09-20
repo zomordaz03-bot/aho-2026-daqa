@@ -495,7 +495,7 @@ export default function OrderDetails() {
   );
 }
 
-/** Dakahlia (Mansoura) fallback centre when the backend has no coordinates yet. */
+/** Egypt (Mansoura) fallback centre when the backend has no coordinates yet. */
 const FALLBACK = { latitude: 31.0409, longitude: 31.3785 };
 
 function OrderMap({

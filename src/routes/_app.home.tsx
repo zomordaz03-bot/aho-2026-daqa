@@ -53,15 +53,15 @@ type HomeSearch = z.infer<typeof homeSearchSchema>;
 export const Route = createFileRoute("/_app/home")({
   head: () => ({
     meta: [
-      { title: "AHO — أول تطبيق طلبات وتوصيل في الدقهلية" },
+      { title: "AHO — تطبيق طلبات وتوصيل في كل محافظات مصر" },
       {
         name: "description",
-        content: "اطلب من المطاعم والسوبر ماركت والصيدليات في 19 مركز بالدقهلية مع توصيل سريع.",
+        content: "اطلب من المطاعم والسوبر ماركت والصيدليات في كل محافظات مصر مع توصيل سريع.",
       },
-      { property: "og:title", content: "AHO — أول تطبيق طلبات وتوصيل في الدقهلية" },
+      { property: "og:title", content: "AHO — تطبيق طلبات وتوصيل في كل محافظات مصر" },
       {
         property: "og:description",
-        content: "اطلب من المطاعم والسوبر ماركت والصيدليات في 19 مركز بالدقهلية مع توصيل سريع.",
+        content: "اطلب من المطاعم والسوبر ماركت والصيدليات في كل محافظات مصر مع توصيل سريع.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
