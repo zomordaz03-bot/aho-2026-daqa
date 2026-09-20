@@ -762,6 +762,17 @@ function CheckoutPage() {
                 ? `تم خصم ${formatEGP(successInfo.total)} من رصيد AHO Pay`
                 : `الدفع عند الاستلام · ${formatEGP(successInfo.total)}`}
             </p>
+            {successInfo.pickup && (
+              <div className="mt-4 rounded-2xl border border-[var(--brand)]/30 bg-[var(--brand)]/5 p-4">
+                <p className="text-xs text-muted-foreground">كود الاستلام من {store?.name ?? "المتجر"}</p>
+                <p className="mt-1 text-3xl font-black tracking-[0.4em] text-[var(--brand)]">
+                  {pickupCode(successInfo.orderId || "")}
+                </p>
+                <p className="mt-2 text-[11px] text-muted-foreground">
+                  جاهز خلال ~{readyMinutes} دقيقة · قول الكود للكاشير
+                </p>
+              </div>
+            )}
             <button
               onClick={() =>
                 successInfo.orderId
