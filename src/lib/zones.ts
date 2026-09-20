@@ -1,15 +1,20 @@
 import type { Zone } from "@/lib/types";
 
 /**
- * مناطق التشغيل الرسمية لـ AHO — محافظة الدقهلية (19 منطقة) موزّعة على 7 هَبّات تشغيل.
- * كل هَب بيخدم دائرة نصف قطرها ~15 كم، وأي مسافة أعلى من 25 كم بتتحوّل للهَب التالي.
+ * مناطق التشغيل الرسمية لـ AHO — تغطية كل محافظات مصر (27 محافظة) عبر شبكة هَبّات.
+ * كل هَب بيخدم دائرة نصف قطرها ~15 كم، وأبعد من كده بيتحوّل لأقرب هَب،
+ * والمسافات بين المحافظات بتتحسب بنطاقات توصيل بين المدن.
  */
-export const GOVERNORATE_AR = "الدقهلية";
+export const GOVERNORATE_AR = "كل محافظات مصر";
+/** نص التغطية المستخدم في واجهات التطبيق. */
+export const COVERAGE_AR = "كل محافظات مصر";
 
 /** أقصى مسافة يخدمها الهَب مباشرة (كم). */
 export const HUB_RADIUS_KM = 15;
 /** فوق كده الطلب بيتحوّل لأقرب هَب تاني. */
 export const HANDOVER_KM = 25;
+/** أقصى مسافة توصيل بين المحافظات (كم). */
+export const MAX_DELIVERY_KM = 1200;
 
 export interface HubZone {
   id: string;
@@ -21,13 +26,18 @@ export interface HubZone {
 export interface Hub {
   id: string;
   nameAr: string;
+  /** المحافظة التابع لها الهَب. */
+  governorateAr?: string;
+  /** إحداثيات مركز الهَب. */
+  lat?: number;
+  lng?: number;
   /** المناطق التابعة للهَب. */
   zones: HubZone[];
   /** المسافات التقريبية لباقي الهَبّات (كم). */
   neighbors: Record<string, number>;
 }
 
-export const HUBS: Hub[] = [
+const DAKAHLIA_HUBS_DEF: Hub[] = [
   {
     id: "mansoura",
     nameAr: "المنصورة",
