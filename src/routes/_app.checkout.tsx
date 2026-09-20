@@ -164,6 +164,17 @@ function CheckoutPage() {
   const walletEnough = walletBalance >= total;
   const usingWallet = payMethod === "wallet" && walletEnough;
 
+  // سبب واضح يمنع تأكيد الطلب — من غيره الزرار كان بيتقفل من غير ما العميل يعرف ليه.
+  const blockReason = !activeAddrId
+    ? "اختر عنوان التوصيل أولاً"
+    : belowMin
+      ? `الحد الأدنى للطلب من هذا المتجر ${formatEGP(minOrder)}`
+      : unavailable.length > 0
+        ? "في أصناف غير متاحة دلوقتي، شيلها من السلة وكمّل"
+        : payMethod === "wallet" && !walletEnough
+          ? "رصيد AHO Pay غير كافٍ — اشحن المحفظة أو اختر الدفع عند الاستلام"
+          : null;
+
   const holdRef = useRef<WalletHold | null>(null);
 
   const place = useMutation({
