@@ -37,7 +37,18 @@ import {
   Bike,
   Banknote,
   CheckCircle2,
+  Store as StoreIcon,
+  Navigation,
+  Phone,
+  PackageCheck,
 } from "lucide-react";
+import {
+  useFulfillment,
+  fulfillmentActions,
+  pickupReadyMinutes,
+  pickupCode,
+  storeAddressLine,
+} from "@/lib/fulfillment";
 import { useMemo, useRef, useState } from "react";
 import { EasyKashSheet } from "@/components/EasyKashSheet";
 
@@ -69,10 +80,13 @@ function CheckoutPage() {
   const qc = useQueryClient();
   const [notes, setNotes] = useState("");
   const [payMethod, setPayMethod] = useState<"cash" | "wallet" | "online">("cash");
+  const mode = useFulfillment();
+  const isPickup = mode === "pickup";
   const [successInfo, setSuccessInfo] = useState<{
     total: number;
     wallet: boolean;
     orderId?: string;
+    pickup?: boolean;
   } | null>(null);
   const [onlinePay, setOnlinePay] = useState<{ orderId: string; total: number } | null>(null);
 
@@ -132,32 +146,38 @@ function CheckoutPage() {
       promo?.code,
       subtotal,
       payMethod,
+      mode,
       plusActive ? plusSub?.plan : null,
     ],
     queryFn: () =>
       fetchOrderQuote({
         storeId: cart.storeId!,
-        addressId: activeAddrId,
+        addressId: isPickup ? undefined : activeAddrId,
+        fulfillment: mode,
         couponCode: couponError ? undefined : promo?.code,
         paymentMethod: payMethod,
         plus: plusActive && plusSub ? { active: true, plan: plusSub.plan } : null,
         items: cart.items,
       }),
-    enabled: Boolean(cart.storeId && activeAddrId) && subtotal > 0,
+    enabled: Boolean(cart.storeId && (isPickup || activeAddrId)) && subtotal > 0,
     staleTime: 20_000,
     retry: 1,
   });
   const sq = orderQuoteQ.data ?? null;
 
   const discount = sq?.discount ?? localDiscount;
-  const deliveryFee = sq?.deliveryFee ?? est.fee;
-  const deliveryDiscount = sq ? 0 : Math.min(rawDeliveryDiscount, deliveryFee);
-  const tax = sq?.tax ?? est.tax;
-  const total =
-    sq?.total ?? Math.max(0, subtotal - discount + deliveryFee - deliveryDiscount + tax);
-  const savings = discount + deliveryDiscount;
+  // الاستلام الذاتي: مفيش مندوب، يبقى مفيش رسوم توصيل ولا ضريبة عليها.
+  const deliveryFee = isPickup ? 0 : (sq?.deliveryFee ?? est.fee);
+  const deliveryDiscount = isPickup ? 0 : sq ? 0 : Math.min(rawDeliveryDiscount, deliveryFee);
+  const tax = isPickup ? 0 : (sq?.tax ?? est.tax);
+  const total = isPickup
+    ? Math.max(0, subtotal - discount)
+    : (sq?.total ?? Math.max(0, subtotal - discount + deliveryFee - deliveryDiscount + tax));
+  const pickupSaving = isPickup ? est.fee : 0;
+  const savings = discount + deliveryDiscount + pickupSaving;
   const unavailable = sq?.unavailableItems ?? [];
-
+  const readyMinutes = pickupReadyMinutes(store);
+  const pickupAddress = storeAddressLine(store);
 
   const belowMin = minOrder > 0 && subtotal < minOrder;
   const walletBalance = availableBalance(walletQ.data?.balance ?? 0);
@@ -165,7 +185,7 @@ function CheckoutPage() {
   const usingWallet = payMethod === "wallet" && walletEnough;
 
   // سبب واضح يمنع تأكيد الطلب — من غيره الزرار كان بيتقفل من غير ما العميل يعرف ليه.
-  const blockReason = !activeAddrId
+  const blockReason = !isPickup && !activeAddrId
     ? "اختر عنوان التوصيل أولاً"
     : belowMin
       ? `الحد الأدنى للطلب من هذا المتجر ${formatEGP(minOrder)}`
@@ -179,7 +199,7 @@ function CheckoutPage() {
 
   const place = useMutation({
     mutationFn: async () => {
-      if (!cart.storeId || !activeAddrId) throw new Error("بيانات ناقصة");
+      if (!cart.storeId || (!isPickup && !activeAddrId)) throw new Error("بيانات ناقصة");
 
       // قفل مؤقت للمبلغ قبل ما نبدأ الدفع علشان منخصمش مرتين
       if (usingWallet && !holdRef.current) {
@@ -204,7 +224,8 @@ function CheckoutPage() {
         method: "POST",
         body: JSON.stringify({
           storeId: cart.storeId,
-          addressId: activeAddrId,
+          addressId: isPickup ? undefined : activeAddrId,
+          fulfillment: mode,
           paymentMethod: usingWallet ? "wallet" : payMethod === "online" ? "card" : "cash",
           notes: notes || undefined,
           couponCode: couponError ? undefined : promo?.code,
@@ -255,7 +276,12 @@ function CheckoutPage() {
       walletQ.refetch();
       qc.invalidateQueries({ queryKey: ["wallet-transactions"] });
       qc.invalidateQueries({ queryKey: ["orders"] });
-      setSuccessInfo({ total: paidTotal, wallet: usingWallet, orderId: newOrderId });
+      setSuccessInfo({
+        total: paidTotal,
+        wallet: usingWallet,
+        orderId: newOrderId,
+        pickup: isPickup,
+      });
       setTimeout(() => {
         if (newOrderId) {
           // الدفع كاش/محفظة: نروح على شاشة تتبع الطلب والمندوب مباشرة.
@@ -328,7 +354,107 @@ function CheckoutPage() {
       </header>
 
       <div className="mx-auto max-w-2xl">
+        {/* Delivery vs. self pickup */}
+        <section className="px-5 -mt-4">
+          <div
+            role="radiogroup"
+            aria-label="طريقة استلام الطلب"
+            className="grid grid-cols-2 gap-2 rounded-2xl border border-border bg-card p-1.5 shadow-sm"
+          >
+            <button
+              role="radio"
+              aria-checked={!isPickup}
+              onClick={() => fulfillmentActions.set("delivery")}
+              className={`flex items-center justify-center gap-2 rounded-xl px-3 py-3 text-sm font-bold transition ${
+                !isPickup
+                  ? "bg-[var(--brand)] text-white shadow-brand"
+                  : "text-muted-foreground hover:bg-muted"
+              }`}
+            >
+              <Bike className="h-4 w-4" />
+              توصيل لحد عندك
+            </button>
+            <button
+              role="radio"
+              aria-checked={isPickup}
+              onClick={() => fulfillmentActions.set("pickup")}
+              className={`relative flex items-center justify-center gap-2 rounded-xl px-3 py-3 text-sm font-bold transition ${
+                isPickup
+                  ? "bg-[var(--brand)] text-white shadow-brand"
+                  : "text-muted-foreground hover:bg-muted"
+              }`}
+            >
+              <StoreIcon className="h-4 w-4" />
+              استلم بنفسك
+              {!isPickup && est.fee > 0 && (
+                <span className="absolute -top-2 start-2 rounded-full bg-emerald-500 px-1.5 py-0.5 text-[10px] font-black text-white">
+                  بدون رسوم
+                </span>
+              )}
+            </button>
+          </div>
+          <p className="mt-2 text-[11px] text-muted-foreground">
+            {isPickup
+              ? `اطلب دلوقتي، والمتجر يجهزلك خلال ~${readyMinutes} دقيقة وتعدي تاخده بنفسك.`
+              : "المندوب هيوصل طلبك لحد باب البيت."}
+          </p>
+        </section>
+
+        {/* Pickup branch card */}
+        {isPickup && (
+          <section className="px-5 mt-5">
+            <h2 className="mb-2 flex items-center gap-1.5 text-sm font-bold">
+              <StoreIcon className="h-4 w-4 text-[var(--brand-accent)]" />
+              مكان الاستلام
+            </h2>
+            <div className="rounded-2xl border border-[var(--brand)]/30 bg-[var(--brand)]/5 p-4">
+              <div className="flex items-start gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--brand)]/10">
+                  <PackageCheck className="h-5 w-5 text-[var(--brand)]" />
+                </div>
+                <div className="min-w-0">
+                  <p className="font-bold text-sm">{store?.name ?? "المتجر"}</p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    {pickupAddress ?? "هتلاقي عنوان الفرع في تفاصيل الطلب بعد التأكيد"}
+                  </p>
+                  <p className="mt-2 flex items-center gap-1.5 text-xs font-bold text-emerald-600">
+                    <Clock className="h-3.5 w-3.5" /> جاهز للاستلام خلال ~{readyMinutes} دقيقة
+                  </p>
+                </div>
+              </div>
+              <div className="mt-3 flex gap-2">
+                {(store?.lat != null && store?.lng != null) || pickupAddress ? (
+                  <a
+                    href={
+                      store?.lat != null && store?.lng != null
+                        ? `https://www.google.com/maps/dir/?api=1&destination=${store.lat},${store.lng}`
+                        : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${store?.name ?? ""} ${pickupAddress ?? ""}`)}`
+                    }
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-card text-xs font-bold text-[var(--brand)] border border-border"
+                  >
+                    <Navigation className="h-4 w-4" /> اتجاهات الوصول
+                  </a>
+                ) : null}
+                {store?.phone && (
+                  <a
+                    href={`tel:${store.phone}`}
+                    className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-card text-xs font-bold text-[var(--brand)] border border-border"
+                  >
+                    <Phone className="h-4 w-4" /> اتصل بالفرع
+                  </a>
+                )}
+              </div>
+              <p className="mt-3 rounded-xl bg-card/70 p-2.5 text-[11px] text-muted-foreground">
+                هيوصلك إشعار أول ما الطلب يجهز، وقول كود الاستلام للكاشير علشان تاخد طلبك فورًا.
+              </p>
+            </div>
+          </section>
+        )}
+
         {/* Address */}
+        {!isPickup && (
         <section className="px-5 mt-5">
           <h2 className="text-sm font-bold mb-2 flex items-center gap-1.5">
             <MapPin className="h-4 w-4 text-[var(--brand-accent)]" />
@@ -369,6 +495,7 @@ function CheckoutPage() {
             </div>
           )}
         </section>
+        )}
 
         {/* Items recap */}
         <section className="px-5 mt-5">
@@ -513,9 +640,18 @@ function CheckoutPage() {
             <div className="flex justify-between text-muted-foreground">
               <span>
                 رسوم التوصيل
-                {est.zoneName && <span className="text-[11px]"> · {est.zoneName}</span>}
+                {!isPickup && est.zoneName && (
+                  <span className="text-[11px]"> · {est.zoneName}</span>
+                )}
               </span>
-              {deliveryDiscount > 0 ? (
+              {isPickup ? (
+                <span>
+                  {est.fee > 0 && (
+                    <span className="line-through opacity-60">{formatEGP(est.fee)}</span>
+                  )}{" "}
+                  <span className="text-emerald-600 font-bold">استلام ذاتي · 0</span>
+                </span>
+              ) : deliveryDiscount > 0 ? (
                 <span>
                   <span className="line-through opacity-60">{formatEGP(deliveryFee)}</span>{" "}
                   <span className="text-emerald-600 font-bold">مجاني</span>
@@ -524,7 +660,7 @@ function CheckoutPage() {
                 <span>{formatEGP(deliveryFee)}</span>
               )}
             </div>
-            {est.tierName && (
+            {!isPickup && est.tierName && (
               <div className="flex justify-between text-[11px] text-muted-foreground">
                 <span>
                   نطاق التوصيل · {est.tierName}
@@ -533,36 +669,43 @@ function CheckoutPage() {
                 <span>{est.distanceKm != null ? `~${Math.round(est.distanceKm)} كم` : ""}</span>
               </div>
             )}
-            {est.outOfRange && <p className="text-[11px] font-bold text-destructive">{est.note}</p>}
-            {(sq?.plus?.deliveryDiscount ?? (sq ? 0 : est.plusDiscount)) > 0 && (
+            {!isPickup && est.outOfRange && (
+              <p className="text-[11px] font-bold text-destructive">{est.note}</p>
+            )}
+            {!isPickup && (sq?.plus?.deliveryDiscount ?? (sq ? 0 : est.plusDiscount)) > 0 && (
               <div className="flex justify-between text-emerald-600 font-bold">
                 <span>خصم AHO Plus على التوصيل</span>
                 <span>- {formatEGP(sq?.plus?.deliveryDiscount ?? est.plusDiscount)}</span>
               </div>
             )}
-            {!plusActive && est.plusRemaining === 0 && (
+            {!isPickup && !plusActive && est.plusRemaining === 0 && (
               <Link to="/aho-plus" className="block text-[11px] font-bold text-[var(--brand)]">
                 اشترك في AHO Plus وخلي التوصيل مجاني على طلباتك
               </Link>
             )}
-            {plusActive && est.plusRemaining > 0 && (
+            {!isPickup && plusActive && est.plusRemaining > 0 && (
               <p className="text-[11px] text-[var(--brand)]">
                 كمّل {formatEGP(est.plusRemaining)} علشان التوصيل يبقى مجاني مع AHO Plus
               </p>
             )}
 
-
-
-            <div className="flex justify-between text-muted-foreground">
-              <span>ضريبة القيمة المضافة (14% على التوصيل)</span>
-              <span>{formatEGP(tax)}</span>
-            </div>
+            {!isPickup && (
+              <div className="flex justify-between text-muted-foreground">
+                <span>ضريبة القيمة المضافة (14% على التوصيل)</span>
+                <span>{formatEGP(tax)}</span>
+              </div>
+            )}
             <div className="flex justify-between text-muted-foreground">
               <span className="flex items-center gap-1">
-                <Clock className="h-3.5 w-3.5" /> وقت التوصيل المتوقع
+                <Clock className="h-3.5 w-3.5" />{" "}
+                {isPickup ? "جاهز للاستلام خلال" : "وقت التوصيل المتوقع"}
               </span>
               <span data-testid="eta">
-                {sq?.etaMinutes ? `${sq.etaMinutes} دقيقة` : formatEta(est)}
+                {isPickup
+                  ? `${readyMinutes} دقيقة`
+                  : sq?.etaMinutes
+                    ? `${sq.etaMinutes} دقيقة`
+                    : formatEta(est)}
               </span>
             </div>
 
@@ -619,6 +762,17 @@ function CheckoutPage() {
                 ? `تم خصم ${formatEGP(successInfo.total)} من رصيد AHO Pay`
                 : `الدفع عند الاستلام · ${formatEGP(successInfo.total)}`}
             </p>
+            {successInfo.pickup && (
+              <div className="mt-4 rounded-2xl border border-[var(--brand)]/30 bg-[var(--brand)]/5 p-4">
+                <p className="text-xs text-muted-foreground">كود الاستلام من {store?.name ?? "المتجر"}</p>
+                <p className="mt-1 text-3xl font-black tracking-[0.4em] text-[var(--brand)]">
+                  {pickupCode(successInfo.orderId || "")}
+                </p>
+                <p className="mt-2 text-[11px] text-muted-foreground">
+                  جاهز خلال ~{readyMinutes} دقيقة · قول الكود للكاشير
+                </p>
+              </div>
+            )}
             <button
               onClick={() =>
                 successInfo.orderId
@@ -627,7 +781,7 @@ function CheckoutPage() {
               }
               className="mt-5 h-11 w-full rounded-xl bg-[var(--brand)] font-bold text-white"
             >
-              تتبع الطلب
+              {successInfo.pickup ? "متابعة تجهيز الطلب" : "تتبع الطلب"}
             </button>
           </div>
         </div>
