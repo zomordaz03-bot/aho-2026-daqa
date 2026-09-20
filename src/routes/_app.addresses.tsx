@@ -83,7 +83,7 @@ function AddressesPage() {
     <div className="pb-10">
       <PageHeader
         title="عناوين التوصيل"
-        subtitle={`التوصيل داخل ${GOVERNORATE_AR}`}
+        subtitle={`التوصيل لـ${GOVERNORATE_AR}`}
         action={
           <button
             onClick={() => {
