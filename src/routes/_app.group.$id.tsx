@@ -33,7 +33,28 @@ export const Route = createFileRoute("/_app/group/$id")({
     ],
   }),
   component: GroupBasket,
+  errorComponent: GroupError,
+  notFoundComponent: GroupError,
 });
+
+function GroupError() {
+  return (
+    <div className="pb-28">
+      <PageHeader title="الطلب الجماعي" backTo="/home" />
+      <div className="px-5 text-center">
+        <p className="mt-16 text-sm font-bold text-muted-foreground">
+          حصلت مشكلة في فتح الطلب الجماعي. جرّب تاني.
+        </p>
+        <Link
+          to="/group-order"
+          className="mt-4 inline-flex rounded-full bg-primary px-6 py-3 text-sm font-extrabold text-primary-foreground"
+        >
+          ابدأ طلب جديد
+        </Link>
+      </div>
+    </div>
+  );
+}
 
 function GroupBasket() {
   const { id } = Route.useParams();
