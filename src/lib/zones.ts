@@ -412,11 +412,26 @@ export function distanceKm(fromZoneId?: string | null, toZoneId?: string | null)
   const hb = hubOfZone(b.id)!;
   if (ha.id === hb.id) return Math.abs(a.km - b.km) || Math.max(a.km, b.km);
 
-  const hubGap = ha.neighbors[hb.id] ?? hb.neighbors[ha.id] ?? 40;
-  return a.km + hubGap + b.km;
+  const known = ha.neighbors[hb.id] ?? hb.neighbors[ha.id];
+  if (known != null) return a.km + known + b.km;
+
+  // مسافة بين المحافظات — تُحسب من إحداثيات الهَبّات
+  const ca = zoneCoords(a.id) ?? (ha.lat != null ? { lat: ha.lat, lng: ha.lng! } : null);
+  const cb = zoneCoords(b.id) ?? (hb.lat != null ? { lat: hb.lat, lng: hb.lng! } : null);
+  if (ca && cb) return Math.round(haversine(ca, cb));
+
+  return a.km + 40 + b.km;
 }
 
-export type DeliveryTierId = "bike" | "fast" | "normal" | "high" | "handover";
+export type DeliveryTierId =
+  | "bike"
+  | "fast"
+  | "normal"
+  | "high"
+  | "handover"
+  | "intercity"
+  | "longhaul"
+  | "national";
 
 export interface DeliveryTier {
   id: DeliveryTierId;
