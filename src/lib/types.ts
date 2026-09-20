@@ -44,6 +44,13 @@ export interface Store {
   rating?: number;
   minOrder?: number;
   etaMinutes?: number;
+  /** عنوان الفرع — يُعرض في خدمة الاستلام من المتجر. */
+  address?: string;
+  phone?: string;
+  lat?: number;
+  lng?: number;
+  /** هل المتجر بيسمح بالاستلام الذاتي (افتراضيًا نعم). */
+  pickupEnabled?: boolean;
 }
 
 export interface ProductOptionChoice {
