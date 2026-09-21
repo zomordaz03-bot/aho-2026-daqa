@@ -26,7 +26,11 @@ function optionCodes(method: EasyKashMethod): number[] {
     .filter((n) => Number.isInteger(n) && n > 0);
   if (parsed.length) return parsed;
 
-  return method === "card" ? [2] : method === "mobile_wallet" ? [6] : [4];
+  // Verified against the live merchant account:
+  //   6 = Meeza card · 4 = Mobile Wallet (Vodafone/Etisalat/Orange/We) · 5 = Cash (Aman/Fawry)
+  // Visa/Mastercard are not activated on the account yet; enable them in the
+  // EasyKash dashboard, then set EASYKASH_OPTION_CARD to include their code.
+  return method === "card" ? [6] : method === "mobile_wallet" ? [4] : [5];
 }
 
 export type CreatePaymentInput = {
