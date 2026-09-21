@@ -76,10 +76,26 @@ export const Route = createFileRoute("/api/payments/easykash")({
         const user = await resolveUser(request);
         if (!user) return json({ ok: false, error: "غير مصرح" }, 401);
 
-        const reference = new URL(request.url).searchParams.get("reference");
+        const params = new URL(request.url).searchParams;
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+        // Payments confirmed by the gateway that the app hasn't applied yet
+        // (e.g. the customer paid inside their wallet app and never came back).
+        if (params.get("pending") === "1") {
+          const { data, error } = await supabaseAdmin
+            .from("payment_intents")
+            .select(SELECT)
+            .eq("external_user_id", user.id)
+            .eq("status", "paid")
+            .order("created_at", { ascending: true })
+            .limit(10);
+          if (error) return json({ ok: false, error: "تعذر قراءة حالة الدفع" }, 500);
+          return json({ ok: true, data: ((data ?? []) as Row[]).map(shape) });
+        }
+
+        const reference = params.get("reference");
         if (!reference) return json({ ok: false, error: "طلب غير صالح" }, 400);
 
-        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const { data, error } = await supabaseAdmin
           .from("payment_intents")
           .select(SELECT)
