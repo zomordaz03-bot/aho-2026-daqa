@@ -10,9 +10,9 @@ import {
 } from "@/lib/easykash";
 
 const METHODS: { id: EasyKashMethod; hint: string; icon: typeof CreditCard }[] = [
-  { id: "card", hint: "فيزا / ماستركارد / ميزة", icon: CreditCard },
-  { id: "mobile_wallet", hint: "فودافون كاش، إتصالات، أورنج", icon: Smartphone },
-  { id: "kiosk", hint: "ادفع كاش من أقرب منفذ", icon: Store },
+  { id: "card", hint: "كارت ميزة (Meeza)", icon: CreditCard },
+  { id: "mobile_wallet", hint: "فودافون كاش · إتصالات كاش · أورنج · وي", icon: Smartphone },
+  { id: "kiosk", hint: "أمان / فوري — ادفع كاش من أقرب منفذ", icon: Store },
 ];
 
 export function EasyKashSheet({
@@ -29,7 +29,7 @@ export function EasyKashSheet({
   title?: string;
   onClose: () => void;
 }) {
-  const [method, setMethod] = useState<EasyKashMethod>("card");
+  const [method, setMethod] = useState<EasyKashMethod>("mobile_wallet");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

@@ -2,6 +2,7 @@ import { createFileRoute, Outlet, Navigate, useRouterState } from "@tanstack/rea
 import { useEffect } from "react";
 import { useMe } from "@/lib/auth";
 import { BottomNav } from "@/components/BottomNav";
+import { PaymentWatcher } from "@/components/PaymentWatcher";
 import { rememberRedirect, peekRedirect, isSafeRedirect } from "@/lib/redirect";
 import { isOnboarded } from "@/lib/onboarding";
 
@@ -61,6 +62,7 @@ function AppLayout() {
         <Outlet />
       </div>
       <BottomNav />
+      <PaymentWatcher />
     </div>
   );
 }

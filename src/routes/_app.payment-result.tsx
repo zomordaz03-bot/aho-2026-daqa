@@ -6,9 +6,8 @@ import { CheckCircle2, Loader2, XCircle } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { formatEGP } from "@/lib/format";
 import { claimIntent, fetchIntent, type PaymentIntent } from "@/lib/easykash";
-import { topUpWallet } from "@/lib/wallet";
-import { plusApi, PLUS_QUERY_KEY, type PlusPlan, type PlusCycle } from "@/lib/plus";
-import { api } from "@/lib/api";
+import { applyIntent } from "@/lib/payment-apply";
+import { PLUS_QUERY_KEY } from "@/lib/plus";
 import { notifications } from "@/lib/notifications";
 
 type Phase = "checking" | "success" | "failed";
@@ -27,39 +26,6 @@ export const Route = createFileRoute("/_app/payment-result")({
   }),
   component: PaymentResultPage,
 });
-
-async function applyIntent(intent: PaymentIntent) {
-  const meta = intent.metadata ?? {};
-  if (intent.purpose === "wallet_topup") {
-    await topUpWallet(intent.amountPiasters, "easykash");
-    return "تم شحن رصيد AHO Pay";
-  }
-  if (intent.purpose === "plus_subscription") {
-    await plusApi.subscribe({
-      plan: (meta["plan"] as PlusPlan) ?? "single",
-      cycle: (meta["cycle"] as PlusCycle) ?? "monthly",
-      pricePiasters: Number(meta["pricePiasters"] ?? intent.amountPiasters),
-      renewalPricePiasters: Number(meta["renewalPricePiasters"] ?? intent.amountPiasters),
-      trialDays: Number(meta["trialDays"] ?? 0),
-      reference: intent.reference,
-      method: intent.paymentMethod ?? "card",
-    });
-    return "تم تفعيل اشتراك AHO Plus";
-  }
-  const orderId = meta["orderId"] ? String(meta["orderId"]) : null;
-  if (orderId) {
-    await api(`/customer/orders/${orderId}/pay`, {
-      method: "POST",
-      headers: { "Idempotency-Key": `pay-${orderId}` },
-      body: JSON.stringify({
-        paymentMethod: "card",
-        amount: intent.amountPiasters,
-        reference: intent.reference,
-      }),
-    }).catch(() => null);
-  }
-  return "تم دفع طلبك بنجاح";
-}
 
 function PaymentResultPage() {
   const { ref } = Route.useSearch();
