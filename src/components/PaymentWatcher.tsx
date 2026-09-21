@@ -28,6 +28,7 @@ export function PaymentWatcher() {
         for (const item of settled) {
           toast.success(item.text, { description: formatEGP(item.intent.amountPiasters) });
           notifications.push({
+            kind: "payment",
             title: item.text,
             body: formatEGP(item.intent.amountPiasters),
             href: item.intent.purpose === "order" ? "/orders" : "/wallet",
