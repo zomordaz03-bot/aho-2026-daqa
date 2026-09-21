@@ -62,6 +62,11 @@ export async function startEasyKashPayment(input: {
   }
 }
 
+/** عمليات اتأكّد دفعها في البوابة ولسه ما اتطبّقتش في التطبيق. */
+export function fetchPendingIntents() {
+  return call<PaymentIntent[]>("/api/payments/easykash?pending=1");
+}
+
 export function fetchIntent(reference: string) {
   return call<PaymentIntent>(`/api/payments/easykash?reference=${encodeURIComponent(reference)}`);
 }
