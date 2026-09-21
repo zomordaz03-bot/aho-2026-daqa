@@ -7,9 +7,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { formatEGP } from "@/lib/format";
 import { claimIntent, fetchIntent, type PaymentIntent } from "@/lib/easykash";
 import { applyIntent } from "@/lib/payment-apply";
-import { topUpWallet } from "@/lib/wallet";
-import { plusApi, PLUS_QUERY_KEY, type PlusPlan, type PlusCycle } from "@/lib/plus";
-import { api } from "@/lib/api";
+import { PLUS_QUERY_KEY } from "@/lib/plus";
 import { notifications } from "@/lib/notifications";
 
 type Phase = "checking" | "success" | "failed";
