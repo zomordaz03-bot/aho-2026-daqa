@@ -89,7 +89,9 @@ export async function createEasyKashPayment(
     unknown
   >;
 
-  const url = (data["redirectUrl"] ?? data["redirect_url"] ?? data["url"]) as string | undefined;
+  // EasyKash sometimes returns "https://easykash.net//DirectPayV1/XXX" (double slash).
+  const url = ((data["redirectUrl"] ?? data["redirect_url"] ?? data["url"]) as string | undefined)
+    ?.replace(/([^:])\/{2,}/g, "$1/");
   if (!res.ok || !url) {
     const message =
       (payload?.["message"] as string) || (payload?.["error"] as string) || "تعذر فتح صفحة الدفع";
