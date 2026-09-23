@@ -27,14 +27,15 @@ export async function applyIntent(intent: PaymentIntent): Promise<string> {
 
   const orderId = meta["orderId"] ? String(meta["orderId"]) : null;
   if (orderId) {
+    // عقد الباك اند: { paymentRef, method } — card | wallet | kiosk | cash
+    const method =
+      intent.paymentMethod === "mobile_wallet"
+        ? "wallet"
+        : (intent.paymentMethod ?? "card");
     await api(`/customer/orders/${orderId}/pay`, {
       method: "POST",
       headers: { "Idempotency-Key": `pay-${orderId}` },
-      body: JSON.stringify({
-        paymentMethod: intent.paymentMethod ?? "card",
-        amount: intent.amountPiasters,
-        reference: intent.reference,
-      }),
+      body: JSON.stringify({ paymentRef: intent.reference, method }),
     }).catch(() => null);
   }
   return "تم دفع طلبك بنجاح";
