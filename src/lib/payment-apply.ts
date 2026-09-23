@@ -8,7 +8,7 @@ export async function applyIntent(intent: PaymentIntent): Promise<string> {
   const meta = intent.metadata ?? {};
 
   if (intent.purpose === "wallet_topup") {
-    await topUpWallet(intent.amountPiasters, "easykash");
+    await topUpWallet(intent.amountPiasters, "easykash", intent.reference);
     return "تم شحن رصيد AHO Pay";
   }
 
