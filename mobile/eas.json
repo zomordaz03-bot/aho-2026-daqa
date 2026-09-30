@@ -16,7 +16,7 @@
     "testflight": {
       "extends": "production",
       "distribution": "store",
-      "autoIncrement": "buildNumber",
+      "autoIncrement": true,
       "channel": "testflight",
       "ios": {
         "resourceClass": "m-medium",
