@@ -31,6 +31,11 @@
       "autoIncrement": true,
       "channel": "production",
       "ios": { "resourceClass": "m-medium" }
+    },
+    "apk": {
+      "distribution": "internal",
+      "channel": "production",
+      "android": { "buildType": "apk" }
     }
   },
   "submit": {
