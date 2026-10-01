@@ -65,6 +65,12 @@ function LoginPage() {
         method: "POST",
         body: JSON.stringify({ email: cleaned, password, client: "web" }),
       });
+      // Store-review demo account: reviewers can't receive the email code.
+      if (REVIEW_ACCOUNTS.includes(cleaned) && result?.accessToken) {
+        setAuthTokens({ accessToken: result.accessToken, refreshToken: result.refreshToken });
+        window.location.replace(backTo || "/home");
+        return;
+      }
       await sendOtp(cleaned, "login");
       setPendingAuth({
         email: cleaned,
