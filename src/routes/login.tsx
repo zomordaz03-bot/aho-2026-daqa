@@ -2,7 +2,7 @@ import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { z } from "zod";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { api, ApiError } from "@/lib/api";
+import { api, ApiError, setAuthTokens } from "@/lib/api";
 import { AhoLogo } from "@/components/AhoLogo";
 import { isSafeRedirect, peekRedirect } from "@/lib/redirect";
 import { sendOtp, setPendingAuth } from "@/lib/otp";
@@ -10,6 +10,8 @@ import { Loader2, Mail, Shield, Zap, Handshake, Lock, Eye, EyeOff } from "lucide
 import type { User } from "@/lib/types";
 
 type LoginResponse = { user?: User; accessToken?: string; refreshToken?: string };
+
+const REVIEW_ACCOUNTS = ["admin1@gmail.com"];
 
 const loginSearchSchema = z.object({
   redirect: fallback(z.string().optional(), undefined).optional(),
