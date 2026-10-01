@@ -36,7 +36,10 @@ export const Route = createFileRoute("/_app/product/$id")({
   component: ProductPage,
   errorComponent: ({ error }) => (
     <div className="p-5">
-      <ErrorState title="تعذر عرض الصنف" message={error.message} />
+      <ErrorState
+        title="تعذر عرض الصنف"
+        message={error instanceof Error ? error.message : "حصلت مشكلة، حاول تاني"}
+      />
     </div>
   ),
   notFoundComponent: () => (
