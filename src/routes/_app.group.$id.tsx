@@ -33,8 +33,8 @@ export const Route = createFileRoute("/_app/group/$id")({
     ],
   }),
   component: GroupBasket,
-  errorComponent: GroupError,
-  notFoundComponent: GroupError,
+  errorComponent: () => <GroupError />,
+  notFoundComponent: () => <GroupError />,
 });
 
 function GroupError() {
