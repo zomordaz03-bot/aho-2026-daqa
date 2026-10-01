@@ -9,91 +9,62 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as AppRouteImport } from './routes/_app'
-import { Route as InstallRouteImport } from './routes/install'
-import { Route as LoginRouteImport } from './routes/login'
-import { Route as LoginHelpRouteImport } from './routes/login-help'
-import { Route as LogoutRouteImport } from './routes/logout'
-import { Route as OnboardingRouteImport } from './routes/onboarding'
-import { Route as RegisterRouteImport } from './routes/register'
 import { Route as VerifyRouteImport } from './routes/verify'
-import { Route as AppAboutRouteImport } from './routes/_app.about'
-import { Route as AppActivityRouteImport } from './routes/_app.activity'
-import { Route as AppAddressesRouteImport } from './routes/_app.addresses'
-import { Route as AppAhoPlusRouteImport } from './routes/_app.aho-plus'
-import { Route as AppCartRouteImport } from './routes/_app.cart'
-import { Route as AppCategoriesRouteImport } from './routes/_app.categories'
-import { Route as AppCheckoutRouteImport } from './routes/_app.checkout'
-import { Route as AppCouponsRouteImport } from './routes/_app.coupons'
-import { Route as AppFavoritesRouteImport } from './routes/_app.favorites'
-import { Route as AppGroupOrderRouteImport } from './routes/_app.group-order'
-import { Route as AppHelpRouteImport } from './routes/_app.help'
-import { Route as AppHomeRouteImport } from './routes/_app.home'
-import { Route as AppNotificationsRouteImport } from './routes/_app.notifications'
-import { Route as AppOffersRouteImport } from './routes/_app.offers'
-import { Route as AppOrderConfirmationRouteImport } from './routes/_app.order-confirmation'
-import { Route as AppOrdersRouteImport } from './routes/_app.orders'
-import { Route as AppPartnerRouteImport } from './routes/_app.partner'
-import { Route as AppPaymentResultRouteImport } from './routes/_app.payment-result'
-import { Route as AppPrivacyRouteImport } from './routes/_app.privacy'
-import { Route as AppProfileRouteImport } from './routes/_app.profile'
-import { Route as AppRestaurantsRouteImport } from './routes/_app.restaurants'
-import { Route as AppRewardsRouteImport } from './routes/_app.rewards'
-import { Route as AppSearchRouteImport } from './routes/_app.search'
-import { Route as AppSettingsRouteImport } from './routes/_app.settings'
-import { Route as AppTermsRouteImport } from './routes/_app.terms'
-import { Route as AppWalletRouteImport } from './routes/_app.wallet'
-import { Route as ApiCartRouteImport } from './routes/api/cart'
+import { Route as RegisterRouteImport } from './routes/register'
+import { Route as OnboardingRouteImport } from './routes/onboarding'
+import { Route as LogoutRouteImport } from './routes/logout'
+import { Route as LoginHelpRouteImport } from './routes/login-help'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as InstallRouteImport } from './routes/install'
+import { Route as AppRouteImport } from './routes/_app'
+import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApiPlusRouteImport } from './routes/api/plus'
-import { Route as AppGroupIdRouteImport } from './routes/_app.group.$id'
-import { Route as AppOrderIdRouteImport } from './routes/_app.order.$id'
-import { Route as AppProductIdRouteImport } from './routes/_app.product.$id'
-import { Route as AppStoreIdRouteImport } from './routes/_app.store.$id'
-import { Route as AppTransactionIdRouteImport } from './routes/_app.transaction.$id'
-import { Route as ApiAuthOtpRouteImport } from './routes/api/auth/otp'
-import { Route as ApiCustomerStoresRouteImport } from './routes/api/customer/stores'
-import { Route as ApiPaymentsEasykashRouteImport } from './routes/api/payments/easykash'
+import { Route as ApiCartRouteImport } from './routes/api/cart'
+import { Route as AppWalletRouteImport } from './routes/_app.wallet'
+import { Route as AppTermsRouteImport } from './routes/_app.terms'
+import { Route as AppSettingsRouteImport } from './routes/_app.settings'
+import { Route as AppSearchRouteImport } from './routes/_app.search'
+import { Route as AppRewardsRouteImport } from './routes/_app.rewards'
+import { Route as AppRestaurantsRouteImport } from './routes/_app.restaurants'
+import { Route as AppProfileRouteImport } from './routes/_app.profile'
+import { Route as AppPrivacyRouteImport } from './routes/_app.privacy'
+import { Route as AppPaymentResultRouteImport } from './routes/_app.payment-result'
+import { Route as AppPartnerRouteImport } from './routes/_app.partner'
+import { Route as AppOrdersRouteImport } from './routes/_app.orders'
+import { Route as AppOrderConfirmationRouteImport } from './routes/_app.order-confirmation'
+import { Route as AppOffersRouteImport } from './routes/_app.offers'
+import { Route as AppNotificationsRouteImport } from './routes/_app.notifications'
+import { Route as AppHomeRouteImport } from './routes/_app.home'
+import { Route as AppHelpRouteImport } from './routes/_app.help'
+import { Route as AppGroupOrderRouteImport } from './routes/_app.group-order'
+import { Route as AppFavoritesRouteImport } from './routes/_app.favorites'
+import { Route as AppCouponsRouteImport } from './routes/_app.coupons'
+import { Route as AppCheckoutRouteImport } from './routes/_app.checkout'
+import { Route as AppCategoriesRouteImport } from './routes/_app.categories'
+import { Route as AppCartRouteImport } from './routes/_app.cart'
+import { Route as AppAhoPlusRouteImport } from './routes/_app.aho-plus'
+import { Route as AppAddressesRouteImport } from './routes/_app.addresses'
+import { Route as AppActivityRouteImport } from './routes/_app.activity'
+import { Route as AppAboutRouteImport } from './routes/_app.about'
 import { Route as ApiProxySplatRouteImport } from './routes/api/proxy.$'
-import { Route as ApiOrdersIdTrackRouteImport } from './routes/api/orders.$id.track'
-import { Route as ApiPublicCouponsValidateRouteImport } from './routes/api/public/coupons/validate'
-import { Route as ApiPublicMapsDirectionsRouteImport } from './routes/api/public/maps/directions'
+import { Route as ApiPaymentsEasykashRouteImport } from './routes/api/payments/easykash'
+import { Route as ApiCustomerStoresRouteImport } from './routes/api/customer/stores'
+import { Route as ApiAuthOtpRouteImport } from './routes/api/auth/otp'
+import { Route as AppTransactionIdRouteImport } from './routes/_app.transaction.$id'
+import { Route as AppStoreIdRouteImport } from './routes/_app.store.$id'
+import { Route as AppProductIdRouteImport } from './routes/_app.product.$id'
+import { Route as AppOrderIdRouteImport } from './routes/_app.order.$id'
+import { Route as AppGroupIdRouteImport } from './routes/_app.group.$id'
 import { Route as ApiPublicPlusWebhookRouteImport } from './routes/api/public/plus/webhook'
+import { Route as ApiPublicMapsDirectionsRouteImport } from './routes/api/public/maps/directions'
+import { Route as ApiPublicCouponsValidateRouteImport } from './routes/api/public/coupons/validate'
+import { Route as ApiOrdersIdTrackRouteImport } from './routes/api/orders.$id.track'
 import { Route as ApiPublicPaymentsEasykashWebhookRouteImport } from './routes/api/public/payments/easykash/webhook'
 import { Route as ApiPublicMapsTilesZXYRouteImport } from './routes/api/public/maps/tiles.$z.$x.$y'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AppRoute = AppRouteImport.update({
-  id: '/_app',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const InstallRoute = InstallRouteImport.update({
-  id: '/install',
-  path: '/install',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LoginRoute = LoginRouteImport.update({
-  id: '/login',
-  path: '/login',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LoginHelpRoute = LoginHelpRouteImport.update({
-  id: '/login-help',
-  path: '/login-help',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LogoutRoute = LogoutRouteImport.update({
-  id: '/logout',
-  path: '/logout',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const OnboardingRoute = OnboardingRouteImport.update({
-  id: '/onboarding',
-  path: '/onboarding',
+const VerifyRoute = VerifyRouteImport.update({
+  id: '/verify',
+  path: '/verify',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RegisterRoute = RegisterRouteImport.update({
@@ -101,144 +72,38 @@ const RegisterRoute = RegisterRouteImport.update({
   path: '/register',
   getParentRoute: () => rootRouteImport,
 } as any)
-const VerifyRoute = VerifyRouteImport.update({
-  id: '/verify',
-  path: '/verify',
+const OnboardingRoute = OnboardingRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AppAboutRoute = AppAboutRouteImport.update({
-  id: '/about',
-  path: '/about',
-  getParentRoute: () => AppRoute,
+const LogoutRoute = LogoutRouteImport.update({
+  id: '/logout',
+  path: '/logout',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const AppActivityRoute = AppActivityRouteImport.update({
-  id: '/activity',
-  path: '/activity',
-  getParentRoute: () => AppRoute,
+const LoginHelpRoute = LoginHelpRouteImport.update({
+  id: '/login-help',
+  path: '/login-help',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const AppAddressesRoute = AppAddressesRouteImport.update({
-  id: '/addresses',
-  path: '/addresses',
-  getParentRoute: () => AppRoute,
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const AppAhoPlusRoute = AppAhoPlusRouteImport.update({
-  id: '/aho-plus',
-  path: '/aho-plus',
-  getParentRoute: () => AppRoute,
+const InstallRoute = InstallRouteImport.update({
+  id: '/install',
+  path: '/install',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const AppCartRoute = AppCartRouteImport.update({
-  id: '/cart',
-  path: '/cart',
-  getParentRoute: () => AppRoute,
+const AppRoute = AppRouteImport.update({
+  id: '/_app',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const AppCategoriesRoute = AppCategoriesRouteImport.update({
-  id: '/categories',
-  path: '/categories',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppCheckoutRoute = AppCheckoutRouteImport.update({
-  id: '/checkout',
-  path: '/checkout',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppCouponsRoute = AppCouponsRouteImport.update({
-  id: '/coupons',
-  path: '/coupons',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppFavoritesRoute = AppFavoritesRouteImport.update({
-  id: '/favorites',
-  path: '/favorites',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppGroupOrderRoute = AppGroupOrderRouteImport.update({
-  id: '/group-order',
-  path: '/group-order',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppHelpRoute = AppHelpRouteImport.update({
-  id: '/help',
-  path: '/help',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppHomeRoute = AppHomeRouteImport.update({
-  id: '/home',
-  path: '/home',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppNotificationsRoute = AppNotificationsRouteImport.update({
-  id: '/notifications',
-  path: '/notifications',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppOffersRoute = AppOffersRouteImport.update({
-  id: '/offers',
-  path: '/offers',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppOrderConfirmationRoute = AppOrderConfirmationRouteImport.update({
-  id: '/order-confirmation',
-  path: '/order-confirmation',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppOrdersRoute = AppOrdersRouteImport.update({
-  id: '/orders',
-  path: '/orders',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppPartnerRoute = AppPartnerRouteImport.update({
-  id: '/partner',
-  path: '/partner',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppPaymentResultRoute = AppPaymentResultRouteImport.update({
-  id: '/payment-result',
-  path: '/payment-result',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppPrivacyRoute = AppPrivacyRouteImport.update({
-  id: '/privacy',
-  path: '/privacy',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppProfileRoute = AppProfileRouteImport.update({
-  id: '/profile',
-  path: '/profile',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppRestaurantsRoute = AppRestaurantsRouteImport.update({
-  id: '/restaurants',
-  path: '/restaurants',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppRewardsRoute = AppRewardsRouteImport.update({
-  id: '/rewards',
-  path: '/rewards',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppSearchRoute = AppSearchRouteImport.update({
-  id: '/search',
-  path: '/search',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppSettingsRoute = AppSettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppTermsRoute = AppTermsRouteImport.update({
-  id: '/terms',
-  path: '/terms',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppWalletRoute = AppWalletRouteImport.update({
-  id: '/wallet',
-  path: '/wallet',
-  getParentRoute: () => AppRoute,
-} as any)
-const ApiCartRoute = ApiCartRouteImport.update({
-  id: '/api/cart',
-  path: '/api/cart',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPlusRoute = ApiPlusRouteImport.update({
@@ -246,39 +111,144 @@ const ApiPlusRoute = ApiPlusRouteImport.update({
   path: '/api/plus',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AppGroupIdRoute = AppGroupIdRouteImport.update({
-  id: '/group/$id',
-  path: '/group/$id',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppOrderIdRoute = AppOrderIdRouteImport.update({
-  id: '/order/$id',
-  path: '/order/$id',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppProductIdRoute = AppProductIdRouteImport.update({
-  id: '/product/$id',
-  path: '/product/$id',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppStoreIdRoute = AppStoreIdRouteImport.update({
-  id: '/store/$id',
-  path: '/store/$id',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppTransactionIdRoute = AppTransactionIdRouteImport.update({
-  id: '/transaction/$id',
-  path: '/transaction/$id',
-  getParentRoute: () => AppRoute,
-} as any)
-const ApiAuthOtpRoute = ApiAuthOtpRouteImport.update({
-  id: '/api/auth/otp',
-  path: '/api/auth/otp',
+const ApiCartRoute = ApiCartRouteImport.update({
+  id: '/api/cart',
+  path: '/api/cart',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiCustomerStoresRoute = ApiCustomerStoresRouteImport.update({
-  id: '/api/customer/stores',
-  path: '/api/customer/stores',
+const AppWalletRoute = AppWalletRouteImport.update({
+  id: '/wallet',
+  path: '/wallet',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppTermsRoute = AppTermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSettingsRoute = AppSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSearchRoute = AppSearchRouteImport.update({
+  id: '/search',
+  path: '/search',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppRewardsRoute = AppRewardsRouteImport.update({
+  id: '/rewards',
+  path: '/rewards',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppRestaurantsRoute = AppRestaurantsRouteImport.update({
+  id: '/restaurants',
+  path: '/restaurants',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppProfileRoute = AppProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPrivacyRoute = AppPrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPaymentResultRoute = AppPaymentResultRouteImport.update({
+  id: '/payment-result',
+  path: '/payment-result',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPartnerRoute = AppPartnerRouteImport.update({
+  id: '/partner',
+  path: '/partner',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppOrdersRoute = AppOrdersRouteImport.update({
+  id: '/orders',
+  path: '/orders',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppOrderConfirmationRoute = AppOrderConfirmationRouteImport.update({
+  id: '/order-confirmation',
+  path: '/order-confirmation',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppOffersRoute = AppOffersRouteImport.update({
+  id: '/offers',
+  path: '/offers',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppNotificationsRoute = AppNotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppHomeRoute = AppHomeRouteImport.update({
+  id: '/home',
+  path: '/home',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppHelpRoute = AppHelpRouteImport.update({
+  id: '/help',
+  path: '/help',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppGroupOrderRoute = AppGroupOrderRouteImport.update({
+  id: '/group-order',
+  path: '/group-order',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppFavoritesRoute = AppFavoritesRouteImport.update({
+  id: '/favorites',
+  path: '/favorites',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCouponsRoute = AppCouponsRouteImport.update({
+  id: '/coupons',
+  path: '/coupons',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCheckoutRoute = AppCheckoutRouteImport.update({
+  id: '/checkout',
+  path: '/checkout',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCategoriesRoute = AppCategoriesRouteImport.update({
+  id: '/categories',
+  path: '/categories',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCartRoute = AppCartRouteImport.update({
+  id: '/cart',
+  path: '/cart',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAhoPlusRoute = AppAhoPlusRouteImport.update({
+  id: '/aho-plus',
+  path: '/aho-plus',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAddressesRoute = AppAddressesRouteImport.update({
+  id: '/addresses',
+  path: '/addresses',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppActivityRoute = AppActivityRouteImport.update({
+  id: '/activity',
+  path: '/activity',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAboutRoute = AppAboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => AppRoute,
+} as any)
+const ApiProxySplatRoute = ApiProxySplatRouteImport.update({
+  id: '/api/proxy/$',
+  path: '/api/proxy/$',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPaymentsEasykashRoute = ApiPaymentsEasykashRouteImport.update({
@@ -286,14 +256,49 @@ const ApiPaymentsEasykashRoute = ApiPaymentsEasykashRouteImport.update({
   path: '/api/payments/easykash',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiProxySplatRoute = ApiProxySplatRouteImport.update({
-  id: '/api/proxy/$',
-  path: '/api/proxy/$',
+const ApiCustomerStoresRoute = ApiCustomerStoresRouteImport.update({
+  id: '/api/customer/stores',
+  path: '/api/customer/stores',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiOrdersIdTrackRoute = ApiOrdersIdTrackRouteImport.update({
-  id: '/api/orders/$id/track',
-  path: '/api/orders/$id/track',
+const ApiAuthOtpRoute = ApiAuthOtpRouteImport.update({
+  id: '/api/auth/otp',
+  path: '/api/auth/otp',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppTransactionIdRoute = AppTransactionIdRouteImport.update({
+  id: '/transaction/$id',
+  path: '/transaction/$id',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppStoreIdRoute = AppStoreIdRouteImport.update({
+  id: '/store/$id',
+  path: '/store/$id',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppProductIdRoute = AppProductIdRouteImport.update({
+  id: '/product/$id',
+  path: '/product/$id',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppOrderIdRoute = AppOrderIdRouteImport.update({
+  id: '/order/$id',
+  path: '/order/$id',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppGroupIdRoute = AppGroupIdRouteImport.update({
+  id: '/group/$id',
+  path: '/group/$id',
+  getParentRoute: () => AppRoute,
+} as any)
+const ApiPublicPlusWebhookRoute = ApiPublicPlusWebhookRouteImport.update({
+  id: '/api/public/plus/webhook',
+  path: '/api/public/plus/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicMapsDirectionsRoute = ApiPublicMapsDirectionsRouteImport.update({
+  id: '/api/public/maps/directions',
+  path: '/api/public/maps/directions',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicCouponsValidateRoute =
@@ -302,14 +307,9 @@ const ApiPublicCouponsValidateRoute =
     path: '/api/public/coupons/validate',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiPublicMapsDirectionsRoute = ApiPublicMapsDirectionsRouteImport.update({
-  id: '/api/public/maps/directions',
-  path: '/api/public/maps/directions',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicPlusWebhookRoute = ApiPublicPlusWebhookRouteImport.update({
-  id: '/api/public/plus/webhook',
-  path: '/api/public/plus/webhook',
+const ApiOrdersIdTrackRoute = ApiOrdersIdTrackRouteImport.update({
+  id: '/api/orders/$id/track',
+  path: '/api/orders/$id/track',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicPaymentsEasykashWebhookRoute =
@@ -674,53 +674,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_app': {
-      id: '/_app'
-      path: ''
-      fullPath: '/'
-      preLoaderRoute: typeof AppRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/install': {
-      id: '/install'
-      path: '/install'
-      fullPath: '/install'
-      preLoaderRoute: typeof InstallRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/login': {
-      id: '/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof LoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/login-help': {
-      id: '/login-help'
-      path: '/login-help'
-      fullPath: '/login-help'
-      preLoaderRoute: typeof LoginHelpRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/logout': {
-      id: '/logout'
-      path: '/logout'
-      fullPath: '/logout'
-      preLoaderRoute: typeof LogoutRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/onboarding': {
-      id: '/onboarding'
-      path: '/onboarding'
-      fullPath: '/onboarding'
-      preLoaderRoute: typeof OnboardingRouteImport
+    '/verify': {
+      id: '/verify'
+      path: '/verify'
+      fullPath: '/verify'
+      preLoaderRoute: typeof VerifyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/register': {
@@ -730,200 +688,53 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RegisterRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/verify': {
-      id: '/verify'
-      path: '/verify'
-      fullPath: '/verify'
-      preLoaderRoute: typeof VerifyRouteImport
+    '/onboarding': {
+      id: '/onboarding'
+      path: '/onboarding'
+      fullPath: '/onboarding'
+      preLoaderRoute: typeof OnboardingRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_app/about': {
-      id: '/_app/about'
-      path: '/about'
-      fullPath: '/about'
-      preLoaderRoute: typeof AppAboutRouteImport
-      parentRoute: typeof AppRoute
+    '/logout': {
+      id: '/logout'
+      path: '/logout'
+      fullPath: '/logout'
+      preLoaderRoute: typeof LogoutRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_app/activity': {
-      id: '/_app/activity'
-      path: '/activity'
-      fullPath: '/activity'
-      preLoaderRoute: typeof AppActivityRouteImport
-      parentRoute: typeof AppRoute
+    '/login-help': {
+      id: '/login-help'
+      path: '/login-help'
+      fullPath: '/login-help'
+      preLoaderRoute: typeof LoginHelpRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_app/addresses': {
-      id: '/_app/addresses'
-      path: '/addresses'
-      fullPath: '/addresses'
-      preLoaderRoute: typeof AppAddressesRouteImport
-      parentRoute: typeof AppRoute
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_app/aho-plus': {
-      id: '/_app/aho-plus'
-      path: '/aho-plus'
-      fullPath: '/aho-plus'
-      preLoaderRoute: typeof AppAhoPlusRouteImport
-      parentRoute: typeof AppRoute
+    '/install': {
+      id: '/install'
+      path: '/install'
+      fullPath: '/install'
+      preLoaderRoute: typeof InstallRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_app/cart': {
-      id: '/_app/cart'
-      path: '/cart'
-      fullPath: '/cart'
-      preLoaderRoute: typeof AppCartRouteImport
-      parentRoute: typeof AppRoute
+    '/_app': {
+      id: '/_app'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_app/categories': {
-      id: '/_app/categories'
-      path: '/categories'
-      fullPath: '/categories'
-      preLoaderRoute: typeof AppCategoriesRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/checkout': {
-      id: '/_app/checkout'
-      path: '/checkout'
-      fullPath: '/checkout'
-      preLoaderRoute: typeof AppCheckoutRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/coupons': {
-      id: '/_app/coupons'
-      path: '/coupons'
-      fullPath: '/coupons'
-      preLoaderRoute: typeof AppCouponsRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/favorites': {
-      id: '/_app/favorites'
-      path: '/favorites'
-      fullPath: '/favorites'
-      preLoaderRoute: typeof AppFavoritesRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/group-order': {
-      id: '/_app/group-order'
-      path: '/group-order'
-      fullPath: '/group-order'
-      preLoaderRoute: typeof AppGroupOrderRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/help': {
-      id: '/_app/help'
-      path: '/help'
-      fullPath: '/help'
-      preLoaderRoute: typeof AppHelpRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/home': {
-      id: '/_app/home'
-      path: '/home'
-      fullPath: '/home'
-      preLoaderRoute: typeof AppHomeRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/notifications': {
-      id: '/_app/notifications'
-      path: '/notifications'
-      fullPath: '/notifications'
-      preLoaderRoute: typeof AppNotificationsRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/offers': {
-      id: '/_app/offers'
-      path: '/offers'
-      fullPath: '/offers'
-      preLoaderRoute: typeof AppOffersRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/order-confirmation': {
-      id: '/_app/order-confirmation'
-      path: '/order-confirmation'
-      fullPath: '/order-confirmation'
-      preLoaderRoute: typeof AppOrderConfirmationRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/orders': {
-      id: '/_app/orders'
-      path: '/orders'
-      fullPath: '/orders'
-      preLoaderRoute: typeof AppOrdersRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/partner': {
-      id: '/_app/partner'
-      path: '/partner'
-      fullPath: '/partner'
-      preLoaderRoute: typeof AppPartnerRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/payment-result': {
-      id: '/_app/payment-result'
-      path: '/payment-result'
-      fullPath: '/payment-result'
-      preLoaderRoute: typeof AppPaymentResultRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/privacy': {
-      id: '/_app/privacy'
-      path: '/privacy'
-      fullPath: '/privacy'
-      preLoaderRoute: typeof AppPrivacyRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/profile': {
-      id: '/_app/profile'
-      path: '/profile'
-      fullPath: '/profile'
-      preLoaderRoute: typeof AppProfileRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/restaurants': {
-      id: '/_app/restaurants'
-      path: '/restaurants'
-      fullPath: '/restaurants'
-      preLoaderRoute: typeof AppRestaurantsRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/rewards': {
-      id: '/_app/rewards'
-      path: '/rewards'
-      fullPath: '/rewards'
-      preLoaderRoute: typeof AppRewardsRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/search': {
-      id: '/_app/search'
-      path: '/search'
-      fullPath: '/search'
-      preLoaderRoute: typeof AppSearchRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/settings': {
-      id: '/_app/settings'
-      path: '/settings'
-      fullPath: '/settings'
-      preLoaderRoute: typeof AppSettingsRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/terms': {
-      id: '/_app/terms'
-      path: '/terms'
-      fullPath: '/terms'
-      preLoaderRoute: typeof AppTermsRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/wallet': {
-      id: '/_app/wallet'
-      path: '/wallet'
-      fullPath: '/wallet'
-      preLoaderRoute: typeof AppWalletRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/api/cart': {
-      id: '/api/cart'
-      path: '/api/cart'
-      fullPath: '/api/cart'
-      preLoaderRoute: typeof ApiCartRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/plus': {
@@ -933,53 +744,200 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPlusRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_app/group/$id': {
-      id: '/_app/group/$id'
-      path: '/group/$id'
-      fullPath: '/group/$id'
-      preLoaderRoute: typeof AppGroupIdRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/order/$id': {
-      id: '/_app/order/$id'
-      path: '/order/$id'
-      fullPath: '/order/$id'
-      preLoaderRoute: typeof AppOrderIdRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/product/$id': {
-      id: '/_app/product/$id'
-      path: '/product/$id'
-      fullPath: '/product/$id'
-      preLoaderRoute: typeof AppProductIdRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/store/$id': {
-      id: '/_app/store/$id'
-      path: '/store/$id'
-      fullPath: '/store/$id'
-      preLoaderRoute: typeof AppStoreIdRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/transaction/$id': {
-      id: '/_app/transaction/$id'
-      path: '/transaction/$id'
-      fullPath: '/transaction/$id'
-      preLoaderRoute: typeof AppTransactionIdRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/api/auth/otp': {
-      id: '/api/auth/otp'
-      path: '/api/auth/otp'
-      fullPath: '/api/auth/otp'
-      preLoaderRoute: typeof ApiAuthOtpRouteImport
+    '/api/cart': {
+      id: '/api/cart'
+      path: '/api/cart'
+      fullPath: '/api/cart'
+      preLoaderRoute: typeof ApiCartRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/customer/stores': {
-      id: '/api/customer/stores'
-      path: '/api/customer/stores'
-      fullPath: '/api/customer/stores'
-      preLoaderRoute: typeof ApiCustomerStoresRouteImport
+    '/_app/wallet': {
+      id: '/_app/wallet'
+      path: '/wallet'
+      fullPath: '/wallet'
+      preLoaderRoute: typeof AppWalletRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/terms': {
+      id: '/_app/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof AppTermsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/settings': {
+      id: '/_app/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AppSettingsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/search': {
+      id: '/_app/search'
+      path: '/search'
+      fullPath: '/search'
+      preLoaderRoute: typeof AppSearchRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/rewards': {
+      id: '/_app/rewards'
+      path: '/rewards'
+      fullPath: '/rewards'
+      preLoaderRoute: typeof AppRewardsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/restaurants': {
+      id: '/_app/restaurants'
+      path: '/restaurants'
+      fullPath: '/restaurants'
+      preLoaderRoute: typeof AppRestaurantsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/profile': {
+      id: '/_app/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof AppProfileRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/privacy': {
+      id: '/_app/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof AppPrivacyRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/payment-result': {
+      id: '/_app/payment-result'
+      path: '/payment-result'
+      fullPath: '/payment-result'
+      preLoaderRoute: typeof AppPaymentResultRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/partner': {
+      id: '/_app/partner'
+      path: '/partner'
+      fullPath: '/partner'
+      preLoaderRoute: typeof AppPartnerRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/orders': {
+      id: '/_app/orders'
+      path: '/orders'
+      fullPath: '/orders'
+      preLoaderRoute: typeof AppOrdersRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/order-confirmation': {
+      id: '/_app/order-confirmation'
+      path: '/order-confirmation'
+      fullPath: '/order-confirmation'
+      preLoaderRoute: typeof AppOrderConfirmationRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/offers': {
+      id: '/_app/offers'
+      path: '/offers'
+      fullPath: '/offers'
+      preLoaderRoute: typeof AppOffersRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/notifications': {
+      id: '/_app/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof AppNotificationsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/home': {
+      id: '/_app/home'
+      path: '/home'
+      fullPath: '/home'
+      preLoaderRoute: typeof AppHomeRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/help': {
+      id: '/_app/help'
+      path: '/help'
+      fullPath: '/help'
+      preLoaderRoute: typeof AppHelpRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/group-order': {
+      id: '/_app/group-order'
+      path: '/group-order'
+      fullPath: '/group-order'
+      preLoaderRoute: typeof AppGroupOrderRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/favorites': {
+      id: '/_app/favorites'
+      path: '/favorites'
+      fullPath: '/favorites'
+      preLoaderRoute: typeof AppFavoritesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/coupons': {
+      id: '/_app/coupons'
+      path: '/coupons'
+      fullPath: '/coupons'
+      preLoaderRoute: typeof AppCouponsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/checkout': {
+      id: '/_app/checkout'
+      path: '/checkout'
+      fullPath: '/checkout'
+      preLoaderRoute: typeof AppCheckoutRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/categories': {
+      id: '/_app/categories'
+      path: '/categories'
+      fullPath: '/categories'
+      preLoaderRoute: typeof AppCategoriesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/cart': {
+      id: '/_app/cart'
+      path: '/cart'
+      fullPath: '/cart'
+      preLoaderRoute: typeof AppCartRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/aho-plus': {
+      id: '/_app/aho-plus'
+      path: '/aho-plus'
+      fullPath: '/aho-plus'
+      preLoaderRoute: typeof AppAhoPlusRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/addresses': {
+      id: '/_app/addresses'
+      path: '/addresses'
+      fullPath: '/addresses'
+      preLoaderRoute: typeof AppAddressesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/activity': {
+      id: '/_app/activity'
+      path: '/activity'
+      fullPath: '/activity'
+      preLoaderRoute: typeof AppActivityRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/about': {
+      id: '/_app/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AppAboutRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/api/proxy/$': {
+      id: '/api/proxy/$'
+      path: '/api/proxy/$'
+      fullPath: '/api/proxy/$'
+      preLoaderRoute: typeof ApiProxySplatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/payments/easykash': {
@@ -989,25 +947,60 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPaymentsEasykashRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/proxy/$': {
-      id: '/api/proxy/$'
-      path: '/api/proxy/$'
-      fullPath: '/api/proxy/$'
-      preLoaderRoute: typeof ApiProxySplatRouteImport
+    '/api/customer/stores': {
+      id: '/api/customer/stores'
+      path: '/api/customer/stores'
+      fullPath: '/api/customer/stores'
+      preLoaderRoute: typeof ApiCustomerStoresRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/orders/$id/track': {
-      id: '/api/orders/$id/track'
-      path: '/api/orders/$id/track'
-      fullPath: '/api/orders/$id/track'
-      preLoaderRoute: typeof ApiOrdersIdTrackRouteImport
+    '/api/auth/otp': {
+      id: '/api/auth/otp'
+      path: '/api/auth/otp'
+      fullPath: '/api/auth/otp'
+      preLoaderRoute: typeof ApiAuthOtpRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/coupons/validate': {
-      id: '/api/public/coupons/validate'
-      path: '/api/public/coupons/validate'
-      fullPath: '/api/public/coupons/validate'
-      preLoaderRoute: typeof ApiPublicCouponsValidateRouteImport
+    '/_app/transaction/$id': {
+      id: '/_app/transaction/$id'
+      path: '/transaction/$id'
+      fullPath: '/transaction/$id'
+      preLoaderRoute: typeof AppTransactionIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/store/$id': {
+      id: '/_app/store/$id'
+      path: '/store/$id'
+      fullPath: '/store/$id'
+      preLoaderRoute: typeof AppStoreIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/product/$id': {
+      id: '/_app/product/$id'
+      path: '/product/$id'
+      fullPath: '/product/$id'
+      preLoaderRoute: typeof AppProductIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/order/$id': {
+      id: '/_app/order/$id'
+      path: '/order/$id'
+      fullPath: '/order/$id'
+      preLoaderRoute: typeof AppOrderIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/group/$id': {
+      id: '/_app/group/$id'
+      path: '/group/$id'
+      fullPath: '/group/$id'
+      preLoaderRoute: typeof AppGroupIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/api/public/plus/webhook': {
+      id: '/api/public/plus/webhook'
+      path: '/api/public/plus/webhook'
+      fullPath: '/api/public/plus/webhook'
+      preLoaderRoute: typeof ApiPublicPlusWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/maps/directions': {
@@ -1017,11 +1010,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicMapsDirectionsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/plus/webhook': {
-      id: '/api/public/plus/webhook'
-      path: '/api/public/plus/webhook'
-      fullPath: '/api/public/plus/webhook'
-      preLoaderRoute: typeof ApiPublicPlusWebhookRouteImport
+    '/api/public/coupons/validate': {
+      id: '/api/public/coupons/validate'
+      path: '/api/public/coupons/validate'
+      fullPath: '/api/public/coupons/validate'
+      preLoaderRoute: typeof ApiPublicCouponsValidateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/orders/$id/track': {
+      id: '/api/orders/$id/track'
+      path: '/api/orders/$id/track'
+      fullPath: '/api/orders/$id/track'
+      preLoaderRoute: typeof ApiOrdersIdTrackRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/payments/easykash/webhook': {
