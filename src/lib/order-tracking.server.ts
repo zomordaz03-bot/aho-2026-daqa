@@ -81,6 +81,24 @@ export interface TrackingSource {
   /** Delivery address of the order (used as the map destination). */
   address?: { lat?: number; lng?: number; line1?: string; zoneId?: string; zone?: string } | null;
   destination?: RoutePoint | null;
+  /** Pickup point (store). Accepts {lat,lng} or GeoJSON {location:{coordinates:[lng,lat]}}. */
+  store?: unknown;
+  origin?: unknown;
+}
+
+function normalizeAnyPoint(p: unknown): RoutePoint | null {
+  if (!p || typeof p !== "object") return null;
+  const o = p as Record<string, unknown>;
+  const direct = normalizePoint(o as { lat?: number; lng?: number });
+  if (direct) return direct;
+  if (o.lng == null && o.lon != null) {
+    const r = normalizePoint({ lat: Number(o.lat), lng: Number(o.lon) });
+    if (r) return r;
+  }
+  const loc = (o.location ?? o.coordinates ?? o.geo) as unknown;
+  if (Array.isArray(loc) && loc.length >= 2) return normalizePoint({ lng: Number(loc[0]), lat: Number(loc[1]) });
+  if (loc && typeof loc === "object") return normalizeAnyPoint(loc);
+  return null;
 }
 
 
@@ -112,6 +130,8 @@ export interface TrackingResult {
   route: RoutePoint[];
   /** Where the courier is heading; null when the address has no coordinates. */
   destination: RoutePoint | null;
+  /** Store / pickup point. */
+  origin: RoutePoint | null;
 }
 
 function normalizeStatus(value: unknown): TrackStatus {
@@ -220,5 +240,6 @@ export function buildTracking(order: TrackingSource, now = new Date()): Tracking
       normalizePoint(order.address) ??
       // آخر حل: مركز منطقة التشغيل علشان الخريطة تفضل تشتغل
       zoneCoords(order.address?.zoneId ?? order.address?.zone),
+    origin: normalizeAnyPoint(order.origin) ?? normalizeAnyPoint(order.store),
   };
 }
