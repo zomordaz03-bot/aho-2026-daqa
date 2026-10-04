@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { tileTemplate, type LatLng } from "@/lib/maps";
@@ -74,6 +74,7 @@ function glide(mk: maplibregl.Marker, to: [number, number], ms = 1200) {
  * Renders nothing until at least one coordinate is known.
  */
 export function LiveMap({ destination, rider, origin, route = [], className }: Props) {
+  const [failed, setFailed] = useState(false);
   const holder = useRef<HTMLDivElement | null>(null);
   const map = useRef<maplibregl.Map | null>(null);
   const destMarker = useRef<maplibregl.Marker | null>(null);
