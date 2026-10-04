@@ -109,6 +109,11 @@ export function LiveMap({ destination, rider, origin, route = [], className }: P
     canvas.addEventListener("webglcontextlost", onContextLost);
     m.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-left");
     map.current = m;
+    } catch {
+      // WebGL unavailable on this device — render the static fallback.
+      setFailed(true);
+      return;
+    }
     return () => {
       canvas.removeEventListener("webglcontextlost", onContextLost);
       m.remove();
