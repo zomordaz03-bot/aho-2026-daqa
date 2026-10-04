@@ -12,7 +12,7 @@ import { cartActions, useCart, cartCount, cartSubtotal } from "@/lib/cart";
 import { toast } from "sonner";
 import { storeCoverUrl, storeLogoUrl, smartProductImage, productGallery } from "@/lib/images";
 import { PinchZoomImage } from "@/components/PinchZoomImage";
-import { ZONE_Z_ID, ZONE_Z_MENU, ZONE_Z_STORE } from "@/lib/zone-z";
+import { ZONE_Z_ENABLED, ZONE_Z_ID, ZONE_Z_MENU, ZONE_Z_STORE } from "@/lib/zone-z";
 
 type SortKey = "default" | "price-asc" | "price-desc" | "name";
 type StoreSearch = { q: string; cat: string; sort: SortKey; available: boolean };
@@ -66,7 +66,7 @@ function StorePage() {
   const q = useQuery({
     queryKey: ["store", id],
     queryFn: async () => {
-      if (id === ZONE_Z_ID) return { store: ZONE_Z_STORE, menu: ZONE_Z_MENU };
+      if (ZONE_Z_ENABLED && id === ZONE_Z_ID) return { store: ZONE_Z_STORE, menu: ZONE_Z_MENU };
       return api<{ store: Store; menu: Record<string, Product[]> }>(`/customer/stores/${id}`);
     },
   });

@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import type { Product, Store } from "@/lib/types";
-import { ZONE_Z_FLASH_IDS, ZONE_Z_ID, ZONE_Z_STORE, zoneZProduct } from "@/lib/zone-z";
+import { ZONE_Z_ENABLED, ZONE_Z_FLASH_IDS, ZONE_Z_ID, ZONE_Z_STORE, zoneZProduct } from "@/lib/zone-z";
 
 export type FlashDeal = {
   id: string;
@@ -104,6 +104,7 @@ function dealsFromStoreMenu(store: Store, menu: Record<string, Product[]>): Flas
 
 /** عروض Zone Z — تظهر دايمًا في مقدمة الفلاش */
 function zoneZDeals(): FlashDeal[] {
+  if (!ZONE_Z_ENABLED) return [];
   return ZONE_Z_FLASH_IDS.map((id, i) => {
     const p = zoneZProduct(id);
     if (!p) return null;
