@@ -88,7 +88,9 @@ export function LiveMap({ destination, rider, origin, route = [], className }: P
   useEffect(() => {
     const center = centerRef.current;
     if (!holder.current || map.current || !center) return;
-    const m = new maplibregl.Map({
+    let m: maplibregl.Map;
+    try {
+    m = new maplibregl.Map({
       container: holder.current,
       style: styleSpec(),
       center: [center.lng, center.lat],
