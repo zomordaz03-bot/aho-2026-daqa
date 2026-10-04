@@ -7,6 +7,9 @@ import logo from "@/assets/zone-z-logo.jpg";
 
 export const ZONE_Z_ID = "zone-z";
 
+// مخفي مؤقتًا من العرض لحين استكمال بياناته في الباك اند — اقلبها true لإرجاعه
+export const ZONE_Z_ENABLED = false;
+
 const U = (id: string) =>
   `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=800&h=800&q=80`;
 
