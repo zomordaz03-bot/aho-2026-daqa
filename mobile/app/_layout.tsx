@@ -20,7 +20,9 @@ import { startActionQueue } from "@/lib/action-queue";
 import { migrateLegacySecrets } from "@/lib/secure-storage";
 import { applyDirection } from "@/lib/prefs";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { installCrashReporter } from "@/lib/crash-reporter";
 
+installCrashReporter();
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function RootLayout() {
