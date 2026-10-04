@@ -53,16 +53,20 @@ function riderEl() {
 }
 
 /** Glides a marker to its new position instead of jumping (Uber-style). */
+const glideRafs = new WeakMap<maplibregl.Marker, number>();
 function glide(mk: maplibregl.Marker, to: [number, number], ms = 1200) {
+  const prev = glideRafs.get(mk);
+  if (prev != null) cancelAnimationFrame(prev);
   const from = mk.getLngLat();
   const start = performance.now();
   const step = (t: number) => {
     const k = Math.min(1, (t - start) / ms);
     const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
     mk.setLngLat([from.lng + (to[0] - from.lng) * e, from.lat + (to[1] - from.lat) * e]);
-    if (k < 1) requestAnimationFrame(step);
+    if (k < 1) glideRafs.set(mk, requestAnimationFrame(step));
+    else glideRafs.delete(mk);
   };
-  requestAnimationFrame(step);
+  glideRafs.set(mk, requestAnimationFrame(step));
 }
 
 /**
