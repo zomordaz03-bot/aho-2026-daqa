@@ -196,6 +196,7 @@ function CheckoutPage() {
           : null;
 
   const holdRef = useRef<WalletHold | null>(null);
+  const payRefRef = useRef<string | null>(null);
 
   const place = useMutation({
     mutationFn: async () => {
@@ -226,6 +227,7 @@ function CheckoutPage() {
         payMethod === "online"
           ? `aho-${Date.now().toString(36)}-${crypto.randomUUID().slice(0, 8)}`
           : undefined;
+      payRefRef.current = paymentRef ?? null;
 
       return api<{ _id?: string; id?: string }>("/customer/orders", {
         method: "POST",
