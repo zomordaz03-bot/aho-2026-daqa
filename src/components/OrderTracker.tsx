@@ -1,8 +1,8 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getAccessToken } from "@/lib/api";
 import { notifyOrderStatus } from "@/lib/order-notify";
-import { Bike, Check, Clock, Loader2, Phone, XCircle } from "lucide-react";
+import { Bike, Check, Clock, Loader2, MapPin, Navigation, Phone, Store, XCircle } from "lucide-react";
 import { LiveMap } from "@/components/LiveMap";
 import { fetchDirections, type LatLng } from "@/lib/maps";
 import { useOrderStream } from "@/lib/order-stream";
@@ -29,7 +29,40 @@ interface Tracking {
   rider?: { name?: string; phone?: string; lat?: number; lng?: number; heading?: number } | null;
   route?: LatLng[];
   destination?: LatLng | null;
+  origin?: LatLng | null;
+  etaAt?: string | null;
 }
+
+function haversineKm(a: LatLng, b: LatLng) {
+  const R = 6371;
+  const dLat = ((b.lat - a.lat) * Math.PI) / 180;
+  const dLng = ((b.lng - a.lng) * Math.PI) / 180;
+  const x =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos((a.lat * Math.PI) / 180) * Math.cos((b.lat * Math.PI) / 180) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(x));
+}
+
+function useNow(active: boolean) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!active) return;
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [active]);
+  return now;
+}
+
+const STAGE_TEXT: Record<string, string> = {
+  pending: "بانتظار تأكيد المتجر",
+  accepted: "المتجر قبل طلبك",
+  preparing: "المتجر بيجهز طلبك",
+  ready: "طلبك جاهز وبانتظار الكابتن",
+  assigned: "الكابتن رايح للمتجر",
+  picked_up: "الكابتن استلم طلبك",
+  on_the_way: "الكابتن في الطريق إليك",
+  arrived: "الكابتن وصل! استعد للاستلام",
+};
 
 async function fetchTracking(id: string): Promise<Tracking> {
   const token = getAccessToken();
@@ -74,20 +107,37 @@ export function OrderTracker({ orderId }: { orderId: string }) {
   liveRef.current = streaming;
 
   const rider = q.data?.rider;
-  const riderPoint: LatLng | null =
-    rider?.lat != null && rider?.lng != null ? { lat: rider.lat, lng: rider.lng } : null;
-  const destination = q.data?.destination ?? null;
+  const rLat = rider?.lat;
+  const rLng = rider?.lng;
+  const riderPoint = useMemo<LatLng | null>(
+    () => (rLat != null && rLng != null ? { lat: rLat, lng: rLng } : null),
+    [rLat, rLng],
+  );
+  const dLat = q.data?.destination?.lat;
+  const dLng = q.data?.destination?.lng;
+  const destination = useMemo<LatLng | null>(
+    () => (dLat != null && dLng != null ? { lat: dLat, lng: dLng } : null),
+    [dLat, dLng],
+  );
+  const oLat = q.data?.origin?.lat;
+  const oLng = q.data?.origin?.lng;
+  const origin = useMemo<LatLng | null>(
+    () => (oLat != null && oLng != null ? { lat: oLat, lng: oLng } : null),
+    [oLat, oLng],
+  );
+  // قبل ما الكابتن يستلم: المسار من المتجر للعميل. بعدها: من موقع الكابتن الحي.
+  const from = riderPoint ?? origin;
 
   // مسار حقيقي على الشوارع من Mapbox لما الباك اند ميبعتش polyline
   const directions = useQuery({
     queryKey: [
       "order-route",
       orderId,
-      riderPoint ? `${riderPoint.lat.toFixed(3)},${riderPoint.lng.toFixed(3)}` : null,
+      from ? `${from.lat.toFixed(3)},${from.lng.toFixed(3)}` : null,
       destination ? `${destination.lat},${destination.lng}` : null,
     ],
-    enabled: Boolean(riderPoint && destination && !(q.data?.route && q.data.route.length > 1)),
-    queryFn: () => fetchDirections(riderPoint!, destination!),
+    enabled: Boolean(from && destination),
+    queryFn: () => fetchDirections(from!, destination!),
     staleTime: 30_000,
   });
 
@@ -108,6 +158,27 @@ export function OrderTracker({ orderId }: { orderId: string }) {
     notifyOrderStatus(orderId, status, { etaMinutes, riderName });
   }, [status, doneStatuses, orderId, etaMinutes, riderName]);
 
+
+  const active = Boolean(q.data && !q.data.delivered && !q.data.cancelled);
+  const now = useNow(active);
+  const routeEtaMin = directions.data?.etaMinutes ?? null;
+  const routeFetchedAt = directions.dataUpdatedAt;
+  const distanceKm =
+    directions.data?.distanceKm ?? (from && destination ? haversineKm(from, destination) * 1.3 : null);
+  // الهدف: مع كابتن حي نعتمد على زمن الطريق الفعلي، وإلا موعد الوصول من السيرفر.
+  const targetMs = useMemo(() => {
+    if (riderPoint && routeEtaMin != null && routeFetchedAt) return routeFetchedAt + routeEtaMin * 60_000;
+    if (q.data?.etaAt) return new Date(q.data.etaAt).getTime();
+    if (q.data?.etaMinutes != null) return q.dataUpdatedAt + q.data.etaMinutes * 60_000;
+    return null;
+  }, [riderPoint, routeEtaMin, routeFetchedAt, q.data?.etaAt, q.data?.etaMinutes, q.dataUpdatedAt]);
+  const remainingSec = targetMs != null ? Math.max(0, Math.round((targetMs - now) / 1000)) : null;
+  const mm = remainingSec != null ? Math.floor(remainingSec / 60) : 0;
+  const ss = remainingSec != null ? remainingSec % 60 : 0;
+  const arrivalClock =
+    targetMs != null
+      ? new Date(targetMs).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" })
+      : null;
 
   if (q.isLoading) {
     return (
@@ -146,12 +217,58 @@ export function OrderTracker({ orderId }: { orderId: string }) {
         )}
       </div>
 
-      {!t.cancelled && (
+      {!t.cancelled && !active && (
         <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-border">
           <div
             className="h-full rounded-full bg-brand-gradient transition-all duration-500"
             style={{ width: `${t.progress}%` }}
           />
+        </div>
+      )}
+
+      {active && (
+        <div className="mt-3 overflow-hidden rounded-2xl bg-brand-gradient p-4 text-white shadow-lg">
+          <p className="text-[11px] font-bold opacity-90">{STAGE_TEXT[t.status] ?? "جاري متابعة طلبك"}</p>
+          <div className="mt-1 flex items-end justify-between gap-3">
+            <div>
+              {remainingSec != null && remainingSec > 0 ? (
+                <p className="font-black tabular-nums leading-none" dir="ltr" aria-live="polite">
+                  <span className="text-4xl">{String(mm).padStart(2, "0")}</span>
+                  <span className="text-2xl opacity-80">:{String(ss).padStart(2, "0")}</span>
+                </p>
+              ) : (
+                <p className="text-2xl font-black leading-none">على وصول</p>
+              )}
+              <p className="mt-1 text-[11px] opacity-90">
+                {arrivalClock ? `الوصول المتوقع ${arrivalClock}` : "دقيقة متبقية"}
+              </p>
+            </div>
+            <div className="text-left">
+              {distanceKm != null && (
+                <p className="flex items-center justify-end gap-1 text-lg font-black tabular-nums">
+                  <Navigation className="h-4 w-4" />
+                  {distanceKm < 1
+                    ? `${Math.round(distanceKm * 1000)} م`
+                    : `${distanceKm.toLocaleString("ar-EG", { maximumFractionDigits: 1 })} كم`}
+                </p>
+              )}
+              <p className="text-[11px] opacity-90">{riderPoint ? "بين الكابتن وبينك" : "من المتجر لعنوانك"}</p>
+            </div>
+          </div>
+          <div className="mt-3 flex items-center gap-1.5 text-[10px] font-bold">
+            <Store className="h-3.5 w-3.5 shrink-0" />
+            <div className="relative h-1.5 flex-1 rounded-full bg-white/30">
+              <div
+                className="absolute inset-y-0 right-0 rounded-full bg-white transition-all duration-700"
+                style={{ width: `${t.progress}%` }}
+              />
+              <Bike
+                className="absolute -top-2 h-5 w-5 transition-all duration-700"
+                style={{ right: `calc(${t.progress}% - 10px)` }}
+              />
+            </div>
+            <MapPin className="h-3.5 w-3.5 shrink-0" />
+          </div>
         </div>
       )}
 
@@ -178,10 +295,11 @@ export function OrderTracker({ orderId }: { orderId: string }) {
         </div>
       )}
 
-      {!t.cancelled && !t.delivered && (riderPoint || destination) && (
+      {!t.cancelled && !t.delivered && (riderPoint || destination || origin) && (
         <LiveMap
           destination={destination}
           rider={riderPoint}
+          origin={riderPoint ? null : origin}
           route={t.route && t.route.length > 1 ? t.route : (directions.data?.route ?? [])}
         />
       )}

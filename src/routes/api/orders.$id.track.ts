@@ -39,6 +39,9 @@ export const Route = createFileRoute("/api/orders/$id/track")({
                 route?: TrackingSource["route"];
                 address?: TrackingSource["address"];
                 destination?: TrackingSource["destination"];
+                store?: unknown;
+                origin?: unknown;
+                pickup?: unknown;
               };
             };
             const t = body?.data;
@@ -53,6 +56,8 @@ export const Route = createFileRoute("/api/orders/$id/track")({
                 route: t.route,
                 address: t.address ?? null,
                 destination: t.destination ?? null,
+                store: t.store,
+                origin: t.origin ?? t.pickup,
                 statusHistory: (t.events ?? []).map((e) => ({ status: e.status, at: e.at })),
               };
             }
