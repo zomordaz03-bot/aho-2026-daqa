@@ -19,6 +19,7 @@ export function EasyKashSheet({
   amount,
   purpose,
   metadata,
+  reference,
   title = "الدفع الإلكتروني",
   onClose,
 }: {
@@ -26,6 +27,8 @@ export function EasyKashSheet({
   amount: number;
   purpose: PaymentPurpose;
   metadata?: Record<string, unknown>;
+  /** مرجع الدفع المسجّل في الطلب (لازم يفضل ثابت لربط العملية بالطلب) */
+  reference?: string;
   title?: string;
   onClose: () => void;
 }) {
@@ -37,7 +40,7 @@ export function EasyKashSheet({
     setLoading(true);
     setError(null);
     try {
-      await startEasyKashPayment({ purpose, amountPiasters: amount, method, metadata });
+      await startEasyKashPayment({ purpose, amountPiasters: amount, method, metadata, reference });
     } catch (e) {
       setError(e instanceof Error ? e.message : "تعذر فتح صفحة الدفع");
       setLoading(false);

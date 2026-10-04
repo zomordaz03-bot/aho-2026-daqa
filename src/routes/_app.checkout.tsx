@@ -50,6 +50,7 @@ import {
   storeAddressLine,
 } from "@/lib/fulfillment";
 import { useMemo, useRef, useState } from "react";
+import { toast } from "sonner";
 import { EasyKashSheet } from "@/components/EasyKashSheet";
 
 export const Route = createFileRoute("/_app/checkout")({
@@ -88,7 +89,7 @@ function CheckoutPage() {
     orderId?: string;
     pickup?: boolean;
   } | null>(null);
-  const [onlinePay, setOnlinePay] = useState<{ orderId: string; total: number } | null>(null);
+  const [onlinePay, setOnlinePay] = useState<{ orderId: string; total: number; reference: string } | null>(null);
 
   const walletQ = useQuery({ queryKey: ["wallet"], queryFn: fetchWallet, staleTime: 30_000 });
   const selectedId = useSelectedAddressId();
@@ -196,6 +197,7 @@ function CheckoutPage() {
           : null;
 
   const holdRef = useRef<WalletHold | null>(null);
+  const payRefRef = useRef<string | null>(null);
 
   const place = useMutation({
     mutationFn: async () => {
@@ -220,6 +222,14 @@ function CheckoutPage() {
         }
       }
 
+      // الدفع الإلكتروني: الباك اند يشترط مرجع الدفع مع إنشاء الطلب،
+      // فنولّده هنا ونستخدم نفس المرجع في بوابة الدفع.
+      const paymentRef =
+        payMethod === "online"
+          ? `aho-${Date.now().toString(36)}-${crypto.randomUUID().slice(0, 8)}`
+          : undefined;
+      payRefRef.current = paymentRef ?? null;
+
       return api<{ _id?: string; id?: string }>("/customer/orders", {
         method: "POST",
         body: JSON.stringify({
@@ -227,6 +237,7 @@ function CheckoutPage() {
           addressId: isPickup ? undefined : activeAddrId,
           fulfillment: mode,
           paymentMethod: usingWallet ? "wallet" : payMethod === "online" ? "card" : "cash",
+          paymentRef,
           notes: notes || undefined,
           couponCode: couponError ? undefined : promo?.code,
           items: cart.items.map((i) => ({
@@ -245,9 +256,15 @@ function CheckoutPage() {
       // الدفع الإلكتروني: الطلب اتسجل، ونكمل على بوابة الدفع الآمنة.
       if (payMethod === "online") {
         const orderId = String(created?._id ?? created?.id ?? "");
+        const reference = payRefRef.current;
+        payRefRef.current = null;
+        if (!reference) {
+          toast.error("تعذر بدء الدفع الإلكتروني — جرب مرة أخرى");
+          return;
+        }
         cartActions.clear();
         promoActions.remove();
-        setOnlinePay({ orderId, total: paidTotal });
+        setOnlinePay({ orderId, total: paidTotal, reference });
         return;
       }
 
@@ -791,6 +808,7 @@ function CheckoutPage() {
         <EasyKashSheet
           amount={onlinePay.total}
           purpose="order"
+          reference={onlinePay.reference}
           metadata={{ orderId: onlinePay.orderId, store: store?.name ?? "" }}
           title="دفع الطلب أونلاين"
           onClose={() => {
