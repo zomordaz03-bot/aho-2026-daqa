@@ -105,12 +105,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         property: "og:image",
         content:
-          "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/537580e9-0018-49b1-b70a-200c5ecc451b/id-preview-3f307f32--6db5d45d-4d31-43a6-a1b1-76442df4367c.lovable.app-1784117279642.png",
+          "https://aho-2026-daqa.lovable.app/__l5e/assets-v1/298e46c1-e9b2-4689-a240-70361a9b070c/aho-og.png",
       },
       {
         name: "twitter:image",
         content:
-          "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/537580e9-0018-49b1-b70a-200c5ecc451b/id-preview-3f307f32--6db5d45d-4d31-43a6-a1b1-76442df4367c.lovable.app-1784117279642.png",
+          "https://aho-2026-daqa.lovable.app/__l5e/assets-v1/298e46c1-e9b2-4689-a240-70361a9b070c/aho-og.png",
       },
     ],
     links: [
