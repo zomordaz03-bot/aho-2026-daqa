@@ -18,6 +18,9 @@ export class ErrorBoundary extends Component<Props, State> {
 
   componentDidCatch(error: Error, info: ErrorInfo) {
     console.error("[AHO] render error", error, info.componentStack);
+    import("@/lib/crash-reporter").then((m) =>
+      m.reportCrash(Object.assign(error, { stack: `${error.stack ?? ""}\n${info.componentStack ?? ""}` }), true),
+    );
   }
 
   reset = () => this.setState({ error: null });

@@ -14,6 +14,57 @@ export type Database = {
   }
   public: {
     Tables: {
+      crash_reports: {
+        Row: {
+          ai_diagnosis: string | null
+          ai_status: string
+          app_version: string | null
+          build_number: string | null
+          created_at: string
+          device_model: string | null
+          fingerprint: string
+          id: string
+          is_fatal: boolean
+          message: string
+          os_version: string | null
+          platform: string
+          screen: string | null
+          stack: string | null
+        }
+        Insert: {
+          ai_diagnosis?: string | null
+          ai_status?: string
+          app_version?: string | null
+          build_number?: string | null
+          created_at?: string
+          device_model?: string | null
+          fingerprint: string
+          id?: string
+          is_fatal?: boolean
+          message: string
+          os_version?: string | null
+          platform: string
+          screen?: string | null
+          stack?: string | null
+        }
+        Update: {
+          ai_diagnosis?: string | null
+          ai_status?: string
+          app_version?: string | null
+          build_number?: string | null
+          created_at?: string
+          device_model?: string | null
+          fingerprint?: string
+          id?: string
+          is_fatal?: boolean
+          message?: string
+          os_version?: string | null
+          platform?: string
+          screen?: string | null
+          stack?: string | null
+        }
+        Relationships: []
+      }
       email_otps: {
         Row: {
           attempts: number
