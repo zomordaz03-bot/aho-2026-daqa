@@ -807,6 +807,7 @@ function CheckoutPage() {
         <EasyKashSheet
           amount={onlinePay.total}
           purpose="order"
+          reference={onlinePay.reference}
           metadata={{ orderId: onlinePay.orderId, store: store?.name ?? "" }}
           title="دفع الطلب أونلاين"
           onClose={() => {
