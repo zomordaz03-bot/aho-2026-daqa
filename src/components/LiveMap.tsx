@@ -89,6 +89,8 @@ export function LiveMap({ destination, rider, origin, route = [], className }: P
     const center = centerRef.current;
     if (!holder.current || map.current || !center) return;
     let m: maplibregl.Map;
+    let canvas: HTMLCanvasElement | null = null;
+    let onContextLost: ((e: Event) => void) | null = null;
     try {
     m = new maplibregl.Map({
       container: holder.current,
@@ -104,8 +106,8 @@ export function LiveMap({ destination, rider, origin, route = [], className }: P
     });
     // A lost WebGL context must not take the whole app down: prevent the
     // default (which crashes the renderer) and let MapLibre restore it.
-    const canvas = m.getCanvas();
-    const onContextLost = (e: Event) => e.preventDefault();
+    canvas = m.getCanvas();
+    onContextLost = (e: Event) => e.preventDefault();
     canvas.addEventListener("webglcontextlost", onContextLost);
     m.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-left");
     map.current = m;
