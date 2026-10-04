@@ -77,8 +77,12 @@ export function LiveMap({ destination, rider, origin, route = [], className }: P
   const originMarker = useRef<maplibregl.Marker | null>(null);
 
   const center = rider ?? origin ?? destination ?? null;
+  const centerRef = useRef(center);
+  centerRef.current = center;
+  const hasCenter = Boolean(center);
 
   useEffect(() => {
+    const center = centerRef.current;
     if (!holder.current || map.current || !center) return;
     const m = new maplibregl.Map({
       container: holder.current,
@@ -96,7 +100,7 @@ export function LiveMap({ destination, rider, origin, route = [], className }: P
       riderMarker.current = null;
       originMarker.current = null;
     };
-  }, [center]);
+  }, [hasCenter]);
 
   useEffect(() => {
     const m = map.current;
