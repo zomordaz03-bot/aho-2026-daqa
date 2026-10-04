@@ -5,6 +5,13 @@ import { BottomNav } from "@/components/BottomNav";
 import { PaymentWatcher } from "@/components/PaymentWatcher";
 import { rememberRedirect, peekRedirect, isSafeRedirect } from "@/lib/redirect";
 import { isOnboarded } from "@/lib/onboarding";
+import { useAutoLocation } from "@/lib/geolocation";
+
+/** يلتقط موقع العميل مرة واحدة عند فتح التطبيق (بعد سماح المستخدم) */
+function AutoLocation() {
+  useAutoLocation();
+  return null;
+}
 
 export const Route = createFileRoute("/_app")({
   component: AppLayout,
@@ -63,6 +70,7 @@ function AppLayout() {
       </div>
       <BottomNav />
       <PaymentWatcher />
+      <AutoLocation />
     </div>
   );
 }
