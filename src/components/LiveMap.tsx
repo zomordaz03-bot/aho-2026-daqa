@@ -94,10 +94,21 @@ export function LiveMap({ destination, rider, origin, route = [], className }: P
       center: [center.lng, center.lat],
       zoom: 13,
       attributionControl: { compact: true },
+      // Keep the WebGL context light so Android WebViews don't kill it.
+      maxTileCacheSize: 60,
+      fadeDuration: 0,
+      refreshExpiredTiles: false,
+      failIfMajorPerformanceCaveat: false,
     });
+    // A lost WebGL context must not take the whole app down: prevent the
+    // default (which crashes the renderer) and let MapLibre restore it.
+    const canvas = m.getCanvas();
+    const onContextLost = (e: Event) => e.preventDefault();
+    canvas.addEventListener("webglcontextlost", onContextLost);
     m.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-left");
     map.current = m;
     return () => {
+      canvas.removeEventListener("webglcontextlost", onContextLost);
       m.remove();
       map.current = null;
       destMarker.current = null;
