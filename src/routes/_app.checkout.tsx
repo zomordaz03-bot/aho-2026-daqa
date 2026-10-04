@@ -337,6 +337,29 @@ function CheckoutPage() {
     },
   });
 
+  if (cart.items.length === 0 && onlinePay) {
+    return (
+      <div className="min-h-[70vh] flex flex-col items-center justify-center px-8 text-center">
+        <p className="text-sm font-bold text-muted-foreground">تم تسجيل طلبك — كمّل الدفع</p>
+        <button
+          type="button"
+          onClick={() => nav({ to: "/orders" })}
+          className="mt-4 h-11 px-6 rounded-xl border border-border font-bold"
+        >
+          طلباتي
+        </button>
+        <EasyKashSheet
+          amount={onlinePay.total}
+          purpose="order"
+          reference={onlinePay.reference}
+          metadata={{ orderId: onlinePay.orderId }}
+          title="دفع الطلب"
+          onClose={() => nav({ to: "/orders" })}
+        />
+      </div>
+    );
+  }
+
   if (cart.items.length === 0) {
     return (
       <div className="min-h-[70vh] flex flex-col items-center justify-center px-8 text-center">
