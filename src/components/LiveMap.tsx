@@ -103,7 +103,6 @@ export function LiveMap({ destination, rider, origin, route = [], className }: P
       maxTileCacheSize: 60,
       fadeDuration: 0,
       refreshExpiredTiles: false,
-      failIfMajorPerformanceCaveat: false,
     });
     // A lost WebGL context must not take the whole app down: prevent the
     // default (which crashes the renderer) and let MapLibre restore it.
