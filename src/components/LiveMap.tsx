@@ -122,6 +122,10 @@ export function LiveMap({ destination, rider, origin, route = [], className }: P
     if (!m) return;
 
     const apply = () => {
+      // The map may have been torn down (or its GL context lost) between
+      // renders — never let a map error crash the whole screen.
+      if (map.current !== m) return;
+      try {
       if (destination) {
         const pos: [number, number] = [destination.lng, destination.lat];
         if (destMarker.current) destMarker.current.setLngLat(pos);
