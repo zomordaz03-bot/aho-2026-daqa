@@ -10,6 +10,7 @@ import {
   hubOfZone,
   resolveZones,
 } from "@/lib/zones";
+import { getStoredLocation, nearestZoneId } from "@/lib/geolocation";
 
 import { useState } from "react";
 
@@ -33,17 +34,37 @@ export function AddressForm({ address, onDone, onCancel }: Props) {
   const grouped = zones.every((z) => !!hubOfZone(z._id));
 
 
-  const [form, setForm] = useState({
-    label: address?.label || "المنزل",
-    line1: address?.line1 || "",
-    line2: address?.line2 || "",
-    zoneId: zoneIdOf(address?.zoneId) || "",
+  // موقع العميل الملتقط تلقائيًا عند فتح التطبيق (لو موجود)
+  const autoGeo = getStoredLocation();
+
+  const [form, setForm] = useState(() => {
+    // عنوان جديد + عندنا موقع ملتقط → نقترح أقرب منطقة تلقائيًا
+    let suggestedZone = "";
+    if (!address && autoGeo) {
+      suggestedZone =
+        nearestZoneId(
+          autoGeo.lat,
+          autoGeo.lng,
+          zones.map((z) => {
+            const c = coordsForZone(z);
+            return { _id: z._id, lat: c?.lat, lng: c?.lng };
+          }),
+        ) ?? "";
+    }
+    return {
+      label: address?.label || "المنزل",
+      line1: address?.line1 || "",
+      line2: address?.line2 || "",
+      zoneId: zoneIdOf(address?.zoneId) || suggestedZone,
+    };
   });
   /** إحداثيات دقيقة لو العميل حدّد موقعه؛ غير كده بنستخدم مركز المنطقة. */
-  const [pinned, setPinned] = useState<{ lat: number; lng: number } | null>(
+  const [pinned, setPinned] = useState<{ lat: number; lng: number } | null>(() =>
     typeof address?.lat === "number" && typeof address?.lng === "number"
       ? { lat: address.lat, lng: address.lng }
-      : null,
+      : autoGeo
+        ? { lat: autoGeo.lat, lng: autoGeo.lng }
+        : null,
   );
   const [geoState, setGeoState] = useState<"idle" | "loading" | "error">("idle");
 
