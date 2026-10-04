@@ -255,9 +255,15 @@ function CheckoutPage() {
       // الدفع الإلكتروني: الطلب اتسجل، ونكمل على بوابة الدفع الآمنة.
       if (payMethod === "online") {
         const orderId = String(created?._id ?? created?.id ?? "");
+        const reference = payRefRef.current;
+        payRefRef.current = null;
+        if (!reference) {
+          toast.error("تعذر بدء الدفع الإلكتروني — جرب مرة أخرى");
+          return;
+        }
         cartActions.clear();
         promoActions.remove();
-        setOnlinePay({ orderId, total: paidTotal });
+        setOnlinePay({ orderId, total: paidTotal, reference });
         return;
       }
 
