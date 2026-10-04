@@ -88,7 +88,7 @@ function CheckoutPage() {
     orderId?: string;
     pickup?: boolean;
   } | null>(null);
-  const [onlinePay, setOnlinePay] = useState<{ orderId: string; total: number } | null>(null);
+  const [onlinePay, setOnlinePay] = useState<{ orderId: string; total: number; reference: string } | null>(null);
 
   const walletQ = useQuery({ queryKey: ["wallet"], queryFn: fetchWallet, staleTime: 30_000 });
   const selectedId = useSelectedAddressId();
@@ -220,6 +220,13 @@ function CheckoutPage() {
         }
       }
 
+      // الدفع الإلكتروني: الباك اند يشترط مرجع الدفع مع إنشاء الطلب،
+      // فنولّده هنا ونستخدم نفس المرجع في بوابة الدفع.
+      const paymentRef =
+        payMethod === "online"
+          ? `aho-${Date.now().toString(36)}-${crypto.randomUUID().slice(0, 8)}`
+          : undefined;
+
       return api<{ _id?: string; id?: string }>("/customer/orders", {
         method: "POST",
         body: JSON.stringify({
@@ -227,6 +234,7 @@ function CheckoutPage() {
           addressId: isPickup ? undefined : activeAddrId,
           fulfillment: mode,
           paymentMethod: usingWallet ? "wallet" : payMethod === "online" ? "card" : "cash",
+          paymentRef,
           notes: notes || undefined,
           couponCode: couponError ? undefined : promo?.code,
           items: cart.items.map((i) => ({
