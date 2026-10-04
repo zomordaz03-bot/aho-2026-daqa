@@ -41,6 +41,11 @@ const createSchema = z.object({
   amountPiasters: z.number().int().min(1000).max(100_000_000),
   method: z.enum(["card", "mobile_wallet", "kiosk"]),
   metadata: z.record(z.unknown()).optional(),
+  // Optional client-generated reference (checkout needs it before the order is created).
+  reference: z
+    .string()
+    .regex(/^aho-[a-z0-9-]{6,48}$/)
+    .optional(),
 });
 
 const claimSchema = z.object({ reference: z.string().min(8).max(64) });
@@ -116,7 +121,8 @@ export const Route = createFileRoute("/api/payments/easykash")({
         if (!parsed.success) return json({ ok: false, error: "بيانات الدفع غير صالحة" }, 400);
         const p = parsed.data;
 
-        const reference = `aho-${Date.now().toString(36)}-${crypto.randomUUID().slice(0, 8)}`;
+        const reference =
+          p.reference ?? `aho-${Date.now().toString(36)}-${crypto.randomUUID().slice(0, 8)}`;
         const origin = new URL(request.url).origin;
         const redirectUrl = `${origin}/payment-result?ref=${reference}`;
 

@@ -52,6 +52,8 @@ export async function startEasyKashPayment(input: {
   amountPiasters: number;
   method: EasyKashMethod;
   metadata?: Record<string, unknown>;
+  /** مرجع مولّد مسبقًا (لازم يتطابق مع paymentRef المسجّل في الطلب) */
+  reference?: string;
 }): Promise<never | void> {
   const data = await call<{ reference: string; redirectUrl: string }>("/api/payments/easykash", {
     method: "POST",
