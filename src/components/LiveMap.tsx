@@ -117,7 +117,7 @@ export function LiveMap({ destination, rider, origin, route = [], className }: P
       return;
     }
     return () => {
-      canvas.removeEventListener("webglcontextlost", onContextLost);
+      if (canvas && onContextLost) canvas.removeEventListener("webglcontextlost", onContextLost);
       m.remove();
       map.current = null;
       destMarker.current = null;
