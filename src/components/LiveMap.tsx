@@ -205,6 +205,22 @@ export function LiveMap({ destination, rider, origin, route = [], className }: P
 
   if (!center) return null;
 
+  if (failed) {
+    // Static fallback when the device can't run the live map.
+    return (
+      <div
+        className={
+          className ??
+          "mt-3 flex h-64 w-full items-center justify-center rounded-2xl border border-border bg-muted/40"
+        }
+      >
+        <p className="px-6 text-center text-xs text-muted-foreground">
+          الخريطة الحيّة غير متاحة على هذا الجهاز — تابع حالة الطلب من القائمة بالأسفل
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div
       ref={holder}
