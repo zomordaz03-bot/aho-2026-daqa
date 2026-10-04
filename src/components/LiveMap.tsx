@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { tileTemplate, type LatLng } from "@/lib/maps";
@@ -53,16 +53,20 @@ function riderEl() {
 }
 
 /** Glides a marker to its new position instead of jumping (Uber-style). */
+const glideRafs = new WeakMap<maplibregl.Marker, number>();
 function glide(mk: maplibregl.Marker, to: [number, number], ms = 1200) {
+  const prev = glideRafs.get(mk);
+  if (prev != null) cancelAnimationFrame(prev);
   const from = mk.getLngLat();
   const start = performance.now();
   const step = (t: number) => {
     const k = Math.min(1, (t - start) / ms);
     const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
     mk.setLngLat([from.lng + (to[0] - from.lng) * e, from.lat + (to[1] - from.lat) * e]);
-    if (k < 1) requestAnimationFrame(step);
+    if (k < 1) glideRafs.set(mk, requestAnimationFrame(step));
+    else glideRafs.delete(mk);
   };
-  requestAnimationFrame(step);
+  glideRafs.set(mk, requestAnimationFrame(step));
 }
 
 /**
@@ -70,6 +74,7 @@ function glide(mk: maplibregl.Marker, to: [number, number], ms = 1200) {
  * Renders nothing until at least one coordinate is known.
  */
 export function LiveMap({ destination, rider, origin, route = [], className }: Props) {
+  const [failed, setFailed] = useState(false);
   const holder = useRef<HTMLDivElement | null>(null);
   const map = useRef<maplibregl.Map | null>(null);
   const destMarker = useRef<maplibregl.Marker | null>(null);
@@ -84,16 +89,35 @@ export function LiveMap({ destination, rider, origin, route = [], className }: P
   useEffect(() => {
     const center = centerRef.current;
     if (!holder.current || map.current || !center) return;
-    const m = new maplibregl.Map({
+    let m: maplibregl.Map;
+    let canvas: HTMLCanvasElement | null = null;
+    let onContextLost: ((e: Event) => void) | null = null;
+    try {
+    m = new maplibregl.Map({
       container: holder.current,
       style: styleSpec(),
       center: [center.lng, center.lat],
       zoom: 13,
       attributionControl: { compact: true },
+      // Keep the WebGL context light so Android WebViews don't kill it.
+      maxTileCacheSize: 60,
+      fadeDuration: 0,
+      refreshExpiredTiles: false,
     });
+    // A lost WebGL context must not take the whole app down: prevent the
+    // default (which crashes the renderer) and let MapLibre restore it.
+    canvas = m.getCanvas();
+    onContextLost = (e: Event) => e.preventDefault();
+    canvas.addEventListener("webglcontextlost", onContextLost);
     m.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-left");
     map.current = m;
+    } catch {
+      // WebGL unavailable on this device — render the static fallback.
+      setFailed(true);
+      return;
+    }
     return () => {
+      if (canvas && onContextLost) canvas.removeEventListener("webglcontextlost", onContextLost);
       m.remove();
       map.current = null;
       destMarker.current = null;
@@ -107,6 +131,10 @@ export function LiveMap({ destination, rider, origin, route = [], className }: P
     if (!m) return;
 
     const apply = () => {
+      // The map may have been torn down (or its GL context lost) between
+      // renders — never let a map error crash the whole screen.
+      if (map.current !== m) return;
+      try {
       if (destination) {
         const pos: [number, number] = [destination.lng, destination.lat];
         if (destMarker.current) destMarker.current.setLngLat(pos);
@@ -165,6 +193,9 @@ export function LiveMap({ destination, rider, origin, route = [], className }: P
         pts.forEach((p) => b.extend([p.lng, p.lat]));
         m.fitBounds(b, { padding: 48, maxZoom: 15, duration: 600 });
       }
+      } catch {
+        // ignore transient map errors (context loss, mid-teardown updates)
+      }
     };
 
     if (m.isStyleLoaded()) apply();
@@ -172,6 +203,22 @@ export function LiveMap({ destination, rider, origin, route = [], className }: P
   }, [destination, rider, origin, route]);
 
   if (!center) return null;
+
+  if (failed) {
+    // Static fallback when the device can't run the live map.
+    return (
+      <div
+        className={
+          className ??
+          "mt-3 flex h-64 w-full items-center justify-center rounded-2xl border border-border bg-muted/40"
+        }
+      >
+        <p className="px-6 text-center text-xs text-muted-foreground">
+          الخريطة الحيّة غير متاحة على هذا الجهاز — تابع حالة الطلب من القائمة بالأسفل
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div
