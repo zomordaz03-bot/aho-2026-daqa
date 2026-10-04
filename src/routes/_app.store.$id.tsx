@@ -66,7 +66,7 @@ function StorePage() {
   const q = useQuery({
     queryKey: ["store", id],
     queryFn: async () => {
-      if (id === ZONE_Z_ID) return { store: ZONE_Z_STORE, menu: ZONE_Z_MENU };
+      if (ZONE_Z_ENABLED && id === ZONE_Z_ID) return { store: ZONE_Z_STORE, menu: ZONE_Z_MENU };
       return api<{ store: Store; menu: Record<string, Product[]> }>(`/customer/stores/${id}`);
     },
   });
