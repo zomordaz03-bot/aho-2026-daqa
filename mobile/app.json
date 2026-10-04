@@ -76,7 +76,7 @@
     "extra": {
       "apiUrl": "https://aho-psi.vercel.app/api",
       "eas": {
-        "projectId": ""
+        "projectId": "87d9acf8-79a6-49c9-b5f6-6ca2df71706a"
       }
     },
     "plugins": [
