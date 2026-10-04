@@ -184,6 +184,9 @@ export function LiveMap({ destination, rider, origin, route = [], className }: P
         pts.forEach((p) => b.extend([p.lng, p.lat]));
         m.fitBounds(b, { padding: 48, maxZoom: 15, duration: 600 });
       }
+      } catch {
+        // ignore transient map errors (context loss, mid-teardown updates)
+      }
     };
 
     if (m.isStyleLoaded()) apply();
