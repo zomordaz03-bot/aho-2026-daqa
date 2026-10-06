@@ -19,7 +19,7 @@
     ],
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "app.aho.delivery",
+      "bundleIdentifier": "com.aho.mohamedessa",
       "buildNumber": "1",
       "config": {
         "usesNonExemptEncryption": false
@@ -37,11 +37,11 @@
       ]
     },
     "android": {
-      "package": "app.aho.delivery",
+      "package": "com.aho.mohamedessa",
       "versionCode": 1,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#1D4ED8"
+        "backgroundColor": "#FFFFFF"
       },
       "permissions": [
         "ACCESS_COARSE_LOCATION",

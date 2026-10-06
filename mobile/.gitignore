@@ -12,3 +12,5 @@ android/
 *.p12
 *.mobileprovision
 *.keystore
+credentials.json
+*.jks
