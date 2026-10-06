@@ -86,7 +86,7 @@ function OnboardingPage() {
 
   return (
     <div
-      className={`relative min-h-dvh overflow-hidden bg-black onboarding-root${
+      className={`relative min-h-dvh overflow-hidden bg-[var(--brand)] onboarding-root${
         exiting ? " is-leaving" : ""
       }`}
     >
@@ -112,12 +112,12 @@ function OnboardingPage() {
           src={s.image}
           alt=""
           aria-hidden={idx !== i}
-          className={`absolute inset-0 h-full w-full object-cover object-top transition-all duration-700 ${
-            idx === i ? "opacity-100 scale-100" : "opacity-0 scale-105"
+          className={`absolute inset-0 h-full w-full object-contain transition-opacity duration-700 ${
+            idx === i ? "opacity-100" : "opacity-0"
           }`}
         />
       ))}
-      <div className="absolute inset-0 bg-linear-to-t from-black/90 via-transparent to-transparent" />
+      <div className="absolute inset-0 bg-linear-to-t from-black/60 via-transparent to-transparent" />
       
 
       {/* Content */}
