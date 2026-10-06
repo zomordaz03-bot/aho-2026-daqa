@@ -29,9 +29,6 @@ export const Route = createFileRoute("/onboarding")({
   }),
 });
 
-const P = (id: string) =>
-  `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=1200&h=1800&q=80`;
-
 const SLIDES = [
   {
     id: "dakahlia",
