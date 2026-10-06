@@ -1,9 +1,10 @@
 import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { AhoLogo } from "@/components/AhoLogo";
 import { getAccessToken } from "@/lib/api";
 import { markOnboarded } from "@/lib/onboarding";
-import riderImage from "@/assets/onboarding-rider.jpg";
+import p76 from "@/assets/promo/p76.json";
+import p72 from "@/assets/promo/p72.json";
+import p69 from "@/assets/promo/p69.json";
 
 export const Route = createFileRoute("/onboarding")({
   component: OnboardingPage,
@@ -28,25 +29,22 @@ export const Route = createFileRoute("/onboarding")({
   }),
 });
 
-const P = (id: string) =>
-  `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=1200&h=1800&q=80`;
-
 const SLIDES = [
   {
     id: "dakahlia",
-    image: P("1517248135467-4c7edcad34c4"),
+    image: p76.url,
     title: "توصيل لكل محافظات\nمصر",
     desc: "AHO اتعمل مخصوص لكل بيت في مصر.. أي حاجة تخص بيتك تطلبها من مكان واحد وتوصلك لحد باب البيت.",
   },
   {
     id: "shops",
-    image: P("1542838132-92c53300491e"),
+    image: p72.url,
     title: "اشتري أونلاين\nمن محلات مدينتك",
     desc: "شوف المنتجات والأسعار والعروض الخاصة، واطلبها مباشرة من التطبيق بسهولة وأمان.",
   },
   {
     id: "delivery",
-    image: riderImage,
+    image: p69.url,
     title: "توصيل سريع\nوتتبع لحظة بلحظة",
     desc: "مندوبينا منتشرين في كل مراكز المحافظة، وهتعرف طلبك فين بالظبط لحد ما يوصل عندك.",
   },
@@ -114,28 +112,13 @@ function OnboardingPage() {
           src={s.image}
           alt=""
           aria-hidden={idx !== i}
-          className={`absolute inset-0 h-full w-full object-cover transition-all duration-700 ${
+          className={`absolute inset-0 h-full w-full object-cover object-top transition-all duration-700 ${
             idx === i ? "opacity-100 scale-100" : "opacity-0 scale-105"
           }`}
         />
       ))}
-      <div className="absolute inset-0 bg-linear-to-t from-black/95 via-black/55 to-black/45" />
-      <div className="absolute inset-0 bg-[var(--brand)]/15" />
-
-      {/* Brand pin */}
-      <div className="relative z-10 flex flex-col items-center pt-10">
-        <div className="flex h-28 w-24 items-end justify-center">
-          <div className="relative flex h-24 w-24 items-center justify-center rounded-full rounded-bl-none bg-[var(--brand)] shadow-2xl ring-4 ring-white/25 -rotate-45">
-            <div className="flex h-[74px] w-[74px] rotate-45 items-center justify-center overflow-hidden rounded-full bg-white shadow-inner">
-              <AhoLogo size={44} />
-            </div>
-          </div>
-        </div>
-        <p className="mt-2 text-2xl font-black tracking-wide text-white drop-shadow-lg">
-          <span className="text-[var(--brand-accent)]">A</span>HO
-        </p>
-        <p className="text-xs font-bold tracking-wide text-white/85 drop-shadow">All Home Order</p>
-      </div>
+      <div className="absolute inset-0 bg-linear-to-t from-black/90 via-transparent to-transparent" />
+      
 
       {/* Content */}
       <div className="absolute bottom-0 start-0 end-0 z-10 mx-auto w-full max-w-lg px-6 pb-8">
@@ -154,19 +137,7 @@ function OnboardingPage() {
           ))}
         </div>
 
-        <h1
-          key={`${slide.id}-t`}
-          className="ob-in whitespace-pre-line text-end text-3xl font-black leading-snug text-white drop-shadow-lg"
-        >
-          {slide.title}
-        </h1>
-        <p
-          key={`${slide.id}-d`}
-          className="ob-in mt-3 text-end text-sm font-semibold leading-relaxed text-white/85"
-          style={{ animationDelay: ".08s" }}
-        >
-          {slide.desc}
-        </p>
+        <h1 className="sr-only">{slide.title}</h1>
 
         <div className="mt-8 flex items-center gap-3">
           <button

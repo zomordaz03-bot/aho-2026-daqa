@@ -92,6 +92,8 @@ const CATEGORIES = [
   { id: "healthy", name: "صحي", emoji: "🥗" },
 ];
 
+import { PromoPosters } from "@/components/PromoPosters";
+
 const BANNERS = [
   {
     id: "b1",
@@ -352,6 +354,7 @@ function HomePage() {
 
       {/* Hero carousel: عروض + متاجر */}
       {!activeFilter && <HeroCarousel stores={featured} onOpenStore={openStore} />}
+      {!activeFilter && <PromoPosters />}
 
       {/* فلاش سيل */}
       {!activeFilter && <FlashSale stores={featured.length ? featured : filtered} />}
