@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Linking, Platform, Pressable, ScrollView, StyleSheet, Text as RNText, View } from "react-native";
 import MapView, { Marker, Polyline, UrlTile } from "react-native-maps";
 import {
-  Appbar,
   Banner,
   Button,
   Card,
