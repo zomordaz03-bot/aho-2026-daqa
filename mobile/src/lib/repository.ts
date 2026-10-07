@@ -82,9 +82,30 @@ export const storesRepo = {
   },
 
   detail(id: string) {
-    return cached(`store.${id}`, () =>
-      api<{ store: Store; products?: Product[] }>(`/customer/stores/${id}`),
-    );
+    return cached(`store.${id}`, async () => {
+      const data = await api<{
+        store: Store;
+        products?: Product[];
+        menu?: Record<string, Product[]>;
+      }>(`/customer/stores/${id}`);
+      // The backend groups items by category under `menu`; flatten it.
+      let products = data.products ?? [];
+      if (!products.length && data.menu) {
+        products = Object.entries(data.menu).flatMap(([cat, list]) =>
+          (list ?? []).map((p) => ({ ...p, category: p.category ?? cat })),
+        );
+      }
+      if (!products.length) {
+        try {
+          products = toList(
+            await api<ListEnvelope<Product>>(`/customer/stores/${id}/products`),
+          ).items;
+        } catch {
+          /* keep empty */
+        }
+      }
+      return { store: data.store, products };
+    });
   },
 };
 
