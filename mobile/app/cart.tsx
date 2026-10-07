@@ -165,7 +165,7 @@ export default function Cart() {
           <View style={styles.estimate}>
             <View style={styles.rowGap}>
               <MaterialCommunityIcons name="clock-outline" size={16} color={BRAND} />
-              <Text style={{ fontSize: 14, fontWeight: "700", color: c.onSurface }}>30–45 دقيقة</Text>
+              <Text style={{ fontSize: 14, fontWeight: "700", color: c.onSurface }}>يُحسب نهائياً عند الإتمام</Text>
             </View>
             <View style={styles.rowGap}>
               <MaterialCommunityIcons name="bike" size={16} color={BRAND} />
