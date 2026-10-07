@@ -351,7 +351,7 @@ function ProductSheet({
   const [selected, setSelected] = useState<Record<string, string[]>>({});
 
   const toggle = (opt: ProductOption, label: string) => {
-    const max = opt.max ?? 1;
+    const max = opt.maxChoices ?? 1;
     setSelected((prev) => {
       const cur = prev[opt.title] || [];
       if (cur.includes(label)) return { ...prev, [opt.title]: cur.filter((l) => l !== label) };
