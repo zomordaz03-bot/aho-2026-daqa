@@ -1,310 +1,472 @@
 import { useMemo, useState } from "react";
-import { FlatList, ScrollView, StyleSheet, View } from "react-native";
-import {
-  Appbar,
-  Badge,
-  Button,
-  Card,
-  Chip,
-  Divider,
-  Modal,
-  Portal,
-  Text,
-  useTheme,
-} from "react-native-paper";
-import { AppImage } from "@/components/AppImage";
+import { Alert, FlatList, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { useTheme } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
-import { storeQuery, storeRatingQuery, storeReviewsQuery } from "@/lib/queries";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
+import Animated, { FadeInDown } from "react-native-reanimated";
+import { AppImage } from "@/components/AppImage";
+import { storeQuery, storeRatingQuery } from "@/lib/queries";
 import { formatEGP } from "@/lib/format";
-import { ErrorState, LoadingState } from "@/components/States";
+import { ErrorState } from "@/components/States";
 import { cart, cartCount, cartSubtotal, useCart } from "@/lib/cart";
 import { favorites, useFavorites } from "@/lib/favorites";
-import type { Product, ProductOption } from "@/lib/types";
-import { ACCENT } from "@/lib/theme";
+import type { Product, ProductOption, Store } from "@/lib/types";
+import { ACCENT, BRAND, shadow } from "@/lib/theme";
+
+// Same layout as the website store page: cover, overlapping info card,
+// search + category chips + sort/availability filters, product cards, cart bar.
+type SortKey = "default" | "price-asc" | "price-desc" | "name";
+const SORTS: { key: SortKey; label: string }[] = [
+  { key: "default", label: "الافتراضي" },
+  { key: "price-asc", label: "الأقل سعراً" },
+  { key: "price-desc", label: "الأعلى سعراً" },
+  { key: "name", label: "الاسم (أ-ي)" },
+];
 
 export default function StoreScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const theme = useTheme();
+  const c = useTheme().colors;
   const cartState = useCart();
   const favs = useFavorites();
   const query = useQuery(storeQuery(String(id)));
   const rating = useQuery(storeRatingQuery(String(id)));
-  const reviews = useQuery(storeReviewsQuery(String(id)));
-  const [category, setCategory] = useState<string>("");
+  const [search, setSearch] = useState("");
+  const [category, setCategory] = useState("");
+  const [sort, setSort] = useState<SortKey>("default");
+  const [available, setAvailable] = useState(false);
   const [selected, setSelected] = useState<Product | null>(null);
-  const [choices, setChoices] = useState<Record<string, string>>({});
-  const [qty, setQty] = useState(1);
 
   const store = query.data?.store;
   const products = useMemo(() => query.data?.products ?? [], [query.data]);
   const categories = useMemo(
-    () => Array.from(new Set(products.map((p) => p.category).filter(Boolean))),
+    () => Array.from(new Set(products.map((p) => p.category).filter(Boolean))) as string[],
     [products],
   );
-  const visible = category ? products.filter((p) => p.category === category) : products;
 
-  const extra = useMemo(() => {
-    if (!selected?.options) return 0;
-    return selected.options.reduce((sum, opt: ProductOption) => {
-      const label = choices[opt.title];
-      const choice = opt.choices.find((c) => c.label === label);
-      return sum + (choice?.extraPrice ?? 0);
-    }, 0);
-  }, [selected, choices]);
+  const visible = useMemo(() => {
+    const needle = search.trim().toLowerCase();
+    let items = products;
+    if (category) items = items.filter((p) => p.category === category);
+    if (needle)
+      items = items.filter(
+        (p) => p.name.toLowerCase().includes(needle) || (p.description || "").toLowerCase().includes(needle),
+      );
+    if (available) items = items.filter((p) => p.isAvailable !== false);
+    if (sort === "price-asc") items = [...items].sort((a, b) => a.price - b.price);
+    else if (sort === "price-desc") items = [...items].sort((a, b) => b.price - a.price);
+    else if (sort === "name") items = [...items].sort((a, b) => a.name.localeCompare(b.name, "ar"));
+    return items;
+  }, [products, category, search, available, sort]);
 
-  const openProduct = (p: Product) => {
-    setSelected(p);
-    setQty(1);
-    setChoices({});
+  const filtered = !!search || !!category || available || sort !== "default";
+  const clearFilters = () => {
+    setSearch("");
+    setCategory("");
+    setSort("default");
+    setAvailable(false);
   };
 
-  const confirmAdd = () => {
-    if (!selected || !store) return;
-    cart.add(store, selected, qty, Object.values(choices), extra);
-    setSelected(null);
-    router.push("/cart");
+  const withStoreCheck = (fn: () => void) => {
+    if (cartState.storeId && store && cartState.storeId !== store._id && cartState.lines.length > 0) {
+      Alert.alert("سلة من متجر آخر", "سلتك تحتوي على أصناف من متجر آخر. هل تريد استبدالها بأصناف هذا المتجر؟", [
+        { text: "إلغاء", style: "cancel" },
+        { text: "استبدال", style: "destructive", onPress: fn },
+      ]);
+    } else fn();
   };
 
-  if (query.isLoading) return <LoadingState label="بنجهّز المنيو..." />;
-  if (query.isError || !store)
-    return <ErrorState error={query.error} onRetry={() => query.refetch()} />;
+  const quickAdd = (p: Product) => {
+    if (!store || p.isAvailable === false) return;
+    if ((p.options || []).some((o) => o.required)) {
+      setSelected(p);
+      return;
+    }
+    withStoreCheck(() => {
+      cart.add(store, p, 1, [], 0);
+      router.push("/cart");
+    });
+  };
+
+  if (query.isLoading) {
+    return (
+      <SafeAreaView style={{ flex: 1, backgroundColor: c.background, padding: 20, gap: 16 }}>
+        <View style={[styles.skel, { height: 176, borderRadius: 24, backgroundColor: c.surfaceVariant }]} />
+        <View style={[styles.skel, { height: 22, width: "50%", backgroundColor: c.surfaceVariant }]} />
+        <View style={[styles.skel, { height: 80, borderRadius: 16, backgroundColor: c.surfaceVariant }]} />
+      </SafeAreaView>
+    );
+  }
+  if (query.isError || !store) return <ErrorState error={query.error} onRetry={() => query.refetch()} />;
 
   const fav = favs.stores.includes(store._id);
+  const ratingValue = rating.data?.average ?? store.rating;
+  const count = cartCount(cartState);
+  const forThisStore = cartState.storeId === store._id && count > 0;
+
+  const header = (
+    <View>
+      {/* Cover */}
+      <View style={styles.cover}>
+        <AppImage uri={store.cover || store.logo} style={StyleSheet.absoluteFill} priority="high" recyclingKey={store._id} decorative />
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.35)" }]} />
+        <SafeAreaView edges={["top"]} style={styles.coverBar}>
+          <Pressable onPress={() => router.back()} style={styles.roundBtn} accessibilityRole="button" accessibilityLabel="رجوع">
+            <MaterialCommunityIcons name="arrow-right" size={18} color="#0F172A" />
+          </Pressable>
+          <Pressable
+            onPress={() => favorites.toggleStore(store._id)}
+            style={styles.roundBtn}
+            accessibilityRole="button"
+            accessibilityLabel={fav ? "إزالة من المفضلة" : "إضافة للمفضلة"}
+          >
+            <MaterialCommunityIcons name={fav ? "heart" : "heart-outline"} size={18} color={fav ? "#DC2626" : "#0F172A"} />
+          </Pressable>
+        </SafeAreaView>
+        {typeof ratingValue === "number" && (
+          <View style={styles.ratingPill}>
+            <Text style={{ color: BRAND, fontWeight: "900", fontSize: 13 }}>{ratingValue.toFixed(1)}</Text>
+            <Text style={{ color: ACCENT }}>★</Text>
+            {!!rating.data?.count && <Text style={{ color: "#64748B", fontSize: 11 }}>({rating.data.count})</Text>}
+          </View>
+        )}
+      </View>
+
+      {/* Info card */}
+      <View style={{ paddingHorizontal: 16, marginTop: -56 }}>
+        <View style={[styles.infoCard, { backgroundColor: c.surface, borderColor: c.outlineVariant }]}>
+          <View style={{ flexDirection: "row", gap: 12 }}>
+            <View style={[styles.logo, { borderColor: c.surface, backgroundColor: c.surfaceVariant }]}>
+              <AppImage uri={store.logo || store.cover} style={StyleSheet.absoluteFill} decorative />
+            </View>
+            <View style={{ flex: 1, minWidth: 0, alignItems: "flex-start" }}>
+              <View style={{ flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
+                <Text numberOfLines={1} style={[styles.storeName, { color: c.onSurface }]}>{store.name}</Text>
+                <View style={[styles.openPill, { backgroundColor: store.isOpen ? "#D1FAE5" : "#FEE2E2" }]}>
+                  <Text style={{ fontSize: 11, fontWeight: "700", color: store.isOpen ? "#047857" : "#B91C1C" }}>
+                    {store.isOpen ? "مفتوح الآن" : "مغلق"}
+                  </Text>
+                </View>
+              </View>
+              {!!store.description && (
+                <Text numberOfLines={2} style={{ marginTop: 4, fontSize: 12, color: c.onSurfaceVariant, textAlign: "left" }}>
+                  {store.description}
+                </Text>
+              )}
+            </View>
+          </View>
+          <View style={[styles.stats, { backgroundColor: c.surfaceVariant }]}>
+            <Stat label="التوصيل" value={`${store.etaMinutes || 30} د`} />
+            <Stat label="الرسوم" value={formatEGP(store.deliveryFee)} bordered />
+            <Stat label="الحد الأدنى" value={formatEGP(store.minOrder || 0)} />
+          </View>
+        </View>
+      </View>
+
+      {/* Filters */}
+      <View style={{ marginTop: 24, paddingHorizontal: 16, gap: 12 }}>
+        <View style={[styles.search, { backgroundColor: c.surface, borderColor: c.outlineVariant }]}>
+          <MaterialCommunityIcons name="magnify" size={18} color={c.onSurfaceVariant} />
+          <TextInput
+            value={search}
+            onChangeText={setSearch}
+            placeholder="ابحث داخل قائمة المتجر..."
+            placeholderTextColor={c.onSurfaceVariant}
+            style={{ flex: 1, fontSize: 14, color: c.onSurface, textAlign: "right" }}
+            accessibilityLabel="ابحث داخل قائمة المتجر"
+          />
+        </View>
+      </View>
+
+      {categories.length > 0 && (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.catRow}>
+          <Pill label="الكل" active={!category} onPress={() => setCategory("")} />
+          {categories.map((cat) => (
+            <Pill key={cat} label={cat} active={category === cat} onPress={() => setCategory(cat)} />
+          ))}
+        </ScrollView>
+      )}
+
+      <View style={styles.filterRow}>
+        <Pressable
+          onPress={() => {
+            const i = SORTS.findIndex((s) => s.key === sort);
+            setSort(SORTS[(i + 1) % SORTS.length].key);
+          }}
+          style={[styles.outlineBtn, { backgroundColor: c.surface, borderColor: c.outlineVariant }]}
+          accessibilityRole="button"
+          accessibilityLabel="ترتيب المنتجات"
+        >
+          <MaterialCommunityIcons name="tune-variant" size={16} color={c.onSurfaceVariant} />
+          <Text style={{ fontSize: 12, fontWeight: "700", color: c.onSurface }}>{SORTS.find((s) => s.key === sort)?.label}</Text>
+        </Pressable>
+        <Pressable
+          onPress={() => setAvailable((v) => !v)}
+          style={[
+            styles.outlineBtn,
+            available ? { borderColor: BRAND, backgroundColor: "rgba(29,78,216,0.1)" } : { backgroundColor: c.surface, borderColor: c.outlineVariant },
+          ]}
+          accessibilityRole="button"
+          accessibilityState={{ selected: available }}
+        >
+          <Text style={{ fontSize: 12, fontWeight: "700", color: available ? BRAND : c.onSurfaceVariant }}>المتاح فقط</Text>
+        </Pressable>
+        {filtered && (
+          <Pressable onPress={clearFilters} accessibilityRole="button" style={{ paddingHorizontal: 8, paddingVertical: 10 }}>
+            <Text style={{ fontSize: 12, fontWeight: "700", color: c.error }}>مسح الفلاتر</Text>
+          </Pressable>
+        )}
+        <Text style={{ marginStart: "auto", fontSize: 12, color: c.onSurfaceVariant }}>{visible.length} منتج</Text>
+      </View>
+    </View>
+  );
 
   return (
-    <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
-      <Appbar.Header mode="small" statusBarHeight={0}>
-        <Appbar.BackAction onPress={() => router.back()} />
-        <Appbar.Content title={store.name} />
-        <Appbar.Action
-          icon={fav ? "heart" : "heart-outline"}
-          iconColor={fav ? theme.colors.error : undefined}
-          onPress={() => favorites.toggleStore(store._id)}
-        />
-      </Appbar.Header>
-
+    <View style={{ flex: 1, backgroundColor: c.background }}>
       <FlatList
         removeClippedSubviews
         initialNumToRender={6}
         maxToRenderPerBatch={8}
-        updateCellsBatchingPeriod={60}
         windowSize={7}
         data={visible}
         keyExtractor={(p) => p._id}
-        contentContainerStyle={styles.list}
-        ListHeaderComponent={
-          <View style={{ gap: 12 }}>
-            <AppImage
-              uri={store.cover || store.logo}
-              style={styles.cover}
-              priority="high"
-              recyclingKey={store._id}
-              decorative
-            />
-            <View style={{ gap: 4 }}>
-              <Text variant="titleLarge" style={{ fontWeight: "900" }}>
-                {store.name}
-              </Text>
-              {!!store.description && (
-                <Text style={{ color: theme.colors.onSurfaceVariant }}>{store.description}</Text>
-              )}
-              <View style={styles.metaRow}>
-                <Chip compact icon="star">
-                  {(rating.data?.average ?? store.rating ?? 4.6).toFixed(1)}
-                  {rating.data?.count ? ` (${rating.data.count})` : ""}
-                </Chip>
-                <Chip compact icon="clock-outline">
-                  {store.etaMinutes ?? 35} دقيقة
-                </Chip>
-                <Chip compact icon="motorbike">
-                  {formatEGP(store.deliveryFee)}
-                </Chip>
-                <Chip compact style={{ backgroundColor: store.isOpen ? "#DCFCE7" : "#FEE2E2" }}>
-                  {store.isOpen ? "مفتوح" : "مغلق"}
-                </Chip>
-              </View>
-            </View>
-
-            {reviews.data && reviews.data.length > 0 && (
-              <View style={{ gap: 8 }}>
-                <Text variant="titleSmall" style={{ fontWeight: "800" }}>
-                  آراء العملاء
-                </Text>
-                <ScrollView
-                  horizontal
-                  showsHorizontalScrollIndicator={false}
-                  contentContainerStyle={{ gap: 10, paddingVertical: 2 }}
-                >
-                  {reviews.data.slice(0, 8).map((r) => (
-                    <View
-                      key={r._id}
-                      style={[styles.reviewCard, { borderColor: theme.colors.outlineVariant }]}
-                    >
-                      <Text variant="labelLarge" style={{ fontWeight: "800" }}>
-                        {"★".repeat(Math.max(1, Math.min(5, Math.round(r.rating))))}
-                      </Text>
-                      <Text variant="bodySmall" numberOfLines={3}>
-                        {r.comment || "تجربة كويسة"}
-                      </Text>
-                      <Text variant="labelSmall" style={{ color: theme.colors.onSurfaceVariant }}>
-                        {r.userName || "عميل AHO"}
-                      </Text>
-                    </View>
-                  ))}
-                </ScrollView>
-              </View>
-            )}
-
-            {categories.length > 0 && (
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={{ gap: 8, paddingVertical: 4 }}
-              >
-                <Chip selected={!category} onPress={() => setCategory("")}>
-                  الكل
-                </Chip>
-                {categories.map((c) => (
-                  <Chip key={c} selected={category === c} onPress={() => setCategory(c)}>
-                    {c}
-                  </Chip>
-                ))}
-              </ScrollView>
-            )}
-            <Divider />
-          </View>
-        }
-        renderItem={({ item }) => (
-          <Card style={styles.item} onPress={() => openProduct(item)} mode="outlined">
-            <Card.Content style={styles.itemRow}>
-              <View style={{ flex: 1, gap: 4 }}>
-                <Text variant="titleSmall" style={{ fontWeight: "800" }}>
-                  {item.name}
-                </Text>
-                {!!item.description && (
-                  <Text
-                    numberOfLines={2}
-                    variant="bodySmall"
-                    style={{ color: theme.colors.onSurfaceVariant }}
-                  >
-                    {item.description}
-                  </Text>
-                )}
-                <Text style={{ fontWeight: "800", color: theme.colors.primary }}>
-                  {formatEGP(item.price)}
-                </Text>
-              </View>
-              <AppImage uri={item.image} style={styles.thumb} recyclingKey={item._id} decorative />
-            </Card.Content>
-          </Card>
+        ListHeaderComponent={header}
+        contentContainerStyle={{ paddingBottom: 120 }}
+        renderItem={({ item, index }) => (
+          <Animated.View entering={FadeInDown.delay(Math.min(index, 6) * 40)} style={{ paddingHorizontal: 16, marginTop: 16 }}>
+            <ProductCard product={item} onOpen={() => item.isAvailable !== false && setSelected(item)} onAdd={() => quickAdd(item)} />
+          </Animated.View>
         )}
+        ListEmptyComponent={
+          <Text style={{ textAlign: "center", paddingVertical: 48, color: c.onSurfaceVariant }}>
+            {products.length === 0 ? "القائمة فارغة حالياً." : "لا توجد منتجات مطابقة لبحثك."}
+          </Text>
+        }
       />
 
-      {cartCount(cartState) > 0 && (
-        <View style={[styles.bar, { backgroundColor: theme.colors.primary }]}>
-          <Badge style={{ backgroundColor: ACCENT, color: "#1F1300" }}>
-            {cartCount(cartState)}
-          </Badge>
-          <Text style={{ color: "#fff", fontWeight: "800", flex: 1 }}>
-            {formatEGP(cartSubtotal(cartState))}
-          </Text>
-          <Button
-            mode="contained"
-            buttonColor={ACCENT}
-            textColor="#1F1300"
-            onPress={() => router.push("/cart")}
-          >
-            عرض السلة
-          </Button>
-        </View>
+      {forThisStore && (
+        <Pressable onPress={() => router.push("/cart")} style={[styles.cartBar, shadow.card]} accessibilityRole="button">
+          <Text style={{ color: "#fff", fontWeight: "700", fontSize: 14 }}>{count} عنصر · اعرض السلة</Text>
+          <Text style={{ color: "#fff", fontWeight: "700" }}>{formatEGP(cartSubtotal(cartState))}</Text>
+        </Pressable>
       )}
 
-      <Portal>
-        <Modal
-          visible={Boolean(selected)}
-          onDismiss={() => setSelected(null)}
-          contentContainerStyle={[styles.sheet, { backgroundColor: theme.colors.surface }]}
-        >
-          {selected && (
-            <ScrollView contentContainerStyle={{ gap: 12 }}>
-              <AppImage uri={selected.image} style={styles.sheetImg} priority="high" decorative />
-              <Text variant="titleLarge" style={{ fontWeight: "800" }}>
-                {selected.name}
-              </Text>
-              {!!selected.description && (
-                <Text style={{ color: theme.colors.onSurfaceVariant }}>{selected.description}</Text>
-              )}
+      {selected && (
+        <ProductSheet
+          product={selected}
+          store={store}
+          onClose={() => setSelected(null)}
+          onAdd={(qty, labels, extra) =>
+            withStoreCheck(() => {
+              cart.add(store, selected, qty, labels, extra);
+              setSelected(null);
+              router.push("/cart");
+            })
+          }
+        />
+      )}
+    </View>
+  );
+}
 
-              {selected.options?.map((opt) => (
-                <View key={opt.title} style={{ gap: 6 }}>
-                  <Text style={{ fontWeight: "700" }}>
-                    {opt.title} {opt.required ? "(مطلوب)" : ""}
-                  </Text>
-                  <View style={styles.chips}>
-                    {opt.choices.map((c) => (
-                      <Chip
-                        key={c.label}
-                        selected={choices[opt.title] === c.label}
-                        onPress={() => setChoices((s) => ({ ...s, [opt.title]: c.label }))}
-                      >
-                        {c.label}
-                        {c.extraPrice ? ` +${formatEGP(c.extraPrice)}` : ""}
-                      </Chip>
-                    ))}
-                  </View>
+function Stat({ label, value, bordered }: { label: string; value: string; bordered?: boolean }) {
+  const c = useTheme().colors;
+  return (
+    <View style={[{ flex: 1, alignItems: "center" }, bordered && { borderStartWidth: 1, borderEndWidth: 1, borderColor: c.outlineVariant }]}>
+      <Text style={{ fontSize: 11, color: c.onSurfaceVariant }}>{label}</Text>
+      <Text style={{ fontSize: 14, fontWeight: "700", color: c.onSurface, marginTop: 2 }}>{value}</Text>
+    </View>
+  );
+}
+
+function Pill({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
+  const c = useTheme().colors;
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={{ selected: active }}
+      style={[styles.pill, active ? { backgroundColor: BRAND, ...shadow.card } : { backgroundColor: c.surfaceVariant }]}
+    >
+      <Text style={{ fontSize: 12, fontWeight: "700", color: active ? "#fff" : c.onSurface }}>{label}</Text>
+    </Pressable>
+  );
+}
+
+function ProductCard({ product: p, onOpen, onAdd }: { product: Product; onOpen: () => void; onAdd: () => void }) {
+  const c = useTheme().colors;
+  const unavailable = p.isAvailable === false;
+  return (
+    <Pressable
+      onPress={onOpen}
+      disabled={unavailable}
+      accessibilityRole="button"
+      accessibilityLabel={`${p.name} ${formatEGP(p.price)}`}
+      style={[styles.card, { backgroundColor: c.surface, borderColor: c.outlineVariant, opacity: unavailable ? 0.6 : 1 }]}
+    >
+      <View style={{ height: 144, backgroundColor: c.surfaceVariant }}>
+        <AppImage uri={p.image} style={StyleSheet.absoluteFill} recyclingKey={p._id} decorative />
+        {unavailable && (
+          <View style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.45)", alignItems: "center", justifyContent: "center" }]}>
+            <View style={{ backgroundColor: "#DC2626", borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4 }}>
+              <Text style={{ color: "#fff", fontSize: 12, fontWeight: "900" }}>غير متاح</Text>
+            </View>
+          </View>
+        )}
+      </View>
+      <View style={{ padding: 16, alignItems: "flex-start" }}>
+        <Text numberOfLines={1} style={{ fontSize: 16, fontWeight: "700", color: c.onSurface }}>{p.name}</Text>
+        {!!p.description && (
+          <Text numberOfLines={2} style={{ marginTop: 2, fontSize: 12, color: c.onSurfaceVariant, textAlign: "left" }}>
+            {p.description}
+          </Text>
+        )}
+        <View style={{ marginTop: 12, flexDirection: "row", alignItems: "center", justifyContent: "space-between", alignSelf: "stretch" }}>
+          <Text style={{ fontSize: 14, fontWeight: "900", color: BRAND }}>{formatEGP(p.price)}</Text>
+          <Pressable onPress={onAdd} disabled={unavailable} style={[styles.addBtn, shadow.card]} accessibilityRole="button" accessibilityLabel={`أضف ${p.name} للسلة`}>
+            <MaterialCommunityIcons name="plus" size={14} color="#fff" />
+            <Text style={{ color: "#fff", fontSize: 11, fontWeight: "900" }}>أضف للسلة</Text>
+          </Pressable>
+        </View>
+      </View>
+    </Pressable>
+  );
+}
+
+function ProductSheet({
+  product,
+  store,
+  onClose,
+  onAdd,
+}: {
+  product: Product;
+  store: Store;
+  onClose: () => void;
+  onAdd: (qty: number, labels: string[], extra: number) => void;
+}) {
+  const c = useTheme().colors;
+  const [qty, setQty] = useState(1);
+  const [selected, setSelected] = useState<Record<string, string[]>>({});
+
+  const toggle = (opt: ProductOption, label: string) => {
+    const max = opt.maxChoices ?? 1;
+    setSelected((prev) => {
+      const cur = prev[opt.title] || [];
+      if (cur.includes(label)) return { ...prev, [opt.title]: cur.filter((l) => l !== label) };
+      if (max === 1) return { ...prev, [opt.title]: [label] };
+      if (cur.length >= max) return prev;
+      return { ...prev, [opt.title]: [...cur, label] };
+    });
+  };
+
+  const extra = useMemo(
+    () =>
+      (product.options || []).reduce((sum, opt) => {
+        const chosen = selected[opt.title] || [];
+        return sum + opt.choices.filter((ch) => chosen.includes(ch.label)).reduce((s, ch) => s + (ch.extraPrice || 0), 0);
+      }, 0),
+    [product, selected],
+  );
+  const missing = (product.options || []).some((o) => o.required && !selected[o.title]?.length);
+
+  return (
+    <Modal visible transparent animationType="slide" onRequestClose={onClose}>
+      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="إغلاق" />
+      <View style={[styles.sheet, { backgroundColor: c.surface }]}>
+        <ScrollView contentContainerStyle={{ paddingBottom: 16 }}>
+          <View style={{ height: 220, backgroundColor: c.surfaceVariant }}>
+            <AppImage uri={product.image} style={StyleSheet.absoluteFill} priority="high" decorative />
+            <Pressable onPress={onClose} style={[styles.roundBtn, { position: "absolute", top: 16, end: 16 }]} accessibilityLabel="إغلاق">
+              <MaterialCommunityIcons name="close" size={18} color="#0F172A" />
+            </Pressable>
+          </View>
+          <View style={{ padding: 20, gap: 8, alignItems: "flex-start" }}>
+            <Text style={{ fontSize: 20, fontWeight: "900", color: c.onSurface }}>{product.name}</Text>
+            {!!product.description && <Text style={{ fontSize: 14, color: c.onSurfaceVariant, textAlign: "left" }}>{product.description}</Text>}
+            <Text style={{ fontSize: 18, fontWeight: "900", color: BRAND }}>{formatEGP(product.price)}</Text>
+
+            {(product.options || []).map((opt) => (
+              <View key={opt.title} style={{ alignSelf: "stretch", marginTop: 12, gap: 8 }}>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                  <Text style={{ fontWeight: "700", color: c.onSurface }}>{opt.title}</Text>
+                  {opt.required && (
+                    <View style={{ backgroundColor: "rgba(245,158,11,0.15)", borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 }}>
+                      <Text style={{ fontSize: 10, fontWeight: "700", color: "#B45309" }}>مطلوب</Text>
+                    </View>
+                  )}
                 </View>
-              ))}
-
-              <View style={styles.qtyRow}>
-                <Button mode="outlined" onPress={() => setQty((q) => Math.max(1, q - 1))}>
-                  −
-                </Button>
-                <Text variant="titleMedium">{qty}</Text>
-                <Button mode="outlined" onPress={() => setQty((q) => q + 1)}>
-                  +
-                </Button>
+                {opt.choices.map((ch) => {
+                  const on = (selected[opt.title] || []).includes(ch.label);
+                  return (
+                    <Pressable
+                      key={ch.label}
+                      onPress={() => toggle(opt, ch.label)}
+                      style={[styles.choice, { borderColor: on ? BRAND : c.outlineVariant, backgroundColor: on ? "rgba(29,78,216,0.06)" : c.surface }]}
+                      accessibilityRole="checkbox"
+                      accessibilityState={{ checked: on }}
+                    >
+                      <MaterialCommunityIcons name={on ? "check-circle" : "circle-outline"} size={18} color={on ? BRAND : c.onSurfaceVariant} />
+                      <Text style={{ flex: 1, fontSize: 14, color: c.onSurface, textAlign: "left" }}>{ch.label}</Text>
+                      {!!ch.extraPrice && <Text style={{ fontSize: 12, fontWeight: "700", color: c.onSurfaceVariant }}>+{formatEGP(ch.extraPrice)}</Text>}
+                    </Pressable>
+                  );
+                })}
               </View>
-
-              <Button
-                mode="contained"
-                buttonColor={ACCENT}
-                textColor="#1F1300"
-                disabled={!store.isOpen}
-                onPress={confirmAdd}
-              >
-                إضافة للسلة · {formatEGP((selected.price + extra) * qty)}
-              </Button>
-            </ScrollView>
-          )}
-        </Modal>
-      </Portal>
-    </SafeAreaView>
+            ))}
+          </View>
+        </ScrollView>
+        <View style={[styles.sheetFooter, { borderColor: c.outlineVariant }]}>
+          <View style={[styles.qty, { backgroundColor: c.surfaceVariant }]}>
+            <Pressable onPress={() => setQty((q) => q + 1)} style={styles.qtyBtn} accessibilityLabel="زيادة">
+              <MaterialCommunityIcons name="plus" size={18} color={c.onSurface} />
+            </Pressable>
+            <Text style={{ minWidth: 24, textAlign: "center", fontWeight: "900", color: c.onSurface }}>{qty}</Text>
+            <Pressable onPress={() => setQty((q) => Math.max(1, q - 1))} style={styles.qtyBtn} accessibilityLabel="تقليل">
+              <MaterialCommunityIcons name="minus" size={18} color={c.onSurface} />
+            </Pressable>
+          </View>
+          <Pressable
+            onPress={() => !missing && store.isOpen !== false && onAdd(qty, Object.values(selected).flat(), extra)}
+            disabled={missing || store.isOpen === false}
+            style={[styles.sheetAdd, { opacity: missing || store.isOpen === false ? 0.5 : 1 }]}
+            accessibilityRole="button"
+          >
+            <Text style={{ color: "#fff", fontWeight: "900", fontSize: 14 }}>
+              {store.isOpen === false ? "المتجر مغلق" : missing ? "اختر الخيارات المطلوبة" : `أضف للسلة · ${formatEGP((product.price + extra) * qty)}`}
+            </Text>
+          </Pressable>
+        </View>
+      </View>
+    </Modal>
   );
 }
 
 const styles = StyleSheet.create({
-  list: { padding: 16, paddingBottom: 120, gap: 10 },
-  cover: { width: "100%", height: 170, borderRadius: 18, backgroundColor: "#E2E8F0" },
-  reviewCard: { width: 180, gap: 4, padding: 12, borderWidth: 1, borderRadius: 14 },
-  metaRow: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 4 },
-  item: { borderRadius: 16 },
-  itemRow: { flexDirection: "row", alignItems: "center", gap: 12 },
-  thumb: { width: 84, height: 84, borderRadius: 14, backgroundColor: "#E2E8F0" },
-  bar: {
-    position: "absolute",
-    insetInline: 16,
-    bottom: 20,
-    borderRadius: 18,
-    padding: 10,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-  },
-  sheet: { margin: 16, borderRadius: 20, padding: 16, maxHeight: "85%" },
-  sheetImg: { width: "100%", height: 180, borderRadius: 16, backgroundColor: "#E2E8F0" },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  qtyRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 20 },
+  skel: { borderRadius: 8 },
+  cover: { height: 208, backgroundColor: BRAND, overflow: "hidden" },
+  coverBar: { position: "absolute", top: 0, start: 0, end: 0, flexDirection: "row", justifyContent: "space-between", paddingHorizontal: 20, paddingTop: 12 },
+  roundBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: "rgba(255,255,255,0.95)", alignItems: "center", justifyContent: "center", ...shadow.card },
+  ratingPill: { position: "absolute", bottom: 68, start: 20, flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: "rgba(255,255,255,0.95)", borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
+  infoCard: { borderRadius: 24, borderWidth: 1, padding: 16, ...shadow.card },
+  logo: { width: 80, height: 80, marginTop: -40, borderRadius: 16, borderWidth: 4, overflow: "hidden" },
+  storeName: { fontSize: 20, fontWeight: "900", flexShrink: 1 },
+  openPill: { borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
+  stats: { marginTop: 16, flexDirection: "row", borderRadius: 16, paddingVertical: 12 },
+  search: { height: 48, borderRadius: 16, borderWidth: 1, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 16 },
+  catRow: { gap: 8, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 4 },
+  pill: { borderRadius: 999, paddingHorizontal: 16, paddingVertical: 8 },
+  filterRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8, paddingHorizontal: 16, marginTop: 12 },
+  outlineBtn: { flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 16, borderWidth: 1, paddingHorizontal: 14, paddingVertical: 9 },
+  card: { borderRadius: 24, borderWidth: 1, overflow: "hidden" },
+  addBtn: { flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: BRAND, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
+  cartBar: { position: "absolute", bottom: 24, start: 20, end: 20, flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: BRAND, borderRadius: 16, paddingHorizontal: 16, paddingVertical: 14 },
+  backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.5)" },
+  sheet: { maxHeight: "88%", borderTopLeftRadius: 28, borderTopRightRadius: 28, overflow: "hidden" },
+  choice: { flexDirection: "row", alignItems: "center", gap: 10, borderWidth: 1, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12 },
+  sheetFooter: { flexDirection: "row", alignItems: "center", gap: 12, padding: 16, borderTopWidth: 1 },
+  qty: { flexDirection: "row", alignItems: "center", borderRadius: 999, padding: 4 },
+  qtyBtn: { width: 36, height: 36, alignItems: "center", justifyContent: "center" },
+  sheetAdd: { flex: 1, height: 48, borderRadius: 16, backgroundColor: BRAND, alignItems: "center", justifyContent: "center" },
 });
