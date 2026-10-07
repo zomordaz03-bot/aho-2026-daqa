@@ -1,4 +1,4 @@
-import { Tabs } from "expo-router";
+import { Tabs, router } from "expo-router";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { useTheme } from "react-native-paper";
 import { cartCount, useCart } from "@/lib/cart";
@@ -36,21 +36,29 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
-        name="search"
-        options={{
-          title: t("البحث", "Search"),
-          tabBarIcon: ({ color, size }) => (
-            <MaterialCommunityIcons name="magnify" color={color} size={size} />
-          ),
-        }}
-      />
-      <Tabs.Screen
         name="orders"
         options={{
           title: t("طلباتي", "Orders"),
           tabBarIcon: ({ color, size }) => (
             <MaterialCommunityIcons name="receipt" color={color} size={size} />
           ),
+        }}
+      />
+      <Tabs.Screen
+        name="basket"
+        options={{
+          title: t("السلة", "Cart"),
+          tabBarBadge: count > 0 ? count : undefined,
+          tabBarBadgeStyle: { backgroundColor: theme.colors.secondary },
+          tabBarIcon: ({ color, size }) => (
+            <MaterialCommunityIcons name="shopping-outline" color={color} size={size} />
+          ),
+        }}
+        listeners={{
+          tabPress: (e) => {
+            e.preventDefault();
+            router.push("/cart");
+          },
         }}
       />
       <Tabs.Screen
@@ -66,12 +74,12 @@ export default function TabsLayout() {
         name="profile"
         options={{
           title: t("حسابي", "Account"),
-          tabBarBadge: count > 0 ? count : undefined,
           tabBarIcon: ({ color, size }) => (
             <MaterialCommunityIcons name="account-circle-outline" color={color} size={size} />
           ),
         }}
       />
+      <Tabs.Screen name="search" options={{ href: null }} />
     </Tabs>
   );
 }

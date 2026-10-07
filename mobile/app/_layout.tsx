@@ -8,6 +8,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
+import * as Font from "expo-font";
+import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { darkTheme, lightTheme } from "@/lib/theme";
 import { usePrefs } from "@/lib/prefs";
 import { requestPushPermission } from "@/lib/push-permission";
@@ -65,8 +67,13 @@ export default function RootLayout() {
     // before the first frame. Everything else runs after the UI is on screen.
     migrateLegacySecrets();
     applyDirection();
-    setReady(true);
-    SplashScreen.hideAsync().catch(() => {});
+    // Icons are a font: load it before the first frame or every icon is blank.
+    Font.loadAsync(MaterialCommunityIcons.font)
+      .catch(() => {})
+      .finally(() => {
+        setReady(true);
+        SplashScreen.hideAsync().catch(() => {});
+      });
 
     const task = InteractionManager.runAfterInteractions(() => {
       pruneCache();
