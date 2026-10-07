@@ -9,7 +9,8 @@ import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
 import * as Font from "expo-font";
-import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
+import ExpoMaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
+import { MaterialCommunityIcons } from "@/components/Icon";
 import { darkTheme, lightTheme } from "@/lib/theme";
 import { usePrefs } from "@/lib/prefs";
 import { requestPushPermission } from "@/lib/push-permission";
@@ -68,7 +69,7 @@ export default function RootLayout() {
     migrateLegacySecrets();
     applyDirection();
     // Icons are a font: load it before the first frame or every icon is blank.
-    Font.loadAsync(MaterialCommunityIcons.font)
+    Font.loadAsync(ExpoMaterialCommunityIcons.font)
       .catch(() => {})
       .finally(() => {
         setReady(true);
@@ -90,7 +91,10 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <QueryClientProvider client={client}>
-          <PaperProvider theme={theme}>
+          <PaperProvider
+            theme={theme}
+            settings={{ icon: (p) => <MaterialCommunityIcons name={p.name as string} size={p.size} color={p.color} /> }}
+          >
             <ErrorBoundary>
               <NotificationDeepLinks />
               <ActiveOrderAlerts />

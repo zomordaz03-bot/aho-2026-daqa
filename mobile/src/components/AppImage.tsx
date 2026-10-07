@@ -1,5 +1,5 @@
 import { Image, type ImageContentFit, type ImageStyle } from "expo-image";
-import { memo } from "react";
+import { memo, useState } from "react";
 import type { StyleProp } from "react-native";
 
 /**
@@ -38,10 +38,15 @@ function AppImageBase({
   accessibilityLabel,
   decorative,
 }: AppImageProps) {
-  const source = uri || fallback;
+  // A broken link (404, blocked host) switches to the fallback instead of a blank box.
+  const [failed, setFailed] = useState<string | null>(null);
+  const source = uri && failed !== uri ? uri : fallback;
   return (
     <Image
       source={source ? { uri: source } : undefined}
+      onError={() => {
+        if (uri && source === uri && fallback) setFailed(uri);
+      }}
       placeholder={{ blurhash: BLURHASH }}
       placeholderContentFit="cover"
       style={style}

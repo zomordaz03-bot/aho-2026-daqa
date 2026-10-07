@@ -1,6 +1,6 @@
 import { ReactNode, useState } from "react";
 import { ActivityIndicator, Image, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { MaterialCommunityIcons } from "@/components/Icon";
 import { BRAND } from "@/lib/theme";
 
 // Light design tokens mirroring the website preview.

@@ -4,7 +4,7 @@ import { useTheme } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { MaterialCommunityIcons } from "@/components/Icon";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { AppImage } from "@/components/AppImage";
 import { storeQuery, storeRatingQuery } from "@/lib/queries";
