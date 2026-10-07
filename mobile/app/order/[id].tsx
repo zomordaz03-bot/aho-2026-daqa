@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Platform, ScrollView, StyleSheet, View } from "react-native";
+import { Linking, Platform, Pressable, ScrollView, StyleSheet, Text as RNText, View } from "react-native";
 import MapView, { Marker, Polyline, UrlTile } from "react-native-maps";
 import {
   Appbar,
@@ -28,7 +28,7 @@ import { estimateEta, useOrderStageAlerts } from "@/lib/live-order";
 import { ORDER_STATUS_AR, formatDate, formatEGP } from "@/lib/format";
 import { ErrorState, LoadingState } from "@/components/States";
 import type { Address, OrderStatus } from "@/lib/types";
-import { ACCENT } from "@/lib/theme";
+import { ACCENT, BRAND, shadow } from "@/lib/theme";
 import { fetchDirections, tileUrlTemplate, type LatLng } from "@/lib/maps";
 
 /** Delivery pipeline shown as a vertical timeline. */
@@ -171,12 +171,20 @@ export default function OrderDetails() {
 
   return (
     <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
-      <Appbar.Header mode="small" statusBarHeight={0}>
-        <Appbar.BackAction
-          onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/orders"))}
-        />
-        <Appbar.Content title={`طلب #${order._id.slice(-6)}`} subtitle={storeName} />
-      </Appbar.Header>
+      <View style={styles.brandHeader}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+          <Pressable
+            onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/orders"))}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel="رجوع"
+          >
+            <MaterialCommunityIcons name="arrow-right" size={22} color="#fff" />
+          </Pressable>
+          <RNText style={{ color: "#fff", fontSize: 18, fontWeight: "700" }}>طلب #{order._id.slice(-6)}</RNText>
+        </View>
+        <RNText style={{ color: "rgba(255,255,255,0.85)", fontSize: 14, marginTop: 4, textAlign: "left" }}>{storeName}</RNText>
+      </View>
 
       {confirmed === "1" && (
         <Banner
@@ -232,23 +240,21 @@ export default function OrderDetails() {
       )}
 
       <ScrollView contentContainerStyle={styles.content}>
-        <Card mode="outlined" style={styles.card}>
-          <Card.Content style={{ gap: 4 }}>
-            <Text variant="titleMedium" style={{ fontWeight: "800" }}>
-              {cancelled ? "الطلب ملغي" : (ORDER_STATUS_AR[order.status] ?? order.status)}
-            </Text>
-            <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-              {formatDate(order.createdAt)}
-              {!online
-                ? " · بيانات محفوظة (أوفلاين)"
-                : realtime.state === "live"
-                  ? ` · متابعة لحظية 🟢 (${realtime.transport === "sse" ? "SSE" : "WebSocket"})`
-                  : query.isFetching
-                    ? " · بنحدّث الحالة..."
-                    : " · تحديث كل ٨ ثواني"}
-            </Text>
-          </Card.Content>
-        </Card>
+        <LiveHero
+          status={order.status}
+          cancelled={cancelled}
+          etaMinutes={etaMinutes}
+          updatedAt={query.dataUpdatedAt || Date.now()}
+          subtitle={`${formatDate(order.createdAt)}${
+            !online
+              ? " · بيانات محفوظة (أوفلاين)"
+              : realtime.state === "live"
+                ? " · متابعة لحظية 🟢"
+                : query.isFetching
+                  ? " · بنحدّث الحالة..."
+                  : " · تحديث كل ٨ ثواني"
+          }`}
+        />
 
         {!cancelled && (
           <Card mode="outlined" style={styles.card}>
@@ -318,17 +324,25 @@ export default function OrderDetails() {
         />
 
         {!!order.rider?.name && (
-          <Card mode="outlined" style={styles.card}>
-            <Card.Content>
-              <Text variant="titleSmall" style={{ fontWeight: "800" }}>
-                الكابتن
-              </Text>
-              <Text>
-                {order.rider.name}
-                {order.rider.phone ? ` · ${order.rider.phone}` : ""}
-              </Text>
-            </Card.Content>
-          </Card>
+          <View style={[styles.riderCard, { backgroundColor: theme.colors.surface, borderColor: theme.colors.outlineVariant }]}>
+            <View style={styles.riderIcon}>
+              <MaterialCommunityIcons name="motorbike" size={18} color={BRAND} />
+            </View>
+            <View style={{ flex: 1, alignItems: "flex-start" }}>
+              <RNText numberOfLines={1} style={{ fontSize: 13, fontWeight: "700", color: theme.colors.onSurface }}>{order.rider.name}</RNText>
+              <RNText style={{ fontSize: 11, color: theme.colors.onSurfaceVariant }}>الكابتن بتاعك</RNText>
+            </View>
+            {!!order.rider.phone && (
+              <Pressable
+                onPress={() => Linking.openURL(`tel:${order.rider!.phone}`)}
+                style={styles.callBtn}
+                accessibilityRole="button"
+                accessibilityLabel="اتصل بالكابتن"
+              >
+                <MaterialCommunityIcons name="phone" size={16} color="#fff" />
+              </Pressable>
+            )}
+          </View>
         )}
 
         <Card mode="outlined" style={styles.card}>
@@ -492,6 +506,68 @@ export default function OrderDetails() {
         {toast ?? ""}
       </Snackbar>
     </SafeAreaView>
+  );
+}
+
+const STAGE_TEXT: Partial<Record<OrderStatus, string>> = {
+  pending: "بانتظار تأكيد المتجر",
+  accepted: "المتجر قبل طلبك",
+  preparing: "المتجر بيجهز طلبك",
+  ready: "طلبك جاهز وبانتظار الكابتن",
+  assigned: "الكابتن رايح للمتجر",
+  picked_up: "الكابتن استلم طلبك",
+  on_the_way: "الكابتن في الطريق إليك",
+  arrived: "الكابتن وصل! استعد للاستلام",
+};
+
+/** Blue countdown card like the website tracker: stage text, mm:ss and arrival time. */
+function LiveHero({
+  status,
+  cancelled,
+  etaMinutes,
+  updatedAt,
+  subtitle,
+}: {
+  status: OrderStatus;
+  cancelled: boolean;
+  etaMinutes: number | null | undefined;
+  updatedAt: number;
+  subtitle: string;
+}) {
+  const done = cancelled || status === "delivered";
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (done) return;
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [done]);
+  const target = etaMinutes != null && !done ? updatedAt + etaMinutes * 60_000 : null;
+  const remaining = target != null ? Math.max(0, Math.round((target - now) / 1000)) : null;
+  const mm = remaining != null ? Math.floor(remaining / 60) : 0;
+  const ss = remaining != null ? remaining % 60 : 0;
+  const clock =
+    target != null ? new Date(target).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }) : null;
+
+  return (
+    <View style={[styles.hero, cancelled && { backgroundColor: "#B91C1C" }, status === "delivered" && { backgroundColor: "#047857" }, shadow.card]}>
+      <RNText style={styles.heroStage}>
+        {cancelled ? "الطلب ملغي" : status === "delivered" ? "تم توصيل طلبك 🎉" : (STAGE_TEXT[status] ?? ORDER_STATUS_AR[status] ?? "جاري متابعة طلبك")}
+      </RNText>
+      {!done && (
+        <View style={{ flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", marginTop: 6 }}>
+          {remaining != null && remaining > 0 ? (
+            <RNText style={styles.heroTime} accessibilityLiveRegion="polite">
+              {String(mm).padStart(2, "0")}
+              <RNText style={{ fontSize: 24, opacity: 0.8 }}>:{String(ss).padStart(2, "0")}</RNText>
+            </RNText>
+          ) : (
+            <RNText style={[styles.heroTime, { fontSize: 24 }]}>على وصول</RNText>
+          )}
+          {!!clock && <RNText style={styles.heroSmall}>الوصول حوالي {clock}</RNText>}
+        </View>
+      )}
+      <RNText style={[styles.heroSmall, { marginTop: 8 }]}>{subtitle}</RNText>
+    </View>
   );
 }
 
@@ -659,6 +735,14 @@ function OrderMap({
 }
 
 const styles = StyleSheet.create({
+  brandHeader: { backgroundColor: BRAND, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 20, borderBottomLeftRadius: 24, borderBottomRightRadius: 24 },
+  hero: { backgroundColor: BRAND, borderRadius: 20, padding: 16 },
+  heroStage: { color: "rgba(255,255,255,0.9)", fontSize: 12, fontWeight: "700", textAlign: "left" },
+  heroTime: { color: "#fff", fontSize: 40, fontWeight: "900", writingDirection: "ltr" },
+  heroSmall: { color: "rgba(255,255,255,0.9)", fontSize: 11, textAlign: "left" },
+  riderCard: { flexDirection: "row", alignItems: "center", gap: 10, borderRadius: 14, borderWidth: 1, padding: 10 },
+  riderIcon: { width: 36, height: 36, borderRadius: 18, backgroundColor: "rgba(29,78,216,0.1)", alignItems: "center", justifyContent: "center" },
+  callBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: BRAND, alignItems: "center", justifyContent: "center" },
   content: { padding: 16, paddingBottom: 32, gap: 12 },
   card: { borderRadius: 16 },
   map: { width: "100%", height: 210 },
