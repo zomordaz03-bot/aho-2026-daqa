@@ -30,9 +30,6 @@ export default function RootLayout() {
   const { theme: mode } = usePrefs();
   const [ready, setReady] = useState(false);
 
-  // Notification taps route straight to the related order / confirmation screen.
-  useNotificationDeepLinks();
-
   const client = useMemo(
     () =>
       new QueryClient({
@@ -88,6 +85,7 @@ export default function RootLayout() {
         <QueryClientProvider client={client}>
           <PaperProvider theme={theme}>
             <ErrorBoundary>
+              <NotificationDeepLinks />
               <ActiveOrderAlerts />
               <StatusBar style={isDark ? "light" : "dark"} />
               <Stack
@@ -142,5 +140,11 @@ export default function RootLayout() {
  */
 function ActiveOrderAlerts() {
   useActiveOrderAlerts();
+  return null;
+}
+
+/** Must live inside QueryClientProvider — it uses the query client. */
+function NotificationDeepLinks() {
+  useNotificationDeepLinks();
   return null;
 }
