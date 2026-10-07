@@ -1,96 +1,67 @@
-import { useState } from "react";
-import { Dimensions, StyleSheet, View } from "react-native";
-import Animated, { FadeIn, FadeInDown } from "react-native-reanimated";
-import { Button, Text } from "react-native-paper";
-import { AppImage } from "@/components/AppImage";
-import { useRouter } from "expo-router";
-import { usePrefs } from "@/lib/prefs";
+import { useMemo, useRef, useState } from "react";
+import { PanResponder, Pressable, StyleSheet, Text, View } from "react-native";
+import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useRouter } from "expo-router";
+import { AppImage } from "@/components/AppImage";
+import { auth } from "@/lib/api";
 import { KEYS, storage } from "@/lib/storage";
-import { ACCENT, BRAND } from "@/lib/theme";
+import { ONBOARDING_SLIDES } from "@/lib/promo";
+import { BRAND } from "@/lib/theme";
 
-const { width } = Dimensions.get("window");
-
-const SLIDES = [
-  {
-    title: { ar: "أول تطبيق توصيل يغطي كل مصر", en: "Delivering across all Egypt" },
-    body: {
-      ar: "من المنصورة لطلخا لميت غمر — AHO بيوصلك أي حاجة من أقرب مكان ليك.",
-      en: "From Mansoura to Talkha to Mit Ghamr — AHO brings you anything from the nearest spot.",
-    },
-    image:
-      "https://images.unsplash.com/photo-1526367790999-0150786686a2?auto=format&fit=crop&w=1000&q=70",
-  },
-  {
-    title: { ar: "مطاعم وسوبر ماركت وصيدليات", en: "Restaurants, groceries & pharmacies" },
-    body: {
-      ar: "كل اللي محتاجه في مكان واحد، بأسعار المحل وبدون لفّ.",
-      en: "Everything you need in one place, at in-store prices.",
-    },
-    image:
-      "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1000&q=70",
-  },
-  {
-    title: { ar: "تابع طلبك لحظة بلحظة", en: "Track your order live" },
-    body: {
-      ar: "من لحظة التأكيد لحد ما الكابتن يوصل باب البيت.",
-      en: "From confirmation until the captain knocks on your door.",
-    },
-    image:
-      "https://images.unsplash.com/photo-1526367790999-0150786686a2?auto=format&fit=crop&w=1000&q=70",
-  },
-];
-
+/** Welcome story — same posters, dots and "التالي / تخطي" buttons as the website. */
 export default function Onboarding() {
   const router = useRouter();
-  const { t } = usePrefs();
   const [index, setIndex] = useState(0);
-  const slide = SLIDES[index];
+  const last = index === ONBOARDING_SLIDES.length - 1;
+  const slide = ONBOARDING_SLIDES[index];
+  const indexRef = useRef(0);
+  indexRef.current = index;
 
   const finish = () => {
     storage.set(KEYS.onboarded, true);
-    router.replace("/(auth)/login");
+    router.replace(auth.isAuthenticated ? "/(tabs)/home" : "/(auth)/login");
   };
+  const next = () => (last ? finish() : setIndex(index + 1));
 
-  const next = () => {
-    if (index < SLIDES.length - 1) setIndex(index + 1);
-    else finish();
-  };
+  // Swipe between slides (RTL: swiping left goes back, right goes forward).
+  const swipe = useMemo(
+    () =>
+      PanResponder.create({
+        onMoveShouldSetPanResponder: (_e, g) => Math.abs(g.dx) > 20 && Math.abs(g.dx) > Math.abs(g.dy),
+        onPanResponderRelease: (_e, g) => {
+          const i = indexRef.current;
+          if (g.dx > 50 && i < ONBOARDING_SLIDES.length - 1) setIndex(i + 1);
+          else if (g.dx < -50 && i > 0) setIndex(i - 1);
+        },
+      }),
+    [],
+  );
 
   return (
-    <View style={styles.root}>
-      <AppImage uri={slide.image} style={StyleSheet.absoluteFill} priority="high" decorative />
-      <View style={styles.scrim} />
-      <SafeAreaView style={styles.safe}>
-        <Animated.View entering={FadeIn} style={styles.top}>
-          <Text variant="displaySmall" style={styles.logo}>
-            AHO
-          </Text>
-          <Text style={styles.slogan}>All Home Order</Text>
-        </Animated.View>
+    <View style={styles.root} {...swipe.panHandlers}>
+      <Animated.View key={slide.id} entering={FadeIn.duration(600)} exiting={FadeOut.duration(300)} style={StyleSheet.absoluteFill}>
+        <AppImage uri={slide.image} style={StyleSheet.absoluteFill} contentFit="contain" priority="high" accessibilityLabel={slide.title} />
+      </Animated.View>
+      <View style={styles.shade} pointerEvents="none" />
 
-        <Animated.View key={index} entering={FadeInDown.duration(350)} style={styles.bottom}>
-          <Text variant="headlineSmall" style={styles.title}>
-            {t(slide.title.ar, slide.title.en)}
-          </Text>
-          <Text style={styles.body}>{t(slide.body.ar, slide.body.en)}</Text>
+      <SafeAreaView edges={["bottom"]} style={styles.bottom}>
+        <View style={styles.dots}>
+          {ONBOARDING_SLIDES.map((s, i) => (
+            <Pressable key={s.id} onPress={() => setIndex(i)} hitSlop={8} accessibilityRole="button" accessibilityLabel={`الشريحة ${i + 1}`}>
+              <View style={[styles.dot, i === index && styles.dotActive]} />
+            </Pressable>
+          ))}
+        </View>
 
-          <View style={styles.dots}>
-            {SLIDES.map((_, i) => (
-              <View
-                key={i}
-                style={[styles.dot, i === index && { backgroundColor: ACCENT, width: 22 }]}
-              />
-            ))}
-          </View>
-
-          <Button mode="contained" buttonColor={ACCENT} textColor="#1F1300" onPress={next}>
-            {index === SLIDES.length - 1 ? t("يلا نبدأ", "Get started") : t("التالي", "Next")}
-          </Button>
-          <Button textColor="#fff" onPress={finish}>
-            {t("تخطي", "Skip")}
-          </Button>
-        </Animated.View>
+        <View style={styles.actions}>
+          <Pressable onPress={next} style={styles.primary} accessibilityRole="button">
+            <Text style={styles.primaryText}>{last ? "إبدأ الآن" : "التالي"}</Text>
+          </Pressable>
+          <Pressable onPress={finish} style={styles.skip} accessibilityRole="button" accessibilityLabel="تخطي شاشة الترحيب">
+            <Text style={styles.skipText}>تخطي</Text>
+          </Pressable>
+        </View>
       </SafeAreaView>
     </View>
   );
@@ -98,14 +69,33 @@ export default function Onboarding() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: BRAND },
-  scrim: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(11,26,66,0.72)" },
-  safe: { flex: 1, justifyContent: "space-between", padding: 24 },
-  top: { alignItems: "center", marginTop: 32 },
-  logo: { color: "#fff", fontWeight: "900", letterSpacing: 4 },
-  slogan: { color: ACCENT, fontWeight: "700", letterSpacing: 2 },
-  bottom: { gap: 10, width: Math.min(width - 48, 520), alignSelf: "center" },
-  title: { color: "#fff", fontWeight: "800", textAlign: "center" },
-  body: { color: "rgba(255,255,255,0.86)", textAlign: "center", lineHeight: 22 },
-  dots: { flexDirection: "row", gap: 6, justifyContent: "center", marginVertical: 12 },
-  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: "rgba(255,255,255,0.45)" },
+  shade: { position: "absolute", left: 0, right: 0, bottom: 0, height: "40%", backgroundColor: "rgba(0,0,0,0.35)" },
+  bottom: { position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: 24, paddingBottom: 24 },
+  dots: { flexDirection: "row", justifyContent: "flex-end", gap: 10, marginBottom: 32 },
+  dot: { width: 14, height: 14, borderRadius: 7, backgroundColor: "rgba(255,255,255,0.45)" },
+  dotActive: { width: 32, backgroundColor: "#fff" },
+  actions: { flexDirection: "row", alignItems: "center", gap: 12 },
+  primary: {
+    flex: 1,
+    height: 56,
+    borderRadius: 16,
+    backgroundColor: BRAND,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.25)",
+    elevation: 4,
+  },
+  primaryText: { color: "#fff", fontSize: 16, fontWeight: "900" },
+  skip: {
+    height: 56,
+    paddingHorizontal: 28,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.25)",
+    backgroundColor: "rgba(255,255,255,0.12)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  skipText: { color: "#fff", fontSize: 14, fontWeight: "900" },
 });

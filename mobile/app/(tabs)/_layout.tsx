@@ -1,5 +1,5 @@
 import { Tabs, router } from "expo-router";
-import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
+import { MaterialCommunityIcons } from "@/components/Icon";
 import { useTheme } from "react-native-paper";
 import { cartCount, useCart } from "@/lib/cart";
 import { usePrefs } from "@/lib/prefs";

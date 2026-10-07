@@ -8,3 +8,10 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+## Mobile app (mobile/) rules
+- Maps use the built-in `TileMap` (raster tiles via the web maps proxy), never `react-native-maps` — the native SDK crashes Android without a Google Maps key.
+- Icons import `MaterialCommunityIcons` from `@/components/Icon`, not `@expo/vector-icons` — it falls back to the natively embedded font so icons never render blank.
+- Online order payments go through the website's `/api/payments/easykash` with the user's bearer token; the order is created with the same `paymentRef` first.
+- Checkout quote is requested without the tip; `checkoutTotal()` adds the tip exactly once.
+- Notification taps are de-duplicated across launches and queued routes expire; unknown payloads open home, never the inbox.

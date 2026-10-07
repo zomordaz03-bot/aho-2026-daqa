@@ -1,9 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Platform, StyleSheet, View } from "react-native";
-import MapView, { Marker, PROVIDER_GOOGLE, type Region } from "react-native-maps";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { StyleSheet, View } from "react-native";
+import { TileMap } from "@/components/TileMap";
 import { Button, Text, useTheme } from "react-native-paper";
 import * as Location from "expo-location";
-import { ACCENT } from "@/lib/theme";
 
 /** Mansoura, Egypt — the operating centre of AHO. */
 const FALLBACK = { latitude: 31.0409, longitude: 31.3785 };
@@ -11,7 +10,7 @@ const FALLBACK = { latitude: 31.0409, longitude: 31.3785 };
 export type Coords = { lat: number; lng: number };
 
 /**
- * Google-Maps picker used when adding or editing a delivery address.
+ * Map picker (built-in tile map, no native SDK) used when adding or editing a delivery address.
  * The user drags the map; the centre pin is the saved location.
  */
 export default function LocationPicker({
@@ -24,16 +23,15 @@ export default function LocationPicker({
   height?: number;
 }) {
   const theme = useTheme();
-  const mapRef = useRef<MapView | null>(null);
+  // Centre pushed into the map only by "use my location" (dragging is internal).
+  const [jumpTo, setJumpTo] = useState<Coords | null>(null);
   const [locating, setLocating] = useState(false);
   const [denied, setDenied] = useState(false);
 
-  const initial: Region = useMemo(
+  const initial = useMemo(
     () => ({
       latitude: value?.lat ?? FALLBACK.latitude,
       longitude: value?.lng ?? FALLBACK.longitude,
-      latitudeDelta: 0.012,
-      longitudeDelta: 0.012,
     }),
     // Only the first coordinates matter; later updates come from the map itself.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -46,6 +44,8 @@ export default function LocationPicker({
     onChange({ lat: initial.latitude, lng: initial.longitude });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const handleMove = useCallback((c: Coords) => onChange(c), [onChange]);
 
   const useMyLocation = async () => {
     setLocating(true);
@@ -61,15 +61,7 @@ export default function LocationPicker({
       });
       const coords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
       onChange(coords);
-      mapRef.current?.animateToRegion(
-        {
-          latitude: coords.lat,
-          longitude: coords.lng,
-          latitudeDelta: 0.008,
-          longitudeDelta: 0.008,
-        },
-        450,
-      );
+      setJumpTo(coords);
     } catch {
       setDenied(true);
     } finally {
@@ -80,18 +72,14 @@ export default function LocationPicker({
   return (
     <View style={{ gap: 8 }}>
       <View style={[styles.mapWrap, { height, borderColor: theme.colors.outlineVariant }]}>
-        <MapView
-          ref={mapRef}
-          style={StyleSheet.absoluteFill}
-          provider={Platform.OS === "android" ? PROVIDER_GOOGLE : undefined}
-          initialRegion={initial}
-          onRegionChangeComplete={(r) => onChange({ lat: r.latitude, lng: r.longitude })}
-        >
-          {/* Marker mirrors the map centre for accessibility on older devices. */}
-          {!!value && (
-            <Marker coordinate={{ latitude: value.lat, longitude: value.lng }} pinColor={ACCENT} />
-          )}
-        </MapView>
+        <TileMap
+          height={height}
+          pannable
+          showZoom
+          zoom={16}
+          center={jumpTo ?? { lat: initial.latitude, lng: initial.longitude }}
+          onCenterChange={handleMove}
+        />
         <View pointerEvents="none" style={styles.centerPin}>
           <View style={[styles.pin, { backgroundColor: theme.colors.primary }]} />
           <View style={[styles.pinStem, { backgroundColor: theme.colors.primary }]} />

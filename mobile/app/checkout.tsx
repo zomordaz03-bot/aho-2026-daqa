@@ -4,13 +4,14 @@ import { Snackbar, useTheme } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { MaterialCommunityIcons } from "@/components/Icon";
 import { addressesQuery, useSelectedAddress } from "@/lib/addresses";
 import { walletQuery } from "@/lib/queries";
 import { cart, cartCount, cartSubtotal, useCart } from "@/lib/cart";
 import { api } from "@/lib/api";
 import { ordersRepo } from "@/lib/repository";
 import { formatEGP } from "@/lib/format";
+import { checkoutTotal, newPaymentRef } from "@/lib/checkout-total";
 import { Skeleton } from "@/components/States";
 import { ACCENT, BRAND, shadow } from "@/lib/theme";
 import type { Order } from "@/lib/types";
@@ -50,14 +51,14 @@ export default function Checkout() {
 
   // Server-authoritative pricing; the local sum is only a fallback.
   const quote = useQuery({
-    queryKey: ["order-quote", state.storeId, address?._id, params.code, method, tip, subtotal],
+    // Tip is deliberately left out of the quote and added once below.
+    queryKey: ["order-quote", state.storeId, address?._id, params.code, method, subtotal],
     queryFn: () =>
       ordersRepo.quote({
         storeId: state.storeId!,
         addressId: address?._id,
         couponCode: params.code || undefined,
         paymentMethod: method,
-        tip: tip || undefined,
         items: state.lines.map((l) => ({ productId: l.productId, quantity: l.quantity, selectedOptions: l.options ?? [] })),
       }),
     enabled: Boolean(state.storeId && address?._id) && state.lines.length > 0,
@@ -65,7 +66,7 @@ export default function Checkout() {
     retry: 1,
   });
 
-  const total = quote.data?.total ?? Math.max(0, subtotal + delivery + tip - discount);
+  const total = checkoutTotal({ quoteTotal: quote.data?.total, subtotal, delivery, discount, tip });
   const quoteSubtotal = quote.data?.subtotal ?? subtotal;
   const quoteDelivery = quote.data?.deliveryFee ?? delivery;
   const quoteDiscount = quote.data?.discount ?? discount;
@@ -78,7 +79,7 @@ export default function Checkout() {
   const eta = quote.data?.etaMinutes ?? localEta;
 
   const place = useMutation({
-    mutationFn: () =>
+    mutationFn: (paymentRef?: string) =>
       api<Order>("/customer/orders", {
         method: "POST",
         body: JSON.stringify({
@@ -86,17 +87,19 @@ export default function Checkout() {
           items: state.lines.map((l) => ({ productId: l.productId, quantity: l.quantity, selectedOptions: l.options ?? [] })),
           addressId: address?._id,
           paymentMethod: method,
+          paymentRef,
           couponCode: params.code || undefined,
           tip: tip || undefined,
           notes: notes.trim() || undefined,
         }),
       }),
-    onSuccess: async (order) => {
+    onSuccess: async (order, paymentRef) => {
       cart.clear();
       await qc.invalidateQueries({ queryKey: ["orders"] });
       await qc.invalidateQueries({ queryKey: ["wallet"] });
-      if (method === "card") {
-        router.replace({ pathname: "/payment", params: { orderId: order._id, amount: String(total), method: "card" } });
+      // Card / mobile wallet / Fawry: the order is created, now pay on the secure gateway.
+      if (method === "card" && paymentRef) {
+        router.replace({ pathname: "/payment", params: { orderId: order._id, amount: String(total), reference: paymentRef } });
         return;
       }
       router.replace({ pathname: "/order-success", params: { orderId: order._id, amount: String(total), method } });
@@ -124,7 +127,7 @@ export default function Checkout() {
       setGateway(true);
       return;
     }
-    place.mutate();
+    place.mutate(undefined);
   };
 
   const goBack = () => (router.canGoBack() ? router.back() : router.replace("/cart"));
@@ -337,7 +340,7 @@ export default function Checkout() {
               <Pressable
                 onPress={() => {
                   setGateway(false);
-                  place.mutate();
+                  place.mutate(newPaymentRef());
                 }}
                 style={[styles.primaryBtn, { flex: 1 }]}
                 accessibilityRole="button"

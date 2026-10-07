@@ -1,7 +1,7 @@
 import { ScrollView, StyleSheet, View } from "react-native";
 import { Appbar, Button, Card, Divider, List, Switch, Text, useTheme } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
-import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
+import { MaterialCommunityIcons } from "@/components/Icon";
 import { useRouter } from "expo-router";
 import { usePrefs } from "@/lib/prefs";
 import { manualSteps, usePushPermission } from "@/lib/push-permission";

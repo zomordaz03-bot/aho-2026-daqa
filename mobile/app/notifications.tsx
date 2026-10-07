@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 import { FlatList, StyleSheet, View } from "react-native";
 import { Appbar, Badge, Card, Text, useTheme } from "react-native-paper";
-import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
+import { MaterialCommunityIcons } from "@/components/Icon";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { usePrefs } from "@/lib/prefs";
 import { useRouter } from "expo-router";

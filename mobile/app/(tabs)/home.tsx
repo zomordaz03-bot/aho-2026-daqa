@@ -4,12 +4,13 @@ import { useTheme } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { MaterialCommunityIcons } from "@/components/Icon";
 import Animated, { FadeIn, FadeInDown } from "react-native-reanimated";
 import { meQuery, storesQuery } from "@/lib/queries";
 import { addressesQuery, useSelectedAddress } from "@/lib/addresses";
 import { StoreCard, StoreCardCompact } from "@/components/StoreCard";
 import { AppImage } from "@/components/AppImage";
+import { PromoPosters } from "@/components/PromoPosters";
 import { LogoBox } from "@/components/AuthUI";
 import { EmptyState, ErrorState, StoreCardSkeleton } from "@/components/States";
 import { cartCount, useCart } from "@/lib/cart";
@@ -37,6 +38,8 @@ const CATEGORIES = [
   { id: "juice", name: "عصائر", emoji: "🥤" },
   { id: "healthy", name: "صحي", emoji: "🥗" },
 ];
+
+const STORE_FALLBACK = "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=600&q=70";
 
 const BANNERS = [
   { id: "b1", title: "خصم 50% على أول طلب", subtitle: "استخدم كود AHO50 عند الدفع", cta: "اطلب الآن", color: BRAND, emoji: "🎉" },
@@ -83,6 +86,7 @@ export default function Home() {
         </View>
       )}
       {!activeFilter && <HeroCarousel stores={featured} onOpenStore={open} />}
+      {!activeFilter && <PromoPosters />}
 
       <Section title="ماذا تحب أن تأكل اليوم؟" subtitle="اختر من أفضل الأصناف" onAll={() => router.push("/categories")}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.catRow}>
@@ -308,10 +312,10 @@ function HeroCarousel({ stores, onOpenStore }: { stores: Store[]; onOpenStore: (
             </View>
           ) : (
             <Pressable style={StyleSheet.absoluteFill} onPress={() => onOpenStore(s.store)} accessibilityRole="button" accessibilityLabel={s.store.name}>
-              <AppImage uri={s.store.cover || s.store.logo} style={StyleSheet.absoluteFill} priority="high" decorative />
+              <AppImage uri={s.store.cover || s.store.logo} fallback={STORE_FALLBACK} style={StyleSheet.absoluteFill} priority="high" decorative />
               <View style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.4)" }]} />
               <View style={styles.heroStore}>
-                <AppImage uri={s.store.logo || s.store.cover} style={styles.heroLogo} decorative />
+                <AppImage uri={s.store.logo || s.store.cover} fallback={STORE_FALLBACK} style={styles.heroLogo} decorative />
                 <View style={{ flex: 1, minWidth: 0, alignItems: "flex-start" }}>
                   <Text style={styles.heroSub}>متجر مميز</Text>
                   <Text numberOfLines={1} style={[styles.heroTitle, { fontSize: 18 }]}>{s.store.name}</Text>

@@ -1,6 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Linking, Platform, Pressable, ScrollView, StyleSheet, Text as RNText, View } from "react-native";
-import MapView, { Marker, Polyline, UrlTile } from "react-native-maps";
+import { useEffect, useMemo, useState } from "react";
+import { Linking, Pressable, ScrollView, StyleSheet, Text as RNText, View } from "react-native";
 import {
   Banner,
   Button,
@@ -13,7 +12,7 @@ import {
   Text,
   useTheme,
 } from "react-native-paper";
-import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
+import { MaterialCommunityIcons } from "@/components/Icon";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -28,7 +27,9 @@ import { ORDER_STATUS_AR, formatDate, formatEGP } from "@/lib/format";
 import { ErrorState, LoadingState } from "@/components/States";
 import type { Address, OrderStatus } from "@/lib/types";
 import { ACCENT, BRAND, shadow } from "@/lib/theme";
-import { fetchDirections, tileUrlTemplate, type LatLng } from "@/lib/maps";
+import { fetchDirections } from "@/lib/maps";
+import { distanceKm, type LatLng } from "@/lib/tile-math";
+import { TileMap, type MapMarker } from "@/components/TileMap";
 
 /** Delivery pipeline shown as a vertical timeline. */
 const CANCEL_REASONS = ["غيّرت رأيي", "الطلب اتأخر", "طلبت بالغلط", "عايز أعدّل الطلب"];
@@ -315,6 +316,7 @@ export default function OrderDetails() {
         <OrderMap
           rider={order.rider}
           address={order.address}
+          store={typeof order.storeId === "object" ? (order.storeId as { lat?: number; lng?: number }) : null}
           route={order.route}
           etaMinutes={etaMinutes}
           live={realtime.state === "live"}
@@ -571,11 +573,12 @@ function LiveHero({
 }
 
 /** Egypt (Mansoura) fallback centre when the backend has no coordinates yet. */
-const FALLBACK = { latitude: 31.0409, longitude: 31.3785 };
+const FALLBACK = { lat: 31.0409, lng: 31.3785 };
 
 function OrderMap({
   rider,
   address,
+  store,
   route,
   etaMinutes,
   live,
@@ -584,6 +587,7 @@ function OrderMap({
 }: {
   rider?: { name?: string; phone?: string; lat?: number; lng?: number };
   address?: Address;
+  store?: { lat?: number; lng?: number } | null;
   route?: { lat: number; lng: number }[];
   etaMinutes?: number | null;
   live: boolean;
@@ -591,74 +595,54 @@ function OrderMap({
   active: boolean;
 }) {
   const theme = useTheme();
-  const mapRef = useRef<MapView | null>(null);
 
-  const destination = useMemo(
-    () =>
-      address?.lat && address?.lng ? { latitude: address.lat, longitude: address.lng } : FALLBACK,
+  const destination = useMemo<LatLng>(
+    () => (address?.lat && address?.lng ? { lat: address.lat, lng: address.lng } : FALLBACK),
     [address?.lat, address?.lng],
   );
-  const riderPoint = useMemo(
-    () => (rider?.lat && rider?.lng ? { latitude: rider.lat, longitude: rider.lng } : null),
+  const riderPoint = useMemo<LatLng | null>(
+    () => (rider?.lat && rider?.lng ? { lat: rider.lat, lng: rider.lng } : null),
     [rider?.lat, rider?.lng],
+  );
+  const storePoint = useMemo<LatLng | null>(
+    () => (store?.lat && store?.lng ? { lat: store.lat, lng: store.lng } : null),
+    [store?.lat, store?.lng],
   );
   const hasServerRoute = Boolean(route && route.length > 1);
   const [mapboxRoute, setMapboxRoute] = useState<LatLng[] | null>(null);
   const [mapboxEta, setMapboxEta] = useState<number | null>(null);
 
-  // No polyline from the backend? Ask the AHO maps proxy (Mapbox Directions)
-  // for a street-accurate path + ETA. Re-queried as the courier moves.
+  // Courier → home if moving, otherwise store → home, via the AHO maps proxy.
+  const from = riderPoint ?? storePoint;
   useEffect(() => {
-    if (hasServerRoute || !riderPoint) {
+    if (hasServerRoute || !from) {
       setMapboxRoute(null);
       setMapboxEta(null);
       return;
     }
     const controller = new AbortController();
-    fetchDirections(
-      { lat: riderPoint.latitude, lng: riderPoint.longitude },
-      { lat: destination.latitude, lng: destination.longitude },
-      controller.signal,
-    ).then((res) => {
+    fetchDirections(from, destination, controller.signal).then((res) => {
       if (controller.signal.aborted) return;
       setMapboxRoute(res?.route ?? null);
       setMapboxEta(res?.etaMinutes ?? null);
     });
     return () => controller.abort();
-  }, [
-    hasServerRoute,
-    riderPoint?.latitude,
-    riderPoint?.longitude,
-    destination.latitude,
-    destination.longitude,
-  ]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hasServerRoute, from?.lat, from?.lng, destination.lat, destination.lng]);
 
-  const path = useMemo(() => {
-    if (route && route.length > 1) return route.map((p) => ({ latitude: p.lat, longitude: p.lng }));
-    if (mapboxRoute && mapboxRoute.length > 1)
-      return mapboxRoute.map((p) => ({ latitude: p.lat, longitude: p.lng }));
-    return riderPoint ? [riderPoint, destination] : null;
-  }, [route, mapboxRoute, riderPoint, destination]);
+  const path = useMemo<LatLng[] | null>(() => {
+    if (route && route.length > 1) return route;
+    if (mapboxRoute && mapboxRoute.length > 1) return mapboxRoute;
+    return from ? [from, destination] : null;
+  }, [route, mapboxRoute, from, destination]);
 
   const straightLine = !hasServerRoute && !(mapboxRoute && mapboxRoute.length > 1);
   const shownEta = etaMinutes ?? mapboxEta;
+  const km = from ? distanceKm(from, destination) : null;
 
-  const initialRegion = useMemo(
-    () => ({ ...destination, latitudeDelta: 0.03, longitudeDelta: 0.03 }),
-    [destination],
-  );
-
-  // Smoothly pan/zoom to keep courier + destination in frame on every push.
-  useEffect(() => {
-    const points = path ?? [destination];
-    const timer = setTimeout(() => {
-      mapRef.current?.fitToCoordinates(points, {
-        edgePadding: { top: 60, right: 60, bottom: 60, left: 60 },
-        animated: true,
-      });
-    }, 250);
-    return () => clearTimeout(timer);
-  }, [path, destination]);
+  const markers: MapMarker[] = [{ id: "home", coord: destination, color: BRAND, icon: "home" }];
+  if (storePoint) markers.push({ id: "store", coord: storePoint, color: "#059669", icon: "storefront" });
+  if (riderPoint) markers.push({ id: "rider", coord: riderPoint, color: ACCENT, icon: "motorbike" });
 
   const hint = riderPoint
     ? live
@@ -670,38 +654,15 @@ function OrderMap({
 
   return (
     <Card mode="outlined" style={[styles.card, { overflow: "hidden" }]}>
-      <MapView
-        ref={mapRef}
-        style={styles.map}
-        provider={undefined}
-        mapType={Platform.OS === "android" ? "none" : "standard"}
-        rotateEnabled={false}
-        initialRegion={initialRegion}
-        pointerEvents={active ? "auto" : "none"}
-        showsUserLocation={false}
-        toolbarEnabled={false}
-      >
-        {/* Mapbox raster tiles proxied by the AHO backend (token stays server-side). */}
-        <UrlTile urlTemplate={tileUrlTemplate(theme.dark)} tileSize={512} maximumZ={20} zIndex={-1} />
-        <Marker coordinate={destination} title="عنوان التوصيل" pinColor={theme.colors.primary} />
-        {riderPoint && (
-          <Marker
-            coordinate={riderPoint}
-            title={rider?.name ?? "الكابتن"}
-            description={shownEta ? `الوصول خلال ~${shownEta} دقيقة` : undefined}
-            pinColor={ACCENT}
-            anchor={{ x: 0.5, y: 0.5 }}
-          />
-        )}
-        {path && (
-          <Polyline
-            coordinates={path}
-            strokeColor={theme.colors.primary}
-            strokeWidth={4}
-            lineDashPattern={straightLine ? [8, 8] : undefined}
-          />
-        )}
-      </MapView>
+      <TileMap
+        height={210}
+        markers={markers}
+        path={path}
+        dashed={straightLine}
+        fit={markers.map((m) => m.coord)}
+        center={destination}
+        dark={theme.dark}
+      />
 
       {active && (shownEta != null || riderPoint) && (
         <View style={[styles.etaBar, { backgroundColor: theme.colors.primaryContainer }]}>
@@ -712,6 +673,7 @@ function OrderMap({
           />
           <Text style={{ fontWeight: "800", color: theme.colors.onPrimaryContainer }}>
             {shownEta != null ? `الوصول خلال ~${shownEta} دقيقة` : "الكابتن في الطريق"}
+            {km != null ? ` · ${km.toFixed(1)} كم` : ""}
           </Text>
           {live && (
             <Text

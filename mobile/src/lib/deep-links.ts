@@ -4,7 +4,7 @@ import * as Notifications from "expo-notifications";
 import * as Linking from "expo-linking";
 import { useRootNavigationState, useRouter } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { storage } from "./storage";
+import { KEYS, storage } from "./storage";
 import { auth } from "./api";
 import { applyDirection } from "./prefs";
 import { notificationsApi } from "./notifications-api";
@@ -43,6 +43,29 @@ export type PushData = {
 
 const PENDING_KEY = "push.pendingRoute";
 const PENDING_NOTIFICATION_KEY = "push.pendingNotificationId";
+const PENDING_AT_KEY = "push.pendingAt";
+/** Notification ids already acted on — survives restarts so a cold start never replays an old tap. */
+const HANDLED_KEY = "push.handledIds";
+/** A queued route older than this is stale (e.g. left over from a past session). */
+const PENDING_TTL_MS = 2 * 60_000;
+
+function wasHandled(id: string) {
+  try {
+    const list = JSON.parse(storage.getString(HANDLED_KEY) ?? "[]") as string[];
+    return list.includes(id);
+  } catch {
+    return false;
+  }
+}
+
+function markHandled(id: string) {
+  try {
+    const list = JSON.parse(storage.getString(HANDLED_KEY) ?? "[]") as string[];
+    storage.set(HANDLED_KEY, JSON.stringify([id, ...list.filter((x) => x !== id)].slice(0, 50)));
+  } catch {
+    storage.set(HANDLED_KEY, JSON.stringify([id]));
+  }
+}
 
 /** Routes that require a session — deep link is held until the user logs in. */
 const PROTECTED = [
@@ -107,8 +130,8 @@ export function routeForPush(data: PushData | undefined | null): string | null {
     default:
       if (data.orderId) return `/order/${data.orderId}`;
       if (data.storeId) return `/store/${data.storeId}`;
-      // Anything else still deserves a landing spot: the notifications screen.
-      return "/notifications";
+      // Unknown payloads just open the app normally (home), never an inbox.
+      return null;
   }
 }
 
@@ -128,6 +151,7 @@ export function parseUrlToRoute(url: string): string | null {
 /** Stores a route that arrived before navigation was mounted (cold start). */
 export function queuePushRoute(path: string, notificationId?: string) {
   storage.set(PENDING_KEY, path);
+  storage.set(PENDING_AT_KEY, Date.now());
   if (notificationId) storage.set(PENDING_NOTIFICATION_KEY, notificationId);
 }
 
@@ -137,11 +161,21 @@ export function takePushRoute(): { path: string; notificationId?: string } | nul
   const notificationId = storage.getString(PENDING_NOTIFICATION_KEY) ?? undefined;
   storage.delete(PENDING_KEY);
   storage.delete(PENDING_NOTIFICATION_KEY);
+  storage.delete(PENDING_AT_KEY);
   return { path, notificationId };
 }
 
 export function peekPushRoute(): string | null {
-  return storage.getString(PENDING_KEY) ?? null;
+  const path = storage.getString(PENDING_KEY) ?? null;
+  if (!path) return null;
+  const at = storage.getNumber(PENDING_AT_KEY) ?? 0;
+  if (Date.now() - at > PENDING_TTL_MS) {
+    storage.delete(PENDING_KEY);
+    storage.delete(PENDING_NOTIFICATION_KEY);
+    storage.delete(PENDING_AT_KEY);
+    return null;
+  }
+  return path;
 }
 
 /**
@@ -166,11 +200,12 @@ export function useNotificationDeepLinks() {
     const collect = (response: Notifications.NotificationResponse | null) => {
       if (!response || cancelled) return;
       const id = response.notification.request.identifier;
-      if (handled.current.has(id)) return;
+      if (handled.current.has(id) || wasHandled(id)) return;
+      handled.current.add(id);
+      markHandled(id);
       const data = response.notification.request.content.data as PushData | undefined;
       const path = routeForPush(data);
       if (!path) return;
-      handled.current.add(id);
       queuePushRoute(path, data?.notificationId);
     };
 
@@ -184,7 +219,9 @@ export function useNotificationDeepLinks() {
     const fromUrl = (url: string | null) => {
       if (!url) return;
       const path = parseUrlToRoute(url);
-      if (path) queuePushRoute(path);
+      // Ignore the bare app link / dev-client URLs: only real destinations count.
+      if (!path || path === "/" || path.startsWith("/--") || path.startsWith("/expo-development-client")) return;
+      queuePushRoute(path);
     };
     Linking.getInitialURL()
       .then(fromUrl)
@@ -203,6 +240,8 @@ export function useNotificationDeepLinks() {
     if (!navReady) return;
 
     const drain = () => {
+      // First launch: the welcome story always comes first; links wait.
+      if (!storage.getBoolean(KEYS.onboarded)) return;
       const pending = peekPushRoute();
       if (!pending) return;
 

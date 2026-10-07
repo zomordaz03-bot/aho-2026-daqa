@@ -1,7 +1,7 @@
 import { memo } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "react-native-paper";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { MaterialCommunityIcons } from "@/components/Icon";
 import { AppImage } from "./AppImage";
 import { formatEGP } from "@/lib/format";
 import { favorites, useFavorites } from "@/lib/favorites";
