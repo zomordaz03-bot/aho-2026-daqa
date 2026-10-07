@@ -15,7 +15,7 @@ function subscribe(l: () => void) {
 }
 
 export function getThemeMode(): ThemeMode {
-  return (storage.getString(KEYS.theme) as ThemeMode) ?? "system";
+  return (storage.getString(KEYS.theme) as ThemeMode) ?? "light";
 }
 export function setThemeMode(mode: ThemeMode) {
   storage.set(KEYS.theme, mode);
