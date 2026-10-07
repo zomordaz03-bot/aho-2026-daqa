@@ -22,6 +22,8 @@ export interface User {
   _id?: string;
   phone: string;
   name: string | null;
+  email?: string;
+  createdAt?: string;
   role: Role;
   addresses?: Address[];
 }
@@ -41,6 +43,10 @@ export interface Store {
   rating?: number;
   minOrder?: number;
   etaMinutes?: number;
+  address?: string;
+  phone?: string;
+  lat?: number;
+  lng?: number;
 }
 
 export interface ProductOptionChoice {
@@ -102,6 +108,7 @@ export interface Order {
   createdAt: string;
   address?: Address;
   paymentMethod?: "cash" | "wallet" | "card";
+  fulfillment?: "delivery" | "pickup";
   cancelReason?: string;
   cancelledAt?: string;
   deliveredAt?: string;

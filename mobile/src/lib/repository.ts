@@ -176,6 +176,7 @@ export const ordersRepo = {
   async quote(input: {
     storeId: string;
     addressId?: string;
+    fulfillment?: "delivery" | "pickup";
     couponCode?: string;
     paymentMethod?: string;
     tip?: number;

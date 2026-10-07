@@ -9,7 +9,10 @@ export function checkoutTotal(input: {
   delivery: number;
   discount: number;
   tip: number;
+  /** Self pickup: no rider, so no delivery fee and no tip — same as the website. */
+  pickup?: boolean;
 }): number {
+  if (input.pickup) return Math.max(0, Math.round(input.subtotal - input.discount));
   const tip = Math.max(0, Math.round(input.tip || 0));
   const base =
     typeof input.quoteTotal === "number" && Number.isFinite(input.quoteTotal)

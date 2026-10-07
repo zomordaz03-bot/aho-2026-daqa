@@ -1,35 +1,33 @@
 import { useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
-import {
-  Avatar,
-  Button,
-  Card,
-  Dialog,
-  Divider,
-  List,
-  Portal,
-  Text,
-  useTheme,
-} from "react-native-paper";
+import { ActivityIndicator, Linking, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Snackbar, useTheme } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { meQuery } from "@/lib/queries";
-import { auth } from "@/lib/api";
-import { usePrefs } from "@/lib/prefs";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { MaterialCommunityIcons } from "@/components/Icon";
+import { meQuery, walletQuery } from "@/lib/queries";
+import { api, auth } from "@/lib/api";
 import { cart } from "@/lib/cart";
+import { formatEGP } from "@/lib/format";
+import { MAPS_PROXY_URL } from "@/lib/maps";
 import { Skeleton } from "@/components/States";
-import { ACCENT } from "@/lib/theme";
+import { ACCENT, BRAND } from "@/lib/theme";
 
+type Row = { icon: string; label: string; go: () => void; badge?: string; trailing?: string };
+
+// Same layout and menu as the website "حسابي" page, plus the account details card.
 export default function Profile() {
-  const theme = useTheme();
+  const c = useTheme().colors;
   const router = useRouter();
   const qc = useQueryClient();
-  const { t } = usePrefs();
-  const [confirmLogout, setConfirmLogout] = useState(false);
-
-  const me = useQuery(meQuery());
+  const authed = auth.isAuthenticated;
+  const me = useQuery({ ...meQuery(), enabled: authed });
+  const wallet = useQuery({ ...walletQuery(), enabled: authed });
   const user = me.data;
+  const [editName, setEditName] = useState(false);
+  const [confirmLogout, setConfirmLogout] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
 
   const logout = () => {
     auth.clear();
@@ -39,182 +37,236 @@ export default function Profile() {
     router.replace("/(auth)/login");
   };
 
+  const web = (path: string) => () => Linking.openURL(`${MAPS_PROXY_URL}${path}`).catch(() => {});
+  const joined = user?.createdAt
+    ? new Date(user.createdAt).toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" })
+    : "—";
+
+  const rows: Row[] = [
+    { icon: "bell-outline", label: "الإشعارات", go: () => router.push("/notifications") },
+    { icon: "crown-outline", label: "AHO Plus", badge: "جديد", go: web("/aho-plus") },
+    { icon: "gift-outline", label: "ادعُ أصدقاءك", trailing: "رصيد ليك ولصاحبك", go: () => router.push("/referral") },
+    { icon: "clipboard-list-outline", label: "طلباتي السابقة", go: () => router.push("/(tabs)/orders") },
+    { icon: "ticket-percent-outline", label: "القسائم والكوبونات", go: () => router.push("/coupons") },
+    { icon: "wallet-outline", label: "AHO Pay", badge: "جديد", go: () => router.push("/(tabs)/wallet") },
+    { icon: "map-marker-outline", label: "عناويني", go: () => router.push("/addresses") },
+    { icon: "heart-outline", label: "المفضلة", go: () => router.push("/favorites") },
+    { icon: "cog-outline", label: "الإعدادات", go: () => router.push("/settings") },
+    { icon: "help-circle-outline", label: "احصل على المساعدة", go: () => router.push("/support") },
+    { icon: "information-outline", label: "حول التطبيق", go: () => router.push("/about") },
+    { icon: "storefront-outline", label: "انضم كشريك", go: web("/partner") },
+    { icon: "shield-check-outline", label: "سياسة الخصوصية", go: () => router.push("/privacy") },
+    { icon: "file-document-outline", label: "الشروط والأحكام", go: () => router.push("/terms") },
+  ];
+
+  if (!authed) {
+    return (
+      <SafeAreaView style={[styles.center, { backgroundColor: c.background }]}>
+        <MaterialCommunityIcons name="account-circle-outline" size={64} color={BRAND} />
+        <Text style={{ marginTop: 12, fontSize: 16, fontWeight: "700", color: c.onSurface }}>سجّل دخولك عشان تشوف حسابك</Text>
+        <Pressable onPress={() => router.push("/(auth)/login")} style={[styles.primaryBtn, { marginTop: 20 }]} accessibilityRole="button">
+          <Text style={styles.primaryText}>تسجيل الدخول</Text>
+        </Pressable>
+      </SafeAreaView>
+    );
+  }
+
   return (
-    <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <Card mode="contained" style={{ backgroundColor: theme.colors.primary }}>
-          <Card.Content style={styles.header}>
-            <Avatar.Text
-              size={58}
-              label={(user?.name ?? "A").slice(0, 1).toUpperCase()}
-              style={{ backgroundColor: ACCENT }}
-              color="#1F1300"
-            />
-            <View style={{ flex: 1, gap: 4 }}>
+    <View style={{ flex: 1, backgroundColor: c.background }}>
+      <ScrollView contentContainerStyle={{ paddingBottom: 120 }}>
+        {/* Header — like the website */}
+        <SafeAreaView edges={["top"]} style={{ backgroundColor: c.surface }}>
+          <View style={styles.header}>
+            <Pressable onPress={() => setEditName(true)} style={styles.iconBtn} accessibilityRole="button" accessibilityLabel="تعديل الحساب">
+              <MaterialCommunityIcons name="cog-outline" size={22} color={c.onSurfaceVariant} />
+            </Pressable>
+            <View style={{ flex: 1, alignItems: "center" }}>
               {me.isLoading ? (
-                <>
-                  <Skeleton height={18} width="55%" />
-                  <Skeleton height={14} width="40%" />
-                </>
+                <Skeleton height={20} width={140} />
               ) : (
-                <>
-                  <Text
-                    variant="titleMedium"
-                    style={{ color: theme.colors.onPrimary, fontWeight: "800" }}
-                  >
-                    {user?.name || t("مرحباً بيك في AHO", "Welcome to AHO")}
-                  </Text>
-                  <Text
-                    variant="bodySmall"
-                    style={{ color: theme.colors.onPrimary, opacity: 0.85 }}
-                  >
-                    {user?.phone || t("سجّل دخولك عشان تكمّل", "Sign in to continue")}
-                  </Text>
-                </>
+                <Text numberOfLines={1} style={{ fontSize: 20, fontWeight: "800", color: c.onSurface }}>{user?.name || "أهلاً بيك"}</Text>
               )}
+              <Text style={{ fontSize: 13, color: c.onSurfaceVariant, marginTop: 2 }}>🇪🇬 كل محافظات مصر</Text>
             </View>
-          </Card.Content>
-        </Card>
+            <View style={styles.avatar}>
+              <Text style={{ fontSize: 20, fontWeight: "800", color: BRAND }}>{(user?.name || "A").trim().charAt(0).toUpperCase()}</Text>
+            </View>
+          </View>
+        </SafeAreaView>
 
-        <Card mode="outlined" style={styles.card}>
-          <List.Section>
-            <List.Subheader>{t("حسابي", "My account")}</List.Subheader>
-            <List.Item
-              title={t("طلباتي", "My orders")}
-              left={(p) => <List.Icon {...p} icon="receipt" />}
-              right={(p) => <List.Icon {...p} icon="chevron-left" />}
-              onPress={() => router.push("/(tabs)/orders")}
-            />
-            <Divider />
-            <List.Item
-              title={t("عناوين التوصيل", "Delivery addresses")}
-              left={(p) => <List.Icon {...p} icon="map-marker-outline" />}
-              right={(p) => <List.Icon {...p} icon="chevron-left" />}
-              onPress={() => router.push("/addresses")}
-            />
-            <Divider />
-            <List.Item
-              title={t("محفظة AHO Pay", "AHO Pay wallet")}
-              left={(p) => <List.Icon {...p} icon="wallet-outline" />}
-              right={(p) => <List.Icon {...p} icon="chevron-left" />}
-              onPress={() => router.push("/(tabs)/wallet")}
-            />
-            <Divider />
-            <List.Item
-              title={t("المفضلة", "Favorites")}
-              left={(p) => <List.Icon {...p} icon="heart-outline" />}
-              right={(p) => <List.Icon {...p} icon="chevron-left" />}
-              onPress={() => router.push("/favorites")}
-            />
-            <Divider />
-            <List.Item
-              title={t("ادعُ أصدقاءك", "Invite friends")}
-              description={t("رصيد لك ولصاحبك", "Credit for you and your friend")}
-              left={(p) => <List.Icon {...p} icon="gift-outline" />}
-              right={(p) => <List.Icon {...p} icon="chevron-left" />}
-              onPress={() => router.push("/referral")}
-            />
-            <Divider />
-            <List.Item
-              title={t("الكوبونات", "Coupons")}
-              left={(p) => <List.Icon {...p} icon="ticket-percent-outline" />}
-              right={(p) => <List.Icon {...p} icon="chevron-left" />}
-              onPress={() => router.push("/coupons")}
-            />
-            <Divider />
-            <List.Item
-              title={t("الإشعارات", "Notifications")}
-              left={(p) => <List.Icon {...p} icon="bell-outline" />}
-              right={(p) => <List.Icon {...p} icon="chevron-left" />}
-              onPress={() => router.push("/notifications")}
-            />
-          </List.Section>
-        </Card>
+        {/* Account details */}
+        <View style={[styles.card, { backgroundColor: c.surface, borderColor: c.outlineVariant }]}>
+          <Text style={[styles.cardTitle, { color: c.onSurface }]}>بيانات الحساب</Text>
+          <Info icon="account-outline" label="الاسم" value={user?.name || "—"} />
+          <Info icon="email-outline" label="البريد الإلكتروني" value={user?.email || "—"} />
+          <Info icon="phone-outline" label="رقم الهاتف" value={user?.phone || "—"} ltr />
+          <Info icon="calendar-outline" label="تاريخ التسجيل" value={joined} />
+        </View>
 
-        <Card mode="outlined" style={styles.card}>
-          <List.Section>
-            <List.Subheader>{t("الدعم والإعدادات", "Support & settings")}</List.Subheader>
-            <List.Item
-              title={t("الإعدادات", "Settings")}
-              description={t("اللغة، المظهر، الإشعارات", "Language, theme, notifications")}
-              left={(p) => <List.Icon {...p} icon="cog-outline" />}
-              right={(p) => <List.Icon {...p} icon="chevron-left" />}
-              onPress={() => router.push("/settings")}
-            />
-            <Divider />
-            <List.Item
-              title={t("مركز المساعدة", "Help Center")}
-              left={(p) => <List.Icon {...p} icon="lifebuoy" />}
-              right={(p) => <List.Icon {...p} icon="chevron-left" />}
-              onPress={() => router.push("/support")}
-            />
-            <Divider />
-            <List.Item
-              title={t("اتصل بنا", "Contact us")}
-              left={(p) => <List.Icon {...p} icon="headset" />}
-              right={(p) => <List.Icon {...p} icon="chevron-left" />}
-              onPress={() => router.push("/contact")}
-            />
-            <Divider />
-            <List.Item
-              title={t("عن التطبيق", "About AHO")}
-              left={(p) => <List.Icon {...p} icon="information-outline" />}
-              right={(p) => <List.Icon {...p} icon="chevron-left" />}
-              onPress={() => router.push("/about")}
-            />
-            <Divider />
-            <List.Item
-              title={t("سياسة الخصوصية", "Privacy Policy")}
-              left={(p) => <List.Icon {...p} icon="shield-lock-outline" />}
-              right={(p) => <List.Icon {...p} icon="chevron-left" />}
-              onPress={() => router.push("/privacy")}
-            />
-            <Divider />
-            <List.Item
-              title={t("الشروط والأحكام", "Terms & Conditions")}
-              left={(p) => <List.Icon {...p} icon="file-document-outline" />}
-              right={(p) => <List.Icon {...p} icon="chevron-left" />}
-              onPress={() => router.push("/terms")}
-            />
-          </List.Section>
-        </Card>
+        {/* AHO Pay link */}
+        <Pressable onPress={() => router.push("/(tabs)/wallet")} style={styles.payCard} accessibilityRole="button">
+          <View style={{ flex: 1, alignItems: "flex-start" }}>
+            <Text style={{ color: ACCENT, fontWeight: "900" }}>AHO Pay</Text>
+            <Text style={{ color: "rgba(255,255,255,0.85)", fontSize: 12, marginTop: 2 }}>الرصيد المتاح</Text>
+            <Text style={{ color: "#fff", fontSize: 22, fontWeight: "900", marginTop: 2 }}>
+              {wallet.isLoading ? "..." : formatEGP(wallet.data?.balance ?? 0)}
+            </Text>
+          </View>
+          <View style={styles.payBtn}>
+            <MaterialCommunityIcons name="plus" size={16} color="#1F1300" />
+            <Text style={{ fontWeight: "800", color: "#1F1300", fontSize: 13 }}>اشحن</Text>
+          </View>
+        </Pressable>
 
-        <Button
-          mode="outlined"
-          textColor={theme.colors.error}
-          icon="logout"
-          onPress={() => setConfirmLogout(true)}
-        >
-          {t("تسجيل الخروج", "Log out")}
-        </Button>
-        <Text
-          variant="bodySmall"
-          style={{ textAlign: "center", color: theme.colors.onSurfaceVariant }}
-        >
-          AHO · All Home Order
-        </Text>
+        {/* Menu */}
+        <View style={{ backgroundColor: c.surface, marginTop: 12 }}>
+          {rows.map((r, i) => (
+            <Pressable key={r.label} onPress={r.go} style={[styles.row, i < rows.length - 1 && { borderBottomWidth: 1, borderColor: c.outlineVariant }]} accessibilityRole="button">
+              <MaterialCommunityIcons name={r.icon as never} size={22} color={BRAND} />
+              <Text style={{ flex: 1, fontSize: 15, fontWeight: "600", color: c.onSurface, textAlign: "left" }}>{r.label}</Text>
+              {!!r.badge && <Text style={styles.badge}>{r.badge}</Text>}
+              {!!r.trailing && <Text style={{ fontSize: 12, color: c.onSurfaceVariant }}>{r.trailing}</Text>}
+              <MaterialCommunityIcons name="chevron-left" size={18} color={c.onSurfaceVariant} />
+            </Pressable>
+          ))}
+        </View>
+
+        <View style={{ paddingHorizontal: 20, marginTop: 24, gap: 12 }}>
+          <Pressable onPress={() => setConfirmLogout(true)} style={[styles.outlineDanger, { backgroundColor: c.surface, borderColor: "rgba(220,38,38,0.3)" }]} accessibilityRole="button">
+            <MaterialCommunityIcons name="logout" size={16} color={c.error} />
+            <Text style={{ fontWeight: "700", color: c.error }}>تسجيل الخروج</Text>
+          </Pressable>
+          <Pressable onPress={() => setDeleting(true)} style={styles.softDanger} accessibilityRole="button">
+            <MaterialCommunityIcons name="trash-can-outline" size={16} color={c.error} />
+            <Text style={{ fontWeight: "700", color: c.error }}>حذف الحساب نهائيًا</Text>
+          </Pressable>
+          <Text style={{ textAlign: "center", fontSize: 12, color: c.onSurfaceVariant }}>AHO · All Home Order</Text>
+        </View>
       </ScrollView>
 
-      <Portal>
-        <Dialog visible={confirmLogout} onDismiss={() => setConfirmLogout(false)}>
-          <Dialog.Title>{t("تسجيل الخروج", "Log out")}</Dialog.Title>
-          <Dialog.Content>
-            <Text>{t("متأكد إنك عايز تخرج من حسابك؟", "Are you sure you want to log out?")}</Text>
-          </Dialog.Content>
-          <Dialog.Actions>
-            <Button onPress={() => setConfirmLogout(false)}>{t("إلغاء", "Cancel")}</Button>
-            <Button textColor={theme.colors.error} onPress={logout}>
-              {t("خروج", "Log out")}
-            </Button>
-          </Dialog.Actions>
-        </Dialog>
-      </Portal>
-    </SafeAreaView>
+      {editName && <EditName current={user?.name || ""} onClose={() => setEditName(false)} onSaved={() => setToast("تم حفظ الاسم بنجاح")} />}
+      {deleting && <DeleteAccount onClose={() => setDeleting(false)} onDeleted={logout} />}
+
+      <Modal visible={confirmLogout} transparent animationType="fade" onRequestClose={() => setConfirmLogout(false)}>
+        <View style={styles.backdrop}>
+          <View style={[styles.dialog, { backgroundColor: c.surface }]}>
+            <Text style={{ fontSize: 17, fontWeight: "800", color: c.onSurface, textAlign: "left" }}>تسجيل الخروج</Text>
+            <Text style={{ marginTop: 8, color: c.onSurfaceVariant, textAlign: "left" }}>متأكد إنك عايز تخرج من حسابك؟</Text>
+            <View style={{ flexDirection: "row", gap: 8, marginTop: 20 }}>
+              <Pressable onPress={() => setConfirmLogout(false)} style={[styles.outlineBtn, { borderColor: c.outlineVariant }]}>
+                <Text style={{ fontWeight: "700", color: c.onSurface }}>إلغاء</Text>
+              </Pressable>
+              <Pressable onPress={logout} style={[styles.primaryBtn, { flex: 1, backgroundColor: c.error }]}>
+                <Text style={styles.primaryText}>خروج</Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      <Snackbar visible={!!toast} onDismiss={() => setToast(null)} duration={3000}>{toast ?? ""}</Snackbar>
+    </View>
+  );
+}
+
+function Info({ icon, label, value, ltr }: { icon: string; label: string; value: string; ltr?: boolean }) {
+  const c = useTheme().colors;
+  return (
+    <View style={styles.info}>
+      <MaterialCommunityIcons name={icon as never} size={18} color={c.onSurfaceVariant} />
+      <Text style={{ fontSize: 13, color: c.onSurfaceVariant }}>{label}</Text>
+      <Text numberOfLines={1} style={{ flex: 1, fontSize: 14, fontWeight: "700", color: c.onSurface, textAlign: "right", writingDirection: ltr ? "ltr" : undefined }}>{value}</Text>
+    </View>
+  );
+}
+
+function EditName({ current, onClose, onSaved }: { current: string; onClose: () => void; onSaved: () => void }) {
+  const c = useTheme().colors;
+  const qc = useQueryClient();
+  const [name, setName] = useState(current);
+  const trimmed = name.trim();
+  const invalid = !trimmed ? "الاسم مطلوب" : trimmed.length < 2 ? "الاسم قصير أوي" : trimmed.length > 60 ? "الاسم طويل أوي (60 حرف كحد أقصى)" : null;
+  const save = useMutation({
+    mutationFn: () => api("/customer/profile", { method: "PATCH", body: JSON.stringify({ name: trimmed }) }),
+    onSuccess: async () => {
+      qc.setQueryData(["me"], (old: unknown) => (old && typeof old === "object" ? { ...(old as object), name: trimmed } : old));
+      await qc.invalidateQueries({ queryKey: ["me"] });
+      onSaved();
+      onClose();
+    },
+  });
+  return (
+    <Modal visible transparent animationType="slide" onRequestClose={onClose}>
+      <Pressable style={[styles.backdrop, { justifyContent: "flex-end", padding: 0 }]} onPress={onClose}>
+        <Pressable style={[styles.sheet, { backgroundColor: c.surface }]} onPress={() => {}}>
+          <Text style={{ fontSize: 18, fontWeight: "800", color: c.onSurface, textAlign: "left" }}>تعديل الاسم</Text>
+          <Text style={{ fontSize: 12, color: c.onSurfaceVariant, marginTop: 4, textAlign: "left" }}>الاسم ده هيظهر في طلباتك وفي التواصل مع الكابتن</Text>
+          <TextInput value={name} onChangeText={setName} maxLength={60} autoFocus placeholder="اكتب اسمك" placeholderTextColor={c.onSurfaceVariant} style={[styles.input, { borderColor: c.outlineVariant, color: c.onSurface }]} />
+          {(!!invalid && name.length > 0) || save.isError ? (
+            <Text style={{ marginTop: 6, fontSize: 12, color: c.error, textAlign: "left" }}>{save.isError ? "مقدرناش نحفظ الاسم، جرّب تاني" : invalid}</Text>
+          ) : null}
+          <View style={{ flexDirection: "row", gap: 8, marginTop: 16 }}>
+            <Pressable onPress={onClose} style={[styles.outlineBtn, { flex: 1, borderColor: c.outlineVariant }]}>
+              <Text style={{ fontWeight: "700", color: c.onSurface }}>إلغاء</Text>
+            </Pressable>
+            <Pressable onPress={() => save.mutate()} disabled={!!invalid || trimmed === current || save.isPending} style={[styles.primaryBtn, { flex: 1, opacity: invalid || trimmed === current ? 0.5 : 1 }]}>
+              {save.isPending ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryText}>حفظ التغييرات</Text>}
+            </Pressable>
+          </View>
+        </Pressable>
+      </Pressable>
+    </Modal>
+  );
+}
+
+function DeleteAccount({ onClose, onDeleted }: { onClose: () => void; onDeleted: () => void }) {
+  const c = useTheme().colors;
+  const [confirm, setConfirm] = useState("");
+  const remove = useMutation({
+    mutationFn: () => api("/customer/account", { method: "DELETE" }),
+    onSuccess: onDeleted,
+  });
+  return (
+    <Modal visible transparent animationType="fade" onRequestClose={onClose}>
+      <View style={styles.backdrop}>
+        <View style={[styles.dialog, { backgroundColor: c.surface, alignItems: "center" }]}>
+          <MaterialCommunityIcons name="trash-can-outline" size={32} color={c.error} />
+          <Text style={{ marginTop: 12, fontSize: 16, fontWeight: "900", color: c.onSurface }}>متأكد إنك عايز تحذف حسابك؟</Text>
+          <Text style={{ marginTop: 6, fontSize: 12, color: c.onSurfaceVariant, textAlign: "center" }}>هيتم حذف بياناتك وعناوينك وسلة مشترياتك نهائيًا، والخطوة دي مش ممكن التراجع عنها.</Text>
+          <Text style={{ marginTop: 14, alignSelf: "flex-start", fontSize: 12, fontWeight: "700", color: c.onSurfaceVariant }}>اكتب كلمة «حذف» للتأكيد</Text>
+          <TextInput value={confirm} onChangeText={setConfirm} placeholder="حذف" placeholderTextColor={c.onSurfaceVariant} style={[styles.input, { alignSelf: "stretch", borderColor: c.outlineVariant, color: c.onSurface }]} />
+          {remove.isError && <Text style={{ marginTop: 6, fontSize: 12, color: c.error }}>{(remove.error as Error)?.message || "تعذّر حذف الحساب دلوقتي، حاول تاني بعد شوية."}</Text>}
+          <Pressable onPress={() => remove.mutate()} disabled={remove.isPending || confirm.trim() !== "حذف"} style={[styles.primaryBtn, { alignSelf: "stretch", marginTop: 14, backgroundColor: c.error, opacity: confirm.trim() !== "حذف" ? 0.5 : 1 }]}>
+            {remove.isPending ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryText}>تأكيد الحذف</Text>}
+          </Pressable>
+          <Pressable onPress={onClose} disabled={remove.isPending} style={[styles.outlineBtn, { alignSelf: "stretch", marginTop: 8, borderColor: c.outlineVariant }]}>
+            <Text style={{ fontWeight: "700", color: c.onSurfaceVariant }}>إلغاء</Text>
+          </Pressable>
+        </View>
+      </View>
+    </Modal>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { padding: 16, paddingBottom: 40, gap: 14 },
-  header: { flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 8 },
-  card: { borderRadius: 18, overflow: "hidden" },
+  center: { flex: 1, alignItems: "center", justifyContent: "center", padding: 32 },
+  header: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 20, paddingTop: 16, paddingBottom: 20 },
+  iconBtn: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
+  avatar: { width: 56, height: 56, borderRadius: 28, backgroundColor: "rgba(29,78,216,0.1)", alignItems: "center", justifyContent: "center" },
+  card: { marginHorizontal: 16, marginTop: 12, borderRadius: 16, borderWidth: 1, padding: 16, gap: 12 },
+  cardTitle: { fontSize: 14, fontWeight: "800", textAlign: "left" },
+  info: { flexDirection: "row", alignItems: "center", gap: 8 },
+  payCard: { marginHorizontal: 16, marginTop: 12, borderRadius: 20, backgroundColor: BRAND, padding: 18, flexDirection: "row", alignItems: "center" },
+  payBtn: { flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: ACCENT, borderRadius: 99, paddingHorizontal: 14, paddingVertical: 8 },
+  row: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 20, paddingVertical: 16 },
+  badge: { backgroundColor: "rgba(245,158,11,0.15)", color: ACCENT, fontSize: 10, fontWeight: "800", paddingHorizontal: 8, paddingVertical: 2, borderRadius: 99, overflow: "hidden" },
+  outlineDanger: { height: 48, borderRadius: 16, borderWidth: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
+  softDanger: { height: 48, borderRadius: 16, backgroundColor: "rgba(220,38,38,0.1)", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
+  backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.5)", alignItems: "center", justifyContent: "center", padding: 24 },
+  dialog: { width: "100%", maxWidth: 400, borderRadius: 24, padding: 20 },
+  sheet: { width: "100%", borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, paddingBottom: 32 },
+  input: { marginTop: 12, height: 48, borderRadius: 16, borderWidth: 1, paddingHorizontal: 14, fontSize: 14, textAlign: "right" },
+  primaryBtn: { height: 48, borderRadius: 12, backgroundColor: BRAND, alignItems: "center", justifyContent: "center", paddingHorizontal: 20 },
+  primaryText: { color: "#fff", fontSize: 14, fontWeight: "700" },
+  outlineBtn: { height: 48, paddingHorizontal: 20, borderRadius: 12, borderWidth: 1, alignItems: "center", justifyContent: "center" },
 });

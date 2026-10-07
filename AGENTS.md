@@ -15,3 +15,5 @@
 - Online order payments go through the website's `/api/payments/easykash` with the user's bearer token; the order is created with the same `paymentRef` first.
 - Checkout quote is requested without the tip; `checkoutTotal()` adds the tip exactly once.
 - Notification taps are de-duplicated across launches and queued routes expire; unknown payloads open home, never the inbox.
+- Mobile self-pickup mirrors the website: `fulfillment: "pickup"` is sent on quote and order, and `checkoutTotal({ pickup: true })` drops delivery fee and tip; pickup code/ready time live in `mobile/src/lib/fulfillment.ts` — keeps both apps charging the same.
+- Mobile AHO Pay top-up uses the website's EasyKash endpoint with `purpose: "wallet_topup"` and polls status — one payment gateway for web and app.

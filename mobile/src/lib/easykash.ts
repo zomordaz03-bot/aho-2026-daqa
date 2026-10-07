@@ -52,3 +52,17 @@ export function claimPayment(reference: string) {
     body: JSON.stringify({ reference }),
   });
 }
+
+/** AHO Pay top-up through the same EasyKash gateway the website uses. */
+export function createWalletTopup(input: { amountPiasters: number; method: EasyKashMethod; reference: string }) {
+  return call<{ reference: string; redirectUrl: string }>("/api/payments/easykash", {
+    method: "POST",
+    body: JSON.stringify({
+      purpose: "wallet_topup",
+      amountPiasters: input.amountPiasters,
+      method: input.method,
+      reference: input.reference,
+      metadata: { source: "mobile" },
+    }),
+  });
+}

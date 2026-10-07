@@ -18,3 +18,9 @@ describe("checkout total with captain tip", () => {
 test("card payment reference matches the gateway format", () => {
   expect(newPaymentRef(1_700_000_000_000, () => 0)).toMatch(/^aho-[a-z0-9-]{6,48}$/);
 });
+
+describe("self pickup", () => {
+  test("pickup drops delivery fee and tip: subtotal - discount", () => {
+    expect(checkoutTotal({ quoteTotal: 15000, subtotal: 12000, delivery: 3000, discount: 2000, tip: 1000, pickup: true })).toBe(10000);
+  });
+});
