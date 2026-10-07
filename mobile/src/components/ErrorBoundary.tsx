@@ -1,6 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { Button, Text } from "react-native-paper";
+import { reportCrash } from "@/lib/crash-reporter";
 
 type Props = { children: ReactNode };
 type State = { error: Error | null };
@@ -18,9 +19,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
   componentDidCatch(error: Error, info: ErrorInfo) {
     console.error("[AHO] render error", error, info.componentStack);
-    import("@/lib/crash-reporter").then((m) =>
-      m.reportCrash(Object.assign(error, { stack: `${error.stack ?? ""}\n${info.componentStack ?? ""}` }), true),
-    );
+    reportCrash(Object.assign(error, { stack: `${error.stack ?? ""}\n${info.componentStack ?? ""}` }), true);
   }
 
   reset = () => this.setState({ error: null });
