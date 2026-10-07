@@ -27,7 +27,7 @@ export default function Payment() {
   const c = useTheme().colors;
   const router = useRouter();
   const qc = useQueryClient();
-  const params = useLocalSearchParams<{ orderId?: string; amount?: string; reference?: string }>();
+  const params = useLocalSearchParams<{ orderId?: string; amount?: string; reference?: string; pickup?: string }>();
   const orderId = String(params.orderId ?? "");
   const amount = Number(params.amount ?? 0) || 0;
   const reference = useRef(params.reference || newPaymentRef()).current;
@@ -44,8 +44,8 @@ export default function Payment() {
     finished.current = true;
     claimPayment(reference).catch(() => {});
     await qc.invalidateQueries({ queryKey: ["orders"] });
-    router.replace({ pathname: "/order-success", params: { orderId, amount: String(amount), method: "card" } });
-  }, [amount, orderId, qc, reference, router]);
+    router.replace({ pathname: "/order-success", params: { orderId, amount: String(amount), method: "card", pickup: params.pickup ?? "" } });
+  }, [amount, orderId, params.pickup, qc, reference, router]);
 
   const check = useCallback(
     async (manual = false) => {

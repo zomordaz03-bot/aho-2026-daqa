@@ -5,6 +5,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import Animated, { FadeIn, FadeInDown, ZoomIn } from "react-native-reanimated";
 import { formatEGP } from "@/lib/format";
+import { pickupCode } from "@/lib/fulfillment";
 import { usePrefs } from "@/lib/prefs";
 import { ACCENT } from "@/lib/theme";
 
@@ -12,7 +13,8 @@ export default function OrderSuccess() {
   const theme = useTheme();
   const router = useRouter();
   const { t } = usePrefs();
-  const params = useLocalSearchParams<{ orderId?: string; amount?: string; method?: string }>();
+  const params = useLocalSearchParams<{ orderId?: string; amount?: string; method?: string; pickup?: string }>();
+  const pickup = params.pickup === "1";
   const amount = Number(params.amount ?? 0) || 0;
 
   useEffect(() => {
@@ -60,10 +62,22 @@ export default function OrderSuccess() {
               {amount > 0 && <Row label={t("الإجمالي", "Total")} value={formatEGP(amount)} />}
               <Row label={t("طريقة الدفع", "Payment method")} value={methodLabel} />
               <Divider style={{ marginVertical: 4 }} />
-              <Row
-                label={t("وقت التوصيل المتوقع", "Estimated delivery")}
-                value={`25–45 ${t("دقيقة", "min")}`}
-              />
+              {pickup ? (
+                <>
+                  <Row label={t("طريقة الاستلام", "Fulfillment")} value={t("استلم بنفسك", "Self pickup")} />
+                  {!!params.orderId && (
+                    <View style={[styles.code, { backgroundColor: theme.colors.primaryContainer }]}>
+                      <Text style={{ color: theme.colors.onSurfaceVariant }}>{t("كود الاستلام — قوله للكاشير", "Pickup code — tell the cashier")}</Text>
+                      <Text style={{ fontSize: 32, fontWeight: "900", letterSpacing: 8 }}>{pickupCode(String(params.orderId))}</Text>
+                    </View>
+                  )}
+                </>
+              ) : (
+                <Row
+                  label={t("وقت التوصيل المتوقع", "Estimated delivery")}
+                  value={`25–45 ${t("دقيقة", "min")}`}
+                />
+              )}
             </Card.Content>
           </Card>
         </Animated.View>
@@ -76,7 +90,7 @@ export default function OrderSuccess() {
             disabled={!params.orderId}
             onPress={() => router.replace(`/order/${params.orderId}`)}
           >
-            {t("تتبّع الطلب", "Track order")}
+            {pickup ? t("متابعة تجهيز الطلب", "Follow preparation") : t("تتبّع الطلب", "Track order")}
           </Button>
           <Button mode="contained-tonal" onPress={() => router.replace("/(tabs)/orders")}>
             {t("طلباتي", "My orders")}
@@ -114,5 +128,6 @@ const styles = StyleSheet.create({
   sub: { textAlign: "center", maxWidth: 420 },
   card: { borderRadius: 18, width: "100%" },
   row: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8 },
+  code: { alignItems: "center", gap: 4, borderRadius: 14, padding: 12, marginTop: 4 },
   actions: { width: "100%", maxWidth: 480, gap: 8 },
 });

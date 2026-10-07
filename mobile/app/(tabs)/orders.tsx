@@ -1,183 +1,170 @@
-import { useMemo, useState } from "react";
-import { FlatList, RefreshControl, StyleSheet, View } from "react-native";
-import { Button, Card, Chip, SegmentedButtons, Text, useTheme } from "react-native-paper";
+import { useMemo } from "react";
+import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
+import { useTheme } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
 import Animated, { FadeInDown } from "react-native-reanimated";
+import { MaterialCommunityIcons } from "@/components/Icon";
 import { ordersQuery } from "@/lib/queries";
-import { ORDER_STATUS_AR, formatDate, formatEGP } from "@/lib/format";
+import { ORDER_STATUS_AR, formatEGP } from "@/lib/format";
 import { EmptyState, ErrorState, Skeleton } from "@/components/States";
 import { auth } from "@/lib/api";
-import { usePrefs } from "@/lib/prefs";
+import { BRAND } from "@/lib/theme";
+import type { Order } from "@/lib/types";
 
-const ORDER_STATUS_EN: Record<string, string> = {
-  pending: "Pending",
-  accepted: "Accepted",
-  preparing: "Preparing",
-  ready: "Ready",
-  assigned: "Rider assigned",
-  picked_up: "Picked up",
-  on_the_way: "On the way",
-  delivered: "Delivered",
-  cancelled: "Cancelled",
+// Same status colours as the website "طلباتي" page.
+const STATUS_COLOR: Record<string, [string, string]> = {
+  pending: ["#FEF9C3", "#854D0E"],
+  accepted: ["#DBEAFE", "#1E40AF"],
+  preparing: ["#DBEAFE", "#1E40AF"],
+  ready: ["#F3E8FF", "#6B21A8"],
+  assigned: ["#E0E7FF", "#3730A3"],
+  picked_up: ["#E0E7FF", "#3730A3"],
+  on_the_way: ["#E0E7FF", "#3730A3"],
+  arrived: ["#E0E7FF", "#3730A3"],
+  delivered: ["#DCFCE7", "#166534"],
+  cancelled: ["#FEE2E2", "#991B1B"],
 };
 
 const CLOSED = new Set(["delivered", "cancelled"]);
 
+const timeAr = (d: Date) => d.toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+
+/** Expected delivery: backend ETA if sent, otherwise ~40 min after the order. */
+function expectedText(o: Order): string | null {
+  if (o.status === "cancelled") return null;
+  if (o.status === "delivered") return o.deliveredAt ? `اتسلم ${timeAr(new Date(o.deliveredAt))}` : "تم التسليم";
+  const at = o.etaMinutes != null ? Date.now() + o.etaMinutes * 60_000 : new Date(o.createdAt).getTime() + 40 * 60_000;
+  return o.fulfillment === "pickup" ? `جاهز للاستلام حوالي ${timeAr(new Date(at))}` : `التسليم المتوقع ${timeAr(new Date(at))}`;
+}
+
 export default function Orders() {
-  const theme = useTheme();
+  const c = useTheme().colors;
   const router = useRouter();
-  const { t, language } = usePrefs();
   const authed = auth.isAuthenticated;
-  const [tab, setTab] = useState<"current" | "history">("current");
 
-  const query = useQuery({
-    ...ordersQuery(),
-    enabled: authed,
-    // Active orders change state fast — keep the tab fresh while it's open.
-    refetchInterval: tab === "current" ? 20_000 : false,
-  });
+  const query = useQuery({ ...ordersQuery(), enabled: authed, refetchInterval: 8000, staleTime: 0 });
+  const orders = useMemo(() => query.data ?? [], [query.data]);
 
-  const all = useMemo(() => query.data ?? [], [query.data]);
-  const orders = useMemo(
-    () => all.filter((o) => (tab === "current" ? !CLOSED.has(o.status) : CLOSED.has(o.status))),
-    [all, tab],
+  const header = (
+    <SafeAreaView edges={["top"]} style={styles.header}>
+      <Text style={styles.h1}>طلباتي</Text>
+      <Text style={styles.sub}>تتبع حالة طلباتك الحالية والسابقة</Text>
+    </SafeAreaView>
   );
 
   if (!authed) {
     return (
-      <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
+      <View style={{ flex: 1, backgroundColor: c.background }}>
+        {header}
         <EmptyState
-          title={t("سجّل الدخول عشان تشوف طلباتك", "Sign in to see your orders")}
-          body={t(
-            "كل طلباتك السابقة والحالية هتكون هنا.",
-            "All your current and past orders will live here.",
-          )}
-          actionLabel={t("تسجيل الدخول", "Sign in")}
+          title="سجّل الدخول عشان تشوف طلباتك"
+          body="كل طلباتك السابقة والحالية هتكون هنا."
+          actionLabel="تسجيل الدخول"
           onAction={() => router.push("/(auth)/login")}
         />
-      </SafeAreaView>
+      </View>
     );
   }
 
-  const currentCount = all.filter((o) => !CLOSED.has(o.status)).length;
-
   return (
-    <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
-      <Text variant="titleLarge" style={styles.title}>
-        {t("طلباتي", "My orders")}
-      </Text>
-
-      <View style={{ paddingHorizontal: 16, paddingBottom: 8 }}>
-        <SegmentedButtons
-          value={tab}
-          onValueChange={(v) => setTab(v as typeof tab)}
-          buttons={[
-            {
-              value: "current",
-              label: `${t("الحالية", "Current")}${currentCount ? ` (${currentCount})` : ""}`,
-              icon: "progress-clock",
-            },
-            { value: "history", label: t("السجل", "History"), icon: "history" },
-          ]}
-        />
-      </View>
-
-      {query.isError ? (
+    <View style={{ flex: 1, backgroundColor: c.background }}>
+      {header}
+      {query.isError && !orders.length ? (
         <ErrorState error={query.error} onRetry={() => query.refetch()} />
       ) : (
         <FlatList
-          removeClippedSubviews
-          initialNumToRender={6}
-          maxToRenderPerBatch={8}
-          updateCellsBatchingPeriod={60}
-          windowSize={7}
           data={orders}
           keyExtractor={(o) => o._id}
           contentContainerStyle={styles.list}
-          refreshControl={
-            <RefreshControl refreshing={query.isRefetching} onRefresh={() => query.refetch()} />
-          }
-          renderItem={({ item, index }) => {
-            const storeName =
-              typeof item.storeId === "object" ? item.storeId.name : t("متجر AHO", "AHO store");
-            const done = CLOSED.has(item.status);
-            const label =
-              language === "ar"
-                ? (ORDER_STATUS_AR[item.status] ?? item.status)
-                : (ORDER_STATUS_EN[item.status] ?? item.status);
+          refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={() => query.refetch()} />}
+          renderItem={({ item: o, index }) => {
+            const store = typeof o.storeId === "object" ? o.storeId : null;
+            const [bg, fg] = STATUS_COLOR[o.status] ?? ["#E5E7EB", "#374151"];
+            const done = CLOSED.has(o.status);
+            const expected = expectedText(o);
             return (
-              <Animated.View entering={FadeInDown.delay(index * 40).duration(260)}>
-                <Card style={styles.card} onPress={() => router.push(`/order/${item._id}`)}>
-                  <Card.Content style={{ gap: 6 }}>
-                    <View style={styles.row}>
-                      <Text variant="titleMedium" numberOfLines={1} style={{ flex: 1 }}>
-                        {storeName}
+              <Animated.View entering={FadeInDown.delay(Math.min(index, 8) * 40).duration(260)}>
+                <Pressable onPress={() => router.push(`/order/${o._id}`)} style={[styles.card, { backgroundColor: c.surface, borderColor: c.outlineVariant }]} accessibilityRole="button">
+                  <View style={styles.rowTop}>
+                    <View style={{ flex: 1, alignItems: "flex-start" }}>
+                      <Text numberOfLines={1} style={{ fontSize: 14, fontWeight: "700", color: c.onSurface }}>{store?.name || "متجر"}</Text>
+                      <Text style={{ fontSize: 12, color: c.onSurfaceVariant, marginTop: 2 }}>
+                        #{o._id.slice(-6).toUpperCase()} ·{" "}
+                        {new Date(o.createdAt).toLocaleDateString("ar-EG", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
                       </Text>
-                      <Chip
-                        compact
-                        style={{
-                          backgroundColor: done
-                            ? theme.colors.surfaceVariant
-                            : theme.colors.primaryContainer,
-                        }}
-                      >
-                        {label}
-                      </Chip>
                     </View>
-                    <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-                      {formatDate(item.createdAt)} · {item.items?.length ?? 0} {t("صنف", "items")}
-                    </Text>
-                    <View style={styles.row}>
-                      <Text variant="titleSmall" style={{ fontWeight: "800", flex: 1 }}>
-                        {formatEGP(item.total)}
-                      </Text>
-                      <Button compact onPress={() => router.push(`/order/${item._id}`)}>
-                        {done ? t("التفاصيل", "Details") : t("تتبّع", "Track")}
-                      </Button>
-                      {done && (
-                        <Button compact onPress={() => router.push(`/receipt/${item._id}`)}>
-                          {t("الفاتورة", "Receipt")}
-                        </Button>
-                      )}
+                    <Text style={[styles.status, { backgroundColor: bg, color: fg }]}>{ORDER_STATUS_AR[o.status] ?? o.status}</Text>
+                  </View>
+
+                  <View style={{ marginTop: 10, alignItems: "flex-start" }}>
+                    {(o.items ?? []).slice(0, 2).map((it, i) => (
+                      <Text key={i} style={{ fontSize: 12, color: c.onSurfaceVariant }}>{it.quantity}× {it.name}</Text>
+                    ))}
+                    {(o.items?.length ?? 0) > 2 && <Text style={{ fontSize: 12, color: c.onSurfaceVariant }}>+ {o.items.length - 2} أصناف أخرى</Text>}
+                  </View>
+
+                  {!!expected && (
+                    <View style={[styles.eta, { backgroundColor: done ? c.surfaceVariant : "rgba(29,78,216,0.08)" }]}>
+                      <MaterialCommunityIcons name={done ? "check-circle-outline" : "clock-outline"} size={14} color={done ? c.onSurfaceVariant : BRAND} />
+                      <Text style={{ fontSize: 12, fontWeight: "700", color: done ? c.onSurfaceVariant : BRAND }}>{expected}</Text>
                     </View>
-                  </Card.Content>
-                </Card>
+                  )}
+
+                  <View style={[styles.rowBottom, { borderColor: c.outlineVariant }]}>
+                    <Text style={{ fontSize: 15, fontWeight: "800", color: BRAND, flex: 1, textAlign: "left" }}>{formatEGP(o.total)}</Text>
+                    {o.status === "delivered" && (
+                      <Pressable onPress={() => router.push(`/review/${o._id}`)} hitSlop={6} style={styles.rateBtn} accessibilityRole="button">
+                        <MaterialCommunityIcons name="star-outline" size={14} color="#B45309" />
+                        <Text style={{ fontSize: 12, fontWeight: "700", color: "#B45309" }}>قيّم الطلب</Text>
+                      </Pressable>
+                    )}
+                    <Pressable onPress={() => router.push(done ? `/receipt/${o._id}` : `/order/${o._id}`)} hitSlop={6} style={styles.link} accessibilityRole="button">
+                      <Text style={{ fontSize: 12, fontWeight: "700", color: BRAND }}>{done ? "الفاتورة" : "تتبع الطلب"}</Text>
+                      <MaterialCommunityIcons name="chevron-left" size={14} color={BRAND} />
+                    </Pressable>
+                  </View>
+                </Pressable>
               </Animated.View>
             );
           }}
           ListEmptyComponent={
             query.isLoading ? (
               <View style={{ gap: 12 }}>
-                <Skeleton height={110} radius={16} />
-                <Skeleton height={110} radius={16} />
+                {[0, 1, 2].map((i) => <Skeleton key={i} height={96} radius={16} />)}
               </View>
             ) : (
-              <EmptyState
-                title={
-                  tab === "current"
-                    ? t("مفيش طلبات جارية", "No active orders")
-                    : t("لسه مفيش طلبات سابقة", "No past orders yet")
-                }
-                body={t(
-                  "أول طلب ليك على AHO على بعد ضغطة.",
-                  "Your first AHO order is one tap away.",
-                )}
-                actionLabel={t("تصفّح المتاجر", "Browse stores")}
-                onAction={() => router.push("/(tabs)/home")}
-              />
+              <View style={{ alignItems: "center", paddingVertical: 48 }}>
+                <View style={styles.emptyIcon}>
+                  <MaterialCommunityIcons name="package-variant" size={36} color={BRAND} />
+                </View>
+                <Text style={{ marginTop: 16, fontWeight: "700", color: c.onSurface }}>لا توجد طلبات بعد</Text>
+                <Text style={{ marginTop: 4, fontSize: 13, color: c.onSurfaceVariant }}>ابدأ طلبك الأول الآن!</Text>
+                <Pressable onPress={() => router.push("/(tabs)/home")} style={styles.primaryBtn} accessibilityRole="button">
+                  <Text style={{ color: "#fff", fontWeight: "700" }}>تصفح المتاجر</Text>
+                </Pressable>
+              </View>
             )
           }
         />
       )}
-    </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  title: { fontWeight: "900", paddingHorizontal: 16, paddingVertical: 8 },
-  list: { padding: 16, paddingBottom: 32, gap: 12 },
-  card: { borderRadius: 16 },
-  row: { flexDirection: "row", alignItems: "center", gap: 8 },
+  header: { backgroundColor: BRAND, paddingHorizontal: 20, paddingTop: 16, paddingBottom: 24, borderBottomLeftRadius: 24, borderBottomRightRadius: 24 },
+  h1: { color: "#fff", fontSize: 18, fontWeight: "700", textAlign: "left" },
+  sub: { color: "rgba(255,255,255,0.85)", fontSize: 14, marginTop: 4, textAlign: "left" },
+  list: { padding: 20, paddingBottom: 120, gap: 12 },
+  card: { borderRadius: 16, borderWidth: 1, padding: 16 },
+  rowTop: { flexDirection: "row", alignItems: "flex-start", gap: 8 },
+  status: { fontSize: 12, fontWeight: "700", paddingHorizontal: 10, paddingVertical: 4, borderRadius: 99, overflow: "hidden" },
+  eta: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6, marginTop: 10 },
+  rowBottom: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 12, paddingTop: 12, borderTopWidth: 1 },
+  rateBtn: { flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: "#FEF3C7", borderRadius: 99, paddingHorizontal: 10, paddingVertical: 4 },
+  link: { flexDirection: "row", alignItems: "center", gap: 2 },
+  emptyIcon: { width: 80, height: 80, borderRadius: 40, backgroundColor: "rgba(29,78,216,0.1)", alignItems: "center", justifyContent: "center" },
+  primaryBtn: { marginTop: 20, height: 44, paddingHorizontal: 24, borderRadius: 12, backgroundColor: BRAND, alignItems: "center", justifyContent: "center" },
 });

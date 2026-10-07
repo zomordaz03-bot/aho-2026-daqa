@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Linking, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { Snackbar, useTheme } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -12,6 +12,8 @@ import { api } from "@/lib/api";
 import { ordersRepo } from "@/lib/repository";
 import { formatEGP } from "@/lib/format";
 import { checkoutTotal, newPaymentRef } from "@/lib/checkout-total";
+import { pickupReadyMinutes, type Fulfillment } from "@/lib/fulfillment";
+import { storeQuery } from "@/lib/queries";
 import { Skeleton } from "@/components/States";
 import { ACCENT, BRAND, shadow } from "@/lib/theme";
 import type { Order } from "@/lib/types";
@@ -32,6 +34,10 @@ export default function Checkout() {
   const wallet = useQuery(walletQuery());
   const { address, select } = useSelectedAddress(addresses.data);
 
+  const [mode, setMode] = useState<Fulfillment>("delivery");
+  const isPickup = mode === "pickup";
+  const storeQ = useQuery({ ...storeQuery(state.storeId ?? ""), enabled: Boolean(state.storeId) });
+  const store = storeQ.data?.store;
   const [method, setMethod] = useState<PaymentMethod>("cash");
   const [notes, setNotes] = useState("");
   const [toast, setToast] = useState<string | null>(null);
@@ -47,36 +53,39 @@ export default function Checkout() {
   const customTipValue = Number(customTip.replace(/[^\d.]/g, ""));
   const customTipValid = customTip.trim() !== "" && Number.isFinite(customTipValue) && customTipValue > 0 && customTipValue <= 500;
   const tipError = tipPreset === "custom" && customTip.trim() !== "" && !customTipValid ? "اكتب مبلغ صحيح بين ١ و ٥٠٠ جنيه" : null;
-  const tip = tipPreset === "custom" ? (customTipValid ? Math.round(customTipValue * 100) : 0) : tipPreset;
+  // Pickup has no captain, so no tip (same as the website).
+  const tip = isPickup ? 0 : tipPreset === "custom" ? (customTipValid ? Math.round(customTipValue * 100) : 0) : tipPreset;
 
   // Server-authoritative pricing; the local sum is only a fallback.
   const quote = useQuery({
     // Tip is deliberately left out of the quote and added once below.
-    queryKey: ["order-quote", state.storeId, address?._id, params.code, method, subtotal],
+    queryKey: ["order-quote", state.storeId, address?._id, params.code, method, subtotal, mode],
     queryFn: () =>
       ordersRepo.quote({
         storeId: state.storeId!,
-        addressId: address?._id,
+        addressId: isPickup ? undefined : address?._id,
+        fulfillment: mode,
         couponCode: params.code || undefined,
         paymentMethod: method,
         items: state.lines.map((l) => ({ productId: l.productId, quantity: l.quantity, selectedOptions: l.options ?? [] })),
       }),
-    enabled: Boolean(state.storeId && address?._id) && state.lines.length > 0,
+    enabled: Boolean(state.storeId && (isPickup || address?._id)) && state.lines.length > 0,
     staleTime: 20_000,
     retry: 1,
   });
 
-  const total = checkoutTotal({ quoteTotal: quote.data?.total, subtotal, delivery, discount, tip });
   const quoteSubtotal = quote.data?.subtotal ?? subtotal;
-  const quoteDelivery = quote.data?.deliveryFee ?? delivery;
+  const quoteDelivery = isPickup ? 0 : (quote.data?.deliveryFee ?? delivery);
   const quoteDiscount = quote.data?.discount ?? discount;
-  const quoteTax = quote.data?.tax ?? quote.data?.vat ?? 0;
+  const quoteTax = isPickup ? 0 : (quote.data?.tax ?? quote.data?.vat ?? 0);
+  const total = checkoutTotal({ quoteTotal: quote.data?.total, subtotal: quoteSubtotal, delivery, discount: quoteDiscount, tip, pickup: isPickup });
   const balance = wallet.data?.balance ?? 0;
   const walletEnough = balance >= total;
   const unavailable = quote.data?.unavailableItems ?? [];
 
   const localEta = useMemo(() => (state.lines.length ? 25 + Math.min(20, state.lines.length * 3) : 0), [state.lines.length]);
   const eta = quote.data?.etaMinutes ?? localEta;
+  const readyMinutes = pickupReadyMinutes(store?.etaMinutes ?? eta);
 
   const place = useMutation({
     mutationFn: (paymentRef?: string) =>
@@ -85,7 +94,8 @@ export default function Checkout() {
         body: JSON.stringify({
           storeId: state.storeId,
           items: state.lines.map((l) => ({ productId: l.productId, quantity: l.quantity, selectedOptions: l.options ?? [] })),
-          addressId: address?._id,
+          addressId: isPickup ? undefined : address?._id,
+          fulfillment: mode,
           paymentMethod: method,
           paymentRef,
           couponCode: params.code || undefined,
@@ -99,16 +109,16 @@ export default function Checkout() {
       await qc.invalidateQueries({ queryKey: ["wallet"] });
       // Card / mobile wallet / Fawry: the order is created, now pay on the secure gateway.
       if (method === "card" && paymentRef) {
-        router.replace({ pathname: "/payment", params: { orderId: order._id, amount: String(total), reference: paymentRef } });
+        router.replace({ pathname: "/payment", params: { orderId: order._id, amount: String(total), reference: paymentRef, pickup: isPickup ? "1" : "" } });
         return;
       }
-      router.replace({ pathname: "/order-success", params: { orderId: order._id, amount: String(total), method } });
+      router.replace({ pathname: "/order-success", params: { orderId: order._id, amount: String(total), method, pickup: isPickup ? "1" : "" } });
     },
     onError: (e: Error) => setToast(e.message || "تعذّر تنفيذ الطلب"),
   });
 
   // A clear reason why the order can't be placed yet, shown above the button.
-  const blockReason = !address
+  const blockReason = !isPickup && !address
     ? "اختار عنوان التوصيل الأول"
     : tipError
       ? tipError
@@ -161,7 +171,83 @@ export default function Checkout() {
           </Text>
         </SafeAreaView>
 
+        {/* Delivery vs. self pickup — same switch as the website */}
+        <View style={[styles.section, { marginTop: -12 }]}>
+          <View accessibilityRole="radiogroup" style={[styles.switch, shadow.card, { backgroundColor: c.surface, borderColor: c.outlineVariant }]}>
+            {(
+              [
+                ["delivery", "moped", "توصيل لحد عندك"],
+                ["pickup", "storefront-outline", "استلم بنفسك"],
+              ] as const
+            ).map(([value, icon, label]) => {
+              const active = mode === value;
+              return (
+                <Pressable
+                  key={value}
+                  onPress={() => setMode(value)}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: active }}
+                  style={[styles.switchBtn, active && { backgroundColor: BRAND }]}
+                >
+                  <MaterialCommunityIcons name={icon} size={16} color={active ? "#fff" : c.onSurfaceVariant} />
+                  <Text style={{ fontSize: 14, fontWeight: "700", color: active ? "#fff" : c.onSurfaceVariant }}>{label}</Text>
+                  {value === "pickup" && !active && delivery > 0 && <Text style={styles.freeBadge}>بدون رسوم</Text>}
+                </Pressable>
+              );
+            })}
+          </View>
+          <Text style={{ marginTop: 8, fontSize: 11, color: c.onSurfaceVariant, textAlign: "left" }}>
+            {isPickup ? `اطلب دلوقتي، والمتجر يجهزلك خلال ~${readyMinutes} دقيقة وتعدي تاخده بنفسك.` : "المندوب هيوصل طلبك لحد باب البيت."}
+          </Text>
+        </View>
+
+        {isPickup && (
+          <View style={styles.section}>
+            <SectionTitle icon="storefront-outline" iconColor={ACCENT} title="مكان الاستلام" />
+            <View style={[styles.box, { borderColor: "rgba(29,78,216,0.3)", backgroundColor: "rgba(29,78,216,0.05)", padding: 16 }]}>
+              <View style={{ flexDirection: "row", gap: 12, alignItems: "flex-start" }}>
+                <View style={styles.pickupIcon}>
+                  <MaterialCommunityIcons name="package-variant-closed-check" size={20} color={BRAND} />
+                </View>
+                <View style={{ flex: 1, alignItems: "flex-start" }}>
+                  <Text style={{ fontSize: 14, fontWeight: "700", color: c.onSurface }}>{store?.name ?? state.storeName ?? "المتجر"}</Text>
+                  <Text style={{ fontSize: 12, color: c.onSurfaceVariant, marginTop: 2, textAlign: "left" }}>
+                    {store?.address || "هتلاقي عنوان الفرع في تفاصيل الطلب بعد التأكيد"}
+                  </Text>
+                  <View style={[styles.rowGap, { marginTop: 8 }]}>
+                    <MaterialCommunityIcons name="clock-outline" size={14} color={GREEN} />
+                    <Text style={{ fontSize: 12, fontWeight: "700", color: GREEN }}>جاهز للاستلام خلال ~{readyMinutes} دقيقة</Text>
+                  </View>
+                </View>
+              </View>
+              <View style={{ flexDirection: "row", gap: 8, marginTop: 12 }}>
+                <Pressable
+                  onPress={() => {
+                    const q = store?.lat != null && store?.lng != null ? `${store.lat},${store.lng}` : encodeURIComponent(`${store?.name ?? state.storeName ?? ""} ${store?.address ?? ""}`);
+                    Linking.openURL(`https://www.google.com/maps/dir/?api=1&destination=${q}`).catch(() => {});
+                  }}
+                  style={[styles.smallBtn, { backgroundColor: c.surface, borderColor: c.outlineVariant }]}
+                  accessibilityRole="button"
+                >
+                  <MaterialCommunityIcons name="navigation-variant-outline" size={16} color={BRAND} />
+                  <Text style={{ fontSize: 12, fontWeight: "700", color: BRAND }}>اتجاهات الوصول</Text>
+                </Pressable>
+                {!!store?.phone && (
+                  <Pressable onPress={() => Linking.openURL(`tel:${store.phone}`).catch(() => {})} style={[styles.smallBtn, { backgroundColor: c.surface, borderColor: c.outlineVariant }]} accessibilityRole="button">
+                    <MaterialCommunityIcons name="phone-outline" size={16} color={BRAND} />
+                    <Text style={{ fontSize: 12, fontWeight: "700", color: BRAND }}>اتصل بالفرع</Text>
+                  </Pressable>
+                )}
+              </View>
+              <Text style={{ marginTop: 12, fontSize: 11, color: c.onSurfaceVariant, textAlign: "left" }}>
+                هيوصلك إشعار أول ما الطلب يجهز، وقول كود الاستلام للكاشير علشان تاخد طلبك فورًا.
+              </Text>
+            </View>
+          </View>
+        )}
+
         {/* Address */}
+        {!isPickup && (
         <View style={styles.section}>
           <SectionTitle icon="map-marker" iconColor={ACCENT} title="عنوان التوصيل" action="إدارة" onAction={() => router.push("/addresses")} />
           {addresses.isLoading && !addresses.data ? (
@@ -196,6 +282,7 @@ export default function Checkout() {
             </View>
           )}
         </View>
+        )}
 
         {/* Items recap */}
         <View style={styles.section}>
@@ -212,11 +299,25 @@ export default function Checkout() {
           </View>
         </View>
 
+        {/* Group order — same entry as the website */}
+        <View style={styles.section}>
+          <Pressable onPress={() => router.push("/group-order")} style={[styles.option, { borderRadius: 16, borderColor: c.outlineVariant, backgroundColor: c.surface }]} accessibilityRole="button">
+            <View style={styles.groupIcon}>
+              <MaterialCommunityIcons name="account-group-outline" size={20} color={ACCENT} />
+            </View>
+            <View style={{ flex: 1, alignItems: "flex-start" }}>
+              <Text style={{ fontSize: 14, fontWeight: "700", color: c.onSurface }}>اطلب مع أصحابك</Text>
+              <Text style={{ fontSize: 12, color: c.onSurfaceVariant, marginTop: 2 }}>ابدأ طلب جماعي وكل واحد يضيف أصنافه</Text>
+            </View>
+            <MaterialCommunityIcons name="chevron-left" size={20} color={c.onSurfaceVariant} />
+          </Pressable>
+        </View>
+
         {/* Payment */}
         <View style={styles.section}>
           <SectionTitle title="طريقة الدفع" />
           <View style={{ gap: 8 }}>
-            <PayOption icon="cash" title="الدفع عند الاستلام (كاش)" active={method === "cash"} onPress={() => setMethod("cash")} />
+            <PayOption icon="cash" title={isPickup ? "الدفع في الفرع (كاش)" : "الدفع عند الاستلام (كاش)"} active={method === "cash"} onPress={() => setMethod("cash")} />
             <PayOption
               icon="wallet-outline"
               iconColor={ACCENT}
@@ -249,6 +350,7 @@ export default function Checkout() {
         </View>
 
         {/* Tip */}
+        {!isPickup && (
         <View style={styles.section}>
           <SectionTitle title="إكرامية الكابتن" />
           <Text style={{ fontSize: 11, color: c.onSurfaceVariant, marginTop: -4, marginBottom: 8, textAlign: "left" }}>اختياري — بتروح للكابتن بالكامل</Text>
@@ -270,6 +372,7 @@ export default function Checkout() {
           )}
           {!!tipError && <Text style={{ marginTop: 6, fontSize: 12, color: c.error, textAlign: "left" }}>{tipError}</Text>}
         </View>
+        )}
 
         {/* Summary */}
         <View style={styles.section}>
@@ -284,10 +387,14 @@ export default function Checkout() {
           <View style={[styles.box, { backgroundColor: c.surface, borderColor: c.outlineVariant, padding: 16, gap: 8 }]}>
             <Row label="الإجمالي الفرعي" value={formatEGP(quoteSubtotal)} />
             {quoteDiscount > 0 && <Row label={params.code ? `خصم الأصناف (${params.code})` : "خصم العروض"} value={`- ${formatEGP(quoteDiscount)}`} color={GREEN} bold />}
-            <Row label="رسوم التوصيل" value={formatEGP(quoteDelivery)} />
+            {isPickup ? (
+              <Row label="رسوم التوصيل" value={delivery > 0 ? `مجاناً (وفّرت ${formatEGP(delivery)})` : "مجاناً"} color={GREEN} bold />
+            ) : (
+              <Row label="رسوم التوصيل" value={formatEGP(quoteDelivery)} />
+            )}
             {quoteTax > 0 && <Row label="ضريبة القيمة المضافة (14% على التوصيل)" value={formatEGP(quoteTax)} />}
             {tip > 0 && <Row label="إكرامية الكابتن" value={formatEGP(tip)} />}
-            <Row label="وقت التوصيل المتوقع" value={`${eta} دقيقة`} icon="clock-outline" />
+            <Row label={isPickup ? "جاهز للاستلام خلال" : "وقت التوصيل المتوقع"} value={`${isPickup ? readyMinutes : eta} دقيقة`} icon="clock-outline" />
             <View style={{ height: 1, backgroundColor: c.outlineVariant, marginVertical: 4 }} />
             <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
               <Text style={{ fontSize: 16, fontWeight: "700", color: c.onSurface }}>الإجمالي النهائي</Text>
@@ -457,6 +564,12 @@ const styles = StyleSheet.create({
   recapRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, padding: 12 },
   textarea: { minHeight: 70, borderRadius: 12, borderWidth: 1, padding: 12, fontSize: 14, textAlignVertical: "top", textAlign: "right" },
   input: { height: 44, borderRadius: 12, borderWidth: 1, paddingHorizontal: 12, fontSize: 14, textAlign: "right" },
+  switch: { flexDirection: "row", gap: 6, borderRadius: 16, borderWidth: 1, padding: 6 },
+  switchBtn: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, borderRadius: 12, paddingVertical: 12 },
+  freeBadge: { position: "absolute", top: -8, left: 6, backgroundColor: "#10B981", color: "#fff", fontSize: 10, fontWeight: "900", paddingHorizontal: 6, paddingVertical: 2, borderRadius: 99, overflow: "hidden" },
+  pickupIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: "rgba(29,78,216,0.1)", alignItems: "center", justifyContent: "center" },
+  smallBtn: { flex: 1, height: 40, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, borderRadius: 12, borderWidth: 1 },
+  groupIcon: { width: 40, height: 40, borderRadius: 16, backgroundColor: "rgba(245,158,11,0.15)", alignItems: "center", justifyContent: "center" },
   pill: { borderRadius: 999, borderWidth: 1, paddingHorizontal: 14, paddingVertical: 8 },
   alert: { flexDirection: "row", alignItems: "flex-start", gap: 8, borderRadius: 16, borderWidth: 1, backgroundColor: "rgba(220,38,38,0.05)", padding: 12, marginBottom: 12 },
   primaryBtn: { height: 48, borderRadius: 12, backgroundColor: BRAND, alignItems: "center", justifyContent: "center" },

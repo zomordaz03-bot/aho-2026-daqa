@@ -1,0 +1,14 @@
+/** "استلم بنفسك" helpers — identical rules to the website. */
+export type Fulfillment = "delivery" | "pickup";
+
+/** Pickup is ready in about half the delivery time, never under 10 minutes. */
+export function pickupReadyMinutes(etaMinutes?: number): number {
+  return Math.max(10, Math.round((etaMinutes ?? 30) * 0.5));
+}
+
+/** 4-digit pickup code derived from the order id — the customer tells it to the cashier. */
+export function pickupCode(orderId: string): string {
+  let hash = 0;
+  for (const ch of orderId) hash = (hash * 31 + ch.charCodeAt(0)) % 10000;
+  return String(hash).padStart(4, "0");
+}

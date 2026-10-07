@@ -1,214 +1,328 @@
-import { useState } from "react";
-import { FlatList, StyleSheet, View } from "react-native";
-import {
-  Button,
-  Card,
-  Chip,
-  Dialog,
-  Divider,
-  List,
-  Portal,
-  Snackbar,
-  Text,
-  TextInput,
-  useTheme,
-} from "react-native-paper";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ActivityIndicator, AppState, Linking, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Snackbar, useTheme } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { walletQuery, walletTxQuery } from "@/lib/queries";
-import { api } from "@/lib/api";
-import { formatDate, formatEGP } from "@/lib/format";
-import { EmptyState, ErrorState, Skeleton } from "@/components/States";
-import { usePrefs } from "@/lib/prefs";
-import { ACCENT } from "@/lib/theme";
+import { useRouter } from "expo-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { MaterialCommunityIcons } from "@/components/Icon";
+import { meQuery, walletQuery, walletTxQuery } from "@/lib/queries";
+import { formatEGP } from "@/lib/format";
+import { Skeleton } from "@/components/States";
+import { createWalletTopup, fetchPaymentStatus, claimPayment, type EasyKashMethod } from "@/lib/easykash";
+import { newPaymentRef } from "@/lib/checkout-total";
+import { ACCENT, BRAND } from "@/lib/theme";
 import type { WalletTransaction } from "@/lib/types";
 
-const PRESETS = [5000, 10000, 20000, 50000];
+const QUICK = [50, 100, 200, 500];
+const GREEN = "#059669";
+const RED = "#E11D48";
+type Status = "all" | "completed" | "pending" | "failed";
+type Kind = "all" | "topup" | "payment" | "refund";
 
-const TX_ICON: Record<WalletTransaction["type"], string> = {
-  topup: "arrow-down-circle-outline",
-  payment: "arrow-up-circle-outline",
-  refund: "cash-refund",
-};
+const normStatus = (s: string): Exclude<Status, "all"> => (s === "success" || s === "completed" ? "completed" : s === "pending" ? "pending" : "failed");
+const TYPE_LABEL: Record<string, string> = { topup: "إيداع", payment: "مدفوعات", refund: "استرداد", withdraw: "سحب" };
+const STATUS_LABEL = { completed: "مكتملة", pending: "قيد التنفيذ", failed: "فشلت" };
 
+// Same sections as the website AHO Pay page.
 export default function Wallet() {
-  const theme = useTheme();
+  const c = useTheme().colors;
+  const router = useRouter();
   const qc = useQueryClient();
-  const { t } = usePrefs();
-
+  const me = useQuery(meQuery());
   const wallet = useQuery(walletQuery());
   const txs = useQuery(walletTxQuery());
-
-  const [open, setOpen] = useState(false);
-  const [amount, setAmount] = useState("");
+  const [status, setStatus] = useState<Status>("all");
+  const [kind, setKind] = useState<Kind>("all");
+  const [topup, setTopup] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const scroll = useRef<ScrollView>(null);
+  const [txY, setTxY] = useState(0);
 
-  const topup = useMutation({
-    mutationFn: (piasters: number) =>
-      api<WalletTransaction>("/customer/wallet/topup", {
-        method: "POST",
-        body: JSON.stringify({ amount: piasters, provider: "paymob" }),
-      }),
-    onSuccess: async () => {
-      setOpen(false);
-      setAmount("");
-      await qc.invalidateQueries({ queryKey: ["wallet"] });
-      setToast(t("تم إرسال طلب الشحن ✅", "Top-up request sent ✅"));
-    },
-    onError: (e: Error) => setToast(e.message || t("تعذّر شحن الرصيد", "Top-up failed")),
-  });
+  const list = useMemo(
+    () =>
+      (txs.data ?? []).filter(
+        (t) => (status === "all" || normStatus(t.status) === status) && (kind === "all" || t.type === kind),
+      ),
+    [txs.data, status, kind],
+  );
 
-  const piasters = Math.round(Number(amount || 0) * 100);
+  const refresh = () => {
+    qc.invalidateQueries({ queryKey: ["wallet"] });
+  };
 
   return (
-    <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
-      <FlatList
-        removeClippedSubviews
-        initialNumToRender={6}
-        maxToRenderPerBatch={8}
-        updateCellsBatchingPeriod={60}
-        windowSize={7}
-        data={txs.data ?? []}
-        keyExtractor={(x) => x._id}
-        contentContainerStyle={styles.content}
-        refreshing={txs.isRefetching}
-        onRefresh={() => {
-          txs.refetch();
-          wallet.refetch();
-        }}
-        ListHeaderComponent={
-          <View style={{ gap: 14, marginBottom: 10 }}>
-            <Card
-              mode="contained"
-              style={{ backgroundColor: theme.colors.primary, borderRadius: 20 }}
-            >
-              <Card.Content style={{ gap: 6, paddingVertical: 18 }}>
-                <Text style={{ color: ACCENT, fontWeight: "900" }}>AHO Pay</Text>
-                <Text variant="bodySmall" style={{ color: theme.colors.onPrimary, opacity: 0.85 }}>
-                  {t("رصيدك الحالي", "Current balance")}
-                </Text>
-                {wallet.isLoading ? (
-                  <Skeleton height={32} width="45%" />
-                ) : (
-                  <Text
-                    variant="headlineSmall"
-                    style={{ color: theme.colors.onPrimary, fontWeight: "900" }}
-                  >
-                    {formatEGP(wallet.data?.balance ?? 0)}
-                  </Text>
-                )}
-                <Button
-                  mode="contained"
-                  buttonColor={ACCENT}
-                  textColor="#1F1300"
-                  icon="plus"
-                  style={{ marginTop: 10, alignSelf: "flex-start" }}
-                  onPress={() => setOpen(true)}
-                >
-                  {t("شحن الرصيد", "Top up")}
-                </Button>
-              </Card.Content>
-            </Card>
+    <View style={{ flex: 1, backgroundColor: c.background }}>
+      <SafeAreaView edges={["top"]} style={{ backgroundColor: c.background }}>
+        <View style={styles.header}>
+          <Pressable onPress={() => router.push("/(tabs)/home")} style={[styles.hBtn, { backgroundColor: c.surface, borderColor: c.outlineVariant }]} accessibilityLabel="رجوع">
+            <MaterialCommunityIcons name="arrow-right" size={20} color={c.onSurface} />
+          </Pressable>
+          <Text style={{ flex: 1, textAlign: "center", fontSize: 18, fontWeight: "900", color: c.onSurface }}>AHO Pay</Text>
+          <Pressable onPress={() => router.push("/notifications")} style={[styles.hBtn, { backgroundColor: c.surface, borderColor: c.outlineVariant }]} accessibilityLabel="الإشعارات">
+            <MaterialCommunityIcons name="bell-outline" size={20} color={c.onSurfaceVariant} />
+          </Pressable>
+        </View>
+      </SafeAreaView>
 
-            <Text variant="titleSmall" style={{ fontWeight: "800" }}>
-              {t("سجل المعاملات", "Transactions")}
-            </Text>
-          </View>
-        }
-        renderItem={({ item }) => (
-          <Card mode="outlined" style={styles.card}>
-            <List.Item
-              title={
-                item.type === "topup"
-                  ? t("شحن رصيد", "Top-up")
-                  : item.type === "refund"
-                    ? t("استرداد", "Refund")
-                    : t("دفع طلب", "Order payment")
-              }
-              description={`${formatDate(item.createdAt)}${item.reference ? ` · ${item.reference}` : ""}`}
-              left={(p) => <List.Icon {...p} icon={TX_ICON[item.type] ?? "cash"} />}
-              right={() => (
-                <View style={{ alignItems: "flex-end", justifyContent: "center", gap: 4 }}>
-                  <Text style={{ fontWeight: "900" }}>
-                    {item.type === "payment" ? "- " : "+ "}
-                    {formatEGP(item.amount)}
-                  </Text>
-                  <Chip compact textStyle={{ fontSize: 10 }}>
-                    {item.status === "success"
-                      ? t("ناجحة", "Success")
-                      : item.status === "pending"
-                        ? t("قيد التنفيذ", "Pending")
-                        : t("فشلت", "Failed")}
-                  </Chip>
-                </View>
-              )}
-            />
-          </Card>
-        )}
-        ItemSeparatorComponent={() => <View style={{ height: 8 }} />}
-        ListEmptyComponent={
-          txs.isLoading ? (
-            <View style={{ gap: 10 }}>
-              <Skeleton height={70} radius={16} />
-              <Skeleton height={70} radius={16} />
-            </View>
-          ) : txs.isError ? (
-            <ErrorState error={txs.error} onRetry={() => txs.refetch()} />
+      <ScrollView ref={scroll} contentContainerStyle={{ paddingBottom: 120 }} refreshControl={<RefreshControl refreshing={wallet.isRefetching || txs.isRefetching} onRefresh={refresh} />}>
+        {/* Balance */}
+        <View style={styles.balance}>
+          <View style={[styles.bubble, { bottom: -24, left: -24, width: 128, height: 128 }]} />
+          <View style={[styles.bubble, { top: -32, right: -32, width: 160, height: 160 }]} />
+          <Text style={{ color: "rgba(255,255,255,0.85)", fontSize: 14, textAlign: "left" }}>الرصيد المتاح</Text>
+          {wallet.isLoading ? (
+            <View style={{ marginTop: 6, height: 36, width: 160, borderRadius: 12, backgroundColor: "rgba(255,255,255,0.2)" }} />
           ) : (
-            <EmptyState
-              title={t("مفيش معاملات لحد دلوقتي", "No transactions yet")}
-              body={t("اشحن رصيدك واستخدمه في أي طلب.", "Top up and pay for any order instantly.")}
-            />
-          )
-        }
-      />
+            <Text style={{ color: "#fff", fontSize: 34, fontWeight: "900", marginTop: 4, textAlign: "left" }}>{formatEGP(wallet.data?.balance ?? 0)}</Text>
+          )}
+          <View style={[styles.row, { marginTop: 8 }]}>
+            <Text style={{ color: "rgba(255,255,255,0.85)", fontSize: 12 }}>
+              آخر تحديث: {wallet.dataUpdatedAt ? new Date(wallet.dataUpdatedAt).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }) : "—"}
+            </Text>
+            <Pressable onPress={refresh} style={styles.refresh} accessibilityLabel="تحديث الرصيد">
+              {wallet.isFetching ? <ActivityIndicator size={10} color="#fff" /> : <MaterialCommunityIcons name="refresh" size={12} color="#fff" />}
+              <Text style={{ color: "#fff", fontSize: 12 }}>تحديث</Text>
+            </Pressable>
+          </View>
+          <Text style={{ color: "rgba(255,255,255,0.75)", fontSize: 12, marginTop: 8, textAlign: "left" }}>
+            {me.data?.name ? `مرحباً ${me.data.name}` : "مرحباً بك في AHO Pay"}
+          </Text>
+        </View>
 
-      <Portal>
-        <Dialog visible={open} onDismiss={() => setOpen(false)}>
-          <Dialog.Title>{t("شحن AHO Pay", "Top up AHO Pay")}</Dialog.Title>
-          <Dialog.Content style={{ gap: 12 }}>
-            <View style={styles.presets}>
-              {PRESETS.map((p) => (
-                <Chip key={p} selected={piasters === p} onPress={() => setAmount(String(p / 100))}>
-                  {formatEGP(p)}
-                </Chip>
+        {/* Quick actions */}
+        <View style={[styles.row, { paddingHorizontal: 16, marginTop: 16, gap: 12 }]}>
+          <Action icon="plus" label="شحن رصيد" onPress={() => setTopup(true)} />
+          <Action icon="history" label="سجل المعاملات" onPress={() => scroll.current?.scrollTo({ y: txY, animated: true })} />
+          <Action icon="gift-outline" label="المكافآت" onPress={() => router.push("/referral")} />
+        </View>
+
+        {/* Payment methods */}
+        <View style={{ paddingHorizontal: 16, marginTop: 24 }}>
+          <Text style={[styles.h2, { color: c.onSurface }]}>طرق الدفع</Text>
+          <View style={[styles.box, styles.row, { backgroundColor: c.surface, borderColor: c.outlineVariant, gap: 12 }]}>
+            <View style={styles.methodIcon}>
+              <MaterialCommunityIcons name="credit-card-outline" size={20} color={BRAND} />
+            </View>
+            <View style={{ flex: 1, alignItems: "flex-start" }}>
+              <Text style={{ fontSize: 14, fontWeight: "700", color: c.onSurface }}>AHO Pay</Text>
+              <Text style={{ fontSize: 12, color: c.onSurfaceVariant }}>ادفع من رصيدك مباشرة عند إتمام الطلب</Text>
+            </View>
+            <View style={styles.row}>
+              <MaterialCommunityIcons name="shield-check-outline" size={16} color={ACCENT} />
+              <Text style={{ fontSize: 12, fontWeight: "700", color: ACCENT }}>مفعّلة</Text>
+            </View>
+          </View>
+        </View>
+
+        {/* Transactions */}
+        <View style={{ paddingHorizontal: 16, marginTop: 24 }} onLayout={(e) => setTxY(e.nativeEvent.layout.y)}>
+          <Text style={[styles.h2, { color: c.onSurface }]}>سجل المعاملات</Text>
+          <View style={[styles.box, { backgroundColor: c.surface, borderColor: c.outlineVariant, gap: 10 }]}>
+            <View style={styles.wrap}>
+              {(["all", "completed", "pending", "failed"] as Status[]).map((v) => (
+                <Chip key={v} label={v === "all" ? "الكل" : STATUS_LABEL[v]} active={status === v} color={BRAND} onPress={() => setStatus(v)} />
               ))}
             </View>
-            <TextInput
-              mode="outlined"
-              label={t("المبلغ بالجنيه", "Amount in EGP")}
-              keyboardType="number-pad"
-              value={amount}
-              onChangeText={setAmount}
-            />
-            <Divider />
-            <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-              {t("الدفع عبر بوابة مصرية آمنة.", "Paid through a secure Egyptian gateway.")}
-            </Text>
-          </Dialog.Content>
-          <Dialog.Actions>
-            <Button onPress={() => setOpen(false)}>{t("إلغاء", "Cancel")}</Button>
-            <Button
-              mode="contained"
-              loading={topup.isPending}
-              disabled={piasters < 500 || topup.isPending}
-              onPress={() => topup.mutate(piasters)}
-            >
-              {t("شحن", "Top up")}
-            </Button>
-          </Dialog.Actions>
-        </Dialog>
-      </Portal>
+            <View style={styles.wrap}>
+              {(["all", "topup", "payment", "refund"] as Kind[]).map((v) => (
+                <Chip key={v} label={v === "all" ? "كل الأنواع" : TYPE_LABEL[v]} active={kind === v} color={ACCENT} onPress={() => setKind(v)} />
+              ))}
+            </View>
+            {(status !== "all" || kind !== "all") && (
+              <Pressable onPress={() => { setStatus("all"); setKind("all"); }}>
+                <Text style={{ fontSize: 12, fontWeight: "700", color: BRAND, textAlign: "left" }}>مسح الفلاتر</Text>
+              </Pressable>
+            )}
+          </View>
 
-      <Snackbar visible={!!toast} onDismiss={() => setToast(null)} duration={3000}>
-        {toast ?? ""}
-      </Snackbar>
-    </SafeAreaView>
+          <View style={{ marginTop: 12, gap: 8 }}>
+            {txs.isLoading && [0, 1, 2].map((i) => <Skeleton key={i} height={64} radius={16} />)}
+            {!txs.isLoading && list.length === 0 && (
+              <View style={[styles.empty, { borderColor: c.outlineVariant }]}>
+                <Text style={{ fontSize: 14, color: c.onSurfaceVariant, textAlign: "center" }}>لا توجد معاملات مطابقة للفلاتر</Text>
+              </View>
+            )}
+            {list.map((t) => <TxRow key={t._id} tx={t} />)}
+          </View>
+        </View>
+      </ScrollView>
+
+      {topup && <TopUpSheet onClose={() => setTopup(false)} onDone={(msg) => { setToast(msg); refresh(); }} />}
+      <Snackbar visible={!!toast} onDismiss={() => setToast(null)} duration={3500}>{toast ?? ""}</Snackbar>
+    </View>
+  );
+}
+
+function TxRow({ tx }: { tx: WalletTransaction }) {
+  const c = useTheme().colors;
+  const credit = tx.type !== "payment";
+  const st = normStatus(tx.status);
+  return (
+    <View style={[styles.box, styles.row, { backgroundColor: c.surface, borderColor: c.outlineVariant, gap: 12 }]}>
+      <View style={[styles.methodIcon, { backgroundColor: credit ? "rgba(16,185,129,0.1)" : "rgba(244,63,94,0.1)" }]}>
+        <MaterialCommunityIcons name="wallet-outline" size={20} color={credit ? GREEN : RED} />
+      </View>
+      <View style={{ flex: 1, alignItems: "flex-start" }}>
+        <Text numberOfLines={1} style={{ fontSize: 14, fontWeight: "700", color: c.onSurface }}>
+          {tx.type === "topup" ? "شحن رصيد" : tx.type === "refund" ? "استرداد" : "دفع طلب"}
+        </Text>
+        <Text style={{ fontSize: 12, color: c.onSurfaceVariant }}>
+          {new Date(tx.createdAt).toLocaleDateString("ar-EG", { day: "numeric", month: "short", year: "numeric" })} · {TYPE_LABEL[tx.type] ?? tx.type}
+        </Text>
+      </View>
+      <View style={{ alignItems: "flex-end" }}>
+        <Text style={{ fontSize: 14, fontWeight: "900", color: credit ? GREEN : RED }}>{credit ? "+" : "-"} {formatEGP(tx.amount)}</Text>
+        <Text style={{ fontSize: 10, fontWeight: "700", color: st === "completed" ? GREEN : st === "pending" ? "#D97706" : RED }}>{STATUS_LABEL[st]}</Text>
+      </View>
+    </View>
+  );
+}
+
+function TopUpSheet({ onClose, onDone }: { onClose: () => void; onDone: (msg: string) => void }) {
+  const c = useTheme().colors;
+  const [pounds, setPounds] = useState("");
+  const [method, setMethod] = useState<EasyKashMethod>("card");
+  const [stage, setStage] = useState<"form" | "opening" | "waiting">("form");
+  const [error, setError] = useState<string | null>(null);
+  const ref = useRef(newPaymentRef()).current;
+  const amount = Math.round((Number(pounds) || 0) * 100);
+
+  const check = async () => {
+    try {
+      const { status } = await fetchPaymentStatus(ref);
+      if (status === "paid" || status === "claimed") {
+        claimPayment(ref).catch(() => {});
+        onDone(`اتضاف ${formatEGP(amount)} لمحفظتك ✅`);
+        onClose();
+      } else if (status === "failed") {
+        setStage("form");
+        setError("عملية الدفع لم تكتمل — جرّب تاني");
+      }
+    } catch {
+      /* keep waiting */
+    }
+  };
+
+  useEffect(() => {
+    if (stage !== "waiting") return;
+    const sub = AppState.addEventListener("change", (s) => s === "active" && check());
+    const t = setInterval(check, 5000);
+    return () => {
+      sub.remove();
+      clearInterval(t);
+    };
+  });
+
+  const start = async () => {
+    setError(null);
+    setStage("opening");
+    try {
+      const { redirectUrl } = await createWalletTopup({ amountPiasters: amount, method, reference: ref });
+      await Linking.openURL(redirectUrl);
+      setStage("waiting");
+    } catch (e) {
+      setStage("form");
+      setError((e as Error).message || "تعذر إتمام الشحن، حاول مرة أخرى");
+    }
+  };
+
+  return (
+    <Modal visible transparent animationType="slide" onRequestClose={onClose}>
+      <View style={[styles.backdrop]}>
+        <View style={[styles.sheet, { backgroundColor: c.background }]}>
+          <View style={[styles.row, { justifyContent: "space-between", marginBottom: 16 }]}>
+            <Text style={{ fontSize: 16, fontWeight: "900", color: c.onSurface }}>شحن رصيد AHO Pay</Text>
+            <Pressable onPress={onClose} hitSlop={8} accessibilityLabel="إغلاق">
+              <MaterialCommunityIcons name="close" size={22} color={c.onSurface} />
+            </Pressable>
+          </View>
+
+          {stage === "waiting" ? (
+            <View style={{ alignItems: "center", paddingVertical: 20, gap: 10 }}>
+              <ActivityIndicator color={BRAND} size="large" />
+              <Text style={{ fontWeight: "700", color: c.onSurface }}>مستنيين تأكيد الدفع من البوابة…</Text>
+              <Text style={{ fontSize: 12, color: c.onSurfaceVariant, textAlign: "center" }}>بعد ما تخلص الدفع ارجع للتطبيق وهيتضاف الرصيد تلقائيًا.</Text>
+              <Pressable onPress={check} style={[styles.primaryBtn, { alignSelf: "stretch" }]}>
+                <Text style={styles.primaryText}>دفعت، اتأكد دلوقتي</Text>
+              </Pressable>
+            </View>
+          ) : (
+            <>
+              <Text style={{ fontSize: 12, fontWeight: "700", color: c.onSurfaceVariant, textAlign: "left" }}>المبلغ بالجنيه</Text>
+              <View style={[styles.amount, { backgroundColor: c.surface, borderColor: c.outlineVariant }]}>
+                <TextInput value={pounds} onChangeText={(v) => setPounds(v.replace(/[^\d.]/g, ""))} keyboardType="decimal-pad" placeholder="0.00" placeholderTextColor={c.onSurfaceVariant} style={{ flex: 1, height: 48, fontSize: 18, fontWeight: "900", color: c.onSurface, textAlign: "right" }} />
+                <Text style={{ fontWeight: "700", color: c.onSurfaceVariant }}>ج.م</Text>
+              </View>
+              <View style={[styles.wrap, { marginTop: 12 }]}>
+                {QUICK.map((a) => (
+                  <Pressable key={a} onPress={() => setPounds(String(a))} style={[styles.quick, { borderColor: c.outlineVariant }]}>
+                    <Text style={{ fontSize: 12, fontWeight: "700", color: c.onSurface }}>{a} ج.م</Text>
+                  </Pressable>
+                ))}
+              </View>
+              <View style={[styles.wrap, { marginTop: 12 }]}>
+                {(
+                  [
+                    ["card", "بطاقة"],
+                    ["mobile_wallet", "محفظة موبايل"],
+                    ["kiosk", "فوري"],
+                  ] as const
+                ).map(([v, l]) => (
+                  <Chip key={v} label={l} active={method === v} color={BRAND} onPress={() => setMethod(v)} />
+                ))}
+              </View>
+              {!!error && <Text style={{ marginTop: 10, fontSize: 12, color: c.error, textAlign: "left" }}>{error}</Text>}
+              <Pressable onPress={start} disabled={amount < 1000 || stage === "opening"} style={[styles.primaryBtn, { marginTop: 18, opacity: amount < 1000 ? 0.5 : 1 }]}>
+                {stage === "opening" ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryText}>{amount > 0 ? `اشحن ${formatEGP(amount)}` : "اشحن الآن"}</Text>}
+              </Pressable>
+              <Text style={{ marginTop: 8, fontSize: 11, color: c.onSurfaceVariant, textAlign: "center" }}>الحد الأدنى للشحن 10 ج.م · الدفع عبر بطاقة أو محفظة موبايل أو فوري</Text>
+            </>
+          )}
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+function Action({ icon, label, onPress }: { icon: string; label: string; onPress: () => void }) {
+  const c = useTheme().colors;
+  return (
+    <Pressable onPress={onPress} style={[styles.action, { backgroundColor: c.surface, borderColor: c.outlineVariant }]} accessibilityRole="button">
+      <View style={styles.methodIcon}>
+        <MaterialCommunityIcons name={icon as never} size={20} color={BRAND} />
+      </View>
+      <Text style={{ fontSize: 12, fontWeight: "700", color: c.onSurface }}>{label}</Text>
+    </Pressable>
+  );
+}
+
+function Chip({ label, active, color, onPress }: { label: string; active: boolean; color: string; onPress: () => void }) {
+  const c = useTheme().colors;
+  return (
+    <Pressable onPress={onPress} style={[styles.chip, { backgroundColor: active ? color : c.surfaceVariant }]} accessibilityRole="button" accessibilityState={{ selected: active }}>
+      <Text style={{ fontSize: 12, fontWeight: "700", color: active ? "#fff" : c.onSurfaceVariant }}>{label}</Text>
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { padding: 16, paddingBottom: 40 },
-  card: { borderRadius: 16 },
-  presets: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  header: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12 },
+  hBtn: { width: 40, height: 40, borderRadius: 16, borderWidth: 1, alignItems: "center", justifyContent: "center" },
+  balance: { marginHorizontal: 16, marginTop: 4, borderRadius: 24, backgroundColor: BRAND, padding: 24, overflow: "hidden" },
+  bubble: { position: "absolute", borderRadius: 999, backgroundColor: "rgba(255,255,255,0.1)" },
+  row: { flexDirection: "row", alignItems: "center", gap: 6 },
+  refresh: { flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: "rgba(255,255,255,0.15)", borderRadius: 99, paddingHorizontal: 8, paddingVertical: 2 },
+  action: { flex: 1, alignItems: "center", gap: 8, borderRadius: 16, borderWidth: 1, padding: 12 },
+  methodIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: "rgba(29,78,216,0.1)", alignItems: "center", justifyContent: "center" },
+  h2: { fontSize: 16, fontWeight: "900", marginBottom: 12, textAlign: "left" },
+  box: { borderRadius: 16, borderWidth: 1, padding: 14 },
+  wrap: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  chip: { height: 32, borderRadius: 99, paddingHorizontal: 12, alignItems: "center", justifyContent: "center" },
+  empty: { borderRadius: 16, borderWidth: 1, borderStyle: "dashed", padding: 24 },
+  backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.5)", justifyContent: "flex-end" },
+  sheet: { borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, paddingBottom: 36 },
+  amount: { marginTop: 6, flexDirection: "row", alignItems: "center", gap: 8, borderRadius: 12, borderWidth: 1, paddingHorizontal: 12 },
+  quick: { height: 36, borderRadius: 99, borderWidth: 1, paddingHorizontal: 16, alignItems: "center", justifyContent: "center" },
+  primaryBtn: { height: 48, borderRadius: 12, backgroundColor: BRAND, alignItems: "center", justifyContent: "center" },
+  primaryText: { color: "#fff", fontSize: 14, fontWeight: "700" },
 });

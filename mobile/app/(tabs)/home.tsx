@@ -11,6 +11,7 @@ import { addressesQuery, useSelectedAddress } from "@/lib/addresses";
 import { StoreCard, StoreCardCompact } from "@/components/StoreCard";
 import { AppImage } from "@/components/AppImage";
 import { PromoPosters } from "@/components/PromoPosters";
+import { FlashSale } from "@/components/FlashSale";
 import { LogoBox } from "@/components/AuthUI";
 import { EmptyState, ErrorState, StoreCardSkeleton } from "@/components/States";
 import { cartCount, useCart } from "@/lib/cart";
@@ -87,6 +88,7 @@ export default function Home() {
       )}
       {!activeFilter && <HeroCarousel stores={featured} onOpenStore={open} />}
       {!activeFilter && <PromoPosters />}
+      {!activeFilter && <FlashSale storeIds={stores.map((s) => s._id)} />}
 
       <Section title="ماذا تحب أن تأكل اليوم؟" subtitle="اختر من أفضل الأصناف" onAll={() => router.push("/categories")}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.catRow}>
