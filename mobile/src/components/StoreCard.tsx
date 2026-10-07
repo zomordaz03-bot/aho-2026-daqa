@@ -1,87 +1,88 @@
 import { memo } from "react";
-import { StyleSheet, View } from "react-native";
-import { Card, Chip, IconButton, Text, useTheme } from "react-native-paper";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useTheme } from "react-native-paper";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { AppImage } from "./AppImage";
 import { formatEGP } from "@/lib/format";
 import { favorites, useFavorites } from "@/lib/favorites";
-import { radius, spacing, TAP_MIN } from "@/lib/theme";
+import { ACCENT, shadow } from "@/lib/theme";
 import type { Store } from "@/lib/types";
 
 const FALLBACK =
   "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=800&q=70";
 
+/** Mirrors the website's home store card: cover, round logo, rating pill, meta row. */
 function StoreCardBase({ store, onPress }: { store: Store; onPress: () => void }) {
   const theme = useTheme();
   const favs = useFavorites();
   const isFav = favs.stores.includes(store._id);
   const eta = store.etaMinutes ?? 30;
-  const rating = (store.rating ?? 4.5).toFixed(1);
+  const c = theme.colors;
 
   return (
-    <Card
-      style={styles.card}
-      mode="elevated"
+    <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${store.name}. تقييم ${rating}. التوصيل خلال ${eta} دقيقة. رسوم التوصيل ${formatEGP(
-        store.deliveryFee,
-      )}${store.isOpen ? "" : ". مغلق حالياً"}`}
-      accessibilityHint="افتح المتجر لعرض المنيو"
+      accessibilityLabel={`${store.name}. التوصيل خلال ${eta} دقيقة. رسوم التوصيل ${formatEGP(store.deliveryFee)}${store.isOpen ? "" : ". مغلق الآن"}`}
+      style={({ pressed }) => [
+        styles.card,
+        { backgroundColor: c.surface, borderColor: c.outlineVariant, transform: [{ scale: pressed ? 0.98 : 1 }] },
+      ]}
     >
-      <View>
-        <AppImage
-          uri={store.cover || store.logo}
-          fallback={FALLBACK}
-          style={styles.cover}
-          recyclingKey={store._id}
-          decorative
-        />
-        <IconButton
-          icon={isFav ? "heart" : "heart-outline"}
-          iconColor={isFav ? theme.colors.error : "#fff"}
-          size={20}
-          style={styles.fav}
+      <View style={styles.coverWrap}>
+        <AppImage uri={store.cover || store.logo} fallback={FALLBACK} style={styles.cover} recyclingKey={store._id} decorative />
+        <View style={styles.scrim} pointerEvents="none" />
+        <Pressable
           onPress={() => favorites.toggleStore(store._id)}
-          accessibilityLabel={
-            isFav ? `إزالة ${store.name} من المفضلة` : `حفظ ${store.name} في المفضلة`
-          }
-        />
+          hitSlop={8}
+          accessibilityLabel={isFav ? `إزالة ${store.name} من المفضلة` : `حفظ ${store.name} في المفضلة`}
+          style={[styles.fav, { backgroundColor: c.surface }]}
+        >
+          <MaterialCommunityIcons name={isFav ? "heart" : "heart-outline"} size={18} color={isFav ? ACCENT : c.primary} />
+        </Pressable>
         {!store.isOpen && (
           <View style={styles.closed}>
-            <Text variant="labelLarge" style={styles.closedText}>
-              مغلق حالياً
-            </Text>
+            <Text style={styles.closedText}>مغلق الآن</Text>
           </View>
         )}
+        {store.isOpen && store.deliveryFee === 0 && (
+          <View style={styles.free}>
+            <MaterialCommunityIcons name="moped" size={12} color="#fff" />
+            <Text style={styles.freeText}>توصيل مجاني</Text>
+          </View>
+        )}
+        <AppImage uri={store.logo || store.cover} fallback={FALLBACK} style={[styles.logo, { borderColor: c.surface, backgroundColor: c.surface }]} decorative />
       </View>
-      <Card.Content style={styles.content}>
-        <Text variant="titleMedium" numberOfLines={1}>
-          {store.name}
-        </Text>
-        <Text
-          variant="bodySmall"
-          numberOfLines={1}
-          style={{ color: theme.colors.onSurfaceVariant }}
-        >
-          {store.description || "توصيل سريع في كل مصر"}
-        </Text>
-        <View
-          style={styles.meta}
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-        >
-          <Chip compact icon="star" textStyle={styles.chipText}>
-            {rating}
-          </Chip>
-          <Chip compact icon="clock-outline" textStyle={styles.chipText}>
-            {eta} د
-          </Chip>
-          <Chip compact icon="motorbike" textStyle={styles.chipText}>
-            {formatEGP(store.deliveryFee)}
-          </Chip>
+      <View style={styles.body}>
+        <View style={styles.titleRow}>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text numberOfLines={1} style={[styles.name, { color: c.onSurface }]}>{store.name}</Text>
+            {!!store.description && (
+              <Text numberOfLines={1} style={[styles.desc, { color: c.onSurfaceVariant }]}>{store.description}</Text>
+            )}
+          </View>
+          {typeof store.rating === "number" && (
+            <View style={[styles.rating, { backgroundColor: c.surfaceVariant }]}>
+              <MaterialCommunityIcons name="star" size={14} color={ACCENT} />
+              <Text style={[styles.ratingText, { color: c.onSurface }]}>{store.rating.toFixed(1)}</Text>
+            </View>
+          )}
         </View>
-      </Card.Content>
-    </Card>
+        <View style={styles.meta}>
+          <MaterialCommunityIcons name="clock-outline" size={14} color={c.onSurfaceVariant} />
+          <Text style={[styles.metaText, { color: c.onSurfaceVariant }]}>{eta} د</Text>
+          <View style={[styles.dot, { backgroundColor: c.outline }]} />
+          <Text style={[styles.metaText, { color: c.onSurfaceVariant }]}>توصيل {formatEGP(store.deliveryFee)}</Text>
+          {typeof store.minOrder === "number" && store.minOrder > 0 && (
+            <>
+              <View style={[styles.dot, { backgroundColor: c.outline }]} />
+              <Text style={[styles.metaText, { color: c.onSurfaceVariant }]}>حد أدنى {formatEGP(store.minOrder)}</Text>
+            </>
+          )}
+          <MaterialCommunityIcons name="chevron-left" size={18} color={c.primary} style={{ marginStart: "auto" }} />
+        </View>
+      </View>
+    </Pressable>
   );
 }
 
@@ -94,26 +95,76 @@ export const StoreCard = memo(
     a.store.deliveryFee === b.store.deliveryFee,
 );
 
+/** Small horizontal card used in the "featured" row, like the website. */
+export function StoreCardCompact({ store, onPress }: { store: Store; onPress: () => void }) {
+  const c = useTheme().colors;
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={store.name}
+      style={({ pressed }) => [
+        styles.compact,
+        { backgroundColor: c.surface, borderColor: c.outlineVariant, transform: [{ scale: pressed ? 0.97 : 1 }] },
+      ]}
+    >
+      <View style={{ height: 112 }}>
+        <AppImage uri={store.cover || store.logo} fallback={FALLBACK} style={StyleSheet.absoluteFill} recyclingKey={store._id} decorative />
+        <View style={styles.scrim} pointerEvents="none" />
+        <AppImage uri={store.logo || store.cover} fallback={FALLBACK} style={[styles.logoSm, { borderColor: c.surface, backgroundColor: c.surface }]} decorative />
+      </View>
+      <View style={{ padding: 12 }}>
+        <View style={styles.titleRow}>
+          <Text numberOfLines={1} style={[styles.compactName, { color: c.onSurface }]}>{store.name}</Text>
+          {typeof store.rating === "number" && (
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 2 }}>
+              <MaterialCommunityIcons name="star" size={12} color={ACCENT} />
+              <Text style={{ fontSize: 12, fontWeight: "600", color: c.onSurface }}>{store.rating.toFixed(1)}</Text>
+            </View>
+          )}
+        </View>
+        <View style={[styles.meta, { marginTop: 8 }]}>
+          <MaterialCommunityIcons name="clock-outline" size={12} color={c.onSurfaceVariant} />
+          <Text style={{ fontSize: 11, color: c.onSurfaceVariant }}>
+            {store.etaMinutes ?? 30} د · {formatEGP(store.deliveryFee)}
+          </Text>
+        </View>
+      </View>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
-  card: { marginBottom: spacing.md, borderRadius: radius.xl, overflow: "hidden" },
-  cover: { width: "100%", height: 150, backgroundColor: "#e2e8f0" },
+  card: { borderRadius: 24, borderWidth: 1, overflow: "hidden", marginBottom: 16, ...shadow.card },
+  coverWrap: { height: 176 },
+  cover: { ...StyleSheet.absoluteFillObject, backgroundColor: "#e2e8f0" },
+  scrim: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(0,0,0,0.22)" },
   fav: {
     position: "absolute",
-    top: spacing.xs,
-    insetInlineEnd: spacing.xs,
-    margin: 0,
-    minWidth: TAP_MIN,
-    minHeight: TAP_MIN,
-    backgroundColor: "rgba(0,0,0,0.35)",
-  },
-  closed: {
-    ...StyleSheet.absoluteFillObject,
+    top: 12,
+    start: 12,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "rgba(15,23,42,0.55)",
+    opacity: 0.92,
   },
-  closedText: { color: "#fff" },
-  content: { paddingVertical: spacing.md, gap: spacing.xs },
-  meta: { flexDirection: "row", gap: spacing.sm, marginTop: spacing.xs, flexWrap: "wrap" },
-  chipText: { fontSize: 11 },
+  closed: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(0,0,0,0.45)" },
+  closedText: { backgroundColor: "#DC2626", color: "#fff", fontWeight: "900", fontSize: 12, paddingHorizontal: 12, paddingVertical: 4, borderRadius: 999, overflow: "hidden" },
+  free: { position: "absolute", bottom: 12, start: 12, flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: "rgba(16,185,129,0.95)", borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
+  freeText: { color: "#fff", fontSize: 11, fontWeight: "700" },
+  logo: { position: "absolute", bottom: -24, end: 16, width: 64, height: 64, borderRadius: 32, borderWidth: 4 },
+  logoSm: { position: "absolute", bottom: 8, end: 8, width: 40, height: 40, borderRadius: 20, borderWidth: 2 },
+  body: { padding: 16, paddingTop: 28 },
+  titleRow: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 8 },
+  name: { fontSize: 16, fontWeight: "700", textAlign: "left" },
+  desc: { fontSize: 12, marginTop: 2, textAlign: "left" },
+  rating: { flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 4 },
+  ratingText: { fontSize: 12, fontWeight: "700" },
+  meta: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 12, flexWrap: "wrap" },
+  metaText: { fontSize: 12 },
+  dot: { width: 4, height: 4, borderRadius: 2 },
+  compact: { width: 224, borderRadius: 16, borderWidth: 1, overflow: "hidden", ...shadow.card },
+  compactName: { flex: 1, fontSize: 14, fontWeight: "700", textAlign: "left" },
 });

@@ -1,136 +1,209 @@
-import { useMemo, useState } from "react";
-import { FlatList, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
-import { Badge, Button, Card, IconButton, Searchbar, Text, useTheme } from "react-native-paper";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { useTheme } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
-import Animated, { FadeInDown } from "react-native-reanimated";
-import { APP_CATEGORIES, storesQuery } from "@/lib/queries";
-import { StoreCard } from "@/components/StoreCard";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
+import Animated, { FadeIn, FadeInDown } from "react-native-reanimated";
+import { meQuery, storesQuery } from "@/lib/queries";
+import { addressesQuery, useSelectedAddress } from "@/lib/addresses";
+import { StoreCard, StoreCardCompact } from "@/components/StoreCard";
+import { AppImage } from "@/components/AppImage";
+import { LogoBox } from "@/components/AuthUI";
 import { EmptyState, ErrorState, StoreCardSkeleton } from "@/components/States";
 import { cartCount, useCart } from "@/lib/cart";
-import { usePrefs } from "@/lib/prefs";
+import { ACCENT, BRAND, shadow } from "@/lib/theme";
+import type { Store, Zone } from "@/lib/types";
+
+// Same filters, categories and banners as the website home page.
+const TYPE_OPTIONS = [
+  { value: "all", label: "الكل", emoji: "✨" },
+  { value: "restaurant", label: "مطاعم", emoji: "🍽️" },
+  { value: "grocery", label: "بقالة", emoji: "🛒" },
+  { value: "pharmacy", label: "صيدلية", emoji: "💊" },
+  { value: "bakery", label: "مخبز", emoji: "🥖" },
+  { value: "coffee", label: "كافيه", emoji: "☕" },
+  { value: "other", label: "أخرى", emoji: "🏬" },
+];
+
+const CATEGORIES = [
+  { id: "burger", name: "برجر", emoji: "🍔" },
+  { id: "pizza", name: "بيتزا", emoji: "🍕" },
+  { id: "chicken", name: "دجاج", emoji: "🍗" },
+  { id: "grill", name: "مشويات", emoji: "🥩" },
+  { id: "sweets", name: "حلويات", emoji: "🍰" },
+  { id: "coffee", name: "قهوة", emoji: "☕" },
+  { id: "juice", name: "عصائر", emoji: "🥤" },
+  { id: "healthy", name: "صحي", emoji: "🥗" },
+];
+
+const BANNERS = [
+  { id: "b1", title: "خصم 50% على أول طلب", subtitle: "استخدم كود AHO50 عند الدفع", cta: "اطلب الآن", color: BRAND, emoji: "🎉" },
+  { id: "b2", title: "توصيل مجاني اليوم", subtitle: "على جميع المطاعم القريبة منك", cta: "استكشف", color: ACCENT, emoji: "🚀" },
+];
 
 export default function Home() {
   const theme = useTheme();
+  const c = theme.colors;
   const router = useRouter();
   const cart = useCart();
-  const { t } = usePrefs();
-  const [category, setCategory] = useState<string>("");
+  const count = cartCount(cart);
+  const [type, setType] = useState("all");
+  const [category, setCategory] = useState("");
+  const [openOnly, setOpenOnly] = useState(false);
 
-  const query = useQuery(storesQuery({ category }));
-  const stores = query.data ?? [];
+  const me = useQuery(meQuery());
+  const addresses = useQuery({ ...addressesQuery(), enabled: me.isSuccess });
+  const { address } = useSelectedAddress(addresses.data);
+  const zone = address && typeof address.zoneId === "object" ? (address.zoneId as Zone) : null;
+  const zoneId = zone?._id ?? (typeof address?.zoneId === "string" ? address.zoneId : undefined);
 
-  const header = useMemo(
-    () => (
-      <View style={styles.headerBlock}>
-        <Searchbar
-          placeholder={t("دوّر على مطعم أو منتج", "Search for a store or product")}
-          value=""
-          onFocus={() => router.push("/(tabs)/search")}
-          onChangeText={() => {}}
-          style={styles.search}
-          inputStyle={{ minHeight: 44 }}
-        />
+  const query = useQuery(storesQuery({ type: type === "all" ? undefined : type, category: category || undefined, zoneId }));
+  const stores = useMemo(() => {
+    const list = query.data ?? [];
+    return openOnly ? list.filter((s) => s.isOpen) : list;
+  }, [query.data, openOnly]);
 
-        <View style={styles.sectionRow}>
-          <Text variant="titleMedium" style={styles.sectionTitle}>
-            {t("الأقسام", "Categories")}
-          </Text>
-          <Button compact onPress={() => router.push("/categories")}>
-            {t("عرض الكل", "See all")}
-          </Button>
+  const activeFilter = type !== "all" || !!category || openOnly;
+  const featured = stores.slice(0, 5);
+  const open = (s: Store) => router.push(`/store/${s._id}`);
+  const clearFilters = () => {
+    setType("all");
+    setCategory("");
+    setOpenOnly(false);
+  };
+
+  const header = (
+    <View>
+      {!activeFilter && (
+        <View style={styles.greeting}>
+          <Text style={[styles.h1, { color: c.onSurface }]}>أهلاً {me.data?.name || "بيك"} 👋</Text>
+          <Text style={[styles.sub, { color: c.onSurfaceVariant }]}>إيه اللي تحب تطلبه دلوقتي؟</Text>
         </View>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.catRow}
-        >
-          {[{ id: "", name: t("الكل", "All"), emoji: "✨" }, ...APP_CATEGORIES].map((c) => {
-            const active = category === c.id;
+      )}
+      {!activeFilter && <HeroCarousel stores={featured} onOpenStore={open} />}
+
+      <Section title="ماذا تحب أن تأكل اليوم؟" subtitle="اختر من أفضل الأصناف" onAll={() => router.push("/categories")}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.catRow}>
+          {CATEGORIES.map((cat) => {
+            const active = category === cat.id;
             return (
-              <Card
-                key={c.id || "all"}
-                mode={active ? "contained" : "outlined"}
-                style={[
-                  styles.catCard,
-                  active && { backgroundColor: theme.colors.primaryContainer },
-                ]}
-                onPress={() => setCategory(c.id)}
-              >
-                <Card.Content style={styles.catContent}>
-                  <Text style={{ fontSize: 22 }}>{c.emoji}</Text>
-                  <Text variant="labelSmall" numberOfLines={1}>
-                    {c.name}
-                  </Text>
-                </Card.Content>
-              </Card>
+              <Pressable key={cat.id} onPress={() => setCategory(active ? "" : cat.id)} style={styles.catItem} accessibilityRole="button" accessibilityState={{ selected: active }}>
+                <View style={[styles.catCircle, active ? { backgroundColor: BRAND, borderColor: BRAND } : { backgroundColor: c.surface, borderColor: c.outlineVariant }]}>
+                  <Text style={{ fontSize: 30 }}>{cat.emoji}</Text>
+                </View>
+                <Text style={[styles.catLabel, { color: active ? BRAND : c.onSurface }]}>{cat.name}</Text>
+              </Pressable>
             );
           })}
         </ScrollView>
+      </Section>
 
-        <Text variant="titleMedium" style={styles.sectionTitle}>
-          {category ? t("متاجر القسم", "Category stores") : t("المتاجر القريبة منك", "Stores near you")}
-        </Text>
-      </View>
-    ),
-    [category, router, t, theme.colors.primaryContainer],
+      {!activeFilter && (query.isLoading || featured.length > 0) && (
+        <Section title="مطاعم مميزة" subtitle="اختيارات AHO لك">
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingHorizontal: 16, paddingBottom: 8 }}>
+            {featured.map((s) => (
+              <StoreCardCompact key={s._id} store={s} onPress={() => open(s)} />
+            ))}
+          </ScrollView>
+        </Section>
+      )}
+
+      <Section
+        title={activeFilter ? `النتائج (${query.isLoading ? "..." : stores.length})` : "القريب منك"}
+        subtitle={activeFilter ? "متاجر مطابقة لبحثك" : "متاجر يمكن أن تصلك بسرعة"}
+      />
+    </View>
   );
 
   return (
-    <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
-      <View style={styles.topBar}>
-        <View>
-          <Text variant="titleLarge" style={{ fontWeight: "900", color: theme.colors.primary }}>
-            AHO
-          </Text>
-          <Text variant="labelSmall" style={{ color: theme.colors.onSurfaceVariant }}>
-            All Home Order · {t("كل مصر", "All Egypt")}
-          </Text>
-        </View>
-        <View style={{ flexDirection: "row" }}>
-          <IconButton icon="bell-outline" onPress={() => router.push("/notifications")} />
-          <View>
-            <IconButton icon="cart-outline" onPress={() => router.push("/cart")} />
-            {cartCount(cart) > 0 && <Badge style={styles.badge}>{cartCount(cart)}</Badge>}
+    <SafeAreaView style={{ flex: 1, backgroundColor: c.background }} edges={["top"]}>
+      {/* App bar */}
+      <View style={styles.appBar}>
+        <View style={styles.addrWrap}>
+          <View style={[styles.logoWrap, shadow.card]}>
+            <LogoBox size={40} />
+          </View>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <View style={styles.row}>
+              <MaterialCommunityIcons name="map-marker" size={12} color={ACCENT} />
+              <Text style={[styles.deliverTo, { color: c.onSurfaceVariant }]}>التوصيل إلى</Text>
+            </View>
+            <Pressable style={styles.row} onPress={() => router.push("/addresses")} accessibilityRole="button">
+              <Text numberOfLines={1} style={[styles.zone, { color: c.onSurface }]}>
+                {zone?.nameAr || (address ? address.label || "عنوان محفوظ" : "أضف عنوان")}
+              </Text>
+              <MaterialCommunityIcons name="chevron-down" size={16} color={c.onSurface} />
+            </Pressable>
           </View>
         </View>
+        <View style={styles.row}>
+          <SquareButton icon="wallet-outline" label="المحفظة" onPress={() => router.push("/(tabs)/wallet")} />
+          <SquareButton icon="shopping-outline" label="السلة" onPress={() => router.push("/cart")} badge={count} />
+          <SquareButton icon="bell-outline" label="الإشعارات" onPress={() => router.push("/notifications")} />
+        </View>
       </View>
+
+      {/* Search */}
+      <Pressable
+        onPress={() => router.push("/(tabs)/search")}
+        accessibilityRole="search"
+        style={[styles.search, { backgroundColor: c.surface, borderColor: c.outlineVariant }]}
+      >
+        <MaterialCommunityIcons name="magnify" size={18} color={c.onSurfaceVariant} />
+        <Text style={{ color: c.onSurfaceVariant, fontSize: 14, flex: 1, textAlign: "left" }}>ابحث عن متجر أو قسم...</Text>
+      </Pressable>
+
+      {/* Filter chips */}
+      <View>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
+          {TYPE_OPTIONS.map((t) => (
+            <Chip key={t.value} active={type === t.value} onPress={() => setType(t.value)} label={`${t.emoji} ${t.label}`} />
+          ))}
+          <Chip active={openOnly} activeColor={ACCENT} onPress={() => setOpenOnly((v) => !v)} label="المفتوح فقط" icon="tune-variant" />
+        </ScrollView>
+      </View>
+
+      {activeFilter && (
+        <View style={[styles.row, { paddingHorizontal: 16, paddingBottom: 4, flexWrap: "wrap", gap: 8 }]}>
+          <Pressable onPress={clearFilters} accessibilityRole="button">
+            <Text style={{ color: BRAND, fontSize: 11, fontWeight: "700", textDecorationLine: "underline" }}>مسح الكل</Text>
+          </Pressable>
+        </View>
+      )}
 
       {query.isError ? (
         <ErrorState error={query.error} onRetry={() => query.refetch()} />
       ) : (
         <FlatList
           removeClippedSubviews
-          initialNumToRender={6}
-          maxToRenderPerBatch={8}
-          updateCellsBatchingPeriod={60}
+          initialNumToRender={4}
+          maxToRenderPerBatch={6}
           windowSize={7}
-          data={stores}
+          data={query.isLoading ? [] : stores}
           keyExtractor={(s) => s._id}
           ListHeaderComponent={header}
-          contentContainerStyle={styles.list}
-          refreshControl={
-            <RefreshControl refreshing={query.isRefetching} onRefresh={() => query.refetch()} />
-          }
+          contentContainerStyle={{ paddingBottom: 80 }}
+          refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={() => query.refetch()} colors={[BRAND]} />}
           renderItem={({ item, index }) => (
-            <Animated.View entering={FadeInDown.delay(Math.min(index, 6) * 40)}>
-              <StoreCard store={item} onPress={() => router.push(`/store/${item._id}`)} />
+            <Animated.View entering={FadeInDown.delay(Math.min(index, 6) * 40)} style={{ paddingHorizontal: 16 }}>
+              <StoreCard store={item} onPress={() => open(item)} />
             </Animated.View>
           )}
           ListEmptyComponent={
             query.isLoading ? (
-              <View style={{ gap: 4 }}>
+              <View style={{ paddingHorizontal: 16, gap: 4 }}>
                 <StoreCardSkeleton />
                 <StoreCardSkeleton />
                 <StoreCardSkeleton />
               </View>
             ) : (
               <EmptyState
-                title={t("مفيش متاجر في القسم ده حالياً", "No stores in this category yet")}
-                body={t("جرّب قسم تاني أو ارجع لاحقاً.", "Try another category or check back later.")}
-                actionLabel={t("عرض كل المتاجر", "Show all stores")}
-                onAction={() => setCategory("")}
+                title={activeFilter ? "لا توجد نتائج مطابقة" : "لا توجد متاجر متاحة"}
+                body={activeFilter ? "جرّب كلمة بحث أخرى أو غيّر التصنيف." : `لا توجد متاجر${zone ? ` في ${zone.nameAr}` : ""} حالياً.`}
+                actionLabel={activeFilter ? "مسح الفلاتر" : undefined}
+                onAction={activeFilter ? clearFilters : undefined}
               />
             )
           }
@@ -140,20 +213,163 @@ export default function Home() {
   );
 }
 
+function SquareButton({ icon, label, onPress, badge = 0 }: { icon: string; label: string; onPress: () => void; badge?: number }) {
+  const c = useTheme().colors;
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={[styles.square, { backgroundColor: c.surface, borderColor: c.outlineVariant }]}>
+      <MaterialCommunityIcons name={icon as never} size={20} color={c.onSurface} />
+      {badge > 0 && (
+        <View style={styles.badge}>
+          <Text style={styles.badgeText}>{badge}</Text>
+        </View>
+      )}
+    </Pressable>
+  );
+}
+
+function Chip({ label, active, onPress, icon, activeColor = BRAND }: { label: string; active: boolean; onPress: () => void; icon?: string; activeColor?: string }) {
+  const c = useTheme().colors;
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={{ selected: active }}
+      style={[styles.chip, active ? { backgroundColor: activeColor, borderColor: activeColor } : { backgroundColor: c.surface, borderColor: c.outlineVariant }]}
+    >
+      {icon && <MaterialCommunityIcons name={icon as never} size={14} color={active ? "#fff" : c.onSurface} />}
+      <Text style={[styles.chipText, { color: active ? "#fff" : c.onSurface }]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+function Section({ title, subtitle, onAll, children }: { title: string; subtitle?: string; onAll?: () => void; children?: ReactNode }) {
+  const c = useTheme().colors;
+  return (
+    <View style={{ marginTop: 24 }}>
+      <View style={styles.sectionHead}>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text style={[styles.sectionTitle, { color: c.onSurface }]}>{title}</Text>
+          {subtitle && <Text style={[styles.sectionSub, { color: c.onSurfaceVariant }]}>{subtitle}</Text>}
+        </View>
+        <Pressable onPress={onAll} style={styles.row} disabled={!onAll}>
+          <Text style={{ color: BRAND, fontSize: 12, fontWeight: "700" }}>الكل</Text>
+          <MaterialCommunityIcons name="chevron-left" size={16} color={BRAND} />
+        </Pressable>
+      </View>
+      {children}
+    </View>
+  );
+}
+
+type Slide =
+  | { kind: "promo"; id: string; title: string; subtitle: string; cta: string; color: string; emoji: string }
+  | { kind: "store"; id: string; store: Store };
+
+function HeroCarousel({ stores, onOpenStore }: { stores: Store[]; onOpenStore: (s: Store) => void }) {
+  const { width } = useWindowDimensions();
+  const slides = useMemo(() => {
+    const out: Slide[] = [];
+    const storeSlides = stores.slice(0, 5);
+    for (let i = 0; i < Math.max(BANNERS.length, storeSlides.length); i++) {
+      if (BANNERS[i]) out.push({ kind: "promo", ...BANNERS[i] });
+      if (storeSlides[i]) out.push({ kind: "store", id: `s-${storeSlides[i]._id}`, store: storeSlides[i] });
+    }
+    return out;
+  }, [stores]);
+  const [index, setIndex] = useState(0);
+  const count = slides.length;
+
+  useEffect(() => {
+    if (index >= count) setIndex(0);
+  }, [count, index]);
+  useEffect(() => {
+    if (count < 2) return;
+    const t = setInterval(() => setIndex((i) => (i + 1) % count), 4000);
+    return () => clearInterval(t);
+  }, [count]);
+
+  const s = slides[index];
+  if (!s) return null;
+
+  return (
+    <View style={{ marginTop: 16, paddingHorizontal: 16 }}>
+      <View style={[styles.hero, { height: Math.min(224, width * 0.45) }]}>
+        <Animated.View key={s.id} entering={FadeIn.duration(500)} style={StyleSheet.absoluteFill}>
+          {s.kind === "promo" ? (
+            <View style={[StyleSheet.absoluteFill, { backgroundColor: s.color, padding: 20 }]}>
+              <View style={{ maxWidth: "70%", alignItems: "flex-start" }}>
+                <Text style={styles.heroSub}>{s.subtitle}</Text>
+                <Text style={styles.heroTitle}>{s.title}</Text>
+                <View style={styles.heroCta}>
+                  <Text style={{ color: BRAND, fontSize: 12, fontWeight: "900" }}>{s.cta}</Text>
+                </View>
+              </View>
+              <Text style={styles.heroEmoji}>{s.emoji}</Text>
+            </View>
+          ) : (
+            <Pressable style={StyleSheet.absoluteFill} onPress={() => onOpenStore(s.store)} accessibilityRole="button" accessibilityLabel={s.store.name}>
+              <AppImage uri={s.store.cover || s.store.logo} style={StyleSheet.absoluteFill} priority="high" decorative />
+              <View style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.4)" }]} />
+              <View style={styles.heroStore}>
+                <AppImage uri={s.store.logo || s.store.cover} style={styles.heroLogo} decorative />
+                <View style={{ flex: 1, minWidth: 0, alignItems: "flex-start" }}>
+                  <Text style={styles.heroSub}>متجر مميز</Text>
+                  <Text numberOfLines={1} style={[styles.heroTitle, { fontSize: 18 }]}>{s.store.name}</Text>
+                  <View style={styles.row}>
+                    <MaterialCommunityIcons name="star" size={12} color={ACCENT} />
+                    <Text style={styles.heroMeta}>{s.store.rating?.toFixed(1) || "4.7"} • توصيل سريع</Text>
+                  </View>
+                </View>
+              </View>
+            </Pressable>
+          )}
+        </Animated.View>
+        {count > 1 && (
+          <View style={styles.dots}>
+            {slides.map((sl, i) => (
+              <Pressable key={sl.id} onPress={() => setIndex(i)} hitSlop={6} accessibilityLabel={`شريحة ${i + 1}`}>
+                <View style={[styles.dotBar, { width: i === index ? 24 : 6, opacity: i === index ? 1 : 0.55 }]} />
+              </Pressable>
+            ))}
+          </View>
+        )}
+      </View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
-  topBar: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 16,
-  },
-  badge: { position: "absolute", top: 4, insetInlineEnd: 2 },
-  headerBlock: { gap: 10, marginBottom: 8 },
-  search: { borderRadius: 16 },
-  sectionTitle: { fontWeight: "800", marginTop: 6 },
-  sectionRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  catRow: { gap: 8, paddingVertical: 2 },
-  catCard: { width: 84, borderRadius: 16 },
-  catContent: { alignItems: "center", gap: 4, paddingVertical: 10, paddingHorizontal: 4 },
-  list: { padding: 16, paddingBottom: 32 },
+  row: { flexDirection: "row", alignItems: "center", gap: 4 },
+  appBar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12 },
+  addrWrap: { flex: 1, flexDirection: "row", alignItems: "center", gap: 12, minWidth: 0 },
+  logoWrap: { backgroundColor: "#fff", borderRadius: 16, padding: 4 },
+  deliverTo: { fontSize: 11, fontWeight: "600" },
+  zone: { fontSize: 14, fontWeight: "700", flexShrink: 1 },
+  square: { width: 44, height: 44, borderRadius: 16, borderWidth: 1, alignItems: "center", justifyContent: "center", marginStart: 8, ...shadow.card },
+  badge: { position: "absolute", top: -4, end: -4, minWidth: 20, height: 20, borderRadius: 10, backgroundColor: ACCENT, alignItems: "center", justifyContent: "center", paddingHorizontal: 4 },
+  badgeText: { color: "#fff", fontSize: 10, fontWeight: "900" },
+  search: { marginHorizontal: 16, marginBottom: 12, height: 48, borderRadius: 16, borderWidth: 1, flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, ...shadow.card },
+  chips: { gap: 8, paddingHorizontal: 16, paddingBottom: 12 },
+  chip: { flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 999, borderWidth: 1, paddingHorizontal: 14, paddingVertical: 8 },
+  chipText: { fontSize: 12, fontWeight: "700" },
+  greeting: { paddingHorizontal: 20, paddingTop: 8, alignItems: "flex-start" },
+  h1: { fontSize: 20, fontWeight: "900" },
+  sub: { fontSize: 14, marginTop: 2 },
+  hero: { borderRadius: 24, overflow: "hidden", backgroundColor: BRAND, ...shadow.card },
+  heroSub: { color: "rgba(255,255,255,0.9)", fontSize: 12, fontWeight: "700" },
+  heroTitle: { color: "#fff", fontSize: 20, fontWeight: "900", marginTop: 4 },
+  heroCta: { marginTop: 12, backgroundColor: "rgba(255,255,255,0.95)", borderRadius: 999, paddingHorizontal: 16, paddingVertical: 6 },
+  heroEmoji: { position: "absolute", bottom: -12, end: -8, fontSize: 88 },
+  heroStore: { position: "absolute", bottom: 16, start: 16, end: 16, flexDirection: "row", alignItems: "center", gap: 12 },
+  heroLogo: { width: 48, height: 48, borderRadius: 16, borderWidth: 2, borderColor: "rgba(255,255,255,0.8)" },
+  heroMeta: { color: "rgba(255,255,255,0.85)", fontSize: 11, fontWeight: "600" },
+  dots: { position: "absolute", bottom: 8, start: 0, end: 0, flexDirection: "row", justifyContent: "center", gap: 6 },
+  dotBar: { height: 6, borderRadius: 3, backgroundColor: "#fff" },
+  sectionHead: { flexDirection: "row", alignItems: "flex-end", gap: 12, paddingHorizontal: 16, marginBottom: 12 },
+  sectionTitle: { fontSize: 18, fontWeight: "700", textAlign: "left" },
+  sectionSub: { fontSize: 12, marginTop: 2, textAlign: "left" },
+  catRow: { gap: 16, paddingHorizontal: 16, paddingBottom: 4 },
+  catItem: { width: 80, alignItems: "center", gap: 8 },
+  catCircle: { width: 64, height: 64, borderRadius: 32, borderWidth: 1, alignItems: "center", justifyContent: "center", ...shadow.card },
+  catLabel: { fontSize: 11, fontWeight: "600" },
 });
