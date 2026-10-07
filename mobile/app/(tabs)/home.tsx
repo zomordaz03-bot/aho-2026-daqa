@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useTheme } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -242,7 +242,7 @@ function Chip({ label, active, onPress, icon, activeColor = BRAND }: { label: st
   );
 }
 
-function Section({ title, subtitle, onAll, children }: { title: string; subtitle?: string; onAll?: () => void; children?: React.ReactNode }) {
+function Section({ title, subtitle, onAll, children }: { title: string; subtitle?: string; onAll?: () => void; children?: ReactNode }) {
   const c = useTheme().colors;
   return (
     <View style={{ marginTop: 24 }}>
