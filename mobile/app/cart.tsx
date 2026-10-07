@@ -1,40 +1,33 @@
 import { useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
-import {
-  Appbar,
-  Button,
-  Card,
-  Divider,
-  HelperText,
-  IconButton,
-  Snackbar,
-  Surface,
-  Text,
-  TextInput,
-  useTheme,
-} from "react-native-paper";
-import { AppImage } from "@/components/AppImage";
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { useTheme } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { AppImage } from "@/components/AppImage";
 import { cart, cartCount, cartSubtotal, useCart } from "@/lib/cart";
 import { api } from "@/lib/api";
 import { formatEGP } from "@/lib/format";
-import { EmptyState } from "@/components/States";
-import { usePrefs } from "@/lib/prefs";
-import { ACCENT } from "@/lib/theme";
+import { addressesQuery, useSelectedAddress } from "@/lib/addresses";
+import { ACCENT, BRAND, shadow } from "@/lib/theme";
+import type { Address } from "@/lib/types";
 
+// Mirrors the website cart: brand header, item cards, delivery address,
+// group-order entry, promo code, summary and a full-width checkout button.
 type CouponResult = { code: string; discount: number; message?: string };
+const GREEN = "#059669";
 
 export default function Cart() {
-  const theme = useTheme();
+  const c = useTheme().colors;
   const router = useRouter();
-  const { t } = usePrefs();
   const state = useCart();
+  const addresses = useQuery(addressesQuery());
+  const { address, select } = useSelectedAddress(addresses.data);
 
   const [code, setCode] = useState("");
   const [coupon, setCoupon] = useState<CouponResult | null>(null);
-  const [toast, setToast] = useState<string | null>(null);
+  const [promoError, setPromoError] = useState<string | null>(null);
 
   const subtotal = cartSubtotal(state);
   const delivery = state.lines.length ? state.deliveryFee : 0;
@@ -49,205 +42,302 @@ export default function Cart() {
       }),
     onSuccess: (data) => {
       setCoupon(data);
-      setToast(data.message ?? t("تم تطبيق الكوبون 🎉", "Coupon applied 🎉"));
+      setPromoError(null);
+      setCode("");
     },
     onError: (e: Error) => {
       setCoupon(null);
-      setToast(e.message || t("الكوبون غير صالح", "Invalid coupon"));
+      setPromoError(e.message || "الكوبون غير صالح");
     },
   });
 
+  const goBack = () => (router.canGoBack() ? router.back() : router.replace("/(tabs)/home"));
+
   if (!state.lines.length) {
     return (
-      <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
-        <Appbar.Header mode="small" statusBarHeight={0}>
-          <Appbar.BackAction
-            onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/home"))}
-          />
-          <Appbar.Content title={t("السلة", "Cart")} />
-        </Appbar.Header>
-        <EmptyState
-          title={t("سلتك فاضية", "Your cart is empty")}
-          body={t("اختار متجرك المفضل وابدأ الطلب.", "Pick a store and start ordering.")}
-          actionLabel={t("تصفّح المتاجر", "Browse stores")}
-          onAction={() => router.replace("/(tabs)/home")}
-        />
+      <SafeAreaView style={[styles.empty, { backgroundColor: c.background }]}>
+        <View style={styles.emptyIcon}>
+          <MaterialCommunityIcons name="cart-outline" size={40} color={BRAND} />
+        </View>
+        <Text style={[styles.emptyTitle, { color: c.onSurface }]}>سلتك فارغة</Text>
+        <Text style={{ fontSize: 14, color: c.onSurfaceVariant, marginTop: 8, textAlign: "center" }}>
+          اكتشف المتاجر وأضف أصنافك المفضلة إلى السلة.
+        </Text>
+        <Pressable onPress={() => router.replace("/(tabs)/home")} style={[styles.primaryBtn, { marginTop: 24, paddingHorizontal: 24 }]} accessibilityRole="button">
+          <Text style={styles.primaryText}>تصفح المتاجر</Text>
+        </Pressable>
       </SafeAreaView>
     );
   }
 
-  return (
-    <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
-      <Appbar.Header mode="small" statusBarHeight={0}>
-        <Appbar.BackAction
-          onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/home"))}
-        />
-        <Appbar.Content
-          title={t("السلة", "Cart")}
-          subtitle={`${state.storeName ?? ""} · ${cartCount(state)} ${t("صنف", "items")}`}
-        />
-        <Appbar.Action icon="account-group-outline" onPress={() => router.push("/group-order")} />
-        <Appbar.Action
-          icon="delete-outline"
-          onPress={() => {
-            cart.clear();
-            setCoupon(null);
-          }}
-        />
-      </Appbar.Header>
+  const list = addresses.data ?? [];
 
-      <ScrollView contentContainerStyle={styles.content}>
-        {state.lines.map((line) => (
-          <Card key={line.key} mode="outlined" style={styles.card}>
-            <Card.Content style={styles.row}>
-              <AppImage uri={line.image} style={styles.thumb} recyclingKey={line.key} decorative />
-              <View style={{ flex: 1, gap: 2 }}>
-                <Text variant="titleSmall" style={{ fontWeight: "800" }} numberOfLines={2}>
-                  {line.name}
-                </Text>
+  return (
+    <View style={{ flex: 1, backgroundColor: c.background }}>
+      <ScrollView contentContainerStyle={{ paddingBottom: 32 }}>
+        {/* Header */}
+        <SafeAreaView edges={["top"]} style={styles.header}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+            <Pressable onPress={goBack} hitSlop={8} accessibilityRole="button" accessibilityLabel="رجوع">
+              <MaterialCommunityIcons name="arrow-right" size={22} color="#fff" />
+            </Pressable>
+            <View style={{ flex: 1, alignItems: "flex-start" }}>
+              <Text style={{ color: "#fff", fontSize: 18, fontWeight: "700" }}>السلة</Text>
+              <Text style={{ color: "rgba(255,255,255,0.85)", fontSize: 14, marginTop: 4 }}>
+                من {state.storeName ?? "المتجر"} · {cartCount(state)} صنف
+              </Text>
+            </View>
+            <Pressable
+              onPress={() => {
+                cart.clear();
+                setCoupon(null);
+              }}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel="تفريغ السلة"
+            >
+              <MaterialCommunityIcons name="delete-outline" size={22} color="#fff" />
+            </Pressable>
+          </View>
+        </SafeAreaView>
+
+        {/* Items */}
+        <View style={{ paddingHorizontal: 20, marginTop: 16, gap: 8 }}>
+          {state.lines.map((line) => (
+            <View key={line.key} style={[styles.item, { backgroundColor: c.surface, borderColor: c.outlineVariant }]}>
+              <View style={[styles.thumb, { backgroundColor: c.surfaceVariant }]}>
+                <AppImage uri={line.image} style={StyleSheet.absoluteFill} recyclingKey={line.key} decorative />
+              </View>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 8 }}>
+                  <Text numberOfLines={2} style={{ flex: 1, fontSize: 14, fontWeight: "700", color: c.onSurface, textAlign: "left" }}>
+                    {line.name}
+                  </Text>
+                  <Pressable onPress={() => cart.setQuantity(line.key, 0)} hitSlop={8} accessibilityLabel={`حذف ${line.name}`}>
+                    <MaterialCommunityIcons name="trash-can-outline" size={18} color={c.onSurfaceVariant} />
+                  </Pressable>
+                </View>
                 {!!line.options?.length && (
-                  <Text
-                    variant="bodySmall"
-                    style={{ color: theme.colors.onSurfaceVariant }}
-                    numberOfLines={2}
-                  >
+                  <Text numberOfLines={1} style={{ fontSize: 12, color: c.onSurfaceVariant, marginTop: 2, textAlign: "left" }}>
                     {line.options.join(" · ")}
                   </Text>
                 )}
-                <Text style={{ color: theme.colors.primary, fontWeight: "800" }}>
-                  {formatEGP(line.price * line.quantity)}
-                </Text>
+                <View style={{ marginTop: 8, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+                  <View style={[styles.qty, { backgroundColor: c.surfaceVariant }]}>
+                    <Pressable onPress={() => cart.setQuantity(line.key, line.quantity - 1)} style={styles.qtyBtn} accessibilityLabel="تقليل">
+                      <MaterialCommunityIcons name="minus" size={14} color={c.onSurface} />
+                    </Pressable>
+                    <Text style={{ width: 24, textAlign: "center", fontSize: 14, fontWeight: "700", color: c.onSurface }}>{line.quantity}</Text>
+                    <Pressable onPress={() => cart.setQuantity(line.key, line.quantity + 1)} style={styles.qtyBtn} accessibilityLabel="زيادة">
+                      <MaterialCommunityIcons name="plus" size={14} color={c.onSurface} />
+                    </Pressable>
+                  </View>
+                  <Text style={{ fontSize: 14, fontWeight: "700", color: BRAND }}>{formatEGP(line.price * line.quantity)}</Text>
+                </View>
               </View>
-              <View style={styles.stepper}>
-                <IconButton
-                  icon={line.quantity === 1 ? "trash-can-outline" : "minus"}
-                  size={18}
-                  mode="contained-tonal"
-                  onPress={() => cart.setQuantity(line.key, line.quantity - 1)}
-                />
-                <Text style={{ fontWeight: "800", minWidth: 20, textAlign: "center" }}>
-                  {line.quantity}
-                </Text>
-                <IconButton
-                  icon="plus"
-                  size={18}
-                  mode="contained-tonal"
-                  onPress={() => cart.setQuantity(line.key, line.quantity + 1)}
-                />
-              </View>
-            </Card.Content>
-          </Card>
-        ))}
-
-        <Card mode="outlined" style={styles.card}>
-          <Card.Content style={{ gap: 8 }}>
-            <Text variant="titleSmall" style={{ fontWeight: "800" }}>
-              {t("كود الخصم", "Promo code")}
-            </Text>
-            <View style={styles.couponRow}>
-              <TextInput
-                mode="outlined"
-                dense
-                style={{ flex: 1 }}
-                autoCapitalize="characters"
-                placeholder={t("مثال: AHO20", "e.g. AHO20")}
-                value={code}
-                onChangeText={setCode}
-              />
-              <Button
-                mode="contained-tonal"
-                loading={applyCoupon.isPending}
-                disabled={!code.trim() || applyCoupon.isPending}
-                onPress={() => applyCoupon.mutate(code.trim().toUpperCase())}
-              >
-                {t("تطبيق", "Apply")}
-              </Button>
             </View>
-            {!!coupon && (
-              <HelperText type="info" visible>
-                {t("خصم", "Discount")} {formatEGP(coupon.discount)} · {coupon.code}
-              </HelperText>
-            )}
-          </Card.Content>
-        </Card>
-
-        <Card mode="outlined" style={styles.card}>
-          <Card.Content style={{ gap: 6 }}>
-            <SummaryRow label={t("الإجمالي الفرعي", "Subtotal")} value={formatEGP(subtotal)} />
-            <SummaryRow label={t("رسوم التوصيل", "Delivery")} value={formatEGP(delivery)} />
-            {discount > 0 && (
-              <SummaryRow label={t("الخصم", "Discount")} value={`- ${formatEGP(discount)}`} />
-            )}
-            <Divider style={{ marginVertical: 6 }} />
-            <SummaryRow label={t("الإجمالي", "Total")} value={formatEGP(total)} bold />
-          </Card.Content>
-        </Card>
-      </ScrollView>
-
-      <Surface elevation={3} style={[styles.bar, { backgroundColor: theme.colors.surface }]}>
-        <View style={{ flex: 1 }}>
-          <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-            {t("الإجمالي", "Total")}
-          </Text>
-          <Text variant="titleMedium" style={{ fontWeight: "900" }}>
-            {formatEGP(total)}
-          </Text>
+          ))}
         </View>
-        <Button
-          mode="contained"
-          buttonColor={ACCENT}
-          textColor="#1F1300"
-          onPress={() =>
-            router.push({
-              pathname: "/checkout",
-              params: coupon ? { code: coupon.code, discount: String(coupon.discount) } : {},
-            })
-          }
-        >
-          {t("إتمام الطلب", "Checkout")}
-        </Button>
-      </Surface>
 
-      <Snackbar visible={!!toast} onDismiss={() => setToast(null)} duration={3000}>
-        {toast ?? ""}
-      </Snackbar>
-    </SafeAreaView>
+        {/* Delivery address */}
+        <View style={styles.section}>
+          <View style={styles.sectionHead}>
+            <View style={styles.rowGap}>
+              <MaterialCommunityIcons name="map-marker" size={16} color={ACCENT} />
+              <Text style={[styles.sectionTitle, { color: c.onSurface }]}>التوصيل إلى</Text>
+            </View>
+            <Pressable onPress={() => router.push("/addresses")} style={styles.rowGap} accessibilityRole="button">
+              <MaterialCommunityIcons name="plus" size={14} color={BRAND} />
+              <Text style={{ fontSize: 12, fontWeight: "700", color: BRAND }}>عنوان جديد</Text>
+            </Pressable>
+          </View>
+          {list.length === 0 ? (
+            <Pressable onPress={() => router.push("/addresses")} style={[styles.dashed, { borderColor: c.outlineVariant }]} accessibilityRole="button">
+              <Text style={{ fontSize: 14, color: c.onSurfaceVariant, textAlign: "center" }}>أضف عنوان التوصيل لحساب الشحن والوقت</Text>
+            </Pressable>
+          ) : (
+            <View style={{ gap: 8 }}>
+              {list.map((a) => (
+                <AddressRow key={a._id} address={a} active={a._id === address?._id} onSelect={() => select(a._id)} onEdit={() => router.push("/addresses")} />
+              ))}
+            </View>
+          )}
+          <View style={styles.estimate}>
+            <View style={styles.rowGap}>
+              <MaterialCommunityIcons name="clock-outline" size={16} color={BRAND} />
+              <Text style={{ fontSize: 14, fontWeight: "700", color: c.onSurface }}>يُحسب نهائياً عند الإتمام</Text>
+            </View>
+            <View style={styles.rowGap}>
+              <MaterialCommunityIcons name="bike" size={16} color={BRAND} />
+              <Text style={{ fontSize: 14, fontWeight: "700", color: BRAND }}>{formatEGP(delivery)}</Text>
+            </View>
+          </View>
+        </View>
+
+        {/* Group order */}
+        <View style={styles.section}>
+          <Pressable onPress={() => router.push("/group-order")} style={[styles.groupCard, { backgroundColor: c.surface, borderColor: c.outlineVariant }]} accessibilityRole="button">
+            <View style={styles.groupIcon}>
+              <MaterialCommunityIcons name="account-group-outline" size={20} color={ACCENT} />
+            </View>
+            <View style={{ flex: 1, alignItems: "flex-start" }}>
+              <Text style={{ fontSize: 14, fontWeight: "800", color: c.onSurface }}>الطلب الجماعي</Text>
+              <Text style={{ fontSize: 11, fontWeight: "600", color: c.onSurfaceVariant }}>اطلبوا مع بعض من نفس المتجر وادفع مرة واحدة</Text>
+            </View>
+          </Pressable>
+        </View>
+
+        {/* Promo */}
+        <View style={styles.section}>
+          <View style={[styles.rowGap, { marginBottom: 8 }]}>
+            <MaterialCommunityIcons name="ticket-percent-outline" size={16} color={ACCENT} />
+            <Text style={[styles.sectionTitle, { color: c.onSurface }]}>كود الخصم</Text>
+          </View>
+          {coupon ? (
+            <View style={styles.promoOk}>
+              <View style={[styles.rowGap, { flex: 1 }]}>
+                <MaterialCommunityIcons name="check-circle" size={16} color={GREEN} />
+                <View style={{ alignItems: "flex-start" }}>
+                  <Text style={{ fontSize: 14, fontWeight: "700", color: GREEN }}>{coupon.code}</Text>
+                  {!!coupon.message && <Text style={{ fontSize: 12, color: c.onSurfaceVariant }}>{coupon.message}</Text>}
+                </View>
+              </View>
+              <Text style={{ fontSize: 14, fontWeight: "700", color: GREEN }}>- {formatEGP(discount)}</Text>
+              <Pressable onPress={() => setCoupon(null)} style={[styles.xBtn, { backgroundColor: c.surface, borderColor: c.outlineVariant }]} accessibilityLabel="إزالة الكود">
+                <MaterialCommunityIcons name="close" size={14} color={c.onSurfaceVariant} />
+              </Pressable>
+            </View>
+          ) : (
+            <>
+              <View style={{ flexDirection: "row", gap: 8 }}>
+                <TextInput
+                  value={code}
+                  onChangeText={(v) => {
+                    setCode(v);
+                    setPromoError(null);
+                  }}
+                  onSubmitEditing={() => code.trim() && applyCoupon.mutate(code.trim().toUpperCase())}
+                  placeholder="مثال: AHO10"
+                  placeholderTextColor={c.onSurfaceVariant}
+                  autoCapitalize="characters"
+                  editable={!applyCoupon.isPending}
+                  accessibilityLabel="كود الخصم"
+                  style={[styles.input, { backgroundColor: c.surface, borderColor: promoError ? c.error : c.outlineVariant, color: c.onSurface }]}
+                />
+                <Pressable
+                  onPress={() => applyCoupon.mutate(code.trim().toUpperCase())}
+                  disabled={!code.trim() || applyCoupon.isPending}
+                  style={[styles.applyBtn, { opacity: !code.trim() || applyCoupon.isPending ? 0.6 : 1 }]}
+                  accessibilityRole="button"
+                >
+                  {applyCoupon.isPending && <ActivityIndicator size="small" color="#fff" />}
+                  <Text style={styles.primaryText}>{applyCoupon.isPending ? "جارٍ التحقق..." : "تطبيق"}</Text>
+                </Pressable>
+              </View>
+              {!!promoError && (
+                <View style={[styles.rowGap, { marginTop: 8 }]}>
+                  <MaterialCommunityIcons name="alert-circle-outline" size={14} color={c.error} />
+                  <Text style={{ fontSize: 12, color: c.error }}>{promoError}</Text>
+                </View>
+              )}
+            </>
+          )}
+        </View>
+
+        {/* Summary */}
+        <View style={styles.section}>
+          <View style={[styles.summary, { backgroundColor: c.surface, borderColor: c.outlineVariant }]}>
+            <Row label="الإجمالي الفرعي" value={formatEGP(subtotal)} />
+            {discount > 0 && <Row label={`خصم (${coupon?.code})`} value={`- ${formatEGP(discount)}`} color={GREEN} bold />}
+            <Row label="رسوم التوصيل" value={formatEGP(delivery)} />
+            <View style={{ height: 1, backgroundColor: c.outlineVariant, marginVertical: 4 }} />
+            <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+              <Text style={{ fontSize: 16, fontWeight: "700", color: c.onSurface }}>الإجمالي</Text>
+              <Text style={{ fontSize: 16, fontWeight: "700", color: BRAND }}>{formatEGP(total)}</Text>
+            </View>
+            {discount > 0 && <Text style={{ fontSize: 12, fontWeight: "700", color: GREEN, textAlign: "left" }}>وفّرت {formatEGP(discount)} في هذا الطلب 🎉</Text>}
+          </View>
+        </View>
+
+        <View style={styles.section}>
+          {!address && <Text style={{ fontSize: 12, color: c.onSurfaceVariant, textAlign: "center", marginBottom: 8 }}>أضف عنوان التوصيل لعرض الرسوم والوقت النهائي</Text>}
+          <Pressable
+            onPress={() =>
+              router.push({
+                pathname: "/checkout",
+                params: coupon ? { code: coupon.code, discount: String(coupon.discount) } : {},
+              })
+            }
+            style={[styles.primaryBtn, shadow.card]}
+            accessibilityRole="button"
+          >
+            <Text style={styles.primaryText}>متابعة لإتمام الطلب · {formatEGP(total)}</Text>
+          </Pressable>
+        </View>
+      </ScrollView>
+    </View>
   );
 }
 
-function SummaryRow({ label, value, bold }: { label: string; value: string; bold?: boolean }) {
-  const theme = useTheme();
+function AddressRow({ address: a, active, onSelect, onEdit }: { address: Address; active: boolean; onSelect: () => void; onEdit: () => void }) {
+  const c = useTheme().colors;
+  const zoneName = typeof a.zoneId === "object" ? a.zoneId.nameAr : "";
   return (
-    <View style={styles.summaryRow}>
-      <Text
-        style={{
-          color: bold ? theme.colors.onSurface : theme.colors.onSurfaceVariant,
-          fontWeight: bold ? "900" : "500",
-        }}
-      >
-        {label}
-      </Text>
-      <Text style={{ fontWeight: bold ? "900" : "700" }}>{value}</Text>
+    <View
+      style={[
+        styles.addr,
+        active ? { borderColor: BRAND, backgroundColor: "rgba(29,78,216,0.05)", borderWidth: 2 } : { borderColor: c.outlineVariant, backgroundColor: c.surface },
+      ]}
+    >
+      <Pressable onPress={onSelect} style={{ flex: 1, minWidth: 0, alignItems: "flex-start" }} accessibilityRole="radio" accessibilityState={{ selected: active }}>
+        <Text numberOfLines={1} style={{ fontSize: 14, fontWeight: "700", color: c.onSurface }}>
+          {a.label || "عنوان"}
+          {!!zoneName && <Text style={{ fontWeight: "400", color: c.onSurfaceVariant }}> · {zoneName}</Text>}
+        </Text>
+        <Text numberOfLines={1} style={{ fontSize: 12, color: c.onSurfaceVariant }}>{a.line1}</Text>
+      </Pressable>
+      <Pressable onPress={onEdit} style={[styles.editBtn, { backgroundColor: c.surfaceVariant }]} accessibilityLabel="تعديل العنوان">
+        <MaterialCommunityIcons name="pencil-outline" size={14} color={BRAND} />
+      </Pressable>
+    </View>
+  );
+}
+
+function Row({ label, value, color, bold }: { label: string; value: string; color?: string; bold?: boolean }) {
+  const c = useTheme().colors;
+  const col = color ?? c.onSurfaceVariant;
+  return (
+    <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+      <Text style={{ fontSize: 14, color: col, fontWeight: bold ? "700" : "400" }}>{label}</Text>
+      <Text style={{ fontSize: 14, color: col, fontWeight: bold ? "700" : "400" }}>{value}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { padding: 16, paddingBottom: 130, gap: 12 },
-  card: { borderRadius: 16 },
-  row: { flexDirection: "row", alignItems: "center", gap: 12 },
-  thumb: { width: 66, height: 66, borderRadius: 14, backgroundColor: "#E2E8F0" },
-  stepper: { alignItems: "center", gap: 2 },
-  couponRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-  summaryRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  bar: {
-    position: "absolute",
-    insetInline: 12,
-    bottom: 18,
-    borderRadius: 20,
-    padding: 12,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-  },
+  empty: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 32 },
+  emptyIcon: { width: 96, height: 96, borderRadius: 48, backgroundColor: "rgba(29,78,216,0.1)", alignItems: "center", justifyContent: "center", marginBottom: 16 },
+  emptyTitle: { fontSize: 18, fontWeight: "700" },
+  header: { backgroundColor: BRAND, paddingHorizontal: 20, paddingTop: 16, paddingBottom: 24, borderBottomLeftRadius: 24, borderBottomRightRadius: 24 },
+  item: { flexDirection: "row", gap: 12, borderRadius: 16, borderWidth: 1, padding: 12 },
+  thumb: { width: 64, height: 64, borderRadius: 10, overflow: "hidden" },
+  qty: { flexDirection: "row", alignItems: "center", borderRadius: 999 },
+  qtyBtn: { width: 28, height: 28, alignItems: "center", justifyContent: "center" },
+  section: { paddingHorizontal: 20, marginTop: 20 },
+  sectionHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 8 },
+  sectionTitle: { fontSize: 14, fontWeight: "700" },
+  rowGap: { flexDirection: "row", alignItems: "center", gap: 6 },
+  dashed: { padding: 16, borderRadius: 16, borderWidth: 2, borderStyle: "dashed" },
+  addr: { flexDirection: "row", alignItems: "center", gap: 8, borderRadius: 12, borderWidth: 1, padding: 12 },
+  editBtn: { width: 32, height: 32, borderRadius: 8, alignItems: "center", justifyContent: "center" },
+  estimate: { marginTop: 12, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderRadius: 16, borderWidth: 1, borderColor: "rgba(29,78,216,0.25)", backgroundColor: "rgba(29,78,216,0.05)", padding: 12 },
+  groupCard: { flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 16, borderWidth: 1, padding: 16 },
+  groupIcon: { width: 40, height: 40, borderRadius: 16, backgroundColor: "rgba(245,158,11,0.15)", alignItems: "center", justifyContent: "center" },
+  promoOk: { flexDirection: "row", alignItems: "center", gap: 8, borderRadius: 16, borderWidth: 1, borderColor: "rgba(16,185,129,0.4)", backgroundColor: "rgba(16,185,129,0.1)", padding: 12 },
+  xBtn: { width: 28, height: 28, borderRadius: 14, borderWidth: 1, alignItems: "center", justifyContent: "center" },
+  input: { flex: 1, height: 44, borderRadius: 12, borderWidth: 1, paddingHorizontal: 12, fontSize: 14, letterSpacing: 1, textAlign: "right" },
+  applyBtn: { height: 44, paddingHorizontal: 20, borderRadius: 12, backgroundColor: BRAND, flexDirection: "row", alignItems: "center", gap: 6 },
+  summary: { borderRadius: 16, borderWidth: 1, padding: 16, gap: 8 },
+  primaryBtn: { height: 48, borderRadius: 12, backgroundColor: BRAND, alignItems: "center", justifyContent: "center" },
+  primaryText: { color: "#fff", fontSize: 14, fontWeight: "700" },
 });
