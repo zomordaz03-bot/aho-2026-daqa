@@ -49,7 +49,7 @@
       }
     }
   },
-  "submit": {
+"submit": {
     "testflight": {
       "ios": {
         "bundleIdentifier": "com.aho.mohamedessa",
