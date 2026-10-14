@@ -10,7 +10,9 @@ import Animated, {
   withTiming,
   cancelAnimation,
 } from "react-native-reanimated";
+import { useRouter } from "expo-router";
 import { describeError } from "@/lib/errors";
+import { ApiError } from "@/lib/api";
 import { radius, spacing } from "@/lib/theme";
 
 export function LoadingState({ label = "بنحمّل..." }: { label?: string }) {
