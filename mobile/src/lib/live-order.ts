@@ -51,7 +51,7 @@ export function estimateEta(order?: Partial<Order>): number | null {
   }
   const rider = order?.rider;
   const dest = order?.address;
-  if (!rider?.lat || !rider?.lng) return null;
+  if (!Number.isFinite(Number(rider?.lat)) || !Number.isFinite(Number(rider?.lng))) return null;
 
   let metres: number | null = null;
   if (order?.route && order.route.length > 1) metres = routeLength(order.route);

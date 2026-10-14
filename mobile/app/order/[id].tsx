@@ -182,7 +182,7 @@ export default function OrderDetails() {
           >
             <MaterialCommunityIcons name="arrow-right" size={22} color="#fff" />
           </Pressable>
-          <RNText style={{ color: "#fff", fontSize: 18, fontWeight: "700" }}>طلب #{order._id.slice(-6)}</RNText>
+          <RNText style={{ color: "#fff", fontSize: 18, fontWeight: "700" }}>طلب #{String(order._id ?? (order as { orderNumber?: string }).orderNumber ?? "").slice(-6)}</RNText>
         </View>
         <RNText style={{ color: "rgba(255,255,255,0.85)", fontSize: 14, marginTop: 4, textAlign: "left" }}>{storeName}</RNText>
       </View>
@@ -367,7 +367,7 @@ export default function OrderDetails() {
                 <Text style={{ flex: 1 }}>
                   {item.quantity}× {item.name}
                 </Text>
-                <Text>{formatEGP(item.price * item.quantity)}</Text>
+                <Text>{formatEGP((Number(item.price) || 0) * (Number(item.quantity) || 0))}</Text>
               </View>
             ))}
             <Divider style={{ marginVertical: 4 }} />
@@ -608,15 +608,15 @@ function OrderMap({
   const theme = useTheme();
 
   const destination = useMemo<LatLng>(
-    () => (address?.lat && address?.lng ? { lat: address.lat, lng: address.lng } : FALLBACK),
+    () => (okPoint(address) ? { lat: Number(address!.lat), lng: Number(address!.lng) } : FALLBACK),
     [address?.lat, address?.lng],
   );
   const riderPoint = useMemo<LatLng | null>(
-    () => (rider?.lat && rider?.lng ? { lat: rider.lat, lng: rider.lng } : null),
+    () => (okPoint(rider) ? { lat: Number(rider!.lat), lng: Number(rider!.lng) } : null),
     [rider?.lat, rider?.lng],
   );
   const storePoint = useMemo<LatLng | null>(
-    () => (store?.lat && store?.lng ? { lat: store.lat, lng: store.lng } : null),
+    () => (okPoint(store) ? { lat: Number(store!.lat), lng: Number(store!.lng) } : null),
     [store?.lat, store?.lng],
   );
   const hasServerRoute = Boolean(route && route.length > 1);
@@ -739,3 +739,9 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 8 },
   reasons: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
 });
+
+/** True when the object carries real numeric coordinates (null/""/NaN rejected). */
+function okPoint(p?: { lat?: unknown; lng?: unknown } | null): boolean {
+  const ok = (v: unknown) => v !== null && v !== undefined && v !== "" && Number.isFinite(Number(v));
+  return Boolean(p && ok(p.lat) && ok(p.lng));
+}

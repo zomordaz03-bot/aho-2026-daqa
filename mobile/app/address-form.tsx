@@ -15,7 +15,7 @@ import {
 } from "@/lib/addresses";
 import { zonesQuery } from "@/lib/queries";
 import { groupByGovernorate, nearestZone } from "@/lib/zones";
-import { detectLocation, getDetectedLocation } from "@/lib/geo";
+import { addressFromPoint, detectLocation, getDetectedLocation } from "@/lib/geo";
 import { ACCENT, BRAND } from "@/lib/theme";
 
 /**
@@ -89,6 +89,27 @@ export default function AddressForm() {
   const [gov, setGov] = useState<string | null>(null);
   const activeGov = gov ?? selectedZone?.governorateAr ?? groups[0]?.name ?? null;
   const govZones = groups.find((g) => g.name === activeGov)?.zones ?? [];
+
+  // The address text is always generated from the pin — never typed by hand.
+  const [locating, setLocating] = useState(false);
+  const geoSeq = useRef(0);
+  useEffect(() => {
+    if (typeof form.lat !== "number" || typeof form.lng !== "number") return;
+    if (editing && form.lat === editing.lat && form.lng === editing.lng && form.line1) return;
+    const seq = ++geoSeq.current;
+    setLocating(true);
+    const z = allZones.find((x) => x._id === form.zoneId);
+    const t = setTimeout(() => {
+      addressFromPoint(form.lat as number, form.lng as number, z)
+        .then((line1) => {
+          if (seq === geoSeq.current) setForm((f) => ({ ...f, line1 }));
+        })
+        .catch(() => {})
+        .finally(() => seq === geoSeq.current && setLocating(false));
+    }, 600);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [form.lat, form.lng, form.zoneId, allZones.length]);
 
   const onPin = (p: { lat: number; lng: number }) => {
     setForm((f) => {
@@ -207,10 +228,11 @@ export default function AddressForm() {
 
           <TextInput
             mode="outlined"
-            label="العنوان بالتفصيل (الشارع، رقم العمارة، الدور)"
-            value={form.line1}
-            maxLength={160}
-            onChangeText={(v) => setForm((f) => ({ ...f, line1: v }))}
+            label="العنوان (بيتحدد تلقائيًا من الخريطة)"
+            value={locating && !form.line1 ? "جاري تحديد العنوان…" : form.line1}
+            editable={false}
+            multiline
+            right={<TextInput.Icon icon="crosshairs-gps" />}
             error={touched && Boolean(errors.line1)}
           />
           <HelperText type="error" visible={touched && Boolean(errors.line1)}>
@@ -219,7 +241,7 @@ export default function AddressForm() {
 
           <TextInput
             mode="outlined"
-            label="علامة مميزة (اختياري)"
+            label="الدور والشقة أو علامة مميزة (اختياري)"
             value={form.line2}
             maxLength={160}
             onChangeText={(v) => setForm((f) => ({ ...f, line2: v }))}
