@@ -5,7 +5,8 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { PaperProvider } from "react-native-paper";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
-import { Stack, useRouter } from "expo-router";
+import { Stack, usePathname, useRouter } from "expo-router";
+import { BackHandler, Platform, ToastAndroid } from "react-native";
 import { onSessionExpired } from "@/lib/api";
 import { LocationBootstrap } from "@/lib/geo";
 import { StatusBar } from "expo-status-bar";
@@ -100,6 +101,7 @@ export default function RootLayout() {
             <ErrorBoundary>
               <NotificationDeepLinks />
               <SessionWatcher />
+              <AndroidBack />
               <LocationBootstrap />
               <ActiveOrderAlerts />
               <StatusBar style={isDark ? "light" : "dark"} />
@@ -180,5 +182,37 @@ function SessionWatcher() {
       setTimeout(() => (busy = false), 3000);
     });
   }, [qc, router]);
+  return null;
+}
+
+/**
+ * Android back button / swipe: go to the previous screen; from a tab other
+ * than home go home; on home press twice to leave. Screens opened with
+ * replace() have no history, so they fall back to home instead of closing.
+ */
+function AndroidBack() {
+  const router = useRouter();
+  const pathname = usePathname();
+  useEffect(() => {
+    if (Platform.OS !== "android") return;
+    let lastPress = 0;
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      if (router.canGoBack()) {
+        router.back();
+        return true;
+      }
+      const atRoot = ["/", "/home", "/onboarding", "/login"].includes(pathname);
+      if (!atRoot) {
+        router.replace(pathname.startsWith("/(auth)") || pathname === "/register" || pathname === "/forgot-password" || pathname === "/verify" ? "/(auth)/login" : "/(tabs)/home");
+        return true;
+      }
+      const now = Date.now();
+      if (now - lastPress < 2000) return false;
+      lastPress = now;
+      ToastAndroid.show("اضغط رجوع مرة تانية للخروج", ToastAndroid.SHORT);
+      return true;
+    });
+    return () => sub.remove();
+  }, [router, pathname]);
   return null;
 }
