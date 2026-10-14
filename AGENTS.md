@@ -17,3 +17,7 @@
 - Notification taps are de-duplicated across launches and queued routes expire; unknown payloads open home, never the inbox.
 - Mobile self-pickup mirrors the website: `fulfillment: "pickup"` is sent on quote and order, and `checkoutTotal({ pickup: true })` drops delivery fee and tip; pickup code/ready time live in `mobile/src/lib/fulfillment.ts` — keeps both apps charging the same.
 - Mobile AHO Pay top-up uses the website's EasyKash endpoint with `purpose: "wallet_topup"` and polls status — one payment gateway for web and app.
+- Mobile area list comes from `zonesRepo.list()`, which flattens the server's governorate groups (`mobile/src/lib/zones.ts`) — never read `/customer/zones` items as areas directly.
+- Mobile address create/edit is the full-screen `address-form` route, not a dialog; new addresses start from the auto-detected location (`mobile/src/lib/geo.ts`, detected once on app open) — dialogs with the map crashed on some phones.
+- Mobile cart holds one basket per store (`cart.v3`); `useCart()` is the basket open for checkout and each store is ordered separately with its own delivery fee — this is the multi-store service.
+- Mobile 401 on non-auth endpoints clears the session and routes to login (`onSessionExpired`); pending OTP login tokens are persisted so killing the app while reading the email doesn't lose the session.
