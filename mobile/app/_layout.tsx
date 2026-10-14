@@ -32,6 +32,7 @@ import { installLiveTranslation } from "@/lib/translate";
 
 installCrashReporter();
 installAndroidTextFix();
+installLiveTranslation();
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function RootLayout() {
