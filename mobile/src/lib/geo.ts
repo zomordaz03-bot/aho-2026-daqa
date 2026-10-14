@@ -103,3 +103,27 @@ export function LocationBootstrap() {
   }, []);
   return null;
 }
+
+/**
+ * Builds the delivery address text from a map point — customers never type it.
+ * Falls back to the area/governorate name when the phone has no geocoder.
+ */
+export async function addressFromPoint(
+  lat: number,
+  lng: number,
+  zone?: { nameAr?: string; governorateAr?: string } | null,
+): Promise<string> {
+  let street = "";
+  try {
+    const [place] = await Location.reverseGeocodeAsync({ latitude: lat, longitude: lng });
+    street = [place?.streetNumber, place?.street, place?.district ?? place?.subregion, place?.city]
+      .filter(Boolean)
+      .join("، ");
+  } catch {
+    /* geocoder unavailable */
+  }
+  const area = [zone?.nameAr, zone?.governorateAr].filter(Boolean).join("، ");
+  const text = [street, area].filter(Boolean).join(" — ") || `موقع على الخريطة ${lat.toFixed(5)}، ${lng.toFixed(5)}`;
+  const full = text.length >= 8 ? text : `${text} — موقع محدد على الخريطة`;
+  return full.slice(0, 160);
+}
