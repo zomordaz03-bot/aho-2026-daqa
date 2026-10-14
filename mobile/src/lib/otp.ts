@@ -1,7 +1,9 @@
 // Email OTP (sent via Resend) — same endpoint the website uses.
 import type { AuthTokens } from "@/lib/api";
+import { secureGetJSON, secureRemove, secureSetJSON } from "@/lib/secure-storage";
 
 const ENDPOINT = "https://aho-2026-daqa.lovable.app/api/auth/otp";
+const PENDING_KEY = "auth.pending";
 
 export type OtpPurpose = "login" | "register";
 export type PendingAuth = {
@@ -11,10 +13,29 @@ export type PendingAuth = {
   redirect?: string;
 };
 
+/**
+ * The pending login is persisted (encrypted) — Android often kills the app
+ * while the customer opens their mail to read the code, and losing the tokens
+ * then left them "signed in" with no session (every screen said الجلسة انتهت).
+ */
 let pending: PendingAuth | null = null;
-export const setPendingAuth = (p: PendingAuth) => (pending = p);
-export const getPendingAuth = () => pending;
-export const clearPendingAuth = () => (pending = null);
+export const setPendingAuth = (p: PendingAuth) => {
+  pending = p;
+  secureSetJSON(PENDING_KEY, p);
+};
+export const getPendingAuth = () => pending ?? secureGetJSON<PendingAuth>(PENDING_KEY);
+export const clearPendingAuth = () => {
+  pending = null;
+  secureRemove(PENDING_KEY);
+};
+
+/** Login/register responses come as `{ tokens: {...} }` or flat `{ accessToken }`. */
+export function extractTokens(res: unknown): AuthTokens | undefined {
+  const r = (res ?? {}) as AuthTokens & { tokens?: AuthTokens };
+  const accessToken = r.accessToken ?? r.tokens?.accessToken;
+  const refreshToken = r.refreshToken ?? r.tokens?.refreshToken;
+  return accessToken ? { accessToken, refreshToken } : undefined;
+}
 
 async function call(method: "POST" | "PUT", body: Record<string, unknown>) {
   const res = await fetch(ENDPOINT, {
