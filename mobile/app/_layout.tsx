@@ -130,6 +130,7 @@ export default function RootLayout() {
                 <Stack.Screen name="favorites" />
                 <Stack.Screen name="coupons" />
                 <Stack.Screen name="addresses" />
+                <Stack.Screen name="address-form" />
                 <Stack.Screen name="notifications" />
                 <Stack.Screen name="settings" />
                 <Stack.Screen name="notification-settings" />

@@ -12,11 +12,11 @@ import { C, Card, ErrorText, Field, LinkText, LogoBox, PrimaryButton } from "@/c
 /** Same flow as the website: email + password, then a 6-digit code by email. */
 export default function Login() {
   const router = useRouter();
-  const { redirect } = useLocalSearchParams<{ redirect?: string }>();
+  const { redirect, expired } = useLocalSearchParams<{ redirect?: string; expired?: string }>();
   const qc = useQueryClient();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(expired ? "الجلسة انتهت — سجّل دخولك تاني عشان تكمل." : null);
   const [loading, setLoading] = useState(false);
 
   const submit = async () => {

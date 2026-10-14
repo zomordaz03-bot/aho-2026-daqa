@@ -1,5 +1,6 @@
 import { api } from "./api";
 import { cached } from "./cache";
+import { flattenZones } from "./zones";
 import { APP_CATEGORIES } from "./categories";
 import type {
   Category,
@@ -329,9 +330,11 @@ export const favoritesRepo = {
 
 export const zonesRepo = {
   async list() {
-    return cached(
-      "zones",
-      async () => toList(await api<ListEnvelope<Zone>>("/customer/zones")).items,
+    // The server groups areas by governorate ({ governorateAr, zones: [...] });
+    // older builds treated the groups as areas, so no area had an id and saving
+    // an address always failed. Flatten to one list of real areas.
+    return cached("zones.v2", async () =>
+      flattenZones(toList(await api<ListEnvelope<unknown>>("/customer/zones")).items),
     );
   },
 };
