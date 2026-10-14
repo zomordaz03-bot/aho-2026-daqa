@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useQueryClient } from "@tanstack/react-query";
@@ -8,6 +8,7 @@ import { BRAND } from "@/lib/theme";
 import { takePushRoute } from "@/lib/deep-links";
 import { EMAIL_RE, REVIEW_ACCOUNTS, extractTokens, sendOtp, setPendingAuth } from "@/lib/otp";
 import { C, Card, ErrorText, Field, LinkText, LogoBox, PrimaryButton } from "@/components/AuthUI";
+import { MaterialCommunityIcons } from "@/components/Icon";
 
 /** Same flow as the website: email + password, then a 6-digit code by email. */
 export default function Login() {
@@ -56,6 +57,16 @@ export default function Login() {
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
           <View style={styles.hero}>
+            {router.canGoBack() && (
+              <Pressable
+                onPress={() => router.back()}
+                style={styles.backBtn}
+                accessibilityLabel="رجوع"
+                hitSlop={12}
+              >
+                <MaterialCommunityIcons name="arrow-right" size={24} color="#fff" />
+              </Pressable>
+            )}
             <LogoBox />
             <Text style={styles.title}>AHO</Text>
             <Text style={styles.slogan}>ALL HOME ORDER</Text>
@@ -84,6 +95,7 @@ export default function Login() {
 }
 
 const styles = StyleSheet.create({
+  backBtn: { position: "absolute", top: 56, right: 16, zIndex: 2, padding: 8 },
   hero: { backgroundColor: BRAND, paddingTop: 64, paddingBottom: 72, paddingHorizontal: 24, alignItems: "center", gap: 6 },
   title: { color: "#fff", fontSize: 36, fontWeight: "900", marginTop: 10 },
   slogan: { color: "#fff", fontSize: 12, fontWeight: "700", letterSpacing: 3 },
