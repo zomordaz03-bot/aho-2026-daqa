@@ -17,4 +17,4 @@
 - [x] Cart: buy from more than one store (each store = separate order with its own delivery fee)
 - [x] Pickup: respect store's pickup switch, show pickup code in My Orders / order details
 - [ ] Pickup enabled per store — blocked: all stores have pickup switched off on the main server (backend team must enable)
-- [ ] New AAB build — blocked: Expo free build quota for this month is used up
+- [x] New AAB v2.1.0 (versionCode 5) — rebuilt locally, verified with bundletool
