@@ -8,6 +8,7 @@ import { MaterialCommunityIcons } from "@/components/Icon";
 import Animated, { FadeIn, FadeInDown } from "react-native-reanimated";
 import { meQuery, storesQuery } from "@/lib/queries";
 import { addressesQuery, useSelectedAddress } from "@/lib/addresses";
+import { useDetectedLocation } from "@/lib/geo";
 import { StoreCard, StoreCardCompact } from "@/components/StoreCard";
 import { AppImage } from "@/components/AppImage";
 import { PromoPosters } from "@/components/PromoPosters";
@@ -60,6 +61,7 @@ export default function Home() {
   const me = useQuery(meQuery());
   const addresses = useQuery({ ...addressesQuery(), enabled: me.isSuccess });
   const { address } = useSelectedAddress(addresses.data);
+  const detected = useDetectedLocation();
   const zone = address && typeof address.zoneId === "object" ? (address.zoneId as Zone) : null;
   const zoneId = zone?._id ?? (typeof address?.zoneId === "string" ? address.zoneId : undefined);
 
@@ -134,11 +136,17 @@ export default function Home() {
           <View style={{ flex: 1, minWidth: 0 }}>
             <View style={styles.row}>
               <MaterialCommunityIcons name="map-marker" size={12} color={ACCENT} />
-              <Text style={[styles.deliverTo, { color: c.onSurfaceVariant }]}>التوصيل إلى</Text>
+              <Text style={[styles.deliverTo, { color: c.onSurfaceVariant }]}>{address ? "التوصيل إلى" : "موقعك الحالي"}</Text>
             </View>
             <Pressable style={styles.row} onPress={() => router.push("/addresses")} accessibilityRole="button">
               <Text numberOfLines={1} style={[styles.zone, { color: c.onSurface }]}>
-                {zone?.nameAr || (address ? address.label || "عنوان محفوظ" : "أضف عنوان")}
+                {zone?.nameAr
+                  ? `${zone.nameAr}${address?.label ? ` · ${address.label}` : ""}`
+                  : address
+                    ? address.label || "عنوان محفوظ"
+                    : detected?.zoneName
+                      ? `${detected.zoneName}${detected.street ? ` · ${detected.street}` : ""}`
+                      : "جاري تحديد موقعك..."}
               </Text>
               <MaterialCommunityIcons name="chevron-down" size={16} color={c.onSurface} />
             </Pressable>

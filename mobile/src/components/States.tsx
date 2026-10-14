@@ -45,6 +45,8 @@ export function ErrorState({
 }) {
   const theme = useTheme();
   const friendly = describeError(error);
+  const router = useRouter();
+  const isAuth = error instanceof ApiError && error.isAuth;
   const body = message ?? friendly.message;
 
   return (
@@ -64,10 +66,16 @@ export function ErrorState({
       >
         {body}
       </Text>
-      {onRetry && (
-        <Button mode="contained" onPress={onRetry} accessibilityLabel="إعادة المحاولة">
-          إعادة المحاولة
+      {isAuth ? (
+        <Button mode="contained" onPress={() => router.replace("/(auth)/login")} accessibilityLabel="تسجيل الدخول">
+          تسجيل الدخول
         </Button>
+      ) : (
+        onRetry && (
+          <Button mode="contained" onPress={onRetry} accessibilityLabel="إعادة المحاولة">
+            إعادة المحاولة
+          </Button>
+        )
       )}
     </View>
   );
