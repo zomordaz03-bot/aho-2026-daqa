@@ -11,13 +11,13 @@ export const Route = createFileRoute("/onboarding")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "ابدأ مع AHO | All Home Order" },
+      { title: "ابدأ مع AHO | All Home Orders" },
       {
         name: "description",
         content:
           "تعرّف على AHO: أبليكيشن طلبات بيغطي كل محافظات مصر. آلاف المطاعم والمتاجر القريبة منك مع توصيل سريع وتتبع مباشر لطلبك.",
       },
-      { property: "og:title", content: "ابدأ مع AHO | All Home Order" },
+      { property: "og:title", content: "ابدأ مع AHO | All Home Orders" },
       {
         property: "og:description",
         content:

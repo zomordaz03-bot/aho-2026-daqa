@@ -7,12 +7,12 @@ import { AhoLogo } from "@/components/AhoLogo";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "AHO — All Home Order" },
+      { title: "AHO — All Home Orders" },
       {
         name: "description",
         content: "تطبيق طلبات وتوصيل في كل محافظات مصر. كل طلبات البيت من مكان واحد.",
       },
-      { property: "og:title", content: "AHO — All Home Order" },
+      { property: "og:title", content: "AHO — All Home Orders" },
       {
         property: "og:description",
         content: "تطبيق طلبات وتوصيل في كل محافظات مصر. كل طلبات البيت من مكان واحد.",

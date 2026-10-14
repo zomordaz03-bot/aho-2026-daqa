@@ -7,7 +7,7 @@ export const Route = createFileRoute("/login-help")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "استعادة الدخول | AHO - All Home Order" },
+      { title: "استعادة الدخول | AHO - All Home Orders" },
       {
         name: "description",
         content: "مش قادر تدخل حسابك في AHO؟ اعرف خطوات استعادة كلمة المرور أو تواصل مع الدعم.",

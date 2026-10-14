@@ -9,11 +9,11 @@ export const Route = createFileRoute("/logout")({
   head: () => ({
     meta: [
       { title: "تسجيل الخروج | AHO" },
-      { name: "description", content: "تسجيل الخروج من حسابك في تطبيق AHO - All Home Order." },
+      { name: "description", content: "تسجيل الخروج من حسابك في تطبيق AHO - All Home Orders." },
       { property: "og:title", content: "تسجيل الخروج | AHO" },
       {
         property: "og:description",
-        content: "تسجيل الخروج من حسابك في تطبيق AHO - All Home Order.",
+        content: "تسجيل الخروج من حسابك في تطبيق AHO - All Home Orders.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

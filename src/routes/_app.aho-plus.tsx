@@ -186,7 +186,7 @@ function AhoPlusPage() {
 
   return (
     <div className="pb-32">
-      <PageHeader title="AHO Plus" subtitle="All Home Order · اشتراك" />
+      <PageHeader title="AHO Plus" subtitle="All Home Orders · اشتراك" />
 
       {/* Active subscription management */}
       {active && (

@@ -32,7 +32,7 @@ export function AhoLogo({
   return (
     <img
       src={logoUrl}
-      alt="AHO - All Home Order"
+      alt="AHO - All Home Orders"
       style={{ height, width: "auto", maxHeight: "100%", maxWidth: "100%" }}
       className={[
         "block shrink-0 object-contain",

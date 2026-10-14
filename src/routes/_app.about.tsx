@@ -5,7 +5,7 @@ import { Rocket, ShieldCheck, MapPin, Smartphone } from "lucide-react";
 export const Route = createFileRoute("/_app/about")({
   head: () => ({
     meta: [
-      { title: "حول تطبيق AHO — All Home Order" },
+      { title: "حول تطبيق AHO — All Home Orders" },
       {
         name: "description",
         content: "AHO تطبيق توصيل طلبات في كل محافظات مصر: مطاعم، سوبر ماركت، صيدليات وأكتر.",
@@ -13,7 +13,7 @@ export const Route = createFileRoute("/_app/about")({
       { property: "og:title", content: "حول تطبيق AHO" },
       {
         property: "og:description",
-        content: "All Home Order — كل طلبات البيت من مكان واحد في كل مصر.",
+        content: "All Home Orders — كل طلبات البيت من مكان واحد في كل مصر.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -32,7 +32,7 @@ function AboutPage() {
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-background/20 text-2xl font-black backdrop-blur-sm">
             AHO
           </div>
-          <h2 className="mt-3 text-lg font-black">All Home Order</h2>
+          <h2 className="mt-3 text-lg font-black">All Home Orders</h2>
           <p className="mt-1 text-xs font-semibold text-primary-foreground/85">
             تطبيق توصيل طلبات بيغطي كل محافظات مصر
           </p>
@@ -61,7 +61,7 @@ function AboutPage() {
 
         <div className="mt-5 rounded-2xl border border-border bg-card p-4 text-xs font-semibold text-muted-foreground">
           <p>الإصدار 1.0.0</p>
-          <p className="mt-1">© {new Date().getFullYear()} AHO — All Home Order</p>
+          <p className="mt-1">© {new Date().getFullYear()} AHO — All Home Orders</p>
         </div>
 
         <Link

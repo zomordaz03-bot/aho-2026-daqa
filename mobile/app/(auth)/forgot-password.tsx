@@ -79,7 +79,7 @@ export default function ForgotPassword() {
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
           <View style={styles.brand}>
             <Text variant="displaySmall" style={styles.logo}>AHO</Text>
-            <Text style={styles.slogan}>All Home Order</Text>
+            <Text style={styles.slogan}>All Home Orders</Text>
           </View>
 
           <Animated.View entering={FadeInUp.duration(320)} style={[styles.card, { backgroundColor: theme.colors.surface }]}>

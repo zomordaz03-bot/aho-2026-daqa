@@ -140,7 +140,7 @@ export default function Profile() {
             <MaterialCommunityIcons name="trash-can-outline" size={16} color={c.error} />
             <Text style={{ fontWeight: "700", color: c.error }}>حذف الحساب نهائيًا</Text>
           </Pressable>
-          <Text style={{ textAlign: "center", fontSize: 12, color: c.onSurfaceVariant }}>AHO · All Home Order</Text>
+          <Text style={{ textAlign: "center", fontSize: 12, color: c.onSurfaceVariant }}>AHO · All Home Orders</Text>
         </View>
       </ScrollView>
 
