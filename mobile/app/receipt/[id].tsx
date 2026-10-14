@@ -54,7 +54,7 @@ export default function Receipt() {
         <Appbar.BackAction
           onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/orders"))}
         />
-        <Appbar.Content title="إيصال الطلب" subtitle={`#${order._id.slice(-6)}`} />
+        <Appbar.Content title="إيصال الطلب" subtitle={`#${String(order._id ?? order.orderNumber ?? "").slice(-6)}`} />
       </Appbar.Header>
 
       <ScrollView contentContainerStyle={styles.content}>
@@ -68,7 +68,7 @@ export default function Receipt() {
             </Text>
             <Divider style={{ marginVertical: 8 }} />
             <Line label="المتجر" value={storeName} />
-            <Line label="رقم الطلب" value={`#${order._id.slice(-6)}`} />
+            <Line label="رقم الطلب" value={`#${String(order._id ?? order.orderNumber ?? "").slice(-6)}`} />
             <Line label="التاريخ" value={formatDate(order.createdAt)} />
             <Line label="الحالة" value={ORDER_STATUS_AR[order.status] ?? order.status} />
             {!!order.paymentMethod && (
@@ -95,7 +95,7 @@ export default function Receipt() {
                   <Text style={{ flex: 1, fontWeight: "700" }}>
                     {item.quantity}× {item.name}
                   </Text>
-                  <Text style={{ fontWeight: "700" }}>{formatEGP(item.price * item.quantity)}</Text>
+                  <Text style={{ fontWeight: "700" }}>{formatEGP((Number(item.price) || 0) * (Number(item.quantity) || 0))}</Text>
                 </View>
                 {!!item.selectedOptions?.length && (
                   <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
