@@ -1,7 +1,7 @@
 # AHO Frontend – Backend Integration Handover
 ## وثيقة تسليم التكامل بين الواجهة والباك إند
 
-**Project:** AHO (All Home Order)  
+**Project:** AHO (All Home Orders)  
 **Frontend URL:** https://aho-2026-daqa.lovable.app  
 **Backend Proxy Target:** https://aho-psi.vercel.app/api  
 **Date:** July 2026  

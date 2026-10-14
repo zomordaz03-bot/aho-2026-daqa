@@ -85,19 +85,19 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
       { name: "apple-mobile-web-app-title", content: "AHO" },
       { name: "application-name", content: "AHO" },
-      { title: "AHO — All Home Order" },
+      { title: "AHO — All Home Orders" },
       {
         name: "description",
         content: "AHO — اطلب من المطاعم والصيدليات والبقالة وكل ما يخص البيت، توصيل سريع وآمن.",
       },
-      { property: "og:title", content: "AHO — All Home Order" },
+      { property: "og:title", content: "AHO — All Home Orders" },
       {
         property: "og:description",
         content: "AHO — اطلب من المطاعم والصيدليات والبقالة وكل ما يخص البيت، توصيل سريع وآمن.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "AHO — All Home Order" },
+      { name: "twitter:title", content: "AHO — All Home Orders" },
       {
         name: "twitter:description",
         content: "AHO — اطلب من المطاعم والصيدليات والبقالة وكل ما يخص البيت، توصيل سريع وآمن.",

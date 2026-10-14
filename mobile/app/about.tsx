@@ -28,7 +28,7 @@ export default function About() {
             >
               AHO
             </Text>
-            <Text style={{ color: ACCENT, fontWeight: "800" }}>All Home Order</Text>
+            <Text style={{ color: ACCENT, fontWeight: "800" }}>All Home Orders</Text>
             <Text style={{ color: theme.colors.onPrimary, opacity: 0.9 }}>
               {t(
                 "تطبيق توصيل بيغطي كل محافظات مصر — أكل، سوبر ماركت، صيدليات وكل اللي بيتك محتاجه لحد باب البيت.",

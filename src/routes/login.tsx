@@ -109,7 +109,7 @@ function LoginPage() {
           <div>
             <h1 className="text-4xl font-black tracking-tight text-white">AHO</h1>
             <p className="text-xs font-semibold tracking-[0.25em] text-white/95 mt-1">
-              ALL HOME ORDER
+              ALL HOME ORDERS
             </p>
           </div>
           <p className="text-white/90 text-sm max-w-xs">

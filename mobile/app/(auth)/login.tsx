@@ -69,7 +69,7 @@ export default function Login() {
             )}
             <LogoBox />
             <Text style={styles.title}>AHO</Text>
-            <Text style={styles.slogan}>ALL HOME ORDER</Text>
+            <Text style={styles.slogan}>ALL HOME ORDERS</Text>
             <Text style={styles.tag}>اطلب كل احتياجات بيتك من مكان واحد — بسرعة، أمان، وثقة.</Text>
           </View>
           <View style={styles.body}>

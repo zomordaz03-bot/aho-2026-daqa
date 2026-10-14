@@ -161,7 +161,7 @@ export default function Settings() {
 
         <View style={{ alignItems: "center", gap: 4 }}>
           <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-            AHO · All Home Order · v2.0.0
+            AHO · All Home Orders · v2.0.0
           </Text>
           <Button compact onPress={() => Linking.openSettings().catch(() => {})}>
             {t("إعدادات النظام", "System settings")}

@@ -1,6 +1,6 @@
 # تشغيل AHO على الماك والآيفون
 
-الحزمة دي مشروع Expo (React Native) كامل لتطبيق **AHO — All Home Order**.
+الحزمة دي مشروع Expo (React Native) كامل لتطبيق **AHO — All Home Orders**.
 كل الأوامر بتتنفذ جوّه مجلد `mobile/`.
 
 ## 0) المتطلبات

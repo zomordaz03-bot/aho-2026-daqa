@@ -31,7 +31,7 @@ export default function Splash() {
         </Text>
       </Animated.View>
       <Animated.Text entering={FadeInDown.delay(220).duration(420)} style={styles.slogan}>
-        All Home Order
+        All Home Orders
       </Animated.Text>
       <Animated.View entering={FadeIn.delay(500)} style={styles.dots}>
         {[0, 1, 2].map((i) => (

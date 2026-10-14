@@ -35,7 +35,7 @@ export function otpEmailHtml(code: string, minutes: number) {
   <body style="margin:0;background:#ffffff;font-family:Tahoma,Arial,sans-serif;color:#0f172a;">
     <div style="max-width:480px;margin:0 auto;padding:32px 24px;">
       <h1 style="margin:0 0 4px;font-size:26px;color:#1D4ED8;">AHO</h1>
-      <p style="margin:0 0 24px;font-size:12px;letter-spacing:3px;color:#F59E0B;font-weight:bold;">ALL HOME ORDER</p>
+      <p style="margin:0 0 24px;font-size:12px;letter-spacing:3px;color:#F59E0B;font-weight:bold;">ALL HOME ORDERS</p>
       <h2 style="margin:0 0 8px;font-size:18px;">كود التحقق الخاص بك</h2>
       <p style="margin:0 0 20px;font-size:14px;color:#475569;">استخدم الكود ده لإكمال الدخول إلى حسابك.</p>
       <div style="font-size:34px;font-weight:bold;letter-spacing:10px;text-align:center;background:#f1f5f9;border-radius:14px;padding:18px 0;direction:ltr;">${code}</div>
