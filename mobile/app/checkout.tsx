@@ -12,7 +12,7 @@ import { api } from "@/lib/api";
 import { ordersRepo } from "@/lib/repository";
 import { formatEGP } from "@/lib/format";
 import { checkoutTotal, newPaymentRef } from "@/lib/checkout-total";
-import { pickupReadyMinutes, type Fulfillment } from "@/lib/fulfillment";
+import { orderPickupCode, pickupReadyMinutes, type Fulfillment } from "@/lib/fulfillment";
 import { storeQuery } from "@/lib/queries";
 import { Skeleton } from "@/components/States";
 import { ACCENT, BRAND, shadow } from "@/lib/theme";
