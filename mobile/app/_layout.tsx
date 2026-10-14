@@ -4,8 +4,10 @@ import { useColorScheme } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { PaperProvider } from "react-native-paper";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Stack } from "expo-router";
+import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
+import { Stack, useRouter } from "expo-router";
+import { onSessionExpired } from "@/lib/api";
+import { LocationBootstrap } from "@/lib/geo";
 import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
 import * as Font from "expo-font";
@@ -98,6 +100,7 @@ export default function RootLayout() {
             <ErrorBoundary>
               <NotificationDeepLinks />
               <SessionWatcher />
+              <LocationBootstrap />
               <ActiveOrderAlerts />
               <StatusBar style={isDark ? "light" : "dark"} />
               <Stack
