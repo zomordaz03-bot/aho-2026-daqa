@@ -12,3 +12,10 @@ export function pickupCode(orderId: string): string {
   for (const ch of orderId) hash = (hash * 31 + ch.charCodeAt(0)) % 10000;
   return String(hash).padStart(4, "0");
 }
+
+/** Server-issued pickup code when present, otherwise the shared derived one. */
+export function orderPickupCode(order: { _id: string; pickupCode?: string | null; pickup?: unknown }): string {
+  const fromPickup =
+    order.pickup && typeof order.pickup === "object" ? (order.pickup as { code?: string }).code : undefined;
+  return order.pickupCode || fromPickup || pickupCode(order._id);
+}

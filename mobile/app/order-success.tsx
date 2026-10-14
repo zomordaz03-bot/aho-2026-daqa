@@ -6,6 +6,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import Animated, { FadeIn, FadeInDown, ZoomIn } from "react-native-reanimated";
 import { formatEGP } from "@/lib/format";
 import { pickupCode } from "@/lib/fulfillment";
+import { useCart } from "@/lib/cart";
 import { usePrefs } from "@/lib/prefs";
 import { ACCENT } from "@/lib/theme";
 
@@ -13,7 +14,8 @@ export default function OrderSuccess() {
   const theme = useTheme();
   const router = useRouter();
   const { t } = usePrefs();
-  const params = useLocalSearchParams<{ orderId?: string; amount?: string; method?: string; pickup?: string }>();
+  const params = useLocalSearchParams<{ orderId?: string; amount?: string; method?: string; pickup?: string; code?: string }>();
+  const next = useCart();
   const pickup = params.pickup === "1";
   const amount = Number(params.amount ?? 0) || 0;
 
@@ -68,7 +70,7 @@ export default function OrderSuccess() {
                   {!!params.orderId && (
                     <View style={[styles.code, { backgroundColor: theme.colors.primaryContainer }]}>
                       <Text style={{ color: theme.colors.onSurfaceVariant }}>{t("كود الاستلام — قوله للكاشير", "Pickup code — tell the cashier")}</Text>
-                      <Text style={{ fontSize: 32, fontWeight: "900", letterSpacing: 8 }}>{pickupCode(String(params.orderId))}</Text>
+                      <Text style={{ fontSize: 32, fontWeight: "900", letterSpacing: 8 }}>{params.code || pickupCode(String(params.orderId))}</Text>
                     </View>
                   )}
                 </>
@@ -83,6 +85,11 @@ export default function OrderSuccess() {
         </Animated.View>
 
         <Animated.View entering={FadeInDown.delay(360)} style={styles.actions}>
+          {next.lines.length > 0 && (
+            <Button mode="contained" icon="store-plus-outline" onPress={() => router.replace("/checkout")}>
+              {`كمّل طلب «${next.storeName ?? "المتجر التاني"}»`}
+            </Button>
+          )}
           <Button
             mode="contained"
             buttonColor={ACCENT}
