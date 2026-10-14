@@ -54,7 +54,7 @@ export default function Receipt() {
         <Appbar.BackAction
           onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/orders"))}
         />
-        <Appbar.Content title="إيصال الطلب" subtitle={`#${String(order._id ?? order.orderNumber ?? "").slice(-6)}`} />
+        <Appbar.Content title="إيصال الطلب" subtitle={`#${String(order._id ?? (order as { orderNumber?: string }).orderNumber ?? "").slice(-6)}`} />
       </Appbar.Header>
 
       <ScrollView contentContainerStyle={styles.content}>
@@ -68,7 +68,7 @@ export default function Receipt() {
             </Text>
             <Divider style={{ marginVertical: 8 }} />
             <Line label="المتجر" value={storeName} />
-            <Line label="رقم الطلب" value={`#${String(order._id ?? order.orderNumber ?? "").slice(-6)}`} />
+            <Line label="رقم الطلب" value={`#${String(order._id ?? (order as { orderNumber?: string }).orderNumber ?? "").slice(-6)}`} />
             <Line label="التاريخ" value={formatDate(order.createdAt)} />
             <Line label="الحالة" value={ORDER_STATUS_AR[order.status] ?? order.status} />
             {!!order.paymentMethod && (

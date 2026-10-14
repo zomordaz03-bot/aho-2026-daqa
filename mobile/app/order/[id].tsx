@@ -182,7 +182,7 @@ export default function OrderDetails() {
           >
             <MaterialCommunityIcons name="arrow-right" size={22} color="#fff" />
           </Pressable>
-          <RNText style={{ color: "#fff", fontSize: 18, fontWeight: "700" }}>طلب #{String(order._id ?? order.orderNumber ?? "").slice(-6)}</RNText>
+          <RNText style={{ color: "#fff", fontSize: 18, fontWeight: "700" }}>طلب #{String(order._id ?? (order as { orderNumber?: string }).orderNumber ?? "").slice(-6)}</RNText>
         </View>
         <RNText style={{ color: "rgba(255,255,255,0.85)", fontSize: 14, marginTop: 4, textAlign: "left" }}>{storeName}</RNText>
       </View>
