@@ -31,7 +31,7 @@ export default function Profile() {
 
   const logout = () => {
     auth.clear();
-    cart.clear();
+    cart.clearAll();
     qc.clear();
     setConfirmLogout(false);
     router.replace("/(auth)/login");

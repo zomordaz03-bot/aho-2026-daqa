@@ -70,11 +70,24 @@ export default function StoreScreen() {
   };
 
   const withStoreCheck = (fn: () => void) => {
-    if (cartState.storeId && store && cartState.storeId !== store._id && cartState.lines.length > 0) {
-      Alert.alert("سلة من متجر آخر", "سلتك تحتوي على أصناف من متجر آخر. هل تريد استبدالها بأصناف هذا المتجر؟", [
-        { text: "إلغاء", style: "cancel" },
-        { text: "استبدال", style: "destructive", onPress: fn },
-      ]);
+    if (store && cart.isOtherStore(store._id)) {
+      const others = cart.getAll().baskets.map((b) => b.storeName).filter(Boolean).join("، ");
+      Alert.alert(
+        "اطلب من أكتر من متجر",
+        `عندك سلة من «${others}». تقدر تضيف من «${store.name}» كمان — كل متجر بيتوصّل كطلب منفصل برسوم توصيل خاصة بيه.`,
+        [
+          { text: "إلغاء", style: "cancel" },
+          {
+            text: "امسح القديمة",
+            style: "destructive",
+            onPress: () => {
+              cart.clearAll();
+              fn();
+            },
+          },
+          { text: "أضف كمان", onPress: fn },
+        ],
+      );
     } else fn();
   };
 

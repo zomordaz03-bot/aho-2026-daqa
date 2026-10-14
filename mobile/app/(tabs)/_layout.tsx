@@ -1,14 +1,14 @@
 import { Tabs, router } from "expo-router";
 import { MaterialCommunityIcons } from "@/components/Icon";
 import { useTheme } from "react-native-paper";
-import { cartCount, useCart } from "@/lib/cart";
+import { totalCount, useAllBaskets } from "@/lib/cart";
 import { usePrefs } from "@/lib/prefs";
 
 export default function TabsLayout() {
   const theme = useTheme();
-  const cart = useCart();
+  const baskets = useAllBaskets();
   const { t } = usePrefs();
-  const count = cartCount(cart);
+  const count = totalCount(baskets);
 
   return (
     <Tabs

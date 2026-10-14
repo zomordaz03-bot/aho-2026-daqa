@@ -79,6 +79,10 @@ export const cart = {
   clear() {
     commit({ ...multi, baskets: multi.baskets.filter((b) => b.storeId !== active.storeId) });
   },
+  /** Empties one store's basket. */
+  clearStore(storeId: string) {
+    commit({ ...multi, baskets: multi.baskets.filter((b) => b.storeId !== storeId) });
+  },
   /** Empties every basket (sign-out, "replace basket"). */
   clearAll() {
     commit({ activeStoreId: null, baskets: [] });

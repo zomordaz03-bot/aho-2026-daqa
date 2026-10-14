@@ -135,7 +135,7 @@ export default function GroupBasket() {
       setToast(t("مفيش أصناف في الطلب لسه", "No items in the group order yet"));
       return;
     }
-    cart.clear();
+    cart.clearStore(group.storeId);
     for (const item of items) {
       cart.add(
         {
