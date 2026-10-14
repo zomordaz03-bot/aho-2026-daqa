@@ -253,7 +253,7 @@ export default function Checkout() {
           {addresses.isLoading && !addresses.data ? (
             <Skeleton height={70} radius={14} />
           ) : list.length === 0 ? (
-            <Pressable onPress={() => router.push("/addresses")} style={[styles.dashed, { borderColor: c.outlineVariant }]} accessibilityRole="button">
+            <Pressable onPress={() => router.push("/address-form")} style={[styles.dashed, { borderColor: c.outlineVariant }]} accessibilityRole="button">
               <Text style={{ fontSize: 14, color: c.onSurfaceVariant, textAlign: "center" }}>أضف عنوان توصيل</Text>
             </Pressable>
           ) : (
