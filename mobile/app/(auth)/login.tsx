@@ -6,7 +6,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { ApiError, api, auth, type AuthTokens } from "@/lib/api";
 import { BRAND } from "@/lib/theme";
 import { takePushRoute } from "@/lib/deep-links";
-import { EMAIL_RE, REVIEW_ACCOUNTS, sendOtp, setPendingAuth } from "@/lib/otp";
+import { EMAIL_RE, REVIEW_ACCOUNTS, extractTokens, sendOtp, setPendingAuth } from "@/lib/otp";
 import { C, Card, ErrorText, Field, LinkText, LogoBox, PrimaryButton } from "@/components/AuthUI";
 
 /** Same flow as the website: email + password, then a 6-digit code by email. */
