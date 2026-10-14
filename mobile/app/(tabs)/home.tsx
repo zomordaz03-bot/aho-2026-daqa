@@ -172,7 +172,7 @@ export default function Home() {
       <View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
           {TYPE_OPTIONS.map((t) => (
-            <Chip key={t.value} active={type === t.value} onPress={() => setType(t.value)} label={`${t.emoji} ${t.label}`} />
+            <Chip key={t.value} active={type === t.value} onPress={() => setType(t.value)} label={t.label} emoji={t.emoji} />
           ))}
           <Chip active={openOnly} activeColor={ACCENT} onPress={() => setOpenOnly((v) => !v)} label="المفتوح فقط" icon="tune-variant" />
         </ScrollView>
@@ -240,17 +240,20 @@ function SquareButton({ icon, label, onPress, badge = 0 }: { icon: string; label
   );
 }
 
-function Chip({ label, active, onPress, icon, activeColor = BRAND }: { label: string; active: boolean; onPress: () => void; icon?: string; activeColor?: string }) {
+function Chip({ label, active, onPress, icon, emoji, activeColor = BRAND }: { label: string; active: boolean; onPress: () => void; icon?: string; emoji?: string; activeColor?: string }) {
   const c = useTheme().colors;
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
+      accessibilityLabel={label}
       accessibilityState={{ selected: active }}
       style={[styles.chip, active ? { backgroundColor: activeColor, borderColor: activeColor } : { backgroundColor: c.surface, borderColor: c.outlineVariant }]}
     >
       {icon && <MaterialCommunityIcons name={icon as never} size={14} color={active ? "#fff" : c.onSurface} />}
-      <Text style={[styles.chipText, { color: active ? "#fff" : c.onSurface }]}>{label}</Text>
+      {emoji && <Text style={styles.chipEmoji}>{emoji}</Text>}
+      {/* Label in its own Text so emoji fallback fonts can't swallow its width on Android. */}
+      <Text numberOfLines={1} style={[styles.chipText, { color: active ? "#fff" : c.onSurface }]}>{label}</Text>
     </Pressable>
   );
 }
