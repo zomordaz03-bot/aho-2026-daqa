@@ -10,6 +10,7 @@ import { ordersQuery } from "@/lib/queries";
 import { ORDER_STATUS_AR, formatEGP } from "@/lib/format";
 import { EmptyState, ErrorState, Skeleton } from "@/components/States";
 import { auth } from "@/lib/api";
+import { orderPickupCode } from "@/lib/fulfillment";
 import { BRAND } from "@/lib/theme";
 import type { Order } from "@/lib/types";
 
@@ -105,6 +106,14 @@ export default function Orders() {
                     {(o.items?.length ?? 0) > 2 && <Text style={{ fontSize: 12, color: c.onSurfaceVariant }}>+ {o.items.length - 2} أصناف أخرى</Text>}
                   </View>
 
+                  {o.fulfillment === "pickup" && !done && (
+                    <View style={styles.pickupRow}>
+                      <MaterialCommunityIcons name="storefront-outline" size={14} color={BRAND} />
+                      <Text style={{ fontSize: 12, fontWeight: "700", color: BRAND }}>استلم بنفسك · كود الاستلام</Text>
+                      <Text style={{ fontSize: 14, fontWeight: "900", letterSpacing: 3, color: BRAND }}>{orderPickupCode(o)}</Text>
+                    </View>
+                  )}
+
                   {!!expected && (
                     <View style={[styles.eta, { backgroundColor: done ? c.surfaceVariant : "rgba(29,78,216,0.08)" }]}>
                       <MaterialCommunityIcons name={done ? "check-circle-outline" : "clock-outline"} size={14} color={done ? c.onSurfaceVariant : BRAND} />
@@ -154,6 +163,7 @@ export default function Orders() {
 }
 
 const styles = StyleSheet.create({
+  pickupRow: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6, marginTop: 10, backgroundColor: "rgba(29,78,216,0.08)", borderWidth: 1, borderColor: "rgba(29,78,216,0.25)" },
   header: { backgroundColor: BRAND, paddingHorizontal: 20, paddingTop: 16, paddingBottom: 24, borderBottomLeftRadius: 24, borderBottomRightRadius: 24 },
   h1: { color: "#fff", fontSize: 18, fontWeight: "700", textAlign: "left" },
   sub: { color: "rgba(255,255,255,0.85)", fontSize: 14, marginTop: 4, textAlign: "left" },

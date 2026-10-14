@@ -6,7 +6,7 @@ import { useRouter } from "expo-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { MaterialCommunityIcons } from "@/components/Icon";
 import { AppImage } from "@/components/AppImage";
-import { cart, cartCount, cartSubtotal, useCart } from "@/lib/cart";
+import { cart, cartCount, cartSubtotal, useAllBaskets, useCart } from "@/lib/cart";
 import { api } from "@/lib/api";
 import { formatEGP } from "@/lib/format";
 import { addressesQuery, useSelectedAddress } from "@/lib/addresses";
@@ -22,6 +22,8 @@ export default function Cart() {
   const c = useTheme().colors;
   const router = useRouter();
   const state = useCart();
+  const all = useAllBaskets();
+  const multiStore = all.baskets.length > 1;
   const addresses = useQuery(addressesQuery());
   const { address, select } = useSelectedAddress(addresses.data);
 
@@ -100,6 +102,41 @@ export default function Cart() {
             </Pressable>
           </View>
         </SafeAreaView>
+
+        {multiStore && (
+          <View style={{ paddingHorizontal: 20, marginTop: 16, gap: 10 }}>
+            <View style={[styles.multiInfo, { borderColor: "rgba(245,158,11,0.4)" }]}>
+              <MaterialCommunityIcons name="store-plus-outline" size={20} color={ACCENT} />
+              <Text style={{ flex: 1, fontSize: 12, color: c.onSurface, textAlign: "left" }}>
+                طلب من {all.baskets.length} متاجر — كل متجر بيتوصّل كطلب منفصل برسوم توصيل خاصة بيه. كمّل طلب متجر، وبعده السلة التانية هتفتح لوحدها.
+              </Text>
+            </View>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+              {all.baskets.map((b) => {
+                const on = b.storeId === state.storeId;
+                return (
+                  <Pressable
+                    key={b.storeId}
+                    onPress={() => {
+                      if (b.storeId) cart.setActive(b.storeId);
+                      setCoupon(null);
+                    }}
+                    style={[styles.basketTab, { borderColor: on ? BRAND : c.outlineVariant, backgroundColor: on ? BRAND : c.surface }]}
+                    accessibilityRole="tab"
+                    accessibilityState={{ selected: on }}
+                  >
+                    <Text style={{ fontSize: 13, fontWeight: "700", color: on ? "#fff" : c.onSurface }}>
+                      {b.storeName ?? "متجر"} · {cartCount(b)}
+                    </Text>
+                    <Text style={{ fontSize: 11, color: on ? "rgba(255,255,255,0.85)" : c.onSurfaceVariant }}>
+                      {formatEGP(cartSubtotal(b) + b.deliveryFee)}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+          </View>
+        )}
 
         {/* Items */}
         <View style={{ paddingHorizontal: 20, marginTop: 16, gap: 8 }}>
@@ -315,6 +352,8 @@ function Row({ label, value, color, bold }: { label: string; value: string; colo
 }
 
 const styles = StyleSheet.create({
+  multiInfo: { flexDirection: "row", gap: 10, alignItems: "flex-start", padding: 12, borderRadius: 14, borderWidth: 1, backgroundColor: "rgba(245,158,11,0.08)" },
+  basketTab: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 14, borderWidth: 1, alignItems: "flex-start" },
   empty: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 32 },
   emptyIcon: { width: 96, height: 96, borderRadius: 48, backgroundColor: "rgba(29,78,216,0.1)", alignItems: "center", justifyContent: "center", marginBottom: 16 },
   emptyTitle: { fontSize: 18, fontWeight: "700" },

@@ -15,7 +15,7 @@ import { PromoPosters } from "@/components/PromoPosters";
 import { FlashSale } from "@/components/FlashSale";
 import { LogoBox } from "@/components/AuthUI";
 import { EmptyState, ErrorState, StoreCardSkeleton } from "@/components/States";
-import { cartCount, useCart } from "@/lib/cart";
+import { totalCount, useAllBaskets } from "@/lib/cart";
 import { ACCENT, BRAND, shadow } from "@/lib/theme";
 import type { Store, Zone } from "@/lib/types";
 
@@ -52,8 +52,7 @@ export default function Home() {
   const theme = useTheme();
   const c = theme.colors;
   const router = useRouter();
-  const cart = useCart();
-  const count = cartCount(cart);
+  const count = totalCount(useAllBaskets());
   const [type, setType] = useState("all");
   const [category, setCategory] = useState("");
   const [openOnly, setOpenOnly] = useState(false);

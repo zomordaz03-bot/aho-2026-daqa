@@ -12,7 +12,7 @@ import { api } from "@/lib/api";
 import { ordersRepo } from "@/lib/repository";
 import { formatEGP } from "@/lib/format";
 import { checkoutTotal, newPaymentRef } from "@/lib/checkout-total";
-import { pickupReadyMinutes, type Fulfillment } from "@/lib/fulfillment";
+import { orderPickupCode, pickupReadyMinutes, type Fulfillment } from "@/lib/fulfillment";
 import { storeQuery } from "@/lib/queries";
 import { Skeleton } from "@/components/States";
 import { ACCENT, BRAND, shadow } from "@/lib/theme";
@@ -35,9 +35,11 @@ export default function Checkout() {
   const { address, select } = useSelectedAddress(addresses.data);
 
   const [mode, setMode] = useState<Fulfillment>("delivery");
-  const isPickup = mode === "pickup";
   const storeQ = useQuery({ ...storeQuery(state.storeId ?? ""), enabled: Boolean(state.storeId) });
   const store = storeQ.data?.store;
+  // The server only accepts pickup from branches that switched it on.
+  const pickupAllowed = store?.pickupEnabled !== false;
+  const isPickup = mode === "pickup" && pickupAllowed;
   const [method, setMethod] = useState<PaymentMethod>("cash");
   const [notes, setNotes] = useState("");
   const [toast, setToast] = useState<string | null>(null);
@@ -112,7 +114,7 @@ export default function Checkout() {
         router.replace({ pathname: "/payment", params: { orderId: order._id, amount: String(total), reference: paymentRef, pickup: isPickup ? "1" : "" } });
         return;
       }
-      router.replace({ pathname: "/order-success", params: { orderId: order._id, amount: String(total), method, pickup: isPickup ? "1" : "" } });
+      router.replace({ pathname: "/order-success", params: { orderId: order._id, amount: String(total), method, pickup: isPickup ? "1" : "", code: isPickup ? orderPickupCode(order) : "" } });
     },
     onError: (e: Error) => setToast(e.message || "تعذّر تنفيذ الطلب"),
   });
@@ -184,20 +186,26 @@ export default function Checkout() {
               return (
                 <Pressable
                   key={value}
-                  onPress={() => setMode(value)}
+                  onPress={() => {
+                    if (value === "pickup" && !pickupAllowed) {
+                      setToast("الاستلام بنفسك مش متاح من الفرع ده حاليًا — اختار التوصيل.");
+                      return;
+                    }
+                    setMode(value);
+                  }}
                   accessibilityRole="radio"
                   accessibilityState={{ selected: active }}
-                  style={[styles.switchBtn, active && { backgroundColor: BRAND }]}
+                  style={[styles.switchBtn, active && { backgroundColor: BRAND }, value === "pickup" && !pickupAllowed && { opacity: 0.45 }]}
                 >
                   <MaterialCommunityIcons name={icon} size={16} color={active ? "#fff" : c.onSurfaceVariant} />
                   <Text style={{ fontSize: 14, fontWeight: "700", color: active ? "#fff" : c.onSurfaceVariant }}>{label}</Text>
-                  {value === "pickup" && !active && delivery > 0 && <Text style={styles.freeBadge}>بدون رسوم</Text>}
+                  {value === "pickup" && !active && pickupAllowed && delivery > 0 && <Text style={styles.freeBadge}>بدون رسوم</Text>}
                 </Pressable>
               );
             })}
           </View>
           <Text style={{ marginTop: 8, fontSize: 11, color: c.onSurfaceVariant, textAlign: "left" }}>
-            {isPickup ? `اطلب دلوقتي، والمتجر يجهزلك خلال ~${readyMinutes} دقيقة وتعدي تاخده بنفسك.` : "المندوب هيوصل طلبك لحد باب البيت."}
+            {!pickupAllowed ? "الفرع ده بيوصّل بس — الاستلام بنفسك مش مفعّل عنده." : isPickup ? `اطلب دلوقتي، والمتجر يجهزلك خلال ~${readyMinutes} دقيقة وتعدي تاخده بنفسك.` : "المندوب هيوصل طلبك لحد باب البيت."}
           </Text>
         </View>
 
@@ -253,7 +261,7 @@ export default function Checkout() {
           {addresses.isLoading && !addresses.data ? (
             <Skeleton height={70} radius={14} />
           ) : list.length === 0 ? (
-            <Pressable onPress={() => router.push("/addresses")} style={[styles.dashed, { borderColor: c.outlineVariant }]} accessibilityRole="button">
+            <Pressable onPress={() => router.push("/address-form")} style={[styles.dashed, { borderColor: c.outlineVariant }]} accessibilityRole="button">
               <Text style={{ fontSize: 14, color: c.onSurfaceVariant, textAlign: "center" }}>أضف عنوان توصيل</Text>
             </Pressable>
           ) : (

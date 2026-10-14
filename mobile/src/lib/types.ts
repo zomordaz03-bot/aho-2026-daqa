@@ -116,6 +116,8 @@ export interface Order {
   address?: Address;
   paymentMethod?: "cash" | "wallet" | "card";
   fulfillment?: "delivery" | "pickup";
+  /** Code the customer gives the cashier (server-issued when available). */
+  pickupCode?: string;
   cancelReason?: string;
   cancelledAt?: string;
   deliveredAt?: string;

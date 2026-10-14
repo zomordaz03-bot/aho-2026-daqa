@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { FlatList, StyleSheet, View } from "react-native";
 import {
   Appbar,
@@ -6,26 +6,20 @@ import {
   Card,
   Chip,
   Dialog,
-  HelperText,
   IconButton,
   Portal,
-  RadioButton,
   Snackbar,
   Text,
-  TextInput,
   useTheme,
 } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { addressesApi, addressesQuery, validateAddress, type AddressInput } from "@/lib/addresses";
-import LocationPicker from "@/components/LocationPicker";
+import { addressesApi, addressesQuery } from "@/lib/addresses";
 import { zonesQuery } from "@/lib/queries";
 import { EmptyState, ErrorState, Skeleton } from "@/components/States";
 import type { Address } from "@/lib/types";
-import { ACCENT } from "@/lib/theme";
 
-const EMPTY_FORM: AddressInput = { label: "", line1: "", line2: "", zoneId: "" };
 
 export default function Addresses() {
   const theme = useTheme();
@@ -35,36 +29,13 @@ export default function Addresses() {
   const list = useQuery(addressesQuery());
   const zones = useQuery(zonesQuery());
 
-  const [editing, setEditing] = useState<Address | null>(null);
-  const [open, setOpen] = useState(false);
-  const [form, setForm] = useState<AddressInput>(EMPTY_FORM);
-  const [touched, setTouched] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<Address | null>(null);
-
-  const errors = useMemo(
-    () => validateAddress(form, list.data ?? [], editing?._id),
-    [form, list.data, editing?._id],
-  );
-  const valid = Object.keys(errors).length === 0;
 
   const invalidate = async () => {
     await qc.invalidateQueries({ queryKey: ["addresses"] });
     await qc.invalidateQueries({ queryKey: ["me"] });
   };
-
-  const save = useMutation({
-    mutationFn: (input: AddressInput) =>
-      editing ? addressesApi.update(editing._id, input) : addressesApi.create(input),
-    onSuccess: async () => {
-      await invalidate();
-      setOpen(false);
-      setEditing(null);
-      setForm(EMPTY_FORM);
-      setToast(editing ? "تم تعديل العنوان" : "تمت إضافة العنوان");
-    },
-    onError: (e: Error) => setToast(e.message || "تعذّر حفظ العنوان"),
-  });
 
   const remove = useMutation({
     mutationFn: (id: string) => addressesApi.remove(id),
@@ -85,38 +56,8 @@ export default function Addresses() {
     onError: (e: Error) => setToast(e.message || "تعذّر تعيين العنوان"),
   });
 
-  const startCreate = () => {
-    setEditing(null);
-    setForm(EMPTY_FORM);
-    setTouched(false);
-    setOpen(true);
-  };
-
-  const startEdit = (a: Address) => {
-    setEditing(a);
-    setForm({
-      label: a.label ?? "",
-      line1: a.line1,
-      line2: a.line2 ?? "",
-      zoneId: typeof a.zoneId === "string" ? a.zoneId : (a.zoneId?._id ?? ""),
-      isDefault: a.isDefault,
-      lat: a.lat,
-      lng: a.lng,
-    });
-    setTouched(false);
-    setOpen(true);
-  };
-
-  const submit = () => {
-    setTouched(true);
-    if (!valid) return;
-    save.mutate({
-      ...form,
-      label: form.label?.trim() || undefined,
-      line1: form.line1.trim(),
-      line2: form.line2?.trim() || undefined,
-    });
-  };
+  const startCreate = () => router.push("/address-form");
+  const startEdit = (a: Address) => router.push({ pathname: "/address-form", params: { id: a._id } });
 
   const zoneName = (a: Address) => {
     const id = typeof a.zoneId === "string" ? a.zoneId : a.zoneId?._id;
@@ -204,94 +145,6 @@ export default function Addresses() {
       )}
 
       <Portal>
-        <Dialog visible={open} onDismiss={() => setOpen(false)} style={{ maxHeight: "88%" }}>
-          <Dialog.Title>{editing ? "تعديل العنوان" : "عنوان جديد"}</Dialog.Title>
-          <Dialog.ScrollArea>
-            <View style={{ paddingVertical: 8, gap: 4 }}>
-              <TextInput
-                mode="outlined"
-                label="اسم مختصر (البيت، الشغل)"
-                value={form.label}
-                maxLength={30}
-                onChangeText={(v) => setForm((f) => ({ ...f, label: v }))}
-                error={touched && Boolean(errors.label)}
-              />
-              <HelperText type="error" visible={touched && Boolean(errors.label)}>
-                {errors.label}
-              </HelperText>
-
-              <TextInput
-                mode="outlined"
-                label="العنوان بالتفصيل"
-                value={form.line1}
-                maxLength={160}
-                multiline
-                onChangeText={(v) => setForm((f) => ({ ...f, line1: v }))}
-                error={touched && Boolean(errors.line1)}
-              />
-              <HelperText type="error" visible={touched && Boolean(errors.line1)}>
-                {errors.line1}
-              </HelperText>
-
-              <TextInput
-                mode="outlined"
-                label="علامة مميزة (اختياري)"
-                value={form.line2}
-                maxLength={160}
-                onChangeText={(v) => setForm((f) => ({ ...f, line2: v }))}
-              />
-
-              <Text style={{ fontWeight: "700", marginTop: 8 }}>المكان على الخريطة</Text>
-              <LocationPicker
-                value={
-                  typeof form.lat === "number" && typeof form.lng === "number"
-                    ? { lat: form.lat, lng: form.lng }
-                    : null
-                }
-                onChange={(c) => setForm((f) => ({ ...f, lat: c.lat, lng: c.lng }))}
-              />
-              <HelperText type="error" visible={touched && Boolean(errors.lat)}>
-                {errors.lat}
-              </HelperText>
-
-              <Text style={{ fontWeight: "700", marginTop: 8 }}>المنطقة</Text>
-              {zones.isLoading ? (
-                <Skeleton height={80} radius={12} />
-              ) : (
-                <RadioButton.Group
-                  value={form.zoneId}
-                  onValueChange={(v) => setForm((f) => ({ ...f, zoneId: v }))}
-                >
-                  {(zones.data ?? []).map((z) => (
-                    <RadioButton.Item key={z._id} label={z.nameAr} value={z._id} />
-                  ))}
-                </RadioButton.Group>
-              )}
-              <HelperText type="error" visible={touched && Boolean(errors.zoneId)}>
-                {errors.zoneId}
-              </HelperText>
-              <HelperText type="error" visible={Boolean(errors.duplicate)}>
-                {errors.duplicate}
-              </HelperText>
-            </View>
-          </Dialog.ScrollArea>
-          <Dialog.Actions>
-            <Button onPress={() => setOpen(false)} disabled={save.isPending}>
-              إلغاء
-            </Button>
-            <Button
-              mode="contained"
-              buttonColor={ACCENT}
-              textColor="#1F1300"
-              loading={save.isPending}
-              disabled={save.isPending || (touched && !valid)}
-              onPress={submit}
-            >
-              حفظ
-            </Button>
-          </Dialog.Actions>
-        </Dialog>
-
         <Dialog visible={Boolean(confirmDelete)} onDismiss={() => setConfirmDelete(null)}>
           <Dialog.Title>حذف العنوان</Dialog.Title>
           <Dialog.Content>

@@ -1,3 +1,4 @@
+import { orderPickupCode } from "@/lib/fulfillment";
 import { useEffect, useMemo, useState } from "react";
 import { Linking, Pressable, ScrollView, StyleSheet, Text as RNText, View } from "react-native";
 import {
@@ -255,6 +256,16 @@ export default function OrderDetails() {
                   : " · تحديث كل ٨ ثواني"
           }`}
         />
+
+        {order.fulfillment === "pickup" && !cancelled && order.status !== "delivered" && (
+          <Card mode="outlined" style={[styles.card, { borderColor: "rgba(29,78,216,0.35)" }]}>
+            <Card.Content style={{ alignItems: "center", gap: 4 }}>
+              <Text style={{ fontWeight: "700" }}>استلم بنفسك من الفرع</Text>
+              <Text style={{ fontSize: 12, opacity: 0.7 }}>قول الكود ده للكاشير علشان تاخد طلبك</Text>
+              <Text style={{ fontSize: 34, fontWeight: "900", letterSpacing: 8 }}>{orderPickupCode(order)}</Text>
+            </Card.Content>
+          </Card>
+        )}
 
         {!cancelled && (
           <Card mode="outlined" style={styles.card}>
