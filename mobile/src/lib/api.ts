@@ -58,6 +58,21 @@ export const auth = {
   },
 };
 
+/**
+ * Fired once when the server rejects the session and refreshing failed, so the
+ * app can send the customer back to login instead of showing dead screens.
+ */
+const expiredListeners = new Set<() => void>();
+export function onSessionExpired(listener: () => void) {
+  expiredListeners.add(listener);
+  return () => {
+    expiredListeners.delete(listener);
+  };
+}
+function emitSessionExpired() {
+  expiredListeners.forEach((l) => l());
+}
+
 /** Concurrent 401s must trigger exactly one refresh round-trip. */
 let refreshing: Promise<boolean> | null = null;
 
@@ -162,6 +177,11 @@ export async function api<T = unknown>(path: string, opts: ApiOptions = {}): Pro
     body = (await res.json()) as Envelope<T>;
   } catch {
     body = null;
+  }
+
+  if (res.status === 401 && !path.startsWith("/auth/")) {
+    auth.clear();
+    emitSessionExpired();
   }
 
   if (!res.ok || body?.ok === false) {

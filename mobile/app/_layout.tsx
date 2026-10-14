@@ -97,6 +97,7 @@ export default function RootLayout() {
           >
             <ErrorBoundary>
               <NotificationDeepLinks />
+              <SessionWatcher />
               <ActiveOrderAlerts />
               <StatusBar style={isDark ? "light" : "dark"} />
               <Stack
@@ -157,5 +158,23 @@ function ActiveOrderAlerts() {
 /** Must live inside QueryClientProvider — it uses the query client. */
 function NotificationDeepLinks() {
   useNotificationDeepLinks();
+  return null;
+}
+
+/** Expired/missing session → clear cached data and go to login (no dead screens). */
+function SessionWatcher() {
+  const qc = useQueryClient();
+  const router = useRouter();
+  useEffect(() => {
+    let busy = false;
+    return onSessionExpired(() => {
+      if (busy) return;
+      busy = true;
+      qc.cancelQueries();
+      qc.clear();
+      router.replace({ pathname: "/(auth)/login", params: { expired: "1" } });
+      setTimeout(() => (busy = false), 3000);
+    });
+  }, [qc, router]);
   return null;
 }
