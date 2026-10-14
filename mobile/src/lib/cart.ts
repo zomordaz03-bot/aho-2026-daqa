@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { KEYS, getJSON, setJSON } from "./storage";
+import { KEYS, getJSON, setJSON, storage } from "./storage";
 import type { Product, Store } from "./types";
 
 export type CartLine = {
@@ -12,6 +12,7 @@ export type CartLine = {
   options?: string[];
 };
 
+/** One store's basket. Each basket is checked out as its own order. */
 export type CartState = {
   storeId: string | null;
   storeName: string | null;
@@ -19,25 +20,75 @@ export type CartState = {
   lines: CartLine[];
 };
 
-const EMPTY: CartState = { storeId: null, storeName: null, deliveryFee: 0, lines: [] };
+/**
+ * "اطلب من أكتر من متجر": the customer can fill baskets from several stores at
+ * once. Every store is delivered as a separate order with its own delivery
+ * fee (that is the extra cost of the service). `cart.get()` / `useCart()`
+ * return the basket currently open for checkout, so single-store screens
+ * keep working unchanged.
+ */
+type MultiCart = { activeStoreId: string | null; baskets: CartState[] };
 
-let state: CartState = getJSON<CartState>(KEYS.cart) ?? EMPTY;
+const EMPTY: CartState = { storeId: null, storeName: null, deliveryFee: 0, lines: [] };
+const MULTI_KEY = "cart.v3";
+
+function load(): MultiCart {
+  const saved = getJSON<MultiCart>(MULTI_KEY);
+  if (saved?.baskets) return saved;
+  // One-time migration from the single-store cart.
+  const legacy = getJSON<CartState>(KEYS.cart);
+  if (legacy?.storeId && legacy.lines?.length) {
+    storage.delete(KEYS.cart);
+    return { activeStoreId: legacy.storeId, baskets: [legacy] };
+  }
+  return { activeStoreId: null, baskets: [] };
+}
+
+let multi: MultiCart = load();
+let active: CartState = pickActive(multi);
 const listeners = new Set<() => void>();
 
-function commit(next: CartState) {
-  state = next;
-  setJSON(KEYS.cart, next);
+function pickActive(m: MultiCart): CartState {
+  return m.baskets.find((b) => b.storeId === m.activeStoreId) ?? m.baskets[0] ?? EMPTY;
+}
+
+function commit(next: MultiCart) {
+  const baskets = next.baskets.filter((b) => b.storeId && b.lines.length > 0);
+  const activeStoreId = baskets.some((b) => b.storeId === next.activeStoreId)
+    ? next.activeStoreId
+    : (baskets[0]?.storeId ?? null);
+  multi = { activeStoreId, baskets };
+  active = pickActive(multi);
+  setJSON(MULTI_KEY, multi);
   listeners.forEach((l) => l());
 }
 
+function replaceBasket(basket: CartState) {
+  const others = multi.baskets.filter((b) => b.storeId !== basket.storeId);
+  commit({ activeStoreId: basket.storeId, baskets: [...others, basket] });
+}
+
 export const cart = {
-  get: () => state,
+  get: () => active,
+  getAll: () => multi,
   subscribe(listener: () => void) {
     listeners.add(listener);
     return () => listeners.delete(listener);
   },
+  /** Empties the open basket only; the next store's basket becomes active. */
   clear() {
-    commit(EMPTY);
+    commit({ ...multi, baskets: multi.baskets.filter((b) => b.storeId !== active.storeId) });
+  },
+  /** Empties every basket (sign-out, "replace basket"). */
+  clearAll() {
+    commit({ activeStoreId: null, baskets: [] });
+  },
+  setActive(storeId: string) {
+    commit({ ...multi, activeStoreId: storeId });
+  },
+  /** True when adding from this store would open an extra basket. */
+  isOtherStore(storeId: string) {
+    return multi.baskets.length > 0 && !multi.baskets.some((b) => b.storeId === storeId);
   },
   add(
     store: Pick<Store, "_id" | "name" | "deliveryFee">,
@@ -47,8 +98,8 @@ export const cart = {
     extra = 0,
   ) {
     const key = `${product._id}:${options.join("|")}`;
-    const sameStore = state.storeId === store._id;
-    const lines = sameStore ? [...state.lines] : [];
+    const current = multi.baskets.find((b) => b.storeId === store._id);
+    const lines = current ? [...current.lines] : [];
     const existing = lines.findIndex((l) => l.key === key);
     if (existing >= 0) {
       lines[existing] = { ...lines[existing], quantity: lines[existing].quantity + quantity };
@@ -63,7 +114,7 @@ export const cart = {
         options,
       });
     }
-    commit({
+    replaceBasket({
       storeId: store._id,
       storeName: store.name,
       deliveryFee: store.deliveryFee ?? 0,
@@ -71,10 +122,11 @@ export const cart = {
     });
   },
   setQuantity(key: string, quantity: number) {
-    const lines = state.lines
+    if (!active.storeId) return;
+    const lines = active.lines
       .map((l) => (l.key === key ? { ...l, quantity } : l))
       .filter((l) => l.quantity > 0);
-    commit(lines.length ? { ...state, lines } : EMPTY);
+    replaceBasket({ ...active, lines });
   },
   remove(key: string) {
     cart.setQuantity(key, 0);
@@ -89,6 +141,17 @@ export function cartCount(s: CartState) {
   return s.lines.reduce((sum, l) => sum + l.quantity, 0);
 }
 
+/** Basket currently open for checkout. */
 export function useCart(): CartState {
   return useSyncExternalStore(cart.subscribe, cart.get, cart.get);
+}
+
+/** Every store basket (for the multi-store strip and badges). */
+export function useAllBaskets(): MultiCart {
+  return useSyncExternalStore(cart.subscribe, cart.getAll, cart.getAll);
+}
+
+/** Items across all baskets — used for the cart badge. */
+export function totalCount(m: MultiCart) {
+  return m.baskets.reduce((sum, b) => sum + cartCount(b), 0);
 }
