@@ -52,14 +52,8 @@ export default function Settings() {
   };
 
   const changeLanguage = (lang: Language) => {
-    const needsRestart = setLanguage(lang);
-    if (needsRestart) {
-      setToast(
-        lang === "ar"
-          ? "تم التحويل للعربية — اقفل التطبيق وافتحه تاني عشان يظبط الاتجاه."
-          : "Switched to English — restart the app to apply the layout direction.",
-      );
-    }
+    setLanguage(lang);
+    setToast(lang === "ar" ? "تم التحويل للعربية ✅" : "Switched to English ✅");
   };
 
   return (

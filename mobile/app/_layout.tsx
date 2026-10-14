@@ -28,6 +28,7 @@ import { applyDirection } from "@/lib/prefs";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { installCrashReporter } from "@/lib/crash-reporter";
 import { installAndroidTextFix } from "@/lib/text-fix";
+import { installLiveTranslation } from "@/lib/translate";
 
 installCrashReporter();
 installAndroidTextFix();
