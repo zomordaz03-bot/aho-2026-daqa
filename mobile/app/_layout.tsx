@@ -4,8 +4,10 @@ import { useColorScheme } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { PaperProvider } from "react-native-paper";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Stack } from "expo-router";
+import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
+import { Stack, useRouter } from "expo-router";
+import { onSessionExpired } from "@/lib/api";
+import { LocationBootstrap } from "@/lib/geo";
 import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
 import * as Font from "expo-font";
@@ -97,6 +99,8 @@ export default function RootLayout() {
           >
             <ErrorBoundary>
               <NotificationDeepLinks />
+              <SessionWatcher />
+              <LocationBootstrap />
               <ActiveOrderAlerts />
               <StatusBar style={isDark ? "light" : "dark"} />
               <Stack
@@ -126,6 +130,7 @@ export default function RootLayout() {
                 <Stack.Screen name="favorites" />
                 <Stack.Screen name="coupons" />
                 <Stack.Screen name="addresses" />
+                <Stack.Screen name="address-form" />
                 <Stack.Screen name="notifications" />
                 <Stack.Screen name="settings" />
                 <Stack.Screen name="notification-settings" />
@@ -157,5 +162,23 @@ function ActiveOrderAlerts() {
 /** Must live inside QueryClientProvider — it uses the query client. */
 function NotificationDeepLinks() {
   useNotificationDeepLinks();
+  return null;
+}
+
+/** Expired/missing session → clear cached data and go to login (no dead screens). */
+function SessionWatcher() {
+  const qc = useQueryClient();
+  const router = useRouter();
+  useEffect(() => {
+    let busy = false;
+    return onSessionExpired(() => {
+      if (busy) return;
+      busy = true;
+      qc.cancelQueries();
+      qc.clear();
+      router.replace({ pathname: "/(auth)/login", params: { expired: "1" } });
+      setTimeout(() => (busy = false), 3000);
+    });
+  }, [qc, router]);
   return null;
 }

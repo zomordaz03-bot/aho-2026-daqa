@@ -6,17 +6,17 @@ import { useQueryClient } from "@tanstack/react-query";
 import { ApiError, api, auth, type AuthTokens } from "@/lib/api";
 import { BRAND } from "@/lib/theme";
 import { takePushRoute } from "@/lib/deep-links";
-import { EMAIL_RE, REVIEW_ACCOUNTS, sendOtp, setPendingAuth } from "@/lib/otp";
+import { EMAIL_RE, REVIEW_ACCOUNTS, extractTokens, sendOtp, setPendingAuth } from "@/lib/otp";
 import { C, Card, ErrorText, Field, LinkText, LogoBox, PrimaryButton } from "@/components/AuthUI";
 
 /** Same flow as the website: email + password, then a 6-digit code by email. */
 export default function Login() {
   const router = useRouter();
-  const { redirect } = useLocalSearchParams<{ redirect?: string }>();
+  const { redirect, expired } = useLocalSearchParams<{ redirect?: string; expired?: string }>();
   const qc = useQueryClient();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(expired ? "الجلسة انتهت — سجّل دخولك تاني عشان تكمل." : null);
   const [loading, setLoading] = useState(false);
 
   const submit = async () => {
@@ -30,8 +30,10 @@ export default function Login() {
         method: "POST",
         body: JSON.stringify({ email: cleaned, password, client: "mobile" }),
       });
-      if (REVIEW_ACCOUNTS.includes(cleaned) && res?.accessToken) {
-        auth.set(res);
+      const tokens = extractTokens(res);
+      if (!tokens) throw new Error("السيرفر مرجّعش بيانات الدخول — حاول تاني");
+      if (REVIEW_ACCOUNTS.includes(cleaned)) {
+        auth.set(tokens);
         await qc.invalidateQueries();
         const target = redirect ?? takePushRoute()?.path;
         router.replace("/(tabs)/home");
@@ -39,7 +41,7 @@ export default function Login() {
         return;
       }
       await sendOtp(cleaned, "login");
-      setPendingAuth({ email: cleaned, purpose: "login", tokens: res, redirect });
+      setPendingAuth({ email: cleaned, purpose: "login", tokens, redirect });
       router.replace({ pathname: "/(auth)/verify", params: { email: cleaned } });
     } catch (e) {
       setError(e instanceof ApiError || e instanceof Error ? e.message : "تعذر تسجيل الدخول");

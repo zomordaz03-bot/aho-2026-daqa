@@ -4,6 +4,11 @@ export interface Zone {
   _id: string;
   nameAr: string;
   nameEn?: string;
+  lat?: number;
+  lng?: number;
+  governorateId?: string;
+  governorateAr?: string;
+  deliverable?: boolean;
 }
 
 export interface Address {
@@ -47,6 +52,8 @@ export interface Store {
   phone?: string;
   lat?: number;
   lng?: number;
+  /** Store accepts "استلم بنفسك" orders (switched per store on the server). */
+  pickupEnabled?: boolean;
 }
 
 export interface ProductOptionChoice {

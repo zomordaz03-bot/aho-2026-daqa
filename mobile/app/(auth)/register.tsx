@@ -5,7 +5,7 @@ import { StatusBar } from "expo-status-bar";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { MaterialCommunityIcons } from "@/components/Icon";
 import { ApiError, api, type AuthTokens } from "@/lib/api";
-import { EMAIL_RE, sendOtp, setPendingAuth } from "@/lib/otp";
+import { EMAIL_RE, extractTokens, sendOtp, setPendingAuth } from "@/lib/otp";
 import { C, Card, ErrorText, Field, LinkText, LogoBox, PrimaryButton } from "@/components/AuthUI";
 
 export default function Register() {
@@ -34,7 +34,7 @@ export default function Register() {
         body: JSON.stringify({ name: name.trim(), email: e, phone: p, password, client: "mobile" }),
       });
       await sendOtp(e, "register");
-      setPendingAuth({ email: e, purpose: "register", tokens: res });
+      setPendingAuth({ email: e, purpose: "register", tokens: extractTokens(res) });
       router.replace({ pathname: "/(auth)/verify", params: { email: e } });
     } catch (err) {
       setError(err instanceof ApiError || err instanceof Error ? err.message : "تعذر إنشاء الحساب");
