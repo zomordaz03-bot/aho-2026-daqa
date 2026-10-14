@@ -76,6 +76,8 @@ function TileMapBase({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [centerKey, width]);
 
+  const onCenterChangeRef = useRef(onCenterChange);
+  onCenterChangeRef.current = onCenterChange;
   const stateRef = useRef({ centerPx, zoom });
   stateRef.current = { centerPx, zoom };
 
@@ -93,11 +95,11 @@ function TileMapBase({
           userMoved.current = true;
           const next = { x: c.x - g.dx, y: c.y - g.dy };
           setCenterPx(next);
-          onCenterChange?.(unproject(next, z));
+          onCenterChangeRef.current?.(unproject(next, z));
         },
         onPanResponderTerminate: () => setDrag({ dx: 0, dy: 0 }),
       }),
-    [pannable, onCenterChange],
+    [pannable],
   );
 
   const changeZoom = (delta: number) => {

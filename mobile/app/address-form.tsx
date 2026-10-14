@@ -49,6 +49,7 @@ export default function AddressForm() {
   const [toast, setToast] = useState<string | null>(null);
   /** Once the customer taps an area themselves we stop auto-picking it from the pin. */
   const manualZone = useRef(false);
+  const [jump, setJump] = useState<{ lat: number; lng: number } | null>(null);
   const loadedEdit = useRef(false);
 
   useEffect(() => {
@@ -71,6 +72,7 @@ export default function AddressForm() {
     if (id || getDetectedLocation()) return;
     detectLocation().then((geo) => {
       if (!geo) return;
+      setJump({ lat: geo.lat, lng: geo.lng });
       setForm((f) => ({
         ...f,
         lat: geo.lat,
@@ -144,6 +146,7 @@ export default function AddressForm() {
             key={editing?._id ?? "new"}
             value={typeof form.lat === "number" && typeof form.lng === "number" ? { lat: form.lat, lng: form.lng } : null}
             onChange={onPin}
+            jump={jump}
             height={220}
           />
           <HelperText type="error" visible={touched && Boolean(errors.lat)}>

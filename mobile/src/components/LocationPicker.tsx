@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { TileMap } from "@/components/TileMap";
 import { Button, Text, useTheme } from "react-native-paper";
@@ -17,10 +17,13 @@ export default function LocationPicker({
   value,
   onChange,
   height = 200,
+  jump,
 }: {
   value?: Coords | null;
   onChange: (coords: Coords) => void;
   height?: number;
+  /** Moves the map here when it changes (e.g. GPS arrived after the form opened). */
+  jump?: Coords | null;
 }) {
   const theme = useTheme();
   // Centre pushed into the map only by "use my location" (dragging is internal).
@@ -45,7 +48,14 @@ export default function LocationPicker({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleMove = useCallback((c: Coords) => onChange(c), [onChange]);
+  useEffect(() => {
+    if (jump) setJumpTo(jump);
+  }, [jump?.lat, jump?.lng]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Stable callback so the map's drag handler isn't rebuilt mid-gesture.
+  const onChangeRef = useRef(onChange);
+  onChangeRef.current = onChange;
+  const handleMove = useCallback((c: Coords) => onChangeRef.current(c), []);
 
   const useMyLocation = async () => {
     setLocating(true);
@@ -60,7 +70,7 @@ export default function LocationPicker({
         accuracy: Location.Accuracy.Balanced,
       });
       const coords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-      onChange(coords);
+      onChangeRef.current(coords);
       setJumpTo(coords);
     } catch {
       setDenied(true);
