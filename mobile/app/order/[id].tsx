@@ -608,15 +608,15 @@ function OrderMap({
   const theme = useTheme();
 
   const destination = useMemo<LatLng>(
-    () => (Number.isFinite(Number(address?.lat)) && Number.isFinite(Number(address?.lng)) ? { lat: address.lat, lng: address.lng } : FALLBACK),
+    () => (okPoint(address) ? { lat: Number(address!.lat), lng: Number(address!.lng) } : FALLBACK),
     [address?.lat, address?.lng],
   );
   const riderPoint = useMemo<LatLng | null>(
-    () => (Number.isFinite(Number(rider?.lat)) && Number.isFinite(Number(rider?.lng)) ? { lat: rider.lat, lng: rider.lng } : null),
+    () => (okPoint(rider) ? { lat: Number(rider!.lat), lng: Number(rider!.lng) } : null),
     [rider?.lat, rider?.lng],
   );
   const storePoint = useMemo<LatLng | null>(
-    () => (Number.isFinite(Number(store?.lat)) && Number.isFinite(Number(store?.lng)) ? { lat: store.lat, lng: store.lng } : null),
+    () => (okPoint(store) ? { lat: Number(store!.lat), lng: Number(store!.lng) } : null),
     [store?.lat, store?.lng],
   );
   const hasServerRoute = Boolean(route && route.length > 1);
@@ -739,3 +739,9 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 8 },
   reasons: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
 });
+
+/** True when the object carries real numeric coordinates (null/""/NaN rejected). */
+function okPoint(p?: { lat?: unknown; lng?: unknown } | null): boolean {
+  const ok = (v: unknown) => v !== null && v !== undefined && v !== "" && Number.isFinite(Number(v));
+  return Boolean(p && ok(p.lat) && ok(p.lng));
+}
