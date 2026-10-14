@@ -8,7 +8,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { auth } from "@/lib/api";
 import { BRAND } from "@/lib/theme";
 import { takePushRoute } from "@/lib/deep-links";
-import { clearPendingAuth, getPendingAuth, sendOtp, verifyOtp } from "@/lib/otp";
+import { clearPendingAuth, extractTokens, getPendingAuth, sendOtp, verifyOtp } from "@/lib/otp";
 import { C, Card, ErrorText, LinkText, LogoBox, PrimaryButton } from "@/components/AuthUI";
 
 export default function Verify() {
@@ -35,7 +35,16 @@ export default function Verify() {
     setLoading(true);
     try {
       await verifyOtp(email, code, purpose);
-      if (pending?.tokens) auth.set(pending.tokens);
+      const tokens = extractTokens(pending?.tokens);
+      if (!tokens) {
+        // The session from the password step was lost — ask for the password again
+        // instead of entering the app with no session.
+        clearPendingAuth();
+        setError("الكود صحيح ✓ — سجّل دخولك بكلمة المرور مرة كمان عشان نكمل.");
+        setTimeout(() => router.replace("/(auth)/login"), 1500);
+        return;
+      }
+      auth.set(tokens);
       const target = pending?.redirect ?? takePushRoute()?.path;
       clearPendingAuth();
       await qc.invalidateQueries();
