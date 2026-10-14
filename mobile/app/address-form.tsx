@@ -1,0 +1,265 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Appbar, Button, HelperText, Snackbar, Text, TextInput, useTheme } from "react-native-paper";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import LocationPicker from "@/components/LocationPicker";
+import { Skeleton } from "@/components/States";
+import {
+  addressesApi,
+  addressesQuery,
+  setSelectedAddressId,
+  validateAddress,
+  type AddressInput,
+} from "@/lib/addresses";
+import { zonesQuery } from "@/lib/queries";
+import { groupByGovernorate, nearestZone } from "@/lib/zones";
+import { detectLocation, getDetectedLocation } from "@/lib/geo";
+import { ACCENT, BRAND } from "@/lib/theme";
+
+/**
+ * Full-screen address form (replaces the old pop-up dialog, which could close
+ * the app on some phones). New addresses start from the customer's detected
+ * location and the nearest area is picked automatically.
+ */
+export default function AddressForm() {
+  const theme = useTheme();
+  const c = theme.colors;
+  const router = useRouter();
+  const qc = useQueryClient();
+  const { id } = useLocalSearchParams<{ id?: string }>();
+
+  const list = useQuery(addressesQuery());
+  const zones = useQuery(zonesQuery());
+  const editing = useMemo(() => (id ? (list.data ?? []).find((a) => a._id === id) ?? null : null), [id, list.data]);
+
+  const [form, setForm] = useState<AddressInput>(() => {
+    const geo = getDetectedLocation();
+    return {
+      label: "",
+      line1: geo?.street && geo.street.length >= 8 ? geo.street : "",
+      line2: "",
+      zoneId: geo?.zoneId ?? "",
+      lat: geo?.lat,
+      lng: geo?.lng,
+    };
+  });
+  const [touched, setTouched] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+  /** Once the customer taps an area themselves we stop auto-picking it from the pin. */
+  const manualZone = useRef(false);
+  const loadedEdit = useRef(false);
+
+  useEffect(() => {
+    if (!editing || loadedEdit.current) return;
+    loadedEdit.current = true;
+    manualZone.current = true;
+    setForm({
+      label: editing.label ?? "",
+      line1: editing.line1,
+      line2: editing.line2 ?? "",
+      zoneId: typeof editing.zoneId === "string" ? editing.zoneId : (editing.zoneId?._id ?? ""),
+      isDefault: editing.isDefault,
+      lat: editing.lat,
+      lng: editing.lng,
+    });
+  }, [editing]);
+
+  // Brand-new address with no detected location yet → try once now.
+  useEffect(() => {
+    if (id || getDetectedLocation()) return;
+    detectLocation().then((geo) => {
+      if (!geo) return;
+      setForm((f) => ({
+        ...f,
+        lat: geo.lat,
+        lng: geo.lng,
+        zoneId: f.zoneId || geo.zoneId || "",
+        line1: f.line1 || (geo.street && geo.street.length >= 8 ? geo.street : ""),
+      }));
+    });
+  }, [id]);
+
+  const allZones = zones.data ?? [];
+  const groups = useMemo(() => groupByGovernorate(allZones), [allZones]);
+  const selectedZone = allZones.find((z) => z._id === form.zoneId);
+  const [gov, setGov] = useState<string | null>(null);
+  const activeGov = gov ?? selectedZone?.governorateAr ?? groups[0]?.name ?? null;
+  const govZones = groups.find((g) => g.name === activeGov)?.zones ?? [];
+
+  const onPin = (p: { lat: number; lng: number }) => {
+    setForm((f) => {
+      const next = { ...f, lat: p.lat, lng: p.lng };
+      if (!manualZone.current) {
+        const z = nearestZone(p.lat, p.lng, allZones);
+        if (z) next.zoneId = z._id;
+      }
+      return next;
+    });
+  };
+
+  const errors = useMemo(() => validateAddress(form, list.data ?? [], editing?._id), [form, list.data, editing?._id]);
+  const valid = Object.keys(errors).length === 0;
+
+  const save = useMutation({
+    mutationFn: (input: AddressInput) => (editing ? addressesApi.update(editing._id, input) : addressesApi.create(input)),
+    onSuccess: async (saved) => {
+      if (saved?._id) setSelectedAddressId(saved._id);
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ["addresses"] }),
+        qc.invalidateQueries({ queryKey: ["me"] }),
+      ]);
+      if (router.canGoBack()) router.back();
+      else router.replace("/addresses");
+    },
+    onError: (e: Error) => setToast(e.message || "تعذّر حفظ العنوان"),
+  });
+
+  const submit = () => {
+    setTouched(true);
+    if (!valid) {
+      setToast(Object.values(errors)[0] ?? "راجع بيانات العنوان");
+      return;
+    }
+    save.mutate({
+      ...form,
+      label: form.label?.trim() || undefined,
+      line1: form.line1.trim(),
+      line2: form.line2?.trim() || undefined,
+    });
+  };
+
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: c.background }} edges={["top", "bottom"]}>
+      <Appbar.Header mode="small" statusBarHeight={0}>
+        <Appbar.BackAction onPress={() => (router.canGoBack() ? router.back() : router.replace("/addresses"))} />
+        <Appbar.Content title={id ? "تعديل العنوان" : "عنوان جديد"} />
+      </Appbar.Header>
+
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+        <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+          <Text style={styles.label}>المكان على الخريطة</Text>
+          <LocationPicker
+            key={editing?._id ?? "new"}
+            value={typeof form.lat === "number" && typeof form.lng === "number" ? { lat: form.lat, lng: form.lng } : null}
+            onChange={onPin}
+            height={220}
+          />
+          <HelperText type="error" visible={touched && Boolean(errors.lat)}>
+            {errors.lat}
+          </HelperText>
+
+          <Text style={styles.label}>المنطقة</Text>
+          {zones.isLoading ? (
+            <Skeleton height={80} radius={12} />
+          ) : (
+            <View style={{ gap: 8 }}>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+                {groups.map((g) => {
+                  const active = g.name === activeGov;
+                  return (
+                    <Pressable
+                      key={g.name}
+                      onPress={() => setGov(g.name)}
+                      style={[styles.chip, { borderColor: active ? BRAND : c.outlineVariant, backgroundColor: active ? BRAND : c.surface }]}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: active }}
+                    >
+                      <Text style={{ color: active ? "#fff" : c.onSurface, fontWeight: "700", fontSize: 13 }}>{g.name}</Text>
+                    </Pressable>
+                  );
+                })}
+              </ScrollView>
+              <View style={styles.wrap}>
+                {govZones.map((z) => {
+                  const active = z._id === form.zoneId;
+                  return (
+                    <Pressable
+                      key={z._id}
+                      onPress={() => {
+                        manualZone.current = true;
+                        setForm((f) => ({ ...f, zoneId: z._id }));
+                      }}
+                      style={[styles.chip, { borderColor: active ? ACCENT : c.outlineVariant, backgroundColor: active ? "rgba(245,158,11,0.15)" : c.surface }]}
+                      accessibilityRole="radio"
+                      accessibilityState={{ selected: active }}
+                    >
+                      <Text style={{ color: c.onSurface, fontWeight: active ? "800" : "500", fontSize: 13 }}>{z.nameAr}</Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+              {!!selectedZone && (
+                <Text style={{ fontSize: 12, color: c.onSurfaceVariant }}>
+                  المنطقة المختارة: {selectedZone.nameAr}
+                  {selectedZone.governorateAr ? ` — ${selectedZone.governorateAr}` : ""}
+                </Text>
+              )}
+            </View>
+          )}
+          <HelperText type="error" visible={touched && Boolean(errors.zoneId)}>
+            {errors.zoneId}
+          </HelperText>
+
+          <TextInput
+            mode="outlined"
+            label="العنوان بالتفصيل (الشارع، رقم العمارة، الدور)"
+            value={form.line1}
+            maxLength={160}
+            onChangeText={(v) => setForm((f) => ({ ...f, line1: v }))}
+            error={touched && Boolean(errors.line1)}
+          />
+          <HelperText type="error" visible={touched && Boolean(errors.line1)}>
+            {errors.line1}
+          </HelperText>
+
+          <TextInput
+            mode="outlined"
+            label="علامة مميزة (اختياري)"
+            value={form.line2}
+            maxLength={160}
+            onChangeText={(v) => setForm((f) => ({ ...f, line2: v }))}
+          />
+
+          <TextInput
+            mode="outlined"
+            style={{ marginTop: 12 }}
+            label="اسم مختصر (البيت، الشغل)"
+            value={form.label}
+            maxLength={30}
+            onChangeText={(v) => setForm((f) => ({ ...f, label: v }))}
+            error={touched && Boolean(errors.label)}
+          />
+          <HelperText type="error" visible={touched && Boolean(errors.label || errors.duplicate)}>
+            {errors.label || errors.duplicate}
+          </HelperText>
+
+          <Button
+            mode="contained"
+            buttonColor={ACCENT}
+            textColor="#1F1300"
+            loading={save.isPending}
+            disabled={save.isPending}
+            onPress={submit}
+            style={{ marginTop: 8, borderRadius: 14 }}
+            contentStyle={{ height: 50 }}
+          >
+            حفظ العنوان
+          </Button>
+        </ScrollView>
+      </KeyboardAvoidingView>
+
+      <Snackbar visible={Boolean(toast)} onDismiss={() => setToast(null)} duration={3000}>
+        {toast ?? ""}
+      </Snackbar>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  body: { padding: 16, paddingBottom: 40, gap: 4 },
+  label: { fontWeight: "700", marginTop: 8, marginBottom: 6 },
+  chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, borderWidth: 1 },
+  wrap: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+});
