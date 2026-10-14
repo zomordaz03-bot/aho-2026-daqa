@@ -7,3 +7,14 @@
 - [x] Checkout: pickup ("استلم بنفسك") + group order like web
 - [x] Build new APK + AAB
 - [ ] Real-phone test — blocked: no physical device available to the agent; user must install APK
+
+# Play test feedback (2026-10-14)
+
+- [x] Session lost after email code → everything 401 ("الجلسة انتهت") — persist pending login, redirect to login on expiry
+- [x] Adding an address fails — server now groups areas by governorate; flatten them
+- [x] Address form as its own screen (no dialog) — fixes crash when entering address from checkout
+- [x] Auto-detect customer location on entry and show their area at the top of home
+- [x] Cart: buy from more than one store (each store = separate order with its own delivery fee)
+- [x] Pickup: respect store's pickup switch, show pickup code in My Orders / order details
+- [ ] Pickup enabled per store — blocked: all stores have pickup switched off on the main server (backend team must enable)
+- [ ] New AAB build — blocked: Expo free build quota for this month is used up
