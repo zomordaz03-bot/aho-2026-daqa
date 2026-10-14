@@ -100,7 +100,7 @@ export default function Home() {
                 <View style={[styles.catCircle, active ? { backgroundColor: BRAND, borderColor: BRAND } : { backgroundColor: c.surface, borderColor: c.outlineVariant }]}>
                   <Text style={{ fontSize: 30 }}>{cat.emoji}</Text>
                 </View>
-                <Text style={[styles.catLabel, { color: active ? BRAND : c.onSurface }]}>{cat.name}</Text>
+                <Text numberOfLines={1} style={[styles.catLabel, { color: active ? BRAND : c.onSurface }]}>{cat.name}</Text>
               </Pressable>
             );
           })}
@@ -172,7 +172,7 @@ export default function Home() {
       <View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
           {TYPE_OPTIONS.map((t) => (
-            <Chip key={t.value} active={type === t.value} onPress={() => setType(t.value)} label={`${t.emoji} ${t.label}`} />
+            <Chip key={t.value} active={type === t.value} onPress={() => setType(t.value)} label={t.label} emoji={t.emoji} />
           ))}
           <Chip active={openOnly} activeColor={ACCENT} onPress={() => setOpenOnly((v) => !v)} label="المفتوح فقط" icon="tune-variant" />
         </ScrollView>
@@ -240,17 +240,20 @@ function SquareButton({ icon, label, onPress, badge = 0 }: { icon: string; label
   );
 }
 
-function Chip({ label, active, onPress, icon, activeColor = BRAND }: { label: string; active: boolean; onPress: () => void; icon?: string; activeColor?: string }) {
+function Chip({ label, active, onPress, icon, emoji, activeColor = BRAND }: { label: string; active: boolean; onPress: () => void; icon?: string; emoji?: string; activeColor?: string }) {
   const c = useTheme().colors;
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
+      accessibilityLabel={label}
       accessibilityState={{ selected: active }}
       style={[styles.chip, active ? { backgroundColor: activeColor, borderColor: activeColor } : { backgroundColor: c.surface, borderColor: c.outlineVariant }]}
     >
       {icon && <MaterialCommunityIcons name={icon as never} size={14} color={active ? "#fff" : c.onSurface} />}
-      <Text style={[styles.chipText, { color: active ? "#fff" : c.onSurface }]}>{label}</Text>
+      {emoji && <Text style={styles.chipEmoji}>{emoji}</Text>}
+      {/* Label in its own Text so emoji fallback fonts can't swallow its width on Android. */}
+      <Text numberOfLines={1} style={[styles.chipText, { color: active ? "#fff" : c.onSurface }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -364,7 +367,8 @@ const styles = StyleSheet.create({
   search: { marginHorizontal: 16, marginBottom: 12, height: 48, borderRadius: 16, borderWidth: 1, flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, ...shadow.card },
   chips: { gap: 8, paddingHorizontal: 16, paddingBottom: 12 },
   chip: { flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 999, borderWidth: 1, paddingHorizontal: 14, paddingVertical: 8 },
-  chipText: { fontSize: 12, fontWeight: "700" },
+  chipText: { fontSize: 12, fontWeight: "700", paddingHorizontal: 2, includeFontPadding: false },
+  chipEmoji: { fontSize: 13 },
   greeting: { paddingHorizontal: 20, paddingTop: 8, alignItems: "flex-start" },
   h1: { fontSize: 20, fontWeight: "900" },
   sub: { fontSize: 14, marginTop: 2 },
@@ -384,5 +388,5 @@ const styles = StyleSheet.create({
   catRow: { gap: 16, paddingHorizontal: 16, paddingBottom: 4 },
   catItem: { width: 80, alignItems: "center", gap: 8 },
   catCircle: { width: 64, height: 64, borderRadius: 32, borderWidth: 1, alignItems: "center", justifyContent: "center", ...shadow.card },
-  catLabel: { fontSize: 11, fontWeight: "600" },
+  catLabel: { fontSize: 11, fontWeight: "600", alignSelf: "stretch", textAlign: "center", paddingHorizontal: 2 },
 });
