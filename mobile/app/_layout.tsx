@@ -7,7 +7,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
 import { Stack, usePathname, useRouter } from "expo-router";
 import { BackHandler, Platform, ToastAndroid } from "react-native";
-import { onSessionExpired } from "@/lib/api";
+import { api, auth, onSessionExpired } from "@/lib/api";
 import { LocationBootstrap } from "@/lib/geo";
 import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
@@ -105,6 +105,7 @@ export default function RootLayout() {
             <ErrorBoundary>
               <NotificationDeepLinks />
               <SessionWatcher />
+              <SessionBootstrap />
               <AndroidBack />
               <LocationBootstrap />
               <ActiveOrderAlerts />
