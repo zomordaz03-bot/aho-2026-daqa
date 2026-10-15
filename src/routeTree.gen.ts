@@ -57,6 +57,7 @@ import { Route as ApiCustomerStoresRouteImport } from './routes/api/customer/sto
 import { Route as ApiPaymentsEasykashRouteImport } from './routes/api/payments/easykash'
 import { Route as ApiProxySplatRouteImport } from './routes/api/proxy.$'
 import { Route as ApiPublicCrashRouteImport } from './routes/api/public/crash'
+import { Route as ApiPublicPartnerRouteImport } from './routes/api/public/partner'
 import { Route as ApiOrdersIdTrackRouteImport } from './routes/api/orders.$id.track'
 import { Route as ApiPublicCouponsValidateRouteImport } from './routes/api/public/coupons/validate'
 import { Route as ApiPublicMapsDirectionsRouteImport } from './routes/api/public/maps/directions'
@@ -303,6 +304,11 @@ const ApiPublicCrashRoute = ApiPublicCrashRouteImport.update({
   path: '/api/public/crash',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicPartnerRoute = ApiPublicPartnerRouteImport.update({
+  id: '/api/public/partner',
+  path: '/api/public/partner',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiOrdersIdTrackRoute = ApiOrdersIdTrackRouteImport.update({
   id: '/api/orders/$id/track',
   path: '/api/orders/$id/track',
@@ -384,6 +390,7 @@ export interface FileRoutesByFullPath {
   '/api/payments/easykash': typeof ApiPaymentsEasykashRoute
   '/api/proxy/$': typeof ApiProxySplatRoute
   '/api/public/crash': typeof ApiPublicCrashRoute
+  '/api/public/partner': typeof ApiPublicPartnerRoute
   '/api/orders/$id/track': typeof ApiOrdersIdTrackRoute
   '/api/public/coupons/validate': typeof ApiPublicCouponsValidateRoute
   '/api/public/maps/directions': typeof ApiPublicMapsDirectionsRoute
@@ -439,6 +446,7 @@ export interface FileRoutesByTo {
   '/api/payments/easykash': typeof ApiPaymentsEasykashRoute
   '/api/proxy/$': typeof ApiProxySplatRoute
   '/api/public/crash': typeof ApiPublicCrashRoute
+  '/api/public/partner': typeof ApiPublicPartnerRoute
   '/api/orders/$id/track': typeof ApiOrdersIdTrackRoute
   '/api/public/coupons/validate': typeof ApiPublicCouponsValidateRoute
   '/api/public/maps/directions': typeof ApiPublicMapsDirectionsRoute
@@ -496,6 +504,7 @@ export interface FileRoutesById {
   '/api/payments/easykash': typeof ApiPaymentsEasykashRoute
   '/api/proxy/$': typeof ApiProxySplatRoute
   '/api/public/crash': typeof ApiPublicCrashRoute
+  '/api/public/partner': typeof ApiPublicPartnerRoute
   '/api/orders/$id/track': typeof ApiOrdersIdTrackRoute
   '/api/public/coupons/validate': typeof ApiPublicCouponsValidateRoute
   '/api/public/maps/directions': typeof ApiPublicMapsDirectionsRoute
@@ -553,6 +562,7 @@ export interface FileRouteTypes {
     | '/api/payments/easykash'
     | '/api/proxy/$'
     | '/api/public/crash'
+    | '/api/public/partner'
     | '/api/orders/$id/track'
     | '/api/public/coupons/validate'
     | '/api/public/maps/directions'
@@ -608,6 +618,7 @@ export interface FileRouteTypes {
     | '/api/payments/easykash'
     | '/api/proxy/$'
     | '/api/public/crash'
+    | '/api/public/partner'
     | '/api/orders/$id/track'
     | '/api/public/coupons/validate'
     | '/api/public/maps/directions'
@@ -664,6 +675,7 @@ export interface FileRouteTypes {
     | '/api/payments/easykash'
     | '/api/proxy/$'
     | '/api/public/crash'
+    | '/api/public/partner'
     | '/api/orders/$id/track'
     | '/api/public/coupons/validate'
     | '/api/public/maps/directions'
@@ -690,6 +702,7 @@ export interface RootRouteChildren {
   ApiPaymentsEasykashRoute: typeof ApiPaymentsEasykashRoute
   ApiProxySplatRoute: typeof ApiProxySplatRoute
   ApiPublicCrashRoute: typeof ApiPublicCrashRoute
+  ApiPublicPartnerRoute: typeof ApiPublicPartnerRoute
   ApiOrdersIdTrackRoute: typeof ApiOrdersIdTrackRoute
   ApiPublicCouponsValidateRoute: typeof ApiPublicCouponsValidateRoute
   ApiPublicMapsDirectionsRoute: typeof ApiPublicMapsDirectionsRoute
@@ -1036,6 +1049,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicCrashRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/partner': {
+      id: '/api/public/partner'
+      path: '/api/public/partner'
+      fullPath: '/api/public/partner'
+      preLoaderRoute: typeof ApiPublicPartnerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/orders/$id/track': {
       id: '/api/orders/$id/track'
       path: '/api/orders/$id/track'
@@ -1169,6 +1189,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPaymentsEasykashRoute: ApiPaymentsEasykashRoute,
   ApiProxySplatRoute: ApiProxySplatRoute,
   ApiPublicCrashRoute: ApiPublicCrashRoute,
+  ApiPublicPartnerRoute: ApiPublicPartnerRoute,
   ApiOrdersIdTrackRoute: ApiOrdersIdTrackRoute,
   ApiPublicCouponsValidateRoute: ApiPublicCouponsValidateRoute,
   ApiPublicMapsDirectionsRoute: ApiPublicMapsDirectionsRoute,

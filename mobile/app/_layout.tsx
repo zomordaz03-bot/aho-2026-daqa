@@ -142,6 +142,7 @@ export default function RootLayout() {
                 <Stack.Screen name="settings" />
                 <Stack.Screen name="notification-settings" />
                 <Stack.Screen name="support" />
+                <Stack.Screen name="partner" />
                 <Stack.Screen name="contact" />
                 <Stack.Screen name="about" />
                 <Stack.Screen name="privacy" />

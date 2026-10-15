@@ -68,7 +68,7 @@ export default function About() {
             left={(p) => <List.Icon {...p} icon="storefront-outline" />}
             right={(p) => <List.Icon {...p} icon="chevron-left" />}
             onPress={() =>
-              Linking.openURL("https://aho-2026-daqa.lovable.app/partner").catch(() => {})
+              router.push("/partner")
             }
           />
         </Card>

@@ -54,7 +54,7 @@ export default function Profile() {
     { icon: "cog-outline", label: "الإعدادات", go: () => router.push("/settings") },
     { icon: "help-circle-outline", label: "احصل على المساعدة", go: () => router.push("/support") },
     { icon: "information-outline", label: "حول التطبيق", go: () => router.push("/about") },
-    { icon: "storefront-outline", label: "انضم كشريك", go: web("/partner") },
+    { icon: "storefront-outline", label: "انضم كشريك", go: () => router.push("/partner") },
     { icon: "shield-check-outline", label: "سياسة الخصوصية", go: () => router.push("/privacy") },
     { icon: "file-document-outline", label: "الشروط والأحكام", go: () => router.push("/terms") },
   ];
