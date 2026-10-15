@@ -160,13 +160,23 @@ export async function api<T = unknown>(path: string, opts: ApiOptions = {}): Pro
 
     // 401 → refresh once, then replay the same request.
     if (res && res.status === 401 && !path.startsWith("/auth/refresh")) {
-      if (await refresh()) {
+      const outcome = await refresh();
+      if (outcome === "ok") {
         try {
           res = await call();
         } catch {
           lastError = new ApiError("تعذّر الاتصال بالإنترنت. تأكد من الشبكة وحاول تاني.", 0);
           res = null;
         }
+      } else if (outcome === "rejected") {
+        // The server killed the session — sign out and stop retrying.
+        if (!path.startsWith("/auth/")) emitSessionExpired();
+        throw new ApiError("الجلسة انتهت. سجّل دخولك تاني عشان تكمل.", 401);
+      } else {
+        // Offline: the 401 might be a stale access token we couldn't renew.
+        // Keep the session and report a network problem instead.
+        lastError = new ApiError("تعذّر الاتصال بالإنترنت. تأكد من الشبكة وحاول تاني.", 0);
+        res = null;
       }
     }
 
@@ -185,11 +195,6 @@ export async function api<T = unknown>(path: string, opts: ApiOptions = {}): Pro
     body = (await res.json()) as Envelope<T>;
   } catch {
     body = null;
-  }
-
-  if (res.status === 401 && !path.startsWith("/auth/")) {
-    auth.clear();
-    emitSessionExpired();
   }
 
   if (!res.ok || body?.ok === false) {
