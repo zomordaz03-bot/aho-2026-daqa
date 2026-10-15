@@ -9,7 +9,7 @@ import { MaterialCommunityIcons } from "@/components/Icon";
 import { ordersQuery } from "@/lib/queries";
 import { ORDER_STATUS_AR, formatEGP } from "@/lib/format";
 import { EmptyState, ErrorState, Skeleton } from "@/components/States";
-import { auth } from "@/lib/api";
+import { useAuthed } from "@/lib/api";
 import { orderPickupCode } from "@/lib/fulfillment";
 import { BRAND } from "@/lib/theme";
 import type { Order } from "@/lib/types";
@@ -43,7 +43,7 @@ function expectedText(o: Order): string | null {
 export default function Orders() {
   const c = useTheme().colors;
   const router = useRouter();
-  const authed = auth.isAuthenticated;
+  const authed = useAuthed();
 
   const query = useQuery({ ...ordersQuery(), enabled: authed, refetchInterval: 8000, staleTime: 0 });
   const orders = useMemo(() => query.data ?? [], [query.data]);

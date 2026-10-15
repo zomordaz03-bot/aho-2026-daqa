@@ -15,7 +15,7 @@ import {
 import { routeForPush } from "@/lib/deep-links";
 import { formatDate } from "@/lib/format";
 import { EmptyState, ErrorState, Skeleton } from "@/components/States";
-import { auth } from "@/lib/api";
+import { useAuthed } from "@/lib/api";
 
 const ICONS: Record<string, string> = {
   order: "receipt",
@@ -30,7 +30,7 @@ export default function NotificationsScreen() {
   const router = useRouter();
   const { t } = usePrefs();
   const qc = useQueryClient();
-  const authed = auth.isAuthenticated;
+  const authed = useAuthed();
 
   const query = useQuery({ ...notificationsQuery(), enabled: authed });
   const items = query.data ?? [];
