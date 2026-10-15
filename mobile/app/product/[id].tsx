@@ -32,6 +32,7 @@ const FALLBACK =
 
 export default function ProductDetails() {
   const theme = useTheme();
+  const insets = useSafeAreaInsets();
   const router = useRouter();
   const { t } = usePrefs();
   const params = useLocalSearchParams<{ id: string; storeId?: string }>();
