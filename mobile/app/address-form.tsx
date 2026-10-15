@@ -156,7 +156,7 @@ export default function AddressForm() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: c.background }} edges={["top", "bottom"]}>
       <Appbar.Header mode="small" statusBarHeight={0}>
-        <Appbar.BackAction onPress={() => (router.canGoBack() ? router.back() : router.replace("/addresses"))} />
+        <Appbar.Action icon="arrow-right" accessibilityLabel="رجوع" onPress={() => (router.canGoBack() ? router.back() : router.replace("/addresses"))} />
         <Appbar.Content title={id ? "تعديل العنوان" : "عنوان جديد"} />
       </Appbar.Header>
 

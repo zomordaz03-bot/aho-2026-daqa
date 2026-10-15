@@ -68,7 +68,7 @@ export default function Addresses() {
   return (
     <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
       <Appbar.Header mode="small" statusBarHeight={0}>
-        <Appbar.BackAction onPress={() => router.back()} />
+        <Appbar.Action icon="arrow-right" accessibilityLabel="رجوع" onPress={() => router.back()} />
         <Appbar.Content title="عناوين التوصيل" />
         <Appbar.Action icon="plus" onPress={startCreate} />
       </Appbar.Header>

@@ -17,6 +17,7 @@ import { Route as LoginHelpRouteImport } from './routes/login-help'
 import { Route as LogoutRouteImport } from './routes/logout'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as RegisterRouteImport } from './routes/register'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as VerifyRouteImport } from './routes/verify'
 import { Route as AppAboutRouteImport } from './routes/_app.about'
 import { Route as AppActivityRouteImport } from './routes/_app.activity'
@@ -100,6 +101,11 @@ const OnboardingRoute = OnboardingRouteImport.update({
 const RegisterRoute = RegisterRouteImport.update({
   id: '/register',
   path: '/register',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const VerifyRoute = VerifyRouteImport.update({
@@ -338,6 +344,7 @@ export interface FileRoutesByFullPath {
   '/logout': typeof LogoutRoute
   '/onboarding': typeof OnboardingRoute
   '/register': typeof RegisterRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/verify': typeof VerifyRoute
   '/about': typeof AppAboutRoute
   '/activity': typeof AppActivityRoute
@@ -392,6 +399,7 @@ export interface FileRoutesByTo {
   '/logout': typeof LogoutRoute
   '/onboarding': typeof OnboardingRoute
   '/register': typeof RegisterRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/verify': typeof VerifyRoute
   '/about': typeof AppAboutRoute
   '/activity': typeof AppActivityRoute
@@ -448,6 +456,7 @@ export interface FileRoutesById {
   '/logout': typeof LogoutRoute
   '/onboarding': typeof OnboardingRoute
   '/register': typeof RegisterRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/verify': typeof VerifyRoute
   '/_app/about': typeof AppAboutRoute
   '/_app/activity': typeof AppActivityRoute
@@ -504,6 +513,7 @@ export interface FileRouteTypes {
     | '/logout'
     | '/onboarding'
     | '/register'
+    | '/reset-password'
     | '/verify'
     | '/about'
     | '/activity'
@@ -558,6 +568,7 @@ export interface FileRouteTypes {
     | '/logout'
     | '/onboarding'
     | '/register'
+    | '/reset-password'
     | '/verify'
     | '/about'
     | '/activity'
@@ -613,6 +624,7 @@ export interface FileRouteTypes {
     | '/logout'
     | '/onboarding'
     | '/register'
+    | '/reset-password'
     | '/verify'
     | '/_app/about'
     | '/_app/activity'
@@ -669,6 +681,7 @@ export interface RootRouteChildren {
   LogoutRoute: typeof LogoutRoute
   OnboardingRoute: typeof OnboardingRoute
   RegisterRoute: typeof RegisterRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   VerifyRoute: typeof VerifyRoute
   ApiCartRoute: typeof ApiCartRoute
   ApiPlusRoute: typeof ApiPlusRoute
@@ -741,6 +754,13 @@ declare module '@tanstack/react-router' {
       path: '/register'
       fullPath: '/register'
       preLoaderRoute: typeof RegisterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/verify': {
@@ -1140,6 +1160,7 @@ const rootRouteChildren: RootRouteChildren = {
   LogoutRoute: LogoutRoute,
   OnboardingRoute: OnboardingRoute,
   RegisterRoute: RegisterRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   VerifyRoute: VerifyRoute,
   ApiCartRoute: ApiCartRoute,
   ApiPlusRoute: ApiPlusRoute,

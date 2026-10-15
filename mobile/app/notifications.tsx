@@ -89,7 +89,7 @@ export default function NotificationsScreen() {
     return (
       <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
         <Appbar.Header mode="small" statusBarHeight={0}>
-          <Appbar.BackAction onPress={() => router.back()} />
+          <Appbar.Action icon="arrow-right" accessibilityLabel="رجوع" onPress={() => router.back()} />
           <Appbar.Content title={t("الإشعارات", "Notifications")} />
         </Appbar.Header>
         <EmptyState
@@ -105,7 +105,7 @@ export default function NotificationsScreen() {
   return (
     <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
       <Appbar.Header mode="small" statusBarHeight={0}>
-        <Appbar.BackAction onPress={() => router.back()} />
+        <Appbar.Action icon="arrow-right" accessibilityLabel="رجوع" onPress={() => router.back()} />
         <Appbar.Content
           title={t("الإشعارات", "Notifications")}
           subtitle={unreadCount ? t(`${unreadCount} غير مقروء`, `${unreadCount} unread`) : undefined}

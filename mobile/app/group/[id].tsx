@@ -52,7 +52,7 @@ export default function GroupBasket() {
     return (
       <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
         <Appbar.Header mode="small" statusBarHeight={0}>
-          <Appbar.BackAction onPress={() => router.back()} />
+          <Appbar.Action icon="arrow-right" accessibilityLabel="رجوع" onPress={() => router.back()} />
           <Appbar.Content title={t("الطلب الجماعي", "Group order")} />
         </Appbar.Header>
         <View style={{ padding: 16, gap: 12 }}>
@@ -67,7 +67,7 @@ export default function GroupBasket() {
     return (
       <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
         <Appbar.Header mode="small" statusBarHeight={0}>
-          <Appbar.BackAction onPress={() => router.replace("/group-order")} />
+          <Appbar.Action icon="arrow-right" accessibilityLabel="رجوع" onPress={() => router.replace("/group-order")} />
           <Appbar.Content title={t("الطلب الجماعي", "Group order")} />
         </Appbar.Header>
         <EmptyState
@@ -162,7 +162,7 @@ export default function GroupBasket() {
   return (
     <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
       <Appbar.Header mode="small" statusBarHeight={0}>
-        <Appbar.BackAction
+        <Appbar.Action icon="arrow-right" accessibilityLabel="رجوع"
           onPress={() => (router.canGoBack() ? router.back() : router.replace("/group-order"))}
         />
         <Appbar.Content
