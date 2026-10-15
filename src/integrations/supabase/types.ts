@@ -98,6 +98,45 @@ export type Database = {
         }
         Relationships: []
       }
+      partner_requests: {
+        Row: {
+          business_name: string | null
+          business_type: string
+          city: string | null
+          created_at: string
+          email_sent: boolean
+          id: string
+          name: string
+          notes: string | null
+          phone: string
+          whatsapp: string
+        }
+        Insert: {
+          business_name?: string | null
+          business_type: string
+          city?: string | null
+          created_at?: string
+          email_sent?: boolean
+          id?: string
+          name: string
+          notes?: string | null
+          phone: string
+          whatsapp: string
+        }
+        Update: {
+          business_name?: string | null
+          business_type?: string
+          city?: string | null
+          created_at?: string
+          email_sent?: boolean
+          id?: string
+          name?: string
+          notes?: string | null
+          phone?: string
+          whatsapp?: string
+        }
+        Relationships: []
+      }
       payment_intents: {
         Row: {
           amount_piasters: number
