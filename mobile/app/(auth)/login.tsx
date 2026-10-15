@@ -69,7 +69,7 @@ export default function Login() {
                 <MaterialCommunityIcons name="arrow-right" size={24} color="#fff" />
               </Pressable>
             )}
-            <LogoBox />
+            <LogoBox size={64} />
             <Text style={styles.title}>AHO</Text>
             <Text style={styles.slogan}>ALL HOME ORDERS</Text>
             <Text style={styles.tag}>اطلب كل احتياجات بيتك من مكان واحد — بسرعة، أمان، وثقة.</Text>
