@@ -32,6 +32,7 @@ const FALLBACK =
 
 export default function ProductDetails() {
   const theme = useTheme();
+  const insets = useSafeAreaInsets();
   const router = useRouter();
   const { t } = usePrefs();
   const params = useLocalSearchParams<{ id: string; storeId?: string }>();
@@ -213,7 +214,7 @@ export default function ProductDetails() {
             </Card>
           </ScrollView>
 
-          <Surface elevation={3} style={[styles.bar, { backgroundColor: theme.colors.surface }]}>
+          <Surface elevation={3} style={[styles.bar, { backgroundColor: theme.colors.surface, bottom: 12 + insets.bottom }]}>
             <View style={styles.stepper}>
               <IconButton
                 icon="minus"

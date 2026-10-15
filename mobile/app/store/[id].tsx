@@ -29,6 +29,7 @@ export default function StoreScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const c = useTheme().colors;
+  const insets = useSafeAreaInsets();
   const cartState = useCart();
   const favs = useFavorites();
   const query = useQuery(storeQuery(String(id)));
@@ -260,7 +261,7 @@ export default function StoreScreen() {
       />
 
       {forThisStore && (
-        <Pressable onPress={() => router.push("/cart")} style={[styles.cartBar, shadow.card]} accessibilityRole="button">
+        <Pressable onPress={() => router.push("/cart")} style={[styles.cartBar, shadow.card, { bottom: 12 + insets.bottom }]} accessibilityRole="button">
           <Text style={{ color: "#fff", fontWeight: "700", fontSize: 14 }}>{count} عنصر · اعرض السلة</Text>
           <Text style={{ color: "#fff", fontWeight: "700" }}>{formatEGP(cartSubtotal(cartState))}</Text>
         </Pressable>
