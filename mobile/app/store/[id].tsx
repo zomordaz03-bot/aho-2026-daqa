@@ -29,6 +29,7 @@ export default function StoreScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const c = useTheme().colors;
+  const insets = useSafeAreaInsets();
   const cartState = useCart();
   const favs = useFavorites();
   const query = useQuery(storeQuery(String(id)));
