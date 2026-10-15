@@ -21,13 +21,14 @@ import type { Store, Zone } from "@/lib/types";
 
 // Same filters, categories and banners as the website home page.
 const TYPE_OPTIONS = [
-  { value: "all", label: "الكل", emoji: "✨" },
-  { value: "restaurant", label: "مطاعم", emoji: "🍽️" },
-  { value: "grocery", label: "بقالة", emoji: "🛒" },
-  { value: "pharmacy", label: "صيدلية", emoji: "💊" },
-  { value: "bakery", label: "مخبز", emoji: "🥖" },
-  { value: "coffee", label: "كافيه", emoji: "☕" },
-  { value: "other", label: "أخرى", emoji: "🏬" },
+  // Built-in icon font, not emoji: emoji on some Android phones blink in and out on re-render.
+  { value: "all", label: "الكل", icon: "view-grid-outline" },
+  { value: "restaurant", label: "مطاعم", icon: "silverware-fork-knife" },
+  { value: "grocery", label: "بقالة", icon: "cart-outline" },
+  { value: "pharmacy", label: "صيدلية", icon: "pill" },
+  { value: "bakery", label: "مخبز", icon: "baguette" },
+  { value: "coffee", label: "كافيه", icon: "coffee-outline" },
+  { value: "other", label: "أخرى", icon: "storefront-outline" },
 ];
 
 const CATEGORIES = [
@@ -172,7 +173,7 @@ export default function Home() {
       <View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
           {TYPE_OPTIONS.map((t) => (
-            <Chip key={t.value} active={type === t.value} onPress={() => setType(t.value)} label={t.label} emoji={t.emoji} />
+            <Chip key={t.value} active={type === t.value} onPress={() => setType(t.value)} label={t.label} icon={t.icon} />
           ))}
           <Chip active={openOnly} activeColor={ACCENT} onPress={() => setOpenOnly((v) => !v)} label="المفتوح فقط" icon="tune-variant" />
         </ScrollView>
@@ -250,7 +251,7 @@ function Chip({ label, active, onPress, icon, emoji, activeColor = BRAND }: { la
       accessibilityState={{ selected: active }}
       style={[styles.chip, active ? { backgroundColor: activeColor, borderColor: activeColor } : { backgroundColor: c.surface, borderColor: c.outlineVariant }]}
     >
-      {icon && <MaterialCommunityIcons name={icon as never} size={14} color={active ? "#fff" : c.onSurface} />}
+      {icon && <MaterialCommunityIcons name={icon as never} size={16} color={active ? "#fff" : c.onSurface} />}
       {emoji && <Text style={styles.chipEmoji}>{emoji}</Text>}
       {/* Label in its own Text so emoji fallback fonts can't swallow its width on Android. */}
       <Text numberOfLines={1} style={[styles.chipText, { color: active ? "#fff" : c.onSurface }]}>{label}</Text>
