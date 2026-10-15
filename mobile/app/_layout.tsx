@@ -106,6 +106,7 @@ export default function RootLayout() {
               <NotificationDeepLinks />
               <SessionWatcher />
               <SessionBootstrap />
+              <AuthCacheSync />
               <AndroidBack />
               <LocationBootstrap />
               <ActiveOrderAlerts />
@@ -185,6 +186,27 @@ function SessionBootstrap() {
       /* network errors keep the session; a rejected refresh fires onSessionExpired */
     });
   }, []);
+  return null;
+}
+
+/**
+ * Whenever the customer signs in (or switches account) every cached screen —
+ * profile, addresses, orders, wallet — is thrown away and fetched fresh, so
+ * data from before login (empty / "سجّل دخولك") never sticks around.
+ */
+function AuthCacheSync() {
+  const qc = useQueryClient();
+  useEffect(() => {
+    let wasAuthed = auth.isAuthenticated;
+    return auth.subscribe(() => {
+      const authed = auth.isAuthenticated;
+      // A routine token renewal keeps the same signed-in state — don't refetch everything for it.
+      const newLogin = authed && !wasAuthed;
+      wasAuthed = authed;
+      if (newLogin) qc.resetQueries().catch(() => {});
+      if (!authed) qc.removeQueries();
+    });
+  }, [qc]);
   return null;
 }
 
