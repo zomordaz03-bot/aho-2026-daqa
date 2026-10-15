@@ -7,7 +7,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
 import { Stack, usePathname, useRouter } from "expo-router";
 import { BackHandler, Platform, ToastAndroid } from "react-native";
-import { onSessionExpired } from "@/lib/api";
+import { api, auth, onSessionExpired } from "@/lib/api";
 import { LocationBootstrap } from "@/lib/geo";
 import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
@@ -105,6 +105,7 @@ export default function RootLayout() {
             <ErrorBoundary>
               <NotificationDeepLinks />
               <SessionWatcher />
+              <SessionBootstrap />
               <AndroidBack />
               <LocationBootstrap />
               <ActiveOrderAlerts />
@@ -168,6 +169,21 @@ function ActiveOrderAlerts() {
 /** Must live inside QueryClientProvider — it uses the query client. */
 function NotificationDeepLinks() {
   useNotificationDeepLinks();
+  return null;
+}
+
+/**
+ * On cold start, validate a stored session once. A definitive rejection makes
+ * SessionWatcher route to login immediately, instead of every screen showing
+ * "الجلسة انتهت" while the splash thought the user was signed in.
+ */
+function SessionBootstrap() {
+  useEffect(() => {
+    if (!auth.isAuthenticated) return;
+    api("/auth/me", { retry: false }).catch(() => {
+      /* network errors keep the session; a rejected refresh fires onSessionExpired */
+    });
+  }, []);
   return null;
 }
 
