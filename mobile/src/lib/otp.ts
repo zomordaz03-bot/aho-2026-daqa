@@ -52,5 +52,26 @@ export const sendOtp = (email: string, purpose: OtpPurpose) => call("POST", { em
 export const verifyOtp = (email: string, code: string, purpose: OtpPurpose) =>
   call("PUT", { email, code, purpose });
 
+/**
+ * Device-local "this email was verified once" flag — OTP (email code) is asked
+ * only the first time; later logins go straight in with email + password.
+ * The password is still required every login, so this stays safe.
+ */
+const VERIFIED_KEY = "auth.email-verified";
+type VerifiedMap = Record<string, number>;
+
+const readVerified = (): VerifiedMap => secureGetJSON<VerifiedMap>(VERIFIED_KEY) ?? {};
+
+export const isEmailVerified = (email: string) => {
+  const at = readVerified()[email.trim().toLowerCase()];
+  return typeof at === "number" && at > 0;
+};
+
+export const markEmailVerified = (email: string) => {
+  const map = readVerified();
+  map[email.trim().toLowerCase()] = Date.now();
+  secureSetJSON(VERIFIED_KEY, map);
+};
+
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 export const REVIEW_ACCOUNTS = ["admin1@gmail.com"];

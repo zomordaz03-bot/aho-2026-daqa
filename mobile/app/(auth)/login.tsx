@@ -7,7 +7,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { ApiError, api, auth, type AuthTokens } from "@/lib/api";
 import { BRAND } from "@/lib/theme";
 import { takePushRoute } from "@/lib/deep-links";
-import { EMAIL_RE, REVIEW_ACCOUNTS, extractTokens, sendOtp, setPendingAuth } from "@/lib/otp";
+import { EMAIL_RE, REVIEW_ACCOUNTS, extractTokens, isEmailVerified, sendOtp, setPendingAuth } from "@/lib/otp";
 import { C, Card, ErrorText, Field, LinkText, LogoBox, PrimaryButton } from "@/components/AuthUI";
 import { MaterialCommunityIcons } from "@/components/Icon";
 
@@ -35,7 +35,8 @@ export default function Login() {
       });
       const tokens = extractTokens(res);
       if (!tokens) throw new Error("السيرفر مرجّعش بيانات الدخول — حاول تاني");
-      if (REVIEW_ACCOUNTS.includes(cleaned)) {
+      // OTP (email code) only the first time — later logins go straight in.
+      if (REVIEW_ACCOUNTS.includes(cleaned) || isEmailVerified(cleaned)) {
         auth.set(tokens);
         await qc.invalidateQueries();
         const target = redirect ?? takePushRoute()?.path;
@@ -77,7 +78,7 @@ export default function Login() {
           <View style={[styles.body, { paddingBottom: 16 + insets.bottom }]}>
             <Card>
               <Text style={styles.h2}>تسجيل الدخول</Text>
-              <Text style={styles.sub}>ادخل بريدك الإلكتروني وكلمة المرور، وهنبعتلك كود تحقق على بريدك</Text>
+              <Text style={styles.sub}>ادخل بريدك وكلمة المرور — كود التحقق على بريدك أول مرة بس</Text>
               <Field label="البريد الإلكتروني" icon="email-outline" value={email} onChange={setEmail} placeholder="name@example.com" keyboard="email-address" ltr />
               <Field label="كلمة المرور" icon="lock-outline" value={password} onChange={setPassword} placeholder="••••••••" secure ltr />
               {error && <ErrorText>{error}</ErrorText>}

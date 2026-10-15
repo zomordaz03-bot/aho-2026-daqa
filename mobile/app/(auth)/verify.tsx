@@ -8,7 +8,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { auth } from "@/lib/api";
 import { BRAND } from "@/lib/theme";
 import { takePushRoute } from "@/lib/deep-links";
-import { clearPendingAuth, extractTokens, getPendingAuth, sendOtp, verifyOtp } from "@/lib/otp";
+import { clearPendingAuth, extractTokens, getPendingAuth, markEmailVerified, sendOtp, verifyOtp } from "@/lib/otp";
 import { C, Card, ErrorText, LinkText, LogoBox, PrimaryButton } from "@/components/AuthUI";
 
 export default function Verify() {
@@ -35,6 +35,7 @@ export default function Verify() {
     setLoading(true);
     try {
       await verifyOtp(email, code, purpose);
+      markEmailVerified(email); // verified once — next logins skip the code
       const tokens = extractTokens(pending?.tokens);
       if (!tokens) {
         // The session from the password step was lost — ask for the password again
