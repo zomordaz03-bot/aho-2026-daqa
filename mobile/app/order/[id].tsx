@@ -327,7 +327,7 @@ export default function OrderDetails() {
         <OrderMap
           rider={order.rider}
           address={order.address}
-          store={typeof order.storeId === "object" ? (order.storeId as { lat?: number; lng?: number }) : null}
+          store={storeLatLng(order.storeId)}
           route={order.route}
           etaMinutes={etaMinutes}
           live={realtime.state === "live"}
@@ -744,4 +744,14 @@ const styles = StyleSheet.create({
 function okPoint(p?: { lat?: unknown; lng?: unknown } | null): boolean {
   const ok = (v: unknown) => v !== null && v !== undefined && v !== "" && Number.isFinite(Number(v));
   return Boolean(p && ok(p.lat) && ok(p.lng));
+}
+
+/** Store pin: accepts flat lat/lng or the server's GeoJSON `location.coordinates` ([lng, lat]). */
+function storeLatLng(s: unknown): { lat?: number; lng?: number } | null {
+  if (!s || typeof s !== "object") return null;
+  const o = s as { lat?: number; lng?: number; location?: { coordinates?: unknown[] } };
+  if (okPoint(o)) return { lat: Number(o.lat), lng: Number(o.lng) };
+  const c = o.location?.coordinates;
+  if (Array.isArray(c) && c.length >= 2) return { lng: Number(c[0]), lat: Number(c[1]) };
+  return null;
 }
