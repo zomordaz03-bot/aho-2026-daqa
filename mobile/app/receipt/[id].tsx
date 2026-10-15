@@ -52,7 +52,7 @@ export default function Receipt() {
   return (
     <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
       <Appbar.Header mode="small" statusBarHeight={0}>
-        <Appbar.BackAction
+        <Appbar.Action icon="arrow-right" accessibilityLabel="رجوع"
           onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/orders"))}
         />
         <Appbar.Content title="إيصال الطلب" subtitle={`#${String(order._id ?? (order as { orderNumber?: string }).orderNumber ?? "").slice(-6)}`} />

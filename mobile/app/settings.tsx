@@ -59,7 +59,7 @@ export default function Settings() {
   return (
     <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
       <Appbar.Header mode="small" statusBarHeight={0}>
-        <Appbar.BackAction
+        <Appbar.Action icon="arrow-right" accessibilityLabel="رجوع"
           onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/profile"))}
         />
         <Appbar.Content title={t("الإعدادات", "Settings")} />
