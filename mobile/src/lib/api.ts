@@ -158,6 +158,8 @@ function isIdempotent(method: string) {
   return method === "GET" || method === "HEAD";
 }
 
+const NO_REFRESH_PATHS = ["/auth/refresh", "/auth/login", "/auth/register", "/auth/forgot-password", "/auth/reset-password"];
+
 export type ApiOptions = RequestInit & { retry?: boolean; timeoutMs?: number };
 
 export async function api<T = unknown>(path: string, opts: ApiOptions = {}): Promise<T> {
@@ -166,6 +168,9 @@ export async function api<T = unknown>(path: string, opts: ApiOptions = {}): Pro
   const retryable = retry ?? isIdempotent(method);
   const started = Date.now();
 
+  // Token the last attempt was sent with — lets a late 401 tell "my token was
+  // already renewed by another request" apart from "the session is dead".
+  let sentToken: string | undefined;
   const call = async () => {
     const headers = new Headers({
       "Content-Type": "application/json",
@@ -173,6 +178,7 @@ export async function api<T = unknown>(path: string, opts: ApiOptions = {}): Pro
     });
     new Headers(init.headers ?? {}).forEach((value: string, key: string) => headers.set(key, value));
     const token = auth.get()?.accessToken;
+    sentToken = token;
     if (token && !headers.has("Authorization")) headers.set("Authorization", `Bearer ${token}`);
 
     const controller = new AbortController();
@@ -196,8 +202,13 @@ export async function api<T = unknown>(path: string, opts: ApiOptions = {}): Pro
     }
 
     // 401 → refresh once, then replay the same request.
-    if (res && res.status === 401 && !path.startsWith("/auth/refresh")) {
-      const outcome = await refresh();
+    // Sign-in/sign-up/password endpoints answer 401 for a wrong password —
+    // that must never touch (or rotate) the stored session.
+    if (res && res.status === 401 && !NO_REFRESH_PATHS.some((p) => path.startsWith(p))) {
+      const current = auth.get()?.accessToken;
+      // Another request already renewed the token while this one was in flight:
+      // just replay with the new token instead of rotating the session again.
+      const outcome: RefreshResult = current && current !== sentToken ? "ok" : await refresh();
       if (outcome === "ok") {
         try {
           res = await call();
