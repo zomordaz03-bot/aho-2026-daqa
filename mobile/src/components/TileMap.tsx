@@ -1,5 +1,5 @@
 import { memo, useEffect, useMemo, useRef, useState } from "react";
-import { Image, PanResponder, Pressable, StyleSheet, View, type LayoutChangeEvent } from "react-native";
+import { I18nManager, Image, PanResponder, Platform, Pressable, StyleSheet, View, type LayoutChangeEvent } from "react-native";
 import { MaterialCommunityIcons } from "@/components/Icon";
 import { tileUrlTemplate } from "@/lib/maps";
 import {
@@ -14,6 +14,11 @@ import {
   type LatLng,
   type Px,
 } from "@/lib/tile-math";
+
+// Android swaps left/right for absolute views when the app is forced RTL
+// (even inside direction:"ltr"), which mirrored tiles and reversed panning.
+// Writing "right" there gets swapped back to a real left offset.
+const X_KEY: "left" | "right" = Platform.OS === "android" && I18nManager.isRTL ? "right" : "left";
 
 export type MapMarker = { id: string; coord: LatLng; color: string; icon: string; label?: string };
 
@@ -85,6 +90,8 @@ function TileMapBase({
     () =>
       PanResponder.create({
         onStartShouldSetPanResponder: () => pannable,
+        onStartShouldSetPanResponderCapture: () => pannable,
+        onMoveShouldSetPanResponderCapture: () => pannable,
         onMoveShouldSetPanResponder: (_e, g) => pannable && (Math.abs(g.dx) > 3 || Math.abs(g.dy) > 3),
         onPanResponderTerminationRequest: () => false,
         onPanResponderMove: (_e, g) => setDrag({ dx: g.dx, dy: g.dy }),
@@ -146,7 +153,7 @@ function TileMapBase({
           <Image
             key={`${zoom}/${t.x}/${t.y}/${t.left}`}
             source={{ uri: template.replace("{z}", String(zoom)).replace("{x}", String(t.x)).replace("{y}", String(t.y)) }}
-            style={{ position: "absolute", left: t.left, top: t.top, width: TILE, height: TILE }}
+            style={{ position: "absolute", [X_KEY]: t.left, top: t.top, width: TILE, height: TILE }}
             fadeDuration={0}
           />
         ))}
@@ -155,7 +162,7 @@ function TileMapBase({
             key={i}
             style={{
               position: "absolute",
-              left: s.left,
+              [X_KEY]: s.left,
               top: s.top,
               width: s.len,
               height: 4,
@@ -170,7 +177,7 @@ function TileMapBase({
           markers.map((m) => {
             const p = toScreen(m.coord);
             return (
-              <View key={m.id} style={[styles.marker, { left: p.x - 16, top: p.y - 16, backgroundColor: m.color }]}>
+              <View key={m.id} style={[styles.marker, { [X_KEY]: p.x - 16, top: p.y - 16, backgroundColor: m.color }]}>
                 <MaterialCommunityIcons name={m.icon} size={18} color="#fff" />
               </View>
             );
