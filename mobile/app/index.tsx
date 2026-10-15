@@ -17,9 +17,8 @@ export default function Splash() {
   }, []);
 
   if (done) {
-    const onboarded = storage.getBoolean(KEYS.onboarded);
-    if (!onboarded) return <Redirect href="/onboarding" />;
-    if (!auth.isAuthenticated) return <Redirect href="/(auth)/login" />;
+    // Show the intro story on every app launch (ads will live here later).
+    return <Redirect href="/onboarding" />;
     return <Redirect href="/(tabs)/home" />;
   }
 
