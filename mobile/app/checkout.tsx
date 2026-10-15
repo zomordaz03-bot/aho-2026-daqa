@@ -109,10 +109,13 @@ export default function Checkout() {
       // Navigate FIRST: clearing the cart re-renders this screen as the
       // "لا يوجد ما يمكن إتمامه" empty state, and awaiting the invalidations
       // below made that flash visible before the success screen appeared.
+      // Drop cart/checkout from the stack so "back" from the success,
+      // payment or tracking screens never lands on an empty cart.
+      if (router.canDismiss()) router.dismissAll();
       if (method === "card" && paymentRef) {
-        router.replace({ pathname: "/payment", params: { orderId: order._id, amount: String(total), reference: paymentRef, pickup: isPickup ? "1" : "" } });
+        router.push({ pathname: "/payment", params: { orderId: order._id, amount: String(total), reference: paymentRef, pickup: isPickup ? "1" : "" } });
       } else {
-        router.replace({ pathname: "/order-success", params: { orderId: order._id, amount: String(total), method, pickup: isPickup ? "1" : "", code: isPickup ? orderPickupCode(order) : "" } });
+        router.push({ pathname: "/order-success", params: { orderId: order._id, amount: String(total), method, pickup: isPickup ? "1" : "", code: isPickup ? orderPickupCode(order) : "" } });
       }
       cart.clear();
       void qc.invalidateQueries({ queryKey: ["orders"] });
