@@ -133,7 +133,7 @@ export default function Receipt() {
         )}
       </ScrollView>
 
-      <Surface elevation={3} style={[styles.bar, { backgroundColor: theme.colors.surface }]}>
+      <Surface elevation={3} style={[styles.bar, { backgroundColor: theme.colors.surface, bottom: 12 + insets.bottom }]}>
         <Button
           mode="contained"
           icon="file-pdf-box"

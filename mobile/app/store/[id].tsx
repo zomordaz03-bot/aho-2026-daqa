@@ -261,7 +261,7 @@ export default function StoreScreen() {
       />
 
       {forThisStore && (
-        <Pressable onPress={() => router.push("/cart")} style={[styles.cartBar, shadow.card]} accessibilityRole="button">
+        <Pressable onPress={() => router.push("/cart")} style={[styles.cartBar, shadow.card, { bottom: 12 + insets.bottom }]} accessibilityRole="button">
           <Text style={{ color: "#fff", fontWeight: "700", fontSize: 14 }}>{count} عنصر · اعرض السلة</Text>
           <Text style={{ color: "#fff", fontWeight: "700" }}>{formatEGP(cartSubtotal(cartState))}</Text>
         </Pressable>
