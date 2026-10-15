@@ -9,41 +9,51 @@ import { ACCENT, BRAND } from "@/lib/theme";
 import { api } from "@/lib/api";
 import { EMAIL_RE } from "@/lib/otp";
 
-type Step = "email" | "sent";
+type Step = "email" | "code" | "done";
 
-const RESET_URL = "https://aho-2026-daqa.lovable.app/reset-password";
-
-/** Forgot password: user enters email, server emails a link to set a new password on the website. */
+/** Forgot password: email → 6-digit code + new password → done (matches the live server). */
 export default function ForgotPassword() {
   const router = useRouter();
   const theme = useTheme();
   const { t } = usePrefs();
   const [step, setStep] = useState<Step>("email");
   const [email, setEmail] = useState("");
+  const [code, setCode] = useState("");
+  const [pass, setPass] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const value = email.trim().toLowerCase();
   const back = () => (router.canGoBack() ? router.back() : router.replace("/(auth)/login"));
+  const fail = (e: unknown) => {
+    const err = e as { message?: string; status?: number };
+    setError(err.status === 404 ? t("الخدمة دي بتتفعّل على السيرفر حاليًا — حاول بعد شوية.", "Coming soon — please try later.") : err.message || t("حصلت مشكلة، حاول تاني", "Something went wrong"));
+  };
 
   async function send() {
     if (!EMAIL_RE.test(value)) return setError(t("اكتب البريد اللي سجّلت بيه", "Enter your registered email"));
     setBusy(true);
     setError(null);
     try {
-      await api("/auth/forgot-password", {
-        method: "POST",
-        body: JSON.stringify({ email: value, resetUrl: RESET_URL }),
-        retry: false,
-      });
-      setStep("sent");
+      await api("/auth/forgot-password", { method: "POST", body: JSON.stringify({ email: value }), retry: false });
+      setStep("code");
     } catch (e) {
-      const err = e as { message?: string; status?: number };
-      setError(
-        err.status === 404
-          ? t("الخدمة دي بتتفعّل على السيرفر حاليًا — حاول بعد شوية.", "Coming soon — please try later.")
-          : err.message || t("حصلت مشكلة، حاول تاني", "Something went wrong"),
-      );
+      fail(e);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function reset() {
+    if (!/^\d{6}$/.test(code.trim())) return setError(t("اكتب الكود اللي وصلك (6 أرقام)", "Enter the 6-digit code"));
+    if (pass.length < 8) return setError(t("الباسورد لازم يكون 8 حروف على الأقل", "Password must be at least 8 characters"));
+    setBusy(true);
+    setError(null);
+    try {
+      await api("/auth/reset-password", { method: "POST", body: JSON.stringify({ email: value, code: code.trim(), newPassword: pass }), retry: false });
+      setStep("done");
+    } catch (e) {
+      fail(e);
     } finally {
       setBusy(false);
     }
@@ -62,27 +72,41 @@ export default function ForgotPassword() {
           </View>
 
           <Animated.View entering={FadeInUp.duration(320)} style={[styles.card, { backgroundColor: theme.colors.surface }]}>
-            {step === "email" ? (
+            {step === "email" && (
               <>
                 <Text variant="titleLarge" style={styles.title}>{t("نسيت كلمة المرور؟", "Forgot your password?")}</Text>
                 <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
-                  {t("اكتب البريد اللي سجّلت بيه، وهنبعتلك لينك تكتب منه الباسورد الجديد.", "Enter your email and we'll send you a link to set a new password.")}
+                  {t("اكتب البريد اللي سجّلت بيه، وهنبعتلك كود تغيّر بيه الباسورد.", "Enter your email and we'll send you a code.")}
                 </Text>
                 <TextInput mode="outlined" label={t("البريد الإلكتروني", "Email")} value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" />
                 <Button mode="contained" buttonColor={ACCENT} textColor="#1F1300" loading={busy} disabled={busy} onPress={send}>
-                  {t("ابعت اللينك", "Send link")}
+                  {t("ابعت الكود", "Send code")}
                 </Button>
               </>
-            ) : (
+            )}
+            {step === "code" && (
               <>
-                <Text variant="titleLarge" style={styles.title}>{t("بص على بريدك 📩", "Check your email 📩")}</Text>
+                <Text variant="titleLarge" style={styles.title}>{t("اكتب الكود والباسورد الجديد", "Enter code and new password")}</Text>
                 <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
-                  {t(`بعتنا لينك على ${value}. افتحه واكتب الباسورد الجديد، وبعدها ارجع سجّل دخول بيه. لو مش لاقيه بُص في الـ Spam.`, `We sent a link to ${value}. Open it, set a new password, then sign in.`)}
+                  {t(`بعتنا كود من 6 أرقام على ${value} (صالح 10 دقايق). لو مش لاقيه بُص في الـ Spam.`, `We sent a 6-digit code to ${value}.`)}
+                </Text>
+                <TextInput mode="outlined" label={t("الكود", "Code")} value={code} onChangeText={(v) => setCode(v.replace(/\D/g, "").slice(0, 6))} keyboardType="number-pad" maxLength={6} />
+                <TextInput mode="outlined" label={t("الباسورد الجديد (8 حروف على الأقل)", "New password (8+ chars)")} value={pass} onChangeText={setPass} secureTextEntry autoCapitalize="none" />
+                <Button mode="contained" buttonColor={ACCENT} textColor="#1F1300" loading={busy} disabled={busy} onPress={reset}>
+                  {t("غيّر الباسورد", "Change password")}
+                </Button>
+                <Button disabled={busy} onPress={send}>{t("ابعت الكود تاني", "Resend code")}</Button>
+              </>
+            )}
+            {step === "done" && (
+              <>
+                <Text variant="titleLarge" style={styles.title}>{t("تم تغيير الباسورد ✅", "Password changed ✅")}</Text>
+                <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
+                  {t("سجّل دخول دلوقتي بالباسورد الجديد.", "Sign in with your new password.")}
                 </Text>
                 <Button mode="contained" buttonColor={ACCENT} textColor="#1F1300" onPress={() => router.replace("/(auth)/login")}>
                   {t("تسجيل الدخول", "Sign in")}
                 </Button>
-                <Button disabled={busy} loading={busy} onPress={send}>{t("ابعت اللينك تاني", "Resend link")}</Button>
               </>
             )}
             {error && <HelperText type="error" visible>{error}</HelperText>}
