@@ -73,14 +73,21 @@ function emitSessionExpired() {
   expiredListeners.forEach((l) => l());
 }
 
-/** Concurrent 401s must trigger exactly one refresh round-trip. */
-let refreshing: Promise<boolean> | null = null;
+/**
+ * Refresh outcomes matter: "rejected" means the server killed the session
+ * (safe to sign out), while "offline" means we simply couldn't ask — the
+ * session must survive a flaky network.
+ */
+export type RefreshResult = "ok" | "rejected" | "offline";
 
-function refresh(): Promise<boolean> {
+/** Concurrent 401s must trigger exactly one refresh round-trip. */
+let refreshing: Promise<RefreshResult> | null = null;
+
+function refresh(): Promise<RefreshResult> {
   if (refreshing) return refreshing;
-  refreshing = (async () => {
+  refreshing = (async (): Promise<RefreshResult> => {
     const refreshToken = auth.get()?.refreshToken;
-    if (!refreshToken) return false;
+    if (!refreshToken) return "rejected";
     try {
       const res = await fetch(`${API_URL}/auth/refresh`, {
         method: "POST",
@@ -90,17 +97,18 @@ function refresh(): Promise<boolean> {
       if (!res.ok) {
         logger.warn("refresh rejected — signing out", { status: res.status });
         auth.clear();
-        return false;
+        return "rejected";
       }
       const body = (await res.json()) as Envelope<AuthTokens>;
       if (body?.data?.accessToken) {
         auth.set({ ...auth.get(), ...body.data });
-        return true;
+        return "ok";
       }
+      return "rejected";
     } catch {
       /* offline — keep tokens, surface the network error to the caller */
+      return "offline";
     }
-    return false;
   })().finally(() => {
     refreshing = null;
   });
