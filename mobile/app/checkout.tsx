@@ -105,16 +105,18 @@ export default function Checkout() {
           notes: notes.trim() || undefined,
         }),
       }),
-    onSuccess: async (order, paymentRef) => {
-      cart.clear();
-      await qc.invalidateQueries({ queryKey: ["orders"] });
-      await qc.invalidateQueries({ queryKey: ["wallet"] });
-      // Card / mobile wallet / Fawry: the order is created, now pay on the secure gateway.
+    onSuccess: (order, paymentRef) => {
+      // Navigate FIRST: clearing the cart re-renders this screen as the
+      // "لا يوجد ما يمكن إتمامه" empty state, and awaiting the invalidations
+      // below made that flash visible before the success screen appeared.
       if (method === "card" && paymentRef) {
         router.replace({ pathname: "/payment", params: { orderId: order._id, amount: String(total), reference: paymentRef, pickup: isPickup ? "1" : "" } });
-        return;
+      } else {
+        router.replace({ pathname: "/order-success", params: { orderId: order._id, amount: String(total), method, pickup: isPickup ? "1" : "", code: isPickup ? orderPickupCode(order) : "" } });
       }
-      router.replace({ pathname: "/order-success", params: { orderId: order._id, amount: String(total), method, pickup: isPickup ? "1" : "", code: isPickup ? orderPickupCode(order) : "" } });
+      cart.clear();
+      void qc.invalidateQueries({ queryKey: ["orders"] });
+      void qc.invalidateQueries({ queryKey: ["wallet"] });
     },
     onError: (e: Error) => setToast(e.message || "تعذّر تنفيذ الطلب"),
   });
