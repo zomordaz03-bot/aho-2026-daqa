@@ -172,6 +172,21 @@ function NotificationDeepLinks() {
   return null;
 }
 
+/**
+ * On cold start, validate a stored session once. A definitive rejection makes
+ * SessionWatcher route to login immediately, instead of every screen showing
+ * "الجلسة انتهت" while the splash thought the user was signed in.
+ */
+function SessionBootstrap() {
+  useEffect(() => {
+    if (!auth.isAuthenticated) return;
+    api("/auth/me", { retry: false }).catch(() => {
+      /* network errors keep the session; a rejected refresh fires onSessionExpired */
+    });
+  }, []);
+  return null;
+}
+
 /** Expired/missing session → clear cached data and go to login (no dead screens). */
 function SessionWatcher() {
   const qc = useQueryClient();
