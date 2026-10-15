@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View, Dimensions } from "react-native";
 import { Appbar, Button, HelperText, Snackbar, Text, TextInput, useTheme } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -139,8 +139,23 @@ export default function AddressForm() {
     onError: (e: Error) => setToast(e.message || "تعذّر حفظ العنوان"),
   });
 
-  const submit = () => {
+  const submit = async () => {
     setTouched(true);
+    // Saving while the street name is still resolving used to be blocked
+    // ("حرّك الدبوس"), which felt like the add button did nothing.
+    if (!form.line1 && typeof form.lat === "number" && typeof form.lng === "number") {
+      const z = allZones.find((x) => x._id === form.zoneId);
+      const line1 = await addressFromPoint(form.lat, form.lng, z).catch(() => "");
+      if (line1) {
+        geoSeq.current++;
+        setLocating(false);
+        setForm((f) => ({ ...f, line1 }));
+        const next = { ...form, line1 };
+        const errs = validateAddress(next, list.data ?? [], editing?._id);
+        if (Object.keys(errs).length) return setToast(Object.values(errs)[0] ?? "راجع بيانات العنوان");
+        return save.mutate({ ...next, label: next.label?.trim() || undefined, line2: next.line2?.trim() || undefined });
+      }
+    }
     if (!valid) {
       setToast(Object.values(errors)[0] ?? "راجع بيانات العنوان");
       return;
@@ -168,7 +183,7 @@ export default function AddressForm() {
             value={typeof form.lat === "number" && typeof form.lng === "number" ? { lat: form.lat, lng: form.lng } : null}
             onChange={onPin}
             jump={jump}
-            height={220}
+            height={Math.round(Dimensions.get("window").height * 0.55)}
           />
           <HelperText type="error" visible={touched && Boolean(errors.lat)}>
             {errors.lat}
