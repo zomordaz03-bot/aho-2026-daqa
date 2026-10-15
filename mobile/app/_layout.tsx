@@ -197,15 +197,12 @@ function SessionBootstrap() {
 function AuthCacheSync() {
   const qc = useQueryClient();
   useEffect(() => {
-    let last = auth.get()?.refreshToken ?? null;
     let wasAuthed = auth.isAuthenticated;
     return auth.subscribe(() => {
       const authed = auth.isAuthenticated;
-      const token = auth.get()?.refreshToken ?? null;
       // A routine token renewal keeps the same signed-in state — don't refetch everything for it.
       const newLogin = authed && !wasAuthed;
       wasAuthed = authed;
-      last = token;
       if (newLogin) qc.resetQueries().catch(() => {});
       if (!authed) qc.removeQueries();
     });
