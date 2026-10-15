@@ -3,8 +3,6 @@ import { StyleSheet, View } from "react-native";
 import { Text } from "react-native-paper";
 import { Redirect } from "expo-router";
 import Animated, { FadeIn, FadeInDown, ZoomIn } from "react-native-reanimated";
-import { auth } from "@/lib/api";
-import { KEYS, storage } from "@/lib/storage";
 import { ACCENT, BRAND } from "@/lib/theme";
 
 /** Animated splash — brand reveal, then routes to onboarding / login / home. */
