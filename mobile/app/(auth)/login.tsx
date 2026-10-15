@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useQueryClient } from "@tanstack/react-query";
@@ -13,6 +14,7 @@ import { MaterialCommunityIcons } from "@/components/Icon";
 /** Same flow as the website: email + password, then a 6-digit code by email. */
 export default function Login() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { redirect, expired } = useLocalSearchParams<{ redirect?: string; expired?: string }>();
   const qc = useQueryClient();
   const [email, setEmail] = useState("");
