@@ -42,6 +42,11 @@ export class ApiError extends Error {
   }
 }
 
+const authListeners = new Set<() => void>();
+function notifyAuth() {
+  authListeners.forEach((l) => l());
+}
+
 export const auth = {
   get(): AuthTokens | null {
     return secureGetJSON<AuthTokens>(KEYS.tokens);
@@ -49,14 +54,32 @@ export const auth = {
   set(tokens: AuthTokens) {
     if (!tokens.accessToken && !tokens.refreshToken) return;
     secureSetJSON(KEYS.tokens, tokens);
+    notifyAuth();
   },
   clear() {
     secureRemove(KEYS.tokens);
+    notifyAuth();
   },
   get isAuthenticated() {
     return Boolean(secureGetJSON<AuthTokens>(KEYS.tokens)?.accessToken);
   },
+  subscribe(listener: () => void) {
+    authListeners.add(listener);
+    return () => {
+      authListeners.delete(listener);
+    };
+  },
 };
+
+/** Reactive auth flag: re-renders the screen when login/logout happens. */
+export function useAuthed() {
+  const { useSyncExternalStore } = require("react") as typeof import("react");
+  return useSyncExternalStore(
+    (cb) => auth.subscribe(cb),
+    () => auth.isAuthenticated,
+    () => auth.isAuthenticated,
+  );
+}
 
 /**
  * Fired once when the server rejects the session and refreshing failed, so the
