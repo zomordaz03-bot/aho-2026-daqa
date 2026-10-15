@@ -1,4 +1,5 @@
 import Constants from "expo-constants";
+import { useSyncExternalStore } from "react";
 import { KEYS } from "./storage";
 import { secureGetJSON, secureRemove, secureSetJSON } from "./secure-storage";
 import { createLogger } from "./logger";
@@ -73,7 +74,6 @@ export const auth = {
 
 /** Reactive auth flag: re-renders the screen when login/logout happens. */
 export function useAuthed() {
-  const { useSyncExternalStore } = require("react") as typeof import("react");
   return useSyncExternalStore(
     (cb) => auth.subscribe(cb),
     () => auth.isAuthenticated,
