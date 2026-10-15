@@ -58,7 +58,7 @@ export default function Login() {
       <StatusBar style="light" />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
-          <View style={styles.hero}>
+          <View style={[styles.hero, { paddingTop: insets.top + 24 }]}>
             {router.canGoBack() && (
               <Pressable
                 onPress={() => router.back()}
@@ -74,7 +74,7 @@ export default function Login() {
             <Text style={styles.slogan}>ALL HOME ORDERS</Text>
             <Text style={styles.tag}>اطلب كل احتياجات بيتك من مكان واحد — بسرعة، أمان، وثقة.</Text>
           </View>
-          <View style={styles.body}>
+          <View style={[styles.body, { paddingBottom: 16 + insets.bottom }]}>
             <Card>
               <Text style={styles.h2}>تسجيل الدخول</Text>
               <Text style={styles.sub}>ادخل بريدك الإلكتروني وكلمة المرور، وهنبعتلك كود تحقق على بريدك</Text>
@@ -98,11 +98,11 @@ export default function Login() {
 
 const styles = StyleSheet.create({
   backBtn: { position: "absolute", top: 56, right: 16, zIndex: 2, padding: 8 },
-  hero: { backgroundColor: BRAND, paddingTop: 64, paddingBottom: 72, paddingHorizontal: 24, alignItems: "center", gap: 6 },
-  title: { color: "#fff", fontSize: 36, fontWeight: "900", marginTop: 10 },
-  slogan: { color: "#fff", fontSize: 12, fontWeight: "700", letterSpacing: 3 },
-  tag: { color: "rgba(255,255,255,0.9)", fontSize: 14, textAlign: "center", marginTop: 6, maxWidth: 300 },
-  body: { marginTop: -48, paddingHorizontal: 20, paddingBottom: 32, width: "100%", maxWidth: 480, alignSelf: "center" },
+  hero: { backgroundColor: BRAND, paddingTop: 48, paddingBottom: 56, paddingHorizontal: 24, alignItems: "center", gap: 4 },
+  title: { color: "#fff", fontSize: 30, fontWeight: "900", marginTop: 8 },
+  slogan: { color: "#fff", fontSize: 11, fontWeight: "700", letterSpacing: 3 },
+  tag: { color: "rgba(255,255,255,0.9)", fontSize: 13, textAlign: "center", marginTop: 4, maxWidth: 300 },
+  body: { marginTop: -40, paddingHorizontal: 20, paddingBottom: 32, width: "100%", maxWidth: 480, alignSelf: "center" },
   h2: { fontSize: 18, fontWeight: "800", color: C.text, textAlign: "right", marginBottom: 4 },
   sub: { fontSize: 13, color: C.muted, textAlign: "right", marginBottom: 18, lineHeight: 20 },
   row: { flexDirection: "row-reverse", justifyContent: "center", alignItems: "center" },
