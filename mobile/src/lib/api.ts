@@ -118,16 +118,30 @@ function refresh(): Promise<RefreshResult> {
         body: JSON.stringify({ refreshToken }),
       });
       if (!res.ok) {
+        // Only a definitive "no" from the server ends the session. A busy
+        // server (5xx), a rate limit (429 — several phones on one Wi-Fi) or a
+        // gateway hiccup must never sign the customer out.
+        if (res.status !== 400 && res.status !== 401 && res.status !== 403) {
+          logger.warn("refresh unavailable — keeping session", { status: res.status });
+          return "offline";
+        }
+        // Another refresh may have already rotated the token while this one
+        // was in flight — then the session is fine, just retry with it.
+        if (auth.get()?.refreshToken !== refreshToken) return "ok";
         logger.warn("refresh rejected — signing out", { status: res.status });
         auth.clear();
         return "rejected";
       }
-      const body = (await res.json()) as Envelope<AuthTokens>;
-      if (body?.data?.accessToken) {
-        auth.set({ ...auth.get(), ...body.data });
+      const body = (await res.json().catch(() => null)) as Envelope<AuthTokens & { tokens?: AuthTokens }> | null;
+      const data = body?.data;
+      const accessToken = data?.accessToken ?? data?.tokens?.accessToken;
+      const nextRefresh = data?.refreshToken ?? data?.tokens?.refreshToken;
+      if (accessToken) {
+        auth.set({ ...auth.get(), accessToken, ...(nextRefresh ? { refreshToken: nextRefresh } : {}) });
         return "ok";
       }
-      return "rejected";
+      // 200 with an unexpected body: don't throw the session away over it.
+      return "offline";
     } catch {
       /* offline — keep tokens, surface the network error to the caller */
       return "offline";
