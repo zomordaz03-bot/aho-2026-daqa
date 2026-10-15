@@ -24,6 +24,7 @@ export default function Receipt() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const theme = useTheme();
+  const insets = useSafeAreaInsets();
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
