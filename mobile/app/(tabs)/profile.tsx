@@ -6,7 +6,7 @@ import { useRouter } from "expo-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { MaterialCommunityIcons } from "@/components/Icon";
 import { meQuery, walletQuery } from "@/lib/queries";
-import { api, auth } from "@/lib/api";
+import { api, auth, useAuthed } from "@/lib/api";
 import { cart } from "@/lib/cart";
 import { formatEGP } from "@/lib/format";
 import { MAPS_PROXY_URL } from "@/lib/maps";
@@ -20,7 +20,7 @@ export default function Profile() {
   const c = useTheme().colors;
   const router = useRouter();
   const qc = useQueryClient();
-  const authed = auth.isAuthenticated;
+  const authed = useAuthed();
   const me = useQuery({ ...meQuery(), enabled: authed });
   const wallet = useQuery({ ...walletQuery(), enabled: authed });
   const user = me.data;
