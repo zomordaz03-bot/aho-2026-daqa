@@ -1,6 +1,7 @@
 import { Tabs, router } from "expo-router";
 import { MaterialCommunityIcons } from "@/components/Icon";
 import { useTheme } from "react-native-paper";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { totalCount, useAllBaskets } from "@/lib/cart";
 import { usePrefs } from "@/lib/prefs";
 
@@ -9,6 +10,8 @@ export default function TabsLayout() {
   const baskets = useAllBaskets();
   const { t } = usePrefs();
   const count = totalCount(baskets);
+  const insets = useSafeAreaInsets();
+  const bottomPad = Math.max(insets.bottom, 8);
 
   return (
     <Tabs
@@ -19,8 +22,8 @@ export default function TabsLayout() {
         tabBarStyle: {
           backgroundColor: theme.colors.surface,
           borderTopColor: theme.colors.outline,
-          height: 62,
-          paddingBottom: 8,
+          height: 54 + bottomPad,
+          paddingBottom: bottomPad,
           paddingTop: 6,
         },
         tabBarLabelStyle: { fontSize: 11, fontWeight: "700" },
