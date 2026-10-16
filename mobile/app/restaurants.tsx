@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { FlatList, RefreshControl, StyleSheet, View } from "react-native";
+import { FlatList, RefreshControl, StyleSheet, View, useWindowDimensions } from "react-native";
 import { ActivityIndicator, Appbar, Chip, Searchbar, Text, useTheme } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -15,6 +15,8 @@ export default function Restaurants() {
   const theme = useTheme();
   const router = useRouter();
   const { t } = usePrefs();
+  const { width } = useWindowDimensions();
+  const columns = width >= 900 ? 3 : width >= 600 ? 2 : 1;
   const params = useLocalSearchParams<{ category?: string; type?: string; title?: string }>();
 
   const [q, setQ] = useState("");
@@ -105,6 +107,9 @@ export default function Restaurants() {
         <ErrorState error={query.error} onRetry={() => query.refetch()} />
       ) : (
         <FlatList
+          key={columns}
+          numColumns={columns}
+          columnWrapperStyle={columns > 1 ? { gap: 12 } : undefined}
           removeClippedSubviews
           initialNumToRender={6}
           maxToRenderPerBatch={8}
@@ -112,7 +117,7 @@ export default function Restaurants() {
           windowSize={7}
           data={stores}
           keyExtractor={(s) => s._id}
-          contentContainerStyle={styles.list}
+          contentContainerStyle={[styles.list, columns > 1 && { alignSelf: "center", width: "100%", maxWidth: 1100 }]}
           refreshControl={
             <RefreshControl refreshing={query.isRefetching} onRefresh={() => query.refetch()} />
           }
