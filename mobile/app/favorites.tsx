@@ -60,6 +60,9 @@ export default function Favorites() {
           <ErrorState error={query.error} onRetry={() => query.refetch()} />
         ) : (
           <FlatList
+            key={columns}
+            numColumns={columns}
+            columnWrapperStyle={columns > 1 ? { gap: 12 } : undefined}
             removeClippedSubviews
             initialNumToRender={6}
             maxToRenderPerBatch={8}
@@ -67,9 +70,9 @@ export default function Favorites() {
             windowSize={7}
             data={favStores}
             keyExtractor={(s) => s._id}
-            contentContainerStyle={styles.list}
+            contentContainerStyle={[styles.list, columns > 1 && { alignSelf: "center", width: "100%", maxWidth: 1100 }]}
             renderItem={({ item, index }) => (
-              <Animated.View entering={FadeInDown.delay(index * 40).duration(260)}>
+              <Animated.View entering={FadeInDown.delay(index * 40).duration(260)} style={columns > 1 ? { flex: 1 } : undefined}>
                 <StoreCard store={item} onPress={() => router.push(`/store/${item._id}`)} />
               </Animated.View>
             )}
