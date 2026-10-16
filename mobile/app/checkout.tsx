@@ -581,7 +581,7 @@ const styles = StyleSheet.create({
   input: { height: 44, borderRadius: 12, borderWidth: 1, paddingHorizontal: 12, fontSize: 14, textAlign: "right" },
   switch: { flexDirection: "row", gap: 6, borderRadius: 16, borderWidth: 1, padding: 6 },
   switchBtn: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, borderRadius: 12, paddingVertical: 12 },
-  freeBadge: { position: "absolute", top: -8, left: 6, backgroundColor: "#10B981", color: "#fff", fontSize: 10, fontWeight: "900", paddingHorizontal: 6, paddingVertical: 2, borderRadius: 99, overflow: "hidden" },
+  freeBadge: { position: "absolute", top: -8, start: 6, backgroundColor: "#10B981", color: "#fff", fontSize: 10, fontWeight: "900", paddingHorizontal: 6, paddingVertical: 2, borderRadius: 99, overflow: "hidden" },
   pickupIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: "rgba(29,78,216,0.1)", alignItems: "center", justifyContent: "center" },
   smallBtn: { flex: 1, height: 40, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, borderRadius: 12, borderWidth: 1 },
   groupIcon: { width: 40, height: 40, borderRadius: 16, backgroundColor: "rgba(245,158,11,0.15)", alignItems: "center", justifyContent: "center" },
