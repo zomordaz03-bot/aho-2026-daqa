@@ -31,6 +31,7 @@ import { ACCENT } from "@/lib/theme";
 
 export default function GroupBasket() {
   const theme = useTheme();
+  const insets = useSafeAreaInsets();
   const router = useRouter();
   const qc = useQueryClient();
   const { t } = usePrefs();
