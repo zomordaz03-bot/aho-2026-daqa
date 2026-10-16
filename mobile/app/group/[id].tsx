@@ -12,7 +12,7 @@ import {
   Text,
   useTheme,
 } from "react-native-paper";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -304,7 +304,7 @@ export default function GroupBasket() {
         <Divider />
       </ScrollView>
 
-      <Surface elevation={3} style={[styles.bar, { backgroundColor: theme.colors.surface }]}>
+      <Surface elevation={3} style={[styles.bar, { backgroundColor: theme.colors.surface, bottom: 12 + insets.bottom }]}>
         <View style={{ flex: 1 }}>
           <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
             {t("إجمالي المجموعة", "Group total")}
