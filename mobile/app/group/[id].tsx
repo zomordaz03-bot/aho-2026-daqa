@@ -339,7 +339,8 @@ const styles = StyleSheet.create({
   stepper: { flexDirection: "row", alignItems: "center" },
   bar: {
     position: "absolute",
-    insetInline: 12,
+    start: 12,
+    end: 12,
     bottom: 18,
     borderRadius: 20,
     padding: 12,
