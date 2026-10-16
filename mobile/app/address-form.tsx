@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View, Dimensions } from "react-native";
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import { Appbar, Button, HelperText, Snackbar, Text, TextInput, useTheme } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -25,6 +25,7 @@ import { ACCENT, BRAND } from "@/lib/theme";
  */
 export default function AddressForm() {
   const theme = useTheme();
+  const { height: winHeight } = useWindowDimensions();
   const c = theme.colors;
   const router = useRouter();
   const qc = useQueryClient();
