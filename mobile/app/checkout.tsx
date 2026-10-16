@@ -164,6 +164,7 @@ export default function Checkout() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <ScrollView contentContainerStyle={{ paddingBottom: 32 }} keyboardShouldPersistTaps="handled">
         {/* Header */}
         <SafeAreaView edges={["top"]} style={styles.header}>
@@ -444,6 +445,7 @@ export default function Checkout() {
           </Pressable>
         </View>
       </ScrollView>
+      </KeyboardAvoidingView>
 
       {/* Online payment confirm */}
       <Modal visible={gateway} transparent animationType="fade" onRequestClose={() => setGateway(false)}>
