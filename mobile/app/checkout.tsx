@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ActivityIndicator, Linking, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { Snackbar, useTheme } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -164,6 +164,7 @@ export default function Checkout() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <ScrollView contentContainerStyle={{ paddingBottom: 32 }} keyboardShouldPersistTaps="handled">
         {/* Header */}
         <SafeAreaView edges={["top"]} style={styles.header}>
@@ -444,6 +445,7 @@ export default function Checkout() {
           </Pressable>
         </View>
       </ScrollView>
+      </KeyboardAvoidingView>
 
       {/* Online payment confirm */}
       <Modal visible={gateway} transparent animationType="fade" onRequestClose={() => setGateway(false)}>
@@ -579,7 +581,7 @@ const styles = StyleSheet.create({
   input: { height: 44, borderRadius: 12, borderWidth: 1, paddingHorizontal: 12, fontSize: 14, textAlign: "right" },
   switch: { flexDirection: "row", gap: 6, borderRadius: 16, borderWidth: 1, padding: 6 },
   switchBtn: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, borderRadius: 12, paddingVertical: 12 },
-  freeBadge: { position: "absolute", top: -8, left: 6, backgroundColor: "#10B981", color: "#fff", fontSize: 10, fontWeight: "900", paddingHorizontal: 6, paddingVertical: 2, borderRadius: 99, overflow: "hidden" },
+  freeBadge: { position: "absolute", top: -8, start: 6, backgroundColor: "#10B981", color: "#fff", fontSize: 10, fontWeight: "900", paddingHorizontal: 6, paddingVertical: 2, borderRadius: 99, overflow: "hidden" },
   pickupIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: "rgba(29,78,216,0.1)", alignItems: "center", justifyContent: "center" },
   smallBtn: { flex: 1, height: 40, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, borderRadius: 12, borderWidth: 1 },
   groupIcon: { width: 40, height: 40, borderRadius: 16, backgroundColor: "rgba(245,158,11,0.15)", alignItems: "center", justifyContent: "center" },

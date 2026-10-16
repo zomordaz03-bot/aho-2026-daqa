@@ -53,6 +53,8 @@ export default function Home() {
   const theme = useTheme();
   const c = theme.colors;
   const router = useRouter();
+  const { width: winWidth } = useWindowDimensions();
+  const storeColumns = winWidth >= 900 ? 3 : winWidth >= 600 ? 2 : 1;
   const count = totalCount(useAllBaskets());
   const [type, setType] = useState("all");
   const [category, setCategory] = useState("");
@@ -191,6 +193,9 @@ export default function Home() {
         <ErrorState error={query.error} onRetry={() => query.refetch()} />
       ) : (
         <FlatList
+          key={storeColumns}
+          numColumns={storeColumns}
+          columnWrapperStyle={storeColumns > 1 ? { gap: 12, paddingHorizontal: 16 } : undefined}
           removeClippedSubviews
           initialNumToRender={4}
           maxToRenderPerBatch={6}
@@ -198,10 +203,10 @@ export default function Home() {
           data={query.isLoading ? [] : stores}
           keyExtractor={(s) => s._id}
           ListHeaderComponent={header}
-          contentContainerStyle={{ paddingBottom: 80 }}
+          contentContainerStyle={[{ paddingBottom: 80 }, storeColumns > 1 && { alignSelf: "center", width: "100%", maxWidth: 1200 }]}
           refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={() => query.refetch()} colors={[BRAND]} />}
           renderItem={({ item, index }) => (
-            <Animated.View entering={FadeInDown.delay(Math.min(index, 6) * 40)} style={{ paddingHorizontal: 16 }}>
+            <Animated.View entering={FadeInDown.delay(Math.min(index, 6) * 40)} style={storeColumns > 1 ? { flex: 1 } : { paddingHorizontal: 16 }}>
               <StoreCard store={item} onPress={() => open(item)} />
             </Animated.View>
           )}

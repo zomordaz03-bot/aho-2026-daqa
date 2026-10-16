@@ -214,6 +214,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     elevation: 3,
   },
-  zoom: { position: "absolute", top: 8, right: 8, backgroundColor: "#fff", borderRadius: 10, overflow: "hidden", elevation: 3 },
+  zoom: { position: "absolute", top: 8, end: 8, backgroundColor: "#fff", borderRadius: 10, overflow: "hidden", elevation: 3 },
   zoomBtn: { width: 36, height: 36, alignItems: "center", justifyContent: "center" },
 });

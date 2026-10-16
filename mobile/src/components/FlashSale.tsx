@@ -120,6 +120,6 @@ const styles = StyleSheet.create({
   list: { gap: 12, padding: 16 },
   card: { width: 150, borderRadius: 16, overflow: "hidden" },
   img: { width: 150, height: 96 },
-  badge: { position: "absolute", top: 8, right: 8, backgroundColor: ACCENT, color: "#fff", fontSize: 11, fontWeight: "800", paddingHorizontal: 8, paddingVertical: 2, borderRadius: 99, overflow: "hidden" },
+  badge: { position: "absolute", top: 8, end: 8, backgroundColor: ACCENT, color: "#fff", fontSize: 11, fontWeight: "800", paddingHorizontal: 8, paddingVertical: 2, borderRadius: 99, overflow: "hidden" },
   bar: { height: 6, borderRadius: 99, overflow: "hidden", marginTop: 2 },
 });

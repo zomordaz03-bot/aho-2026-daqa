@@ -98,7 +98,7 @@ export default function Login() {
 }
 
 const styles = StyleSheet.create({
-  backBtn: { position: "absolute", top: 56, right: 16, zIndex: 2, padding: 8 },
+  backBtn: { position: "absolute", top: 56, end: 16, zIndex: 2, padding: 8 },
   hero: { backgroundColor: BRAND, paddingTop: 48, paddingBottom: 56, paddingHorizontal: 24, alignItems: "center", gap: 4 },
   title: { color: "#fff", fontSize: 30, fontWeight: "900", marginTop: 8 },
   slogan: { color: "#fff", fontSize: 11, fontWeight: "700", letterSpacing: 3 },

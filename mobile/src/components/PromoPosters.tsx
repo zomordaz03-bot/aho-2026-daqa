@@ -51,5 +51,5 @@ const styles = StyleSheet.create({
   },
   viewer: { flex: 1, backgroundColor: "rgba(17,24,39,0.92)", alignItems: "center", justifyContent: "center", padding: 16 },
   full: { width: "100%", height: "100%", borderRadius: 16 },
-  close: { position: "absolute", top: 48, right: 24, backgroundColor: "#fff", borderRadius: 999, padding: 8 },
+  close: { position: "absolute", top: 48, end: 24, backgroundColor: "#fff", borderRadius: 999, padding: 8 },
 });
