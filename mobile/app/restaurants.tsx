@@ -126,7 +126,9 @@ export default function Restaurants() {
             if (query.hasNextPage && !query.isFetchingNextPage) query.fetchNextPage();
           }}
           renderItem={({ item }) => (
-            <StoreCard store={item} onPress={() => router.push(`/store/${item._id}`)} />
+            <View style={columns > 1 ? { flex: 1 } : undefined}>
+              <StoreCard store={item} onPress={() => router.push(`/store/${item._id}`)} />
+            </View>
           )}
           ListFooterComponent={
             query.isFetchingNextPage ? (

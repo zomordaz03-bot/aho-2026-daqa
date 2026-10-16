@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { FlatList, StyleSheet, View } from "react-native";
+import { FlatList, StyleSheet, View, useWindowDimensions } from "react-native";
 import { Appbar, Button, SegmentedButtons, Text, useTheme } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
@@ -16,6 +16,8 @@ export default function Favorites() {
   const router = useRouter();
   const { t } = usePrefs();
   const favs = useFavorites();
+  const { width } = useWindowDimensions();
+  const columns = width >= 900 ? 3 : width >= 600 ? 2 : 1;
   const [tab, setTab] = useState<"stores" | "products">("stores");
 
   const query = useQuery(storesQuery());
