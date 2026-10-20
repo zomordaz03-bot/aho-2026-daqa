@@ -92,10 +92,13 @@ function TileMapBase({
   const responder = useMemo(
     () =>
       PanResponder.create({
+        // No start-capture: taps must reach the +/- buttons first.
         onStartShouldSetPanResponder: () => pannable,
-        onStartShouldSetPanResponderCapture: () => pannable,
-        onMoveShouldSetPanResponderCapture: () => pannable,
-        onMoveShouldSetPanResponder: (_e, g) => pannable && (Math.abs(g.dx) > 3 || Math.abs(g.dy) > 3),
+        onStartShouldSetPanResponderCapture: () => false,
+        onMoveShouldSetPanResponderCapture: (e, g) =>
+          pannable && (e.nativeEvent.touches.length >= 2 || Math.abs(g.dx) > 3 || Math.abs(g.dy) > 3),
+        onMoveShouldSetPanResponder: (e, g) =>
+          pannable && (e.nativeEvent.touches.length >= 2 || Math.abs(g.dx) > 3 || Math.abs(g.dy) > 3),
         onPanResponderTerminationRequest: () => false,
         onPanResponderGrant: () => {
           pinchRef.current = null;
