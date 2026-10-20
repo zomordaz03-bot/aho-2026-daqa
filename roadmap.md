@@ -22,3 +22,5 @@
 - [x] New AAB v2.1.3 (versionCode 8) — local build, bundletool validated, signed with upload key; welcome screen every launch, OTP first login only, account screens refresh, tablet layouts
 - [x] Forgot password screen: code to email/phone + new password
 - [ ] Forgot password live — blocked: main server has no /auth/forgot-password and /auth/reset-password yet (backend team)
+
+- [ ] قراءة الروشتات للصيدليات: اتبنت في الموقع والتطبيق — مستنية رصيد AI عشان نجربها فعليًا، ونسخة موبايل جديدة (إذن الكاميرا)، وصفحة للصيدلي في الباك إند بدل الإيميل
