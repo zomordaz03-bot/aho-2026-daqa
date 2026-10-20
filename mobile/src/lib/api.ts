@@ -110,7 +110,7 @@ function refresh(): Promise<RefreshResult> {
   if (refreshing) return refreshing;
   refreshing = (async (): Promise<RefreshResult> => {
     const refreshToken = auth.get()?.refreshToken;
-    if (!refreshToken) return "rejected";
+    if (!refreshToken) return auth.get()?.accessToken ? "offline" : "rejected";
     try {
       const res = await fetch(`${API_URL}/auth/refresh`, {
         method: "POST",
@@ -128,8 +128,8 @@ function refresh(): Promise<RefreshResult> {
         // Another refresh may have already rotated the token while this one
         // was in flight — then the session is fine, just retry with it.
         if (auth.get()?.refreshToken !== refreshToken) return "ok";
-        logger.warn("refresh rejected — signing out", { status: res.status });
-        auth.clear();
+        // Don't wipe the session here — the caller confirms with /auth/me first.
+        logger.warn("refresh rejected", { status: res.status });
         return "rejected";
       }
       const body = (await res.json().catch(() => null)) as Envelope<AuthTokens & { tokens?: AuthTokens }> | null;
