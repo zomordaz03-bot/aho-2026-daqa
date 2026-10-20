@@ -14,6 +14,7 @@ import { cart, cartCount, cartSubtotal, useCart } from "@/lib/cart";
 import { favorites, useFavorites } from "@/lib/favorites";
 import type { Product, ProductOption, Store } from "@/lib/types";
 import { ACCENT, BRAND, shadow } from "@/lib/theme";
+import { PrescriptionScan } from "@/components/PrescriptionScan";
 
 // Same layout as the website store page: cover, overlapping info card,
 // search + category chips + sort/availability filters, product cards, cart bar.
@@ -178,6 +179,12 @@ export default function StoreScreen() {
           </View>
         </View>
       </View>
+
+      {store.type === "pharmacy" && (
+        <View style={{ marginTop: 16, paddingHorizontal: 16 }}>
+          <PrescriptionScan store={store} products={products} onDone={() => router.push("/cart")} />
+        </View>
+      )}
 
       {/* Filters */}
       <View style={{ marginTop: 24, paddingHorizontal: 16, gap: 12 }}>
