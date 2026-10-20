@@ -245,6 +245,42 @@ export type Database = {
         }
         Relationships: []
       }
+      prescription_requests: {
+        Row: {
+          created_at: string
+          email_sent: boolean
+          external_user_id: string
+          id: string
+          image_path: string | null
+          items: Json
+          status: string
+          store_id: string
+          store_name: string | null
+        }
+        Insert: {
+          created_at?: string
+          email_sent?: boolean
+          external_user_id: string
+          id?: string
+          image_path?: string | null
+          items?: Json
+          status?: string
+          store_id: string
+          store_name?: string | null
+        }
+        Update: {
+          created_at?: string
+          email_sent?: boolean
+          external_user_id?: string
+          id?: string
+          image_path?: string | null
+          items?: Json
+          status?: string
+          store_id?: string
+          store_name?: string | null
+        }
+        Relationships: []
+      }
       user_carts: {
         Row: {
           created_at: string
