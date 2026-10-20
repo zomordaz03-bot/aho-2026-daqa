@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { InteractionManager } from "react-native";
 import { useColorScheme } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { PaperProvider } from "react-native-paper";
-import { SafeAreaProvider } from "react-native-safe-area-context";
+import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
 import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
 import { Stack, usePathname, useRouter } from "expo-router";
 import { BackHandler, Platform, ToastAndroid } from "react-native";
@@ -111,13 +111,7 @@ export default function RootLayout() {
               <LocationBootstrap />
               <ActiveOrderAlerts />
               <StatusBar style={isDark ? "light" : "dark"} />
-              <Stack
-                screenOptions={{
-                  headerShown: false,
-                  animation: "slide_from_right",
-                  contentStyle: { backgroundColor: theme.colors.background },
-                }}
-              >
+              <AppStack background={theme.colors.background}>
                 <Stack.Screen name="index" options={{ animation: "fade" }} />
                 <Stack.Screen name="onboarding" options={{ animation: "fade" }} />
                 <Stack.Screen name="(auth)/login" />
@@ -150,7 +144,7 @@ export default function RootLayout() {
                 <Stack.Screen name="terms" />
                 <Stack.Screen name="referral" />
                 <Stack.Screen name="review/[id]" />
-              </Stack>
+              </AppStack>
             </ErrorBoundary>
           </PaperProvider>
         </QueryClientProvider>
@@ -258,4 +252,40 @@ function AndroidBack() {
     return () => sub.remove();
   }, [router, pathname]);
   return null;
+}
+
+/**
+ * Android 15+ draws the app behind the system navigation bar (edge-to-edge is
+ * enforced at targetSdk 35+). Every screen gets bottom padding equal to the
+ * bar height, except screens that already place their own bottom bar above it.
+ */
+const OWN_BOTTOM_INSET = new Set([
+  "index",
+  "onboarding",
+  "(tabs)",
+  "(auth)/login",
+  "address-form",
+  "partner",
+  "group/[id]",
+  "product/[id]",
+  "receipt/[id]",
+  "store/[id]",
+]);
+
+function AppStack({ background, children }: { background: string; children: ReactNode }) {
+  const insets = useSafeAreaInsets();
+  return (
+    <Stack
+      screenOptions={({ route }) => ({
+        headerShown: false,
+        animation: "slide_from_right",
+        contentStyle: {
+          backgroundColor: background,
+          paddingBottom: OWN_BOTTOM_INSET.has(route.name) ? 0 : insets.bottom,
+        },
+      })}
+    >
+      {children}
+    </Stack>
+  );
 }
