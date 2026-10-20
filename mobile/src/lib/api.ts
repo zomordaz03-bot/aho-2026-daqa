@@ -110,7 +110,7 @@ function refresh(): Promise<RefreshResult> {
   if (refreshing) return refreshing;
   refreshing = (async (): Promise<RefreshResult> => {
     const refreshToken = auth.get()?.refreshToken;
-    if (!refreshToken) return "rejected";
+    if (!refreshToken) return auth.get()?.accessToken ? "offline" : "rejected";
     try {
       const res = await fetch(`${API_URL}/auth/refresh`, {
         method: "POST",
@@ -128,8 +128,8 @@ function refresh(): Promise<RefreshResult> {
         // Another refresh may have already rotated the token while this one
         // was in flight — then the session is fine, just retry with it.
         if (auth.get()?.refreshToken !== refreshToken) return "ok";
-        logger.warn("refresh rejected — signing out", { status: res.status });
-        auth.clear();
+        // Don't wipe the session here — the caller confirms with /auth/me first.
+        logger.warn("refresh rejected", { status: res.status });
         return "rejected";
       }
       const body = (await res.json().catch(() => null)) as Envelope<AuthTokens & { tokens?: AuthTokens }> | null;
@@ -150,6 +150,22 @@ function refresh(): Promise<RefreshResult> {
     refreshing = null;
   });
   return refreshing;
+}
+
+/** Asks /auth/me with the current token: true only on a definitive 401. */
+async function sessionIsDead(): Promise<boolean> {
+  const token = auth.get()?.accessToken;
+  if (!token) return true;
+  try {
+    const res = await fetch(`${API_URL}/auth/me`, {
+      headers: { Accept: "application/json", Authorization: `Bearer ${token}` },
+    });
+    // Token renewed by someone else meanwhile → session alive.
+    if (auth.get()?.accessToken !== token) return false;
+    return res.status === 401;
+  } catch {
+    return false;
+  }
 }
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
@@ -217,9 +233,15 @@ export async function api<T = unknown>(path: string, opts: ApiOptions = {}): Pro
           res = null;
         }
       } else if (outcome === "rejected") {
-        // The server killed the session — sign out and stop retrying.
-        if (!path.startsWith("/auth/")) emitSessionExpired();
-        throw new ApiError("الجلسة انتهت. سجّل دخولك تاني عشان تكمل.", 401);
+        // Only sign out when the server confirms the session itself is dead —
+        // a single endpoint answering 401 must never throw the customer out
+        // right after login.
+        if (await sessionIsDead()) {
+          auth.clear();
+          if (!path.startsWith("/auth/")) emitSessionExpired();
+          throw new ApiError("الجلسة انتهت. سجّل دخولك تاني عشان تكمل.", 401);
+        }
+        break;
       } else {
         // Offline: the 401 might be a stale access token we couldn't renew.
         // Keep the session and report a network problem instead.
