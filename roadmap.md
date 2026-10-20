@@ -19,6 +19,6 @@
 - [ ] Pickup enabled per store — blocked: all stores have pickup switched off on the main server (backend team must enable)
 - [x] New AAB v2.1.0 (versionCode 5) — rebuilt locally, verified with bundletool
 - [x] Android back button/swipe works on every screen (v2.1.1)
-- [x] New AAB v2.1.2 (versionCode 7) — local build, bundletool validated, signed with upload key; welcome screen every launch, OTP first login only, account screens refresh, tablet layouts
+- [x] New AAB v2.1.3 (versionCode 8) — local build, bundletool validated, signed with upload key; welcome screen every launch, OTP first login only, account screens refresh, tablet layouts
 - [x] Forgot password screen: code to email/phone + new password
 - [ ] Forgot password live — blocked: main server has no /auth/forgot-password and /auth/reset-password yet (backend team)
