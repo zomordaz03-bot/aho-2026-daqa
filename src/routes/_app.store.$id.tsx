@@ -246,7 +246,6 @@ function StorePage() {
         <div className="mt-4 px-4 sm:px-0">
           <PrescriptionScan
             storeId={id}
-            products={Object.values(q.data.menu || {}).flat()}
             onDone={() => nav({ to: "/cart" })}
           />
         </div>

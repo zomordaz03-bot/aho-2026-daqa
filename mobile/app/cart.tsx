@@ -8,6 +8,8 @@ import { MaterialCommunityIcons } from "@/components/Icon";
 import { AppImage } from "@/components/AppImage";
 import { cart, cartCount, cartSubtotal, useAllBaskets, useCart } from "@/lib/cart";
 import { api } from "@/lib/api";
+import { PrescriptionScan } from "@/components/PrescriptionScan";
+import { storeQuery } from "@/lib/queries";
 import { formatEGP } from "@/lib/format";
 import { addressesQuery, useSelectedAddress } from "@/lib/addresses";
 import { ACCENT, BRAND, shadow } from "@/lib/theme";
@@ -22,6 +24,7 @@ export default function Cart() {
   const c = useTheme().colors;
   const router = useRouter();
   const state = useCart();
+  const storeQ = useQuery({ ...storeQuery(state.storeId ?? ""), enabled: Boolean(state.storeId) });
   const all = useAllBaskets();
   const multiStore = all.baskets.length > 1;
   const addresses = useQuery(addressesQuery());
@@ -55,7 +58,7 @@ export default function Cart() {
 
   const goBack = () => (router.canGoBack() ? router.back() : router.replace("/(tabs)/home"));
 
-  if (!state.lines.length) {
+  if (!state.lines.length && !state.prescription) {
     return (
       <SafeAreaView style={[styles.empty, { backgroundColor: c.background }]}>
         <View style={styles.emptyIcon}>
@@ -137,6 +140,8 @@ export default function Cart() {
             </ScrollView>
           </View>
         )}
+
+        {storeQ.data?.store.type === "pharmacy" && <View style={styles.section}><PrescriptionScan store={storeQ.data.store} /></View>}
 
         {/* Items */}
         <View style={{ paddingHorizontal: 20, marginTop: 16, gap: 8 }}>
@@ -290,7 +295,7 @@ export default function Cart() {
             <View style={{ height: 1, backgroundColor: c.outlineVariant, marginVertical: 4 }} />
             <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
               <Text style={{ fontSize: 16, fontWeight: "700", color: c.onSurface }}>الإجمالي</Text>
-              <Text style={{ fontSize: 16, fontWeight: "700", color: BRAND }}>{formatEGP(total)}</Text>
+              <Text style={{ fontSize: 16, fontWeight: "700", color: BRAND }}>{state.prescription && !state.lines.length ? "بعد مراجعة الصيدلي" : formatEGP(total)}</Text>
             </View>
             {discount > 0 && <Text style={{ fontSize: 12, fontWeight: "700", color: GREEN, textAlign: "left" }}>وفّرت {formatEGP(discount)} في هذا الطلب 🎉</Text>}
           </View>
@@ -308,7 +313,7 @@ export default function Cart() {
             style={[styles.primaryBtn, shadow.card]}
             accessibilityRole="button"
           >
-            <Text style={styles.primaryText}>متابعة لإتمام الطلب · {formatEGP(total)}</Text>
+            <Text style={styles.primaryText}>{state.prescription && !state.lines.length ? "متابعة طلب الروشتة" : `متابعة لإتمام الطلب · ${formatEGP(total)}`}</Text>
           </Pressable>
         </View>
       </ScrollView>

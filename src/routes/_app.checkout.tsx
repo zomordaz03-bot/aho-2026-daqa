@@ -1,6 +1,8 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api } from "@/lib/api";
+import { api, getAccessToken } from "@/lib/api";
+import { PrescriptionScan } from "@/components/PrescriptionScan";
+import { prescriptionRequestOnly, prescriptionOrderFields } from "@/lib/prescription-attachment";
 import type { Store, Zone } from "@/lib/types";
 import { useMe } from "@/lib/auth";
 import { cartActions, useCart, cartSubtotal, cartCount } from "@/lib/cart";
@@ -180,7 +182,8 @@ function CheckoutPage() {
   const readyMinutes = pickupReadyMinutes(store);
   const pickupAddress = storeAddressLine(store);
 
-  const belowMin = minOrder > 0 && subtotal < minOrder;
+  const requestOnly = prescriptionRequestOnly(cart.items.length, cart.prescription);
+  const belowMin = !requestOnly && minOrder > 0 && subtotal < minOrder;
   const walletBalance = availableBalance(walletQ.data?.balance ?? 0);
   const walletEnough = walletBalance >= total;
   const usingWallet = payMethod === "wallet" && walletEnough;
@@ -188,6 +191,8 @@ function CheckoutPage() {
   // سبب واضح يمنع تأكيد الطلب — من غيره الزرار كان بيتقفل من غير ما العميل يعرف ليه.
   const blockReason = !isPickup && !activeAddrId
     ? "اختر عنوان التوصيل أولاً"
+    : requestOnly && payMethod !== "cash"
+      ? "طلب الروشتة يتسعر بعد مراجعة الصيدلي، اختار كاش"
     : belowMin
       ? `الحد الأدنى للطلب من هذا المتجر ${formatEGP(minOrder)}`
       : unavailable.length > 0
@@ -198,10 +203,24 @@ function CheckoutPage() {
 
   const holdRef = useRef<WalletHold | null>(null);
   const payRefRef = useRef<string | null>(null);
+  const prescriptionUpload = useRef<{ image: string; id: string } | null>(null);
 
   const place = useMutation({
     mutationFn: async () => {
+      if (requestOnly && payMethod !== "cash") throw new Error("طلب الروشتة يتسعر بعد مراجعة الصيدلي، اختار كاش");
       if (!cart.storeId || (!isPickup && !activeAddrId)) throw new Error("بيانات ناقصة");
+
+      let prescriptionId: string | undefined;
+      if (cart.prescription) {
+        if (prescriptionUpload.current?.image === cart.prescription.image) prescriptionId = prescriptionUpload.current.id;
+        else {
+          const response = await fetch("/api/prescription", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${getAccessToken() ?? ""}` }, body: JSON.stringify({ storeId: cart.storeId, image: cart.prescription.image }) });
+          const result = await response.json() as { ok?: boolean; error?: string; data?: { id?: string } };
+          if (!response.ok || !result.ok || !result.data?.id) throw new Error(result.error || "تعذر رفع الروشتة، لم يتم إرسال الطلب");
+          prescriptionId = result.data.id;
+          prescriptionUpload.current = { image: cart.prescription.image, id: prescriptionId };
+        }
+      }
 
       // قفل مؤقت للمبلغ قبل ما نبدأ الدفع علشان منخصمش مرتين
       if (usingWallet && !holdRef.current) {
@@ -236,7 +255,8 @@ function CheckoutPage() {
           storeId: cart.storeId,
           addressId: isPickup ? undefined : activeAddrId,
           fulfillment: mode,
-          paymentMethod: usingWallet ? "wallet" : payMethod === "online" ? "card" : "cash",
+          paymentMethod: requestOnly ? "cash" : usingWallet ? "wallet" : payMethod === "online" ? "card" : "cash",
+          ...prescriptionOrderFields(prescriptionId),
           paymentRef,
           notes: notes || undefined,
           couponCode: couponError ? undefined : promo?.code,
@@ -249,7 +269,7 @@ function CheckoutPage() {
       });
     },
     onSuccess: async (created) => {
-      const paidTotal = total;
+      const paidTotal = requestOnly ? 0 : total;
       const newOrderId = String(created?._id ?? created?.id ?? "");
       const title = `دفع طلب من ${store?.name ?? "متجر"}`;
 
@@ -337,7 +357,7 @@ function CheckoutPage() {
     },
   });
 
-  if (cart.items.length === 0 && onlinePay) {
+  if (cart.items.length === 0 && !cart.prescription && onlinePay) {
     return (
       <div className="min-h-[70vh] flex flex-col items-center justify-center px-8 text-center">
         <p className="text-sm font-bold text-muted-foreground">تم تسجيل طلبك — كمّل الدفع</p>
@@ -360,7 +380,7 @@ function CheckoutPage() {
     );
   }
 
-  if (cart.items.length === 0) {
+  if (cart.items.length === 0 && !cart.prescription) {
     return (
       <div className="min-h-[70vh] flex flex-col items-center justify-center px-8 text-center">
         <div className="h-24 w-24 rounded-full bg-[var(--brand)]/10 flex items-center justify-center mb-4">
@@ -537,6 +557,8 @@ function CheckoutPage() {
         </section>
         )}
 
+        {store?.type === "pharmacy" && cart.storeId && <div className="px-5 mt-5"><PrescriptionScan storeId={cart.storeId} disabled={place.isPending} /></div>}
+
         {/* Items recap */}
         <section className="px-5 mt-5">
           <h2 className="text-sm font-bold mb-2">أصناف الطلب</h2>
@@ -553,6 +575,8 @@ function CheckoutPage() {
             ))}
           </div>
         </section>
+
+        {requestOnly && <p className="px-5 mt-5 text-sm text-muted-foreground">الأصناف والسعر بعد مراجعة الصيدلي. لو الروشتة مش واضحة، الصيدلية هتتواصل معاك على رقم حسابك.</p>}
 
         {/* Payment */}
         <section className="px-5 mt-5">
@@ -753,7 +777,7 @@ function CheckoutPage() {
             <div className="h-px bg-border my-1" />
             <div className="flex justify-between font-bold text-base">
               <span>الإجمالي النهائي</span>
-              <span className="text-[var(--brand)]">{formatEGP(total)}</span>
+              <span className="text-[var(--brand)]">{requestOnly ? "بعد مراجعة الصيدلي" : formatEGP(total)}</span>
             </div>
             {savings > 0 && (
               <p className="text-xs font-bold text-emerald-600">وفّرت {formatEGP(savings)} 🎉</p>
@@ -787,6 +811,7 @@ function CheckoutPage() {
           >
             {place.isPending
               ? "جاري إرسال الطلب..."
+              : requestOnly ? "إرسال طلب الروشتة للصيدلية"
               : `${usingWallet ? "ادفع بـ AHO Pay" : payMethod === "online" ? "ادفع أونلاين" : "أكد الطلب"} · ${formatEGP(total)}`}
           </button>
         </div>
@@ -798,7 +823,7 @@ function CheckoutPage() {
             <CheckCircle2 className="mx-auto h-14 w-14 text-emerald-500" />
             <h3 className="mt-3 text-lg font-black">تم تأكيد الطلب بنجاح</h3>
             <p className="mt-1 text-sm text-muted-foreground">
-              {successInfo.wallet
+              {requestOnly ? "طلب الروشتة قيد مراجعة الصيدلي" : successInfo.wallet
                 ? `تم خصم ${formatEGP(successInfo.total)} من رصيد AHO Pay`
                 : `الدفع عند الاستلام · ${formatEGP(successInfo.total)}`}
             </p>

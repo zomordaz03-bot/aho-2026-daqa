@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
+import { PrescriptionScan } from "@/components/PrescriptionScan";
 import type { Address, Store } from "@/lib/types";
 import { useMe } from "@/lib/auth";
 import { cartActions, useCart, cartSubtotal, cartCount } from "@/lib/cart";
@@ -132,7 +133,7 @@ function CartPage() {
     }
   };
 
-  if (cart.items.length === 0) {
+  if (cart.items.length === 0 && !cart.prescription) {
     return (
       <div className="min-h-[70vh] flex flex-col items-center justify-center px-8 text-center">
         <div className="h-24 w-24 rounded-full bg-[var(--brand)]/10 flex items-center justify-center mb-4">
@@ -163,6 +164,7 @@ function CartPage() {
         )}
       </header>
 
+      {store?.type === "pharmacy" && cart.storeId && <div className="px-5 mt-4"><PrescriptionScan storeId={cart.storeId} /></div>}
       <section className="px-5 mt-4 space-y-2">
         {cart.items.map((item, i) => {
           const itemKey = cartActions.keyOf(item);
@@ -504,7 +506,7 @@ function CartPage() {
 
           <div className="flex justify-between font-bold text-base">
             <span>الإجمالي</span>
-            <span className="text-[var(--brand)]">{formatEGP(total)}</span>
+            <span className="text-[var(--brand)]">{cart.prescription && !cart.items.length ? "بعد مراجعة الصيدلي" : formatEGP(total)}</span>
           </div>
           {savings > 0 && (
             <p className="text-xs font-bold text-emerald-600">
@@ -524,7 +526,7 @@ function CartPage() {
           onClick={() => nav({ to: "/checkout" })}
           className="w-full h-12 rounded-xl bg-[var(--brand)] text-white font-bold shadow-brand"
         >
-          متابعة لإتمام الطلب · {formatEGP(total)}
+          {cart.prescription && !cart.items.length ? "متابعة طلب الروشتة" : `متابعة لإتمام الطلب · ${formatEGP(total)}`}
         </button>
       </div>
     </div>

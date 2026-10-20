@@ -182,7 +182,7 @@ export default function StoreScreen() {
 
       {store.type === "pharmacy" && (
         <View style={{ marginTop: 16, paddingHorizontal: 16 }}>
-          <PrescriptionScan store={store} products={products} onDone={() => router.push("/cart")} />
+          <PrescriptionScan store={store} onDone={() => router.push("/cart")} />
         </View>
       )}
 
