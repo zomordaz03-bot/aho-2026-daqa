@@ -184,7 +184,7 @@ export default function AddressForm() {
             value={typeof form.lat === "number" && typeof form.lng === "number" ? { lat: form.lat, lng: form.lng } : null}
             onChange={onPin}
             jump={jump}
-            height={Math.round(winHeight * 0.55)}
+            height={Math.round(winHeight * 0.68)}
           />
           <HelperText type="error" visible={touched && Boolean(errors.lat)}>
             {errors.lat}
