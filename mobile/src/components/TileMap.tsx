@@ -58,6 +58,9 @@ function TileMapBase({
   const [zoom, setZoom] = useState(initialZoom);
   const [centerPx, setCenterPx] = useState<Px | null>(null);
   const [drag, setDrag] = useState({ dx: 0, dy: 0 });
+  // Live two-finger pinch scale; snapped to a whole zoom level on release.
+  const [pinch, setPinch] = useState(1);
+  const pinchRef = useRef<{ start: number; scale: number } | null>(null);
   const userMoved = useRef(false);
 
   const fitKey = (fit ?? []).map((p) => `${p.lat.toFixed(5)},${p.lng.toFixed(5)}`).join("|");
@@ -94,17 +97,51 @@ function TileMapBase({
         onMoveShouldSetPanResponderCapture: () => pannable,
         onMoveShouldSetPanResponder: (_e, g) => pannable && (Math.abs(g.dx) > 3 || Math.abs(g.dy) > 3),
         onPanResponderTerminationRequest: () => false,
-        onPanResponderMove: (_e, g) => setDrag({ dx: g.dx, dy: g.dy }),
+        onPanResponderGrant: () => {
+          pinchRef.current = null;
+        },
+        onPanResponderMove: (e, g) => {
+          const t = e.nativeEvent.touches;
+          if (t.length >= 2) {
+            const d = Math.hypot(t[0].pageX - t[1].pageX, t[0].pageY - t[1].pageY);
+            if (!pinchRef.current) {
+              pinchRef.current = { start: d || 1, scale: 1 };
+              setDrag({ dx: 0, dy: 0 });
+            }
+            const sc = Math.max(0.25, Math.min(4, d / pinchRef.current.start));
+            pinchRef.current.scale = sc;
+            setPinch(sc);
+            return;
+          }
+          if (!pinchRef.current) setDrag({ dx: g.dx, dy: g.dy });
+        },
         onPanResponderRelease: (_e, g) => {
           const { centerPx: c, zoom: z } = stateRef.current;
           setDrag({ dx: 0, dy: 0 });
           if (!c) return;
           userMoved.current = true;
+          const p = pinchRef.current;
+          pinchRef.current = null;
+          if (p) {
+            setPinch(1);
+            const nz = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, z + Math.round(Math.log2(p.scale))));
+            if (nz === z) return;
+            const f = 2 ** (nz - z);
+            const next = { x: c.x * f, y: c.y * f };
+            setCenterPx(next);
+            setZoom(nz);
+            onCenterChangeRef.current?.(unproject(next, nz));
+            return;
+          }
           const next = { x: c.x - g.dx, y: c.y - g.dy };
           setCenterPx(next);
           onCenterChangeRef.current?.(unproject(next, z));
         },
-        onPanResponderTerminate: () => setDrag({ dx: 0, dy: 0 }),
+        onPanResponderTerminate: () => {
+          pinchRef.current = null;
+          setPinch(1);
+          setDrag({ dx: 0, dy: 0 });
+        },
       }),
     [pannable],
   );
@@ -148,7 +185,7 @@ function TileMapBase({
   return (
     <View style={[styles.root, { height, backgroundColor: dark ? "#1f2937" : "#e5e7eb" }]} onLayout={onLayout} {...responder.panHandlers}>
       {/* Layout is forced LTR so map pixels are never mirrored by the RTL UI. */}
-      <View style={[StyleSheet.absoluteFill, { direction: "ltr" }]} pointerEvents="none">
+      <View style={[StyleSheet.absoluteFill, { direction: "ltr", transform: [{ scale: pinch }] }]} pointerEvents="none">
         {tiles.map((t) => (
           <Image
             key={`${zoom}/${t.x}/${t.y}/${t.left}`}
