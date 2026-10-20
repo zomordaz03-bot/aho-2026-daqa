@@ -13,6 +13,7 @@ import { toast } from "sonner";
 import { storeCoverUrl, storeLogoUrl, smartProductImage, productGallery } from "@/lib/images";
 import { PinchZoomImage } from "@/components/PinchZoomImage";
 import { ZONE_Z_ENABLED, ZONE_Z_ID, ZONE_Z_MENU, ZONE_Z_STORE } from "@/lib/zone-z";
+import { PrescriptionScan } from "@/components/PrescriptionScan";
 
 type SortKey = "default" | "price-asc" | "price-desc" | "name";
 type StoreSearch = { q: string; cat: string; sort: SortKey; available: boolean };
@@ -240,6 +241,16 @@ function StorePage() {
           </div>
         </div>
       </div>
+
+      {store.type === "pharmacy" && (
+        <div className="mt-4 px-4 sm:px-0">
+          <PrescriptionScan
+            storeId={id}
+            products={Object.values(q.data.menu || {}).flat()}
+            onDone={() => nav({ to: "/cart" })}
+          />
+        </div>
+      )}
 
       {/* Filters */}
       <div className="mt-6 space-y-3 px-4 sm:px-0">

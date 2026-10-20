@@ -117,6 +117,13 @@
             "node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/MaterialCommunityIcons.ttf"
           ]
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "AHO بيحتاج صورك عشان ترفع الروشتة للصيدلية",
+          "cameraPermission": "AHO بيحتاج الكاميرا عشان تصوّر الروشتة"
+        }
       ]
     ],
     "experiments": {

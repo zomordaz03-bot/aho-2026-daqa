@@ -47,6 +47,7 @@ import { Route as AppTermsRouteImport } from './routes/_app.terms'
 import { Route as AppWalletRouteImport } from './routes/_app.wallet'
 import { Route as ApiCartRouteImport } from './routes/api/cart'
 import { Route as ApiPlusRouteImport } from './routes/api/plus'
+import { Route as ApiPrescriptionRouteImport } from './routes/api/prescription'
 import { Route as AppGroupIdRouteImport } from './routes/_app.group.$id'
 import { Route as AppOrderIdRouteImport } from './routes/_app.order.$id'
 import { Route as AppProductIdRouteImport } from './routes/_app.product.$id'
@@ -254,6 +255,11 @@ const ApiPlusRoute = ApiPlusRouteImport.update({
   path: '/api/plus',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPrescriptionRoute = ApiPrescriptionRouteImport.update({
+  id: '/api/prescription',
+  path: '/api/prescription',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppGroupIdRoute = AppGroupIdRouteImport.update({
   id: '/group/$id',
   path: '/group/$id',
@@ -380,6 +386,7 @@ export interface FileRoutesByFullPath {
   '/wallet': typeof AppWalletRoute
   '/api/cart': typeof ApiCartRoute
   '/api/plus': typeof ApiPlusRoute
+  '/api/prescription': typeof ApiPrescriptionRoute
   '/group/$id': typeof AppGroupIdRoute
   '/order/$id': typeof AppOrderIdRoute
   '/product/$id': typeof AppProductIdRoute
@@ -436,6 +443,7 @@ export interface FileRoutesByTo {
   '/wallet': typeof AppWalletRoute
   '/api/cart': typeof ApiCartRoute
   '/api/plus': typeof ApiPlusRoute
+  '/api/prescription': typeof ApiPrescriptionRoute
   '/group/$id': typeof AppGroupIdRoute
   '/order/$id': typeof AppOrderIdRoute
   '/product/$id': typeof AppProductIdRoute
@@ -494,6 +502,7 @@ export interface FileRoutesById {
   '/_app/wallet': typeof AppWalletRoute
   '/api/cart': typeof ApiCartRoute
   '/api/plus': typeof ApiPlusRoute
+  '/api/prescription': typeof ApiPrescriptionRoute
   '/_app/group/$id': typeof AppGroupIdRoute
   '/_app/order/$id': typeof AppOrderIdRoute
   '/_app/product/$id': typeof AppProductIdRoute
@@ -552,6 +561,7 @@ export interface FileRouteTypes {
     | '/wallet'
     | '/api/cart'
     | '/api/plus'
+    | '/api/prescription'
     | '/group/$id'
     | '/order/$id'
     | '/product/$id'
@@ -608,6 +618,7 @@ export interface FileRouteTypes {
     | '/wallet'
     | '/api/cart'
     | '/api/plus'
+    | '/api/prescription'
     | '/group/$id'
     | '/order/$id'
     | '/product/$id'
@@ -665,6 +676,7 @@ export interface FileRouteTypes {
     | '/_app/wallet'
     | '/api/cart'
     | '/api/plus'
+    | '/api/prescription'
     | '/_app/group/$id'
     | '/_app/order/$id'
     | '/_app/product/$id'
@@ -697,6 +709,7 @@ export interface RootRouteChildren {
   VerifyRoute: typeof VerifyRoute
   ApiCartRoute: typeof ApiCartRoute
   ApiPlusRoute: typeof ApiPlusRoute
+  ApiPrescriptionRoute: typeof ApiPrescriptionRoute
   ApiAuthOtpRoute: typeof ApiAuthOtpRoute
   ApiCustomerStoresRoute: typeof ApiCustomerStoresRoute
   ApiPaymentsEasykashRoute: typeof ApiPaymentsEasykashRoute
@@ -979,6 +992,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPlusRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/prescription': {
+      id: '/api/prescription'
+      path: '/api/prescription'
+      fullPath: '/api/prescription'
+      preLoaderRoute: typeof ApiPrescriptionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_app/group/$id': {
       id: '/_app/group/$id'
       path: '/group/$id'
@@ -1184,6 +1204,7 @@ const rootRouteChildren: RootRouteChildren = {
   VerifyRoute: VerifyRoute,
   ApiCartRoute: ApiCartRoute,
   ApiPlusRoute: ApiPlusRoute,
+  ApiPrescriptionRoute: ApiPrescriptionRoute,
   ApiAuthOtpRoute: ApiAuthOtpRoute,
   ApiCustomerStoresRoute: ApiCustomerStoresRoute,
   ApiPaymentsEasykashRoute: ApiPaymentsEasykashRoute,
