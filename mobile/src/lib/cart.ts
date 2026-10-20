@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { KEYS, getJSON, setJSON, storage } from "./storage";
 import type { Product, Store } from "./types";
+import type { PrescriptionPhoto } from "./prescription-attachment";
 
 export type CartLine = {
   key: string;
@@ -18,6 +19,7 @@ export type CartState = {
   storeName: string | null;
   deliveryFee: number;
   lines: CartLine[];
+  prescription?: PrescriptionPhoto;
 };
 
 /**
@@ -53,13 +55,13 @@ function pickActive(m: MultiCart): CartState {
 }
 
 function commit(next: MultiCart) {
-  const baskets = next.baskets.filter((b) => b.storeId && b.lines.length > 0);
+  const baskets = next.baskets.filter((b) => b.storeId && (b.lines.length > 0 || b.prescription));
   const activeStoreId = baskets.some((b) => b.storeId === next.activeStoreId)
     ? next.activeStoreId
     : (baskets[0]?.storeId ?? null);
   multi = { activeStoreId, baskets };
   active = pickActive(multi);
-  setJSON(MULTI_KEY, multi);
+  setJSON(MULTI_KEY, { ...multi, baskets: multi.baskets.filter((b) => b.lines.length).map(({ prescription, ...basket }) => basket) });
   listeners.forEach((l) => l());
 }
 
@@ -69,6 +71,13 @@ function replaceBasket(basket: CartState) {
 }
 
 export const cart = {
+  attachPrescription(store: Pick<Store, "_id" | "name" | "deliveryFee">, prescription: PrescriptionPhoto) {
+    const existing = multi.baskets.find((b) => b.storeId === store._id);
+    replaceBasket({ storeId: store._id, storeName: store.name, deliveryFee: store.deliveryFee ?? 0, lines: [], ...existing, prescription });
+  },
+  removePrescription() {
+    if (active.storeId) replaceBasket({ ...active, prescription: undefined });
+  },
   get: () => active,
   getAll: () => multi,
   subscribe(listener: () => void) {
@@ -122,6 +131,7 @@ export const cart = {
       storeId: store._id,
       storeName: store.name,
       deliveryFee: store.deliveryFee ?? 0,
+      prescription: current?.prescription,
       lines,
     });
   },

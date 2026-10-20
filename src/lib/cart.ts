@@ -1,5 +1,6 @@
 import { useEffect, useSyncExternalStore } from "react";
 import type { Product } from "./types";
+import type { PrescriptionPhoto } from "./prescription-attachment";
 import { fetchRemoteCart, hasSession, pushRemoteCart } from "./cart-remote";
 
 export interface CartItem {
@@ -16,6 +17,7 @@ export interface CartItem {
 interface CartState {
   storeId: string | null;
   items: CartItem[];
+  prescription?: PrescriptionPhoto;
   /** key of the most recently added item (for highlight/undo) */
   lastAddedKey?: string | null;
   lastAddedAt?: number | null;
@@ -50,7 +52,7 @@ function load(): CartState {
 function persist() {
   if (typeof window === "undefined") return;
   state.updatedAt = Date.now();
-  localStorage.setItem(KEY, JSON.stringify(state));
+  localStorage.setItem(KEY, JSON.stringify({ ...state, prescription: undefined }));
   // write-through to the server so the cart survives logout / device change
   pushRemoteCart({ storeId: state.storeId, items: state.items, updatedAt: state.updatedAt });
 }
@@ -75,8 +77,9 @@ export async function syncCartFromServer() {
       lastAddedKey: null,
       lastAddedAt: null,
       updatedAt: remoteAt,
+      prescription: remote.storeId === state.storeId ? state.prescription : undefined,
     };
-    if (typeof window !== "undefined") localStorage.setItem(KEY, JSON.stringify(state));
+    if (typeof window !== "undefined") localStorage.setItem(KEY, JSON.stringify({ ...state, prescription: undefined }));
     emit();
   } else {
     pushRemoteCart({ storeId: state.storeId, items: state.items, updatedAt: localAt });
@@ -104,14 +107,15 @@ export function useCart() {
   useEffect(() => {
     // hydrate from localStorage on mount (survives reloads, logout & re-login)
     const loaded = load();
-    if (loaded !== state) {
-      state = loaded;
+    if (!state.prescription && loaded !== state) {
+      state = { ...loaded, ...(state.prescription && state.storeId === loaded.storeId ? { prescription: state.prescription } : {}) };
       emit();
     }
     // keep other tabs in sync
     const onStorage = (e: StorageEvent) => {
       if (e.key !== KEY) return;
-      state = load();
+      const next = load();
+      state = { ...next, ...(next.storeId === state.storeId ? { prescription: state.prescription } : {}) };
       emit();
     };
     window.addEventListener("storage", onStorage);
@@ -126,6 +130,15 @@ function keyFor(item: { productId: string; selectedOptions: string[] }) {
 }
 
 export const cartActions = {
+  attachPrescription(storeId: string, prescription: PrescriptionPhoto) {
+    state = state.storeId === storeId ? { ...state, prescription } : { storeId, items: [], prescription };
+    emit();
+  },
+  removePrescription() {
+    state = { ...state, prescription: undefined, storeId: state.items.length ? state.storeId : null };
+    persist();
+    emit();
+  },
   addItem(
     storeId: string,
     product: Product,
@@ -187,7 +200,7 @@ export const cartActions = {
         lastAddedKey: null,
         lastAddedAt: null,
       };
-      if (state.items.length === 0) state.storeId = null;
+      if (state.items.length === 0 && !state.prescription) state.storeId = null;
     } else {
       state = {
         ...state,
@@ -218,7 +231,7 @@ export const cartActions = {
     } else {
       state.items = state.items.map((it, i) => (i === index ? { ...it, quantity } : it));
     }
-    if (state.items.length === 0) state.storeId = null;
+    if (state.items.length === 0 && !state.prescription) state.storeId = null;
     persist();
     emit();
   },
