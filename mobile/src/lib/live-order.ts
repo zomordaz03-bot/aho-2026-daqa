@@ -51,14 +51,16 @@ export function estimateEta(order?: Partial<Order>): number | null {
   }
   const rider = order?.rider;
   const dest = order?.address;
-  if (!Number.isFinite(Number(rider?.lat)) || !Number.isFinite(Number(rider?.lng))) return null;
+  const rLat = Number(rider?.lat);
+  const rLng = Number(rider?.lng);
+  if (!rider || !Number.isFinite(rLat) || !Number.isFinite(rLng)) return null;
 
   let metres: number | null = null;
   if (order?.route && order.route.length > 1) metres = routeLength(order.route);
   else if (dest?.lat && dest?.lng) {
     // Straight line under-reads real streets — pad by 30%.
     metres =
-      distanceMeters({ lat: rider.lat, lng: rider.lng }, { lat: dest.lat, lng: dest.lng }) * 1.3;
+      distanceMeters({ lat: rLat, lng: rLng }, { lat: dest.lat, lng: dest.lng }) * 1.3;
   }
   if (metres == null) return null;
   return Math.max(1, Math.round(metres / (22_000 / 60)));
