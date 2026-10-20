@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { Snackbar, useTheme } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -8,7 +8,10 @@ import { MaterialCommunityIcons } from "@/components/Icon";
 import { addressesQuery, useSelectedAddress } from "@/lib/addresses";
 import { walletQuery } from "@/lib/queries";
 import { cart, cartCount, cartSubtotal, useCart } from "@/lib/cart";
-import { api } from "@/lib/api";
+import { api, auth } from "@/lib/api";
+import { MAPS_PROXY_URL } from "@/lib/maps";
+import { PrescriptionScan } from "@/components/PrescriptionScan";
+import { prescriptionRequestOnly, prescriptionOrderFields } from "@/lib/prescription-attachment";
 import { ordersRepo } from "@/lib/repository";
 import { formatEGP } from "@/lib/format";
 import { checkoutTotal, newPaymentRef } from "@/lib/checkout-total";
@@ -47,6 +50,8 @@ export default function Checkout() {
   const [tipPreset, setTipPreset] = useState<number | "custom">(0);
   const [customTip, setCustomTip] = useState("");
 
+  const requestOnly = prescriptionRequestOnly(state.lines.length, state.prescription);
+  const prescriptionUpload = useRef<{ image: string; id: string } | null>(null);
   const subtotal = cartSubtotal(state);
   const delivery = state.lines.length ? state.deliveryFee : 0;
   const discount = Number(params.discount ?? 0) || 0;
@@ -90,8 +95,20 @@ export default function Checkout() {
   const readyMinutes = pickupReadyMinutes(store?.etaMinutes ?? eta);
 
   const place = useMutation({
-    mutationFn: (paymentRef?: string) =>
-      api<Order>("/customer/orders", {
+    mutationFn: async (paymentRef?: string) => {
+      if (requestOnly && method !== "cash") throw new Error("طلب الروشتة يتسعر بعد مراجعة الصيدلي، اختار كاش");
+      let prescriptionId: string | undefined;
+      if (state.prescription) {
+        if (prescriptionUpload.current?.image === state.prescription.image) prescriptionId = prescriptionUpload.current.id;
+        else {
+          const response = await fetch(`${MAPS_PROXY_URL}/api/prescription`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${auth.get()?.accessToken ?? ""}` }, body: JSON.stringify({ storeId: state.storeId, image: state.prescription.image }) });
+          const result = await response.json() as { ok?: boolean; error?: string; data?: { id?: string } };
+          if (!response.ok || !result.ok || !result.data?.id) throw new Error(result.error || "تعذر رفع الروشتة، لم يتم إرسال الطلب");
+          prescriptionId = result.data.id;
+          prescriptionUpload.current = { image: state.prescription.image, id: prescriptionId };
+        }
+      }
+      return api<Order>("/customer/orders", {
         method: "POST",
         body: JSON.stringify({
           storeId: state.storeId,
@@ -99,12 +116,14 @@ export default function Checkout() {
           addressId: isPickup ? undefined : address?._id,
           fulfillment: mode,
           paymentMethod: method,
+          ...prescriptionOrderFields(prescriptionId),
           paymentRef,
           couponCode: params.code || undefined,
           tip: tip || undefined,
           notes: notes.trim() || undefined,
         }),
-      }),
+      });
+    },
     onSuccess: (order, paymentRef) => {
       // Navigate FIRST: clearing the cart re-renders this screen as the
       // "لا يوجد ما يمكن إتمامه" empty state, and awaiting the invalidations
@@ -115,7 +134,7 @@ export default function Checkout() {
       if (method === "card" && paymentRef) {
         router.push({ pathname: "/payment", params: { orderId: order._id, amount: String(total), reference: paymentRef, pickup: isPickup ? "1" : "" } });
       } else {
-        router.push({ pathname: "/order-success", params: { orderId: order._id, amount: String(total), method, pickup: isPickup ? "1" : "", code: isPickup ? orderPickupCode(order) : "" } });
+        router.push({ pathname: "/order-success", params: { orderId: order._id, amount: requestOnly ? "" : String(total), method, pickup: isPickup ? "1" : "", code: isPickup ? orderPickupCode(order) : "" } });
       }
       cart.clear();
       void qc.invalidateQueries({ queryKey: ["orders"] });
@@ -127,6 +146,8 @@ export default function Checkout() {
   // A clear reason why the order can't be placed yet, shown above the button.
   const blockReason = !isPickup && !address
     ? "اختار عنوان التوصيل الأول"
+    : requestOnly && method !== "cash"
+      ? "طلب الروشتة يتسعر بعد مراجعة الصيدلي، اختار كاش"
     : tipError
       ? tipError
       : unavailable.length
@@ -149,7 +170,7 @@ export default function Checkout() {
 
   const goBack = () => (router.canGoBack() ? router.back() : router.replace("/cart"));
 
-  if (!state.lines.length) {
+  if (!state.lines.length && !state.prescription) {
     return (
       <SafeAreaView style={[styles.empty, { backgroundColor: c.background }]}>
         <Text style={{ fontSize: 18, fontWeight: "700", color: c.onSurface }}>لا يوجد ما يمكن إتمامه</Text>
@@ -298,6 +319,9 @@ export default function Checkout() {
         </View>
         )}
 
+        {store?.type === "pharmacy" && <View style={styles.section}><PrescriptionScan store={store} disabled={place.isPending} /></View>}
+        {requestOnly && <View style={styles.section}><Text style={{ color: c.onSurfaceVariant }}>الأصناف والسعر بعد مراجعة الصيدلي. لو الروشتة مش واضحة، الصيدلية هتتواصل معاك على رقم حسابك.</Text></View>}
+
         {/* Items recap */}
         <View style={styles.section}>
           <SectionTitle title="أصناف الطلب" />
@@ -415,7 +439,7 @@ export default function Checkout() {
               {quote.isFetching ? (
                 <ActivityIndicator size="small" color={BRAND} />
               ) : (
-                <Text style={{ fontSize: 16, fontWeight: "700", color: BRAND }}>{formatEGP(total)}</Text>
+                <Text style={{ fontSize: 16, fontWeight: "700", color: BRAND }}>{requestOnly ? "بعد مراجعة الصيدلي" : formatEGP(total)}</Text>
               )}
             </View>
             {quoteDiscount > 0 && <Text style={{ fontSize: 12, fontWeight: "700", color: GREEN, textAlign: "left" }}>وفّرت {formatEGP(quoteDiscount)} 🎉</Text>}
@@ -440,7 +464,7 @@ export default function Checkout() {
             {place.isPending ? (
               <ActivityIndicator color="#fff" />
             ) : (
-              <Text style={styles.primaryText}>تأكيد الطلب · {formatEGP(total)}</Text>
+              <Text style={styles.primaryText}>{requestOnly ? "إرسال طلب الروشتة للصيدلية" : `تأكيد الطلب · ${formatEGP(total)}`}</Text>
             )}
           </Pressable>
         </View>
