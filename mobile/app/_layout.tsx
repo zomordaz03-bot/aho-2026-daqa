@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { InteractionManager } from "react-native";
 import { useColorScheme } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -272,7 +272,7 @@ const OWN_BOTTOM_INSET = new Set([
   "store/[id]",
 ]);
 
-function AppStack({ background, children }: { background: string; children: React.ReactNode }) {
+function AppStack({ background, children }: { background: string; children: ReactNode }) {
   const insets = useSafeAreaInsets();
   return (
     <Stack
