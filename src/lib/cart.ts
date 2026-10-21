@@ -59,7 +59,7 @@ function persist() {
 
 /** Pulls the server cart and keeps whichever copy is newer. */
 export async function syncCartFromServer() {
-  if (typeof window === "undefined" || !hasSession()) return;
+  if (typeof window === "undefined" || !hasSession() || state.prescription) return;
   const remote = await fetchRemoteCart();
   if (!remote) {
     // first sync for this account: seed the server with the local cart
@@ -131,7 +131,9 @@ function keyFor(item: { productId: string; selectedOptions: string[] }) {
 
 export const cartActions = {
   attachPrescription(storeId: string, prescription: PrescriptionPhoto) {
+    lastAdd = null;
     state = state.storeId === storeId ? { ...state, prescription } : { storeId, items: [], prescription };
+    persist();
     emit();
   },
   removePrescription() {
