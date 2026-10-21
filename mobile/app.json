@@ -4,7 +4,7 @@
     "slug": "alo",
     "owner": "alooooooooooooos-team",
     "scheme": "aho",
-    "version": "2.1.3",
+    "version": "2.1.4",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -39,7 +39,7 @@
     "android": {
       "package": "com.mohamedessa.aho",
       "allowBackup": false,
-      "versionCode": 8,
+      "versionCode": 9,
       "softwareKeyboardLayoutMode": "resize",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
