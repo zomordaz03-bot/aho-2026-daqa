@@ -24,5 +24,6 @@
 - [ ] Forgot password live — blocked: main server has no /auth/forgot-password and /auth/reset-password yet (backend team)
 
 - [x] ملف تسليم MD مجمّع للباك إند بتاريخ 2026-10-20، مع توثيق ربط الروشتات بالصيدلي وفصل المنفّذ عن المطلوب والتحقق.
-- [ ] استبدال قراءة AI بصورة روشتة من الجهاز أو الكاميرا مرفقة بطلب الصيدلية في الموقع والموبايل.
-- [ ] التحقق من وصول الصورة مع الطلب للصيدلية على السيرفر الرئيسي، وتوثيق أي ربط خارجي ناقص.
+- [x] استبدال قراءة AI باختيار/تصوير صورة مرفقة بسلة الصيدلية في الموقع والموبايل، وإيقاف إنشاء الطلب عند فشل رفعها.
+- [ ] وصول الصورة مع الطلب للصيدلية — blocked: `/customer/prescriptions` returned 404; backend team must implement upload/order linkage, photo-only review/pricing and pharmacy view before end-to-end verification.
+- [x] تحديث ملف التسليم إلى مراجعة يدوية للروشتات بدون AI، وتوضيح العقود والربط الناقص.
