@@ -90,6 +90,7 @@ function CheckoutPage() {
     wallet: boolean;
     orderId?: string;
     pickup?: boolean;
+    prescriptionOnly?: boolean;
   } | null>(null);
   const [onlinePay, setOnlinePay] = useState<{ orderId: string; total: number; reference: string } | null>(null);
 
@@ -318,6 +319,7 @@ function CheckoutPage() {
         wallet: usingWallet,
         orderId: newOrderId,
         pickup: isPickup,
+        prescriptionOnly: requestOnly,
       });
       setTimeout(() => {
         if (newOrderId) {
@@ -337,6 +339,7 @@ function CheckoutPage() {
       }, 1200);
     },
     onError: async () => {
+      if (cart.prescription && !holdRef.current) return;
       if (holdRef.current) {
         await releaseHold(holdRef.current);
         holdRef.current = null;
@@ -595,7 +598,7 @@ function CheckoutPage() {
             </button>
             <button
               onClick={() => setPayMethod("wallet")}
-              disabled={!walletEnough}
+              disabled={requestOnly || !walletEnough}
               className={`w-full flex items-center gap-3 rounded-2xl border p-3 text-sm text-right transition disabled:opacity-60 ${
                 payMethod === "wallet" && walletEnough
                   ? "border-[var(--brand)] bg-[var(--brand)]/5 ring-2 ring-[var(--brand)]/20"
@@ -618,6 +621,7 @@ function CheckoutPage() {
             </button>
             <button
               onClick={() => setPayMethod("online")}
+              disabled={requestOnly}
               className={`w-full flex items-center gap-3 rounded-2xl border p-3 text-sm text-right transition ${
                 payMethod === "online"
                   ? "border-[var(--brand)] bg-[var(--brand)]/5 ring-2 ring-[var(--brand)]/20"
@@ -823,7 +827,7 @@ function CheckoutPage() {
             <CheckCircle2 className="mx-auto h-14 w-14 text-emerald-500" />
             <h3 className="mt-3 text-lg font-black">تم تأكيد الطلب بنجاح</h3>
             <p className="mt-1 text-sm text-muted-foreground">
-              {requestOnly ? "طلب الروشتة قيد مراجعة الصيدلي" : successInfo.wallet
+              {successInfo.prescriptionOnly ? "طلب الروشتة قيد مراجعة الصيدلي" : successInfo.wallet
                 ? `تم خصم ${formatEGP(successInfo.total)} من رصيد AHO Pay`
                 : `الدفع عند الاستلام · ${formatEGP(successInfo.total)}`}
             </p>

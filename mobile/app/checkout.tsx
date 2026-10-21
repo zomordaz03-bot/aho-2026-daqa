@@ -61,7 +61,7 @@ export default function Checkout() {
   const customTipValid = customTip.trim() !== "" && Number.isFinite(customTipValue) && customTipValue > 0 && customTipValue <= 500;
   const tipError = tipPreset === "custom" && customTip.trim() !== "" && !customTipValid ? "اكتب مبلغ صحيح بين ١ و ٥٠٠ جنيه" : null;
   // Pickup has no captain, so no tip (same as the website).
-  const tip = isPickup ? 0 : tipPreset === "custom" ? (customTipValid ? Math.round(customTipValue * 100) : 0) : tipPreset;
+  const tip = isPickup || requestOnly ? 0 : tipPreset === "custom" ? (customTipValid ? Math.round(customTipValue * 100) : 0) : tipPreset;
 
   // Server-authoritative pricing; the local sum is only a fallback.
   const quote = useQuery({
@@ -134,7 +134,7 @@ export default function Checkout() {
       if (method === "card" && paymentRef) {
         router.push({ pathname: "/payment", params: { orderId: order._id, amount: String(total), reference: paymentRef, pickup: isPickup ? "1" : "" } });
       } else {
-        router.push({ pathname: "/order-success", params: { orderId: order._id, amount: requestOnly ? "" : String(total), method, pickup: isPickup ? "1" : "", code: isPickup ? orderPickupCode(order) : "" } });
+        router.push({ pathname: "/order-success", params: { orderId: order._id, amount: requestOnly ? "" : String(total), method, pickup: isPickup ? "1" : "", code: isPickup ? orderPickupCode(order) : "", prescription: requestOnly ? "1" : "" } });
       }
       cart.clear();
       void qc.invalidateQueries({ queryKey: ["orders"] });
@@ -282,7 +282,7 @@ export default function Checkout() {
         )}
 
         {/* Address */}
-        {!isPickup && (
+        {!isPickup && !requestOnly && (
         <View style={styles.section}>
           <SectionTitle icon="map-marker" iconColor={ACCENT} title="عنوان التوصيل" action="إدارة" onAction={() => router.push("/addresses")} />
           {addresses.isLoading && !addresses.data ? (
@@ -362,10 +362,10 @@ export default function Checkout() {
               title="AHO Pay"
               subtitle={`الرصيد المتاح ${wallet.isLoading ? "..." : formatEGP(balance)}${!walletEnough ? " · الرصيد غير كافٍ" : ""}`}
               active={method === "wallet"}
-              onPress={() => setMethod("wallet")}
+              onPress={() => { if (!requestOnly) setMethod("wallet"); }}
               action={!walletEnough ? { label: "اشحن", onPress: () => router.push("/(tabs)/wallet") } : undefined}
             />
-            <PayOption icon="credit-card-outline" title="بطاقة / محفظة موبايل / فوري" subtitle="دفع آمن أونلاين قبل توصيل الطلب" active={method === "card"} onPress={() => setMethod("card")} />
+            <PayOption icon="credit-card-outline" title="بطاقة / محفظة موبايل / فوري" subtitle="دفع آمن أونلاين قبل توصيل الطلب" active={method === "card"} onPress={() => { if (!requestOnly) setMethod("card"); }} />
           </View>
           {method === "wallet" && walletEnough && (
             <Text style={{ marginTop: 8, fontSize: 12, fontWeight: "700", color: GREEN, textAlign: "left" }}>

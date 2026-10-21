@@ -14,9 +14,10 @@ export default function OrderSuccess() {
   const theme = useTheme();
   const router = useRouter();
   const { t } = usePrefs();
-  const params = useLocalSearchParams<{ orderId?: string; amount?: string; method?: string; pickup?: string; code?: string }>();
+  const params = useLocalSearchParams<{ orderId?: string; amount?: string; method?: string; pickup?: string; code?: string; prescription?: string }>();
   const next = useCart();
   const pickup = params.pickup === "1";
+  const prescriptionOnly = params.prescription === "1";
   const amount = Number(params.amount ?? 0) || 0;
 
   useEffect(() => {
@@ -45,7 +46,7 @@ export default function OrderSuccess() {
             {t("تم استلام طلبك!", "Your order is in!")}
           </Text>
           <Text style={[styles.sub, { color: theme.colors.onSurfaceVariant }]}>
-            {t(
+            {prescriptionOnly ? t("الصيدلي بيراجع الروشتة وهيتواصل معاك لو محتاج توضيح.", "The pharmacist is reviewing your prescription and will contact you if needed.") : t(
               "المطعم بيراجع الطلب دلوقتي، وهنبعتلك إشعار أول ما يتقبل.",
               "The store is reviewing it now — we'll notify you once it's accepted.",
             )}
@@ -61,6 +62,7 @@ export default function OrderSuccess() {
                   value={`#${String(params.orderId).slice(-6)}`}
                 />
               )}
+              {prescriptionOnly && <Row label={t("الإجمالي", "Total")} value={t("بعد مراجعة الصيدلي", "After pharmacist review")} />}
               {amount > 0 && <Row label={t("الإجمالي", "Total")} value={formatEGP(amount)} />}
               <Row label={t("طريقة الدفع", "Payment method")} value={methodLabel} />
               <Divider style={{ marginVertical: 4 }} />
@@ -74,18 +76,18 @@ export default function OrderSuccess() {
                     </View>
                   )}
                 </>
-              ) : (
+              ) : !prescriptionOnly ? (
                 <Row
                   label={t("وقت التوصيل المتوقع", "Estimated delivery")}
                   value={`25–45 ${t("دقيقة", "min")}`}
                 />
-              )}
+              ) : null}
             </Card.Content>
           </Card>
         </Animated.View>
 
         <Animated.View entering={FadeInDown.delay(360)} style={styles.actions}>
-          {next.lines.length > 0 && (
+          {(next.lines.length > 0 || next.prescription) && (
             <Button mode="contained" icon="store-plus-outline" onPress={() => router.replace("/checkout")}>
               {`كمّل طلب «${next.storeName ?? "المتجر التاني"}»`}
             </Button>
