@@ -44,7 +44,7 @@ export default function Profile() {
 
   const rows: Row[] = [
     { icon: "bell-outline", label: "الإشعارات", go: () => router.push("/notifications") },
-    { icon: "crown-outline", label: "AHO Plus", badge: "جديد", go: web("/aho-plus") },
+    { icon: "crown-outline", label: "AHO Plus", badge: "جديد", go: () => router.push("/aho-plus") },
     { icon: "gift-outline", label: "ادعُ أصدقاءك", trailing: "رصيد ليك ولصاحبك", go: () => router.push("/referral") },
     { icon: "clipboard-list-outline", label: "طلباتي السابقة", go: () => router.push("/(tabs)/orders") },
     { icon: "ticket-percent-outline", label: "القسائم والكوبونات", go: () => router.push("/coupons") },
