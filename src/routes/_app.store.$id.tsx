@@ -14,6 +14,7 @@ import { storeCoverUrl, storeLogoUrl, smartProductImage, productGallery } from "
 import { PinchZoomImage } from "@/components/PinchZoomImage";
 import { ZONE_Z_ENABLED, ZONE_Z_ID, ZONE_Z_MENU, ZONE_Z_STORE } from "@/lib/zone-z";
 import { PrescriptionScan } from "@/components/PrescriptionScan";
+import { MarketCatalogue } from "@/components/MarketCatalogue";
 
 type SortKey = "default" | "price-asc" | "price-desc" | "name";
 type StoreSearch = { q: string; cat: string; sort: SortKey; available: boolean };
@@ -98,7 +99,7 @@ function StorePage() {
         },
       },
     });
-    nav({ to: "/cart" });
+    if (q.data?.store.type !== "grocery") nav({ to: "/cart" });
   };
 
   const cartTotals = useMemo(
@@ -168,6 +169,9 @@ function StorePage() {
 
   return (
     <div className="mx-auto w-full max-w-4xl px-0 sm:px-5">
+      {store.type === "grocery" ? <MarketCatalogue store={store} menu={q.data.menu}
+        products={Object.values(filteredMenu).flat()} query={query} category={cat} sort={sort}
+        available={available} onSearch={setSearch} onOpen={setOpenProduct} onAdd={quickAdd} /> : <>
       {/* Cover */}
       <div className="relative h-52 overflow-hidden bg-brand-gradient sm:mt-5 sm:h-64 sm:rounded-3xl">
         <img
@@ -415,6 +419,7 @@ function StorePage() {
       </div>
 
       {/* Cart footer */}
+      </>}
       {cartTotals.forThisStore && cartTotals.count > 0 && (
         <Link to="/cart" className="fixed bottom-20 inset-x-0 mx-auto max-w-md px-5 z-30">
           <div className="flex items-center justify-between bg-[var(--brand)] text-white rounded-2xl shadow-brand px-4 py-3">
