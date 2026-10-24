@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Alert, ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { Button, useTheme } from "react-native-paper";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { MaterialCommunityIcons } from "@/components/Icon";
@@ -14,7 +13,7 @@ import { PrescriptionScan } from "@/components/PrescriptionScan";
 import { storeQuery } from "@/lib/queries";
 import { formatEGP } from "@/lib/format";
 import { addressesQuery, useSelectedAddress } from "@/lib/addresses";
-import { ACCENT, BRAND, shadow } from "@/lib/theme";
+import { ACCENT, BRAND } from "@/lib/theme";
 import type { Address } from "@/lib/types";
 
 // Mirrors the website cart: brand header, item cards, delivery address,
@@ -138,7 +137,7 @@ export default function Cart() {
                     {line.options.join(" · ")}
                   </Text>
                 )}
-                <View style={{ marginTop: 8, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+                <View style={{ marginTop: 8, flexDirection: "row", flexWrap: "wrap", gap: 8, alignItems: "center", justifyContent: "space-between" }}>
                   <View style={[styles.qty, { backgroundColor: c.surfaceVariant }]}>
                     <Pressable onPress={() => cart.setQuantity(line.key, line.quantity - 1)} style={styles.qtyBtn} accessibilityLabel="تقليل">
                       <MaterialCommunityIcons name="minus" size={14} color={c.onSurface} />

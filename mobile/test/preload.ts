@@ -3,7 +3,7 @@ import { mock } from "bun:test";
 mock.module("react-native", () => ({ AppState: { addEventListener: () => ({ remove() {} }) } }));
 mock.module("react", () => ({ useEffect: () => {}, useRef: (v: unknown) => ({ current: v }), useState: (v: unknown) => [v, () => {}], useSyncExternalStore: (_s: unknown, get: () => unknown) => get() }));
 mock.module("expo-constants", () => ({ default: { expoConfig: { extra: {} } } }));
-mock.module("react-native-mmkv", () => ({ MMKV: class {
+mock.module("react-native-mmkv", () => ({ MMKV: class MMKV {
   static saved = new Map<string, string>();
   getString(key: string) { return MMKV.saved.get(key); }
   set(key: string, value: string) { MMKV.saved.set(key, value); }
