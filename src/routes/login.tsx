@@ -2,16 +2,12 @@ import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { z } from "zod";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { api, ApiError, setAuthTokens } from "@/lib/api";
+import { ApiError } from "@/lib/api";
+import { passwordLogin } from "@/lib/password-login";
 import { AhoLogo } from "@/components/AhoLogo";
 import { isSafeRedirect, peekRedirect } from "@/lib/redirect";
-import { sendOtp, setPendingAuth } from "@/lib/otp";
+import { clearPendingAuth } from "@/lib/otp";
 import { Loader2, Mail, Shield, Zap, Handshake, Lock, Eye, EyeOff } from "lucide-react";
-import type { User } from "@/lib/types";
-
-type LoginResponse = { user?: User; accessToken?: string; refreshToken?: string };
-
-const REVIEW_ACCOUNTS = ["admin1@gmail.com"];
 
 const loginSearchSchema = z.object({
   redirect: fallback(z.string().optional(), undefined).optional(),
@@ -40,7 +36,6 @@ export const Route = createFileRoute("/login")({
 });
 
 function LoginPage() {
-  const nav = useNavigate();
   const { redirect } = Route.useSearch();
   const backTo = isSafeRedirect(redirect) ? redirect : (peekRedirect() ?? undefined);
   const [email, setEmail] = useState("");
@@ -63,26 +58,9 @@ function LoginPage() {
     }
     setLoading(true);
     try {
-      const result = await api<LoginResponse>("/auth/login", {
-        method: "POST",
-        body: JSON.stringify({ email: cleaned, password, client: "web" }),
-      });
-      // Store-review demo account: reviewers can't receive the email code.
-      if (REVIEW_ACCOUNTS.includes(cleaned) && result?.accessToken) {
-        setAuthTokens({ accessToken: result.accessToken, refreshToken: result.refreshToken });
-        window.location.replace(backTo || "/home");
-        return;
-      }
-      await sendOtp(cleaned, "login");
-      setPendingAuth({
-        email: cleaned,
-        purpose: "login",
-        user: result?.user,
-        accessToken: result?.accessToken,
-        refreshToken: result?.refreshToken,
-        redirect: backTo,
-      });
-      nav({ to: "/verify", search: { email: cleaned, redirect: backTo }, replace: true });
+      await passwordLogin(cleaned, password);
+      clearPendingAuth();
+      window.location.replace(backTo || "/home");
     } catch (e) {
       setError(
         e instanceof ApiError
@@ -126,7 +104,7 @@ function LoginPage() {
           <h2 className="text-lg font-bold mb-1">تسجيل الدخول</h2>
 
           <p className="text-sm text-muted-foreground mb-5">
-            ادخل بريدك الإلكتروني وكلمة المرور، وهنبعتلك كود تحقق على بريدك
+            ادخل بريدك الإلكتروني وكلمة المرور
           </p>
 
           <label className="block">
