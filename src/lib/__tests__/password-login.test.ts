@@ -4,13 +4,8 @@ const mocks = vi.hoisted(() => ({
   webApi: vi.fn(), mobileApi: vi.fn(), webSave: vi.fn(), mobileSave: vi.fn(),
 }));
 vi.mock("../api", () => ({ api: mocks.webApi, setAuthTokens: mocks.webSave }));
-vi.mock("../../../mobile/src/lib/api", () => ({ api: mocks.mobileApi, auth: { set: mocks.mobileSave } }));
-vi.mock("../../../mobile/src/lib/otp", () => ({
-  extractTokens: (r: { accessToken?: string; refreshToken?: string }) => r?.accessToken ? r : undefined,
-}));
 
 import { passwordLogin as webLogin } from "../password-login";
-import { passwordLogin as mobileLogin } from "../../../mobile/src/lib/password-login";
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -20,7 +15,6 @@ beforeEach(() => {
 
 describe.each([
   { client: "web", login: webLogin, api: mocks.webApi, save: mocks.webSave },
-  { client: "mobile", login: mobileLogin, api: mocks.mobileApi, save: mocks.mobileSave },
 ])("$client password login", ({ client, login, api, save }) => {
   it("first login on a new device saves the session using only the password endpoint", async () => {
     await login(" First@Example.com ", "test-password");

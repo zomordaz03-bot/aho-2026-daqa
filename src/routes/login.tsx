@@ -1,6 +1,6 @@
 import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { z } from "zod";
-import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { ApiError } from "@/lib/api";
 import { passwordLogin } from "@/lib/password-login";

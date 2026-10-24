@@ -1,0 +1,27 @@
+import { beforeEach, expect, mock, test } from "bun:test";
+
+const api = mock(async () => ({ accessToken: "test-access", refreshToken: "test-refresh" }));
+const save = mock(() => {});
+mock.module("../src/lib/api", () => ({ api, auth: { set: save } }));
+mock.module("../src/lib/otp", () => ({
+  extractTokens: (r: { accessToken?: string; refreshToken?: string }) => r?.accessToken ? r : undefined,
+}));
+const { passwordLogin } = await import("../src/lib/password-login");
+
+beforeEach(() => { api.mockClear(); save.mockClear(); });
+
+test("first mobile login requests only password login and immediately saves the session", async () => {
+  await passwordLogin(" First@Example.com ", "test-password");
+  expect(api.mock.calls).toEqual([["/auth/login", {
+    method: "POST",
+    body: JSON.stringify({ email: "first@example.com", password: "test-password", client: "mobile" }),
+  }]]);
+  expect(save).toHaveBeenCalledWith({ accessToken: "test-access", refreshToken: "test-refresh" });
+});
+
+test("repeat mobile login never requests OTP", async () => {
+  await passwordLogin("first@example.com", "test-password");
+  await passwordLogin("first@example.com", "test-password");
+  expect(api.mock.calls.map((call) => call[0])).toEqual(["/auth/login", "/auth/login"]);
+  expect(save).toHaveBeenCalledTimes(2);
+});
