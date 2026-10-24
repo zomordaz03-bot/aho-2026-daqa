@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { FlatList, Modal, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
-import { Button, IconButton, Text, TextInput, useTheme } from "react-native-paper";
+import { Button, IconButton, Text, TextInput, TouchableRipple, useTheme } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { MaterialCommunityIcons } from "@/components/Icon";
@@ -72,10 +72,12 @@ export function MarketCatalogue(props: Props) {
       renderItem={({ item: p }) => {
         const fav = favs.products.includes(p._id);
         return <View style={[styles.product, shadow.card, { maxWidth: `${100 / columns}%`, backgroundColor: c.surface, borderColor: c.outlineVariant }]}>
+          <TouchableRipple onPress={() => props.onOpen(p)} accessibilityRole="button" accessibilityLabel={p.name}>
           <View style={[styles.imageBox, { backgroundColor: c.surface }]}>
             {p.image ? <AppImage uri={p.image} contentFit="contain" style={styles.productImage} recyclingKey={p._id} accessibilityLabel={p.name} /> : <MaterialCommunityIcons name="image-outline" size={44} color={c.onSurfaceVariant} />}
-            <IconButton icon={fav ? "heart" : "heart-outline"} iconColor={fav ? c.error : c.onSurfaceVariant} containerColor={c.surface} style={styles.heart} accessibilityLabel={fav ? t("إزالة من المفضلة", "Remove favorite") : t("إضافة للمفضلة", "Add favorite")} accessibilityState={{ selected: fav }} onPress={() => favorites.toggleProduct(p._id)} />
           </View>
+          </TouchableRipple>
+          <IconButton icon={fav ? "heart" : "heart-outline"} iconColor={fav ? c.error : c.onSurfaceVariant} containerColor={c.surface} style={styles.heart} accessibilityLabel={fav ? t("إزالة من المفضلة", "Remove favorite") : t("إضافة للمفضلة", "Add favorite")} accessibilityState={{ selected: fav }} onPress={() => favorites.toggleProduct(p._id)} />
           <View style={styles.details}>
             <Text variant="labelSmall" numberOfLines={1} style={{ color: c.onSurfaceVariant }}>{p.category}</Text>
             <Text variant="titleSmall" numberOfLines={3} style={styles.name} onPress={() => props.onOpen(p)}>{p.name}</Text>
@@ -100,5 +102,5 @@ const styles = StyleSheet.create({
   identity: { flexDirection: "row", alignItems: "center", gap: 10, padding: 16 }, title: { flex: 1, minWidth: 0, gap: 4 }, logo: { width: 40, height: 40, borderRadius: 8 },
   categories: { paddingHorizontal: 12, paddingVertical: 16, gap: 8 }, category: { width: 96, alignItems: "center", paddingTop: 12 }, diamond: { position: "absolute", top: 22, width: 52, height: 52, transform: [{ rotate: "45deg" }] }, categoryImage: { width: 80, height: 80 }, categoryButton: { minHeight: 48 }, categoryLabel: { fontSize: 12, marginHorizontal: 2 },
   filters: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 12, paddingBottom: 16, flexWrap: "wrap" }, list: { paddingBottom: 140 }, row: { gap: 12, paddingHorizontal: 12, marginBottom: 12 },
-  product: { flex: 1, minWidth: 0, borderRadius: 8, borderWidth: 1, overflow: "hidden" }, imageBox: { aspectRatio: 1, alignItems: "center", justifyContent: "center" }, productImage: { width: "86%", height: "86%" }, heart: { position: "absolute", bottom: 0, start: 0, margin: 4 }, details: { padding: 10, gap: 8 }, name: { minHeight: 66, textAlign: "left" }, description: { minHeight: 36 }, add: { minHeight: 44 }, addLabel: { fontSize: 11, marginHorizontal: 4 }, addButton: { borderRadius: 8 }, empty: { textAlign: "center", padding: 32 }, modal: { flex: 1, justifyContent: "flex-end" }, panel: { padding: 16, gap: 12, borderTopLeftRadius: 8, borderTopRightRadius: 8 }, panelHeading: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  product: { flex: 1, minWidth: 0, borderRadius: 8, borderWidth: 1, overflow: "hidden" }, imageBox: { aspectRatio: 1, alignItems: "center", justifyContent: "center" }, productImage: { width: "86%", height: "86%" }, heart: { position: "absolute", top: 4, start: 0, margin: 4 }, details: { padding: 10, gap: 8 }, name: { minHeight: 66, textAlign: "left" }, description: { minHeight: 36 }, add: { minHeight: 44 }, addLabel: { fontSize: 11, marginHorizontal: 4 }, addButton: { borderRadius: 8 }, empty: { textAlign: "center", padding: 32 }, modal: { flex: 1, justifyContent: "flex-end" }, panel: { padding: 16, gap: 12, borderTopLeftRadius: 8, borderTopRightRadius: 8 }, panelHeading: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
 });
