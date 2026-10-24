@@ -4,14 +4,15 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useQueryClient } from "@tanstack/react-query";
-import { ApiError, api, auth, type AuthTokens } from "@/lib/api";
+import { ApiError } from "@/lib/api";
+import { passwordLogin } from "@/lib/password-login";
 import { BRAND } from "@/lib/theme";
 import { takePushRoute } from "@/lib/deep-links";
-import { EMAIL_RE, REVIEW_ACCOUNTS, extractTokens, isEmailVerified, sendOtp, setPendingAuth } from "@/lib/otp";
+import { EMAIL_RE, clearPendingAuth } from "@/lib/otp";
 import { C, Card, ErrorText, Field, LinkText, LogoBox, PrimaryButton } from "@/components/AuthUI";
 import { MaterialCommunityIcons } from "@/components/Icon";
 
-/** Same flow as the website: email + password, then a 6-digit code by email. */
+/** Same flow as the website: email + password, without a login OTP. */
 export default function Login() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -29,24 +30,12 @@ export default function Login() {
     if (password.length < 6) return setError("كلمة المرور لازم تكون 6 حروف أو أرقام على الأقل");
     setLoading(true);
     try {
-      const res = await api<AuthTokens>("/auth/login", {
-        method: "POST",
-        body: JSON.stringify({ email: cleaned, password, client: "mobile" }),
-      });
-      const tokens = extractTokens(res);
-      if (!tokens) throw new Error("السيرفر مرجّعش بيانات الدخول — حاول تاني");
-      // OTP (email code) only the first time — later logins go straight in.
-      if (REVIEW_ACCOUNTS.includes(cleaned) || isEmailVerified(cleaned)) {
-        auth.set(tokens);
-        await qc.invalidateQueries();
-        const target = redirect ?? takePushRoute()?.path;
-        router.replace("/(tabs)/home");
-        if (target && !target.startsWith("/(tabs)/home")) router.push(target as never);
-        return;
-      }
-      await sendOtp(cleaned, "login");
-      setPendingAuth({ email: cleaned, purpose: "login", tokens, redirect });
-      router.replace({ pathname: "/(auth)/verify", params: { email: cleaned } });
+      await passwordLogin(cleaned, password);
+      clearPendingAuth();
+      await qc.invalidateQueries();
+      const target = redirect ?? takePushRoute()?.path;
+      router.replace("/(tabs)/home");
+      if (target && !target.startsWith("/(tabs)/home")) router.push(target as never);
     } catch (e) {
       setError(e instanceof ApiError || e instanceof Error ? e.message : "تعذر تسجيل الدخول");
     } finally {
@@ -78,7 +67,7 @@ export default function Login() {
           <View style={[styles.body, { paddingBottom: 16 + insets.bottom }]}>
             <Card>
               <Text style={styles.h2}>تسجيل الدخول</Text>
-              <Text style={styles.sub}>ادخل بريدك وكلمة المرور — كود التحقق على بريدك أول مرة بس</Text>
+              <Text style={styles.sub}>ادخل بريدك وكلمة المرور</Text>
               <Field label="البريد الإلكتروني" icon="email-outline" value={email} onChange={setEmail} placeholder="name@example.com" keyboard="email-address" ltr />
               <Field label="كلمة المرور" icon="lock-outline" value={password} onChange={setPassword} placeholder="••••••••" secure ltr />
               {error && <ErrorText>{error}</ErrorText>}

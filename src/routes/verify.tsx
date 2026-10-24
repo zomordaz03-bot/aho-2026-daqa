@@ -18,9 +18,9 @@ export const Route = createFileRoute("/verify")({
   head: () => ({
     meta: [
       { title: "تأكيد كود البريد — AHO" },
-      { name: "description", content: "اكتب كود التحقق اللي وصلك على بريدك الإلكتروني لإكمال الدخول إلى AHO." },
+      { name: "description", content: "اكتب كود التحقق اللي وصلك على بريدك الإلكتروني لتأكيد حسابك الجديد في AHO." },
       { property: "og:title", content: "تأكيد كود البريد — AHO" },
-      { property: "og:description", content: "اكتب كود التحقق اللي وصلك على بريدك الإلكتروني لإكمال الدخول إلى AHO." },
+      { property: "og:description", content: "اكتب كود التحقق اللي وصلك على بريدك الإلكتروني لتأكيد حسابك الجديد في AHO." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -37,7 +37,8 @@ function VerifyPage() {
 
   const [pending] = useState(() => getPendingAuth());
   const email = pending?.email || search.email;
-  const purpose = pending?.purpose ?? "login";
+  const validRegistration = pending?.purpose === "register" && Boolean(pending.email);
+  const purpose = "register";
   const backTo = pending?.redirect ?? search.redirect;
 
   const [code, setCode] = useState("");
@@ -47,11 +48,12 @@ function VerifyPage() {
   const [info, setInfo] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!email) nav({ to: "/login", search: { redirect: backTo }, replace: true });
-  }, [email, backTo, nav]);
+    if (!validRegistration) nav({ to: "/login", search: { redirect: backTo }, replace: true });
+  }, [validRegistration, backTo, nav]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!validRegistration) return;
     setError(null);
     setInfo(null);
     if (!/^\d{6}$/.test(code)) {
@@ -79,6 +81,7 @@ function VerifyPage() {
   };
 
   const resend = async () => {
+    if (!validRegistration) return;
     setError(null);
     setInfo(null);
     setResending(true);

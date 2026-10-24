@@ -8,7 +8,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { auth } from "@/lib/api";
 import { BRAND } from "@/lib/theme";
 import { takePushRoute } from "@/lib/deep-links";
-import { clearPendingAuth, extractTokens, getPendingAuth, markEmailVerified, sendOtp, verifyOtp } from "@/lib/otp";
+import { clearPendingAuth, extractTokens, getPendingAuth, sendOtp, verifyOtp } from "@/lib/otp";
 import { C, Card, ErrorText, LinkText, LogoBox, PrimaryButton } from "@/components/AuthUI";
 
 export default function Verify() {
@@ -17,7 +17,8 @@ export default function Verify() {
   const params = useLocalSearchParams<{ email?: string }>();
   const pending = getPendingAuth();
   const email = pending?.email ?? params.email ?? "";
-  const purpose = pending?.purpose ?? "login";
+  const validRegistration = pending?.purpose === "register" && Boolean(pending.email);
+  const purpose = "register";
   const [code, setCode] = useState("");
   const [loading, setLoading] = useState(false);
   const [resending, setResending] = useState(false);
@@ -25,17 +26,17 @@ export default function Verify() {
   const [info, setInfo] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!email) router.replace("/(auth)/login");
-  }, [email, router]);
+    if (!validRegistration) router.replace("/(auth)/login");
+  }, [validRegistration, router]);
 
   const submit = async () => {
+    if (!validRegistration) return;
     setError(null);
     setInfo(null);
     if (!/^\d{6}$/.test(code)) return setError("اكتب الكود المكوّن من 6 أرقام");
     setLoading(true);
     try {
       await verifyOtp(email, code, purpose);
-      markEmailVerified(email); // verified once — next logins skip the code
       const tokens = extractTokens(pending?.tokens);
       if (!tokens) {
         // The session from the password step was lost — ask for the password again
@@ -59,6 +60,7 @@ export default function Verify() {
   };
 
   const resend = async () => {
+    if (!validRegistration) return;
     setError(null);
     setInfo(null);
     setResending(true);

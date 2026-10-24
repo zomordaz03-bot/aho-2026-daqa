@@ -23,4 +23,5 @@
 - Mobile 401 on non-auth endpoints clears the session and routes to login (`onSessionExpired`); pending OTP login tokens are persisted so killing the app while reading the email doesn't lose the session.
 
 ## Prescription order attachment
+- Customer password login is isolated in platform-specific password-login helpers; test these entry points to prevent login OTP from returning.
 - Pharmacy photos remain memory-only in store baskets; upload through the website manual `/api/prescription` bridge to the main backend `/customer/prescriptions`, then send `prescriptionId` during order creation. Never fall back to AI or support email, or confirm success when upload fails; this preserves human review and pharmacy ownership.

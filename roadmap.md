@@ -1,5 +1,7 @@
 # AHO mobile — match website
 
+- [x] Customer password logins (including first login) no longer request OTP on web/mobile; registration verification preserved; 6 focused tests pass and browser flow verified with mocked API. Live recovery remains blocked as noted below.
+
 - [x] Home: flash offers strip (like web FlashSale)
 - [x] Profile (حسابي): account info, phone, join date, AHO Pay link — match web
 - [x] Wallet (AHO Pay): match web, top-up via EasyKash
