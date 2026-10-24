@@ -1,6 +1,6 @@
 # AHO mobile — match website
 
-- [ ] Apply reference grocery catalogue to all current/future markets on mobile and web; verify filters, real prices, favorites and cart retention.
+- [x] Apply shared reference grocery catalogue to all current/future markets on mobile and web; live web grocery tested at 320/390/768/1280 widths, search/sort/favorites/addition/reload retention passed; 13 regression tests passed. Native visual check remains blocked by no native runtime/device; mobile release requires a new build.
 
 - [x] Improve mobile basket header/empty/full designs with back and notifications; fixed checkout footer and larger quantity controls. Native visual/device check remains blocked by no physical device or native runtime.
 - [x] Immediate additions and unfinished basket persistence per store verified with 11 passing tests; cross-store addition no longer offers to discard previous baskets. Prescription photos remain memory-only.
