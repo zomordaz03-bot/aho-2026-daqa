@@ -1,5 +1,7 @@
 # AHO mobile — match website
 
+- [ ] Customer OTP: registration/recovery only; remove OTP from all password logins and test.
+
 - [x] Home: flash offers strip (like web FlashSale)
 - [x] Profile (حسابي): account info, phone, join date, AHO Pay link — match web
 - [x] Wallet (AHO Pay): match web, top-up via EasyKash
