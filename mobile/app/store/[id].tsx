@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Alert, FlatList, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { FlatList, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useTheme } from "react-native-paper";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -71,27 +71,8 @@ export default function StoreScreen() {
     setAvailable(false);
   };
 
-  const withStoreCheck = (fn: () => void) => {
-    if (store && cart.isOtherStore(store._id)) {
-      const others = cart.getAll().baskets.map((b) => b.storeName).filter(Boolean).join("، ");
-      Alert.alert(
-        "اطلب من أكتر من متجر",
-        `عندك سلة من «${others}». تقدر تضيف من «${store.name}» كمان — كل متجر بيتوصّل كطلب منفصل برسوم توصيل خاصة بيه.`,
-        [
-          { text: "إلغاء", style: "cancel" },
-          {
-            text: "امسح القديمة",
-            style: "destructive",
-            onPress: () => {
-              cart.clearAll();
-              fn();
-            },
-          },
-          { text: "أضف كمان", onPress: fn },
-        ],
-      );
-    } else fn();
-  };
+  // Every store keeps its own unfinished basket; adding never discards another.
+  const withStoreCheck = (fn: () => void) => fn();
 
   const quickAdd = (p: Product) => {
     if (!store || p.isAvailable === false) return;

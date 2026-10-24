@@ -1,7 +1,7 @@
 # AHO mobile — match website
 
-- [ ] Improve mobile basket header/empty/full designs with back and notifications.
-- [ ] Verify immediate additions and unfinished basket persistence per store; add regression tests.
+- [x] Improve mobile basket header/empty/full designs with back and notifications; fixed checkout footer and larger quantity controls. Native visual/device check remains blocked by no physical device or native runtime.
+- [x] Immediate additions and unfinished basket persistence per store verified with 11 passing tests; cross-store addition no longer offers to discard previous baskets. Prescription photos remain memory-only.
 
 - [x] Customer password logins (including first login) no longer request OTP on web/mobile; registration verification preserved; 6 focused tests pass and browser flow verified with mocked API. Live recovery remains blocked as noted below.
 

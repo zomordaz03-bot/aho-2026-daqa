@@ -34,14 +34,23 @@ type MultiCart = { activeStoreId: string | null; baskets: CartState[] };
 const EMPTY: CartState = { storeId: null, storeName: null, deliveryFee: 0, lines: [] };
 const MULTI_KEY = "cart.v3";
 
+/** Restores product baskets without restoring sensitive prescription photos. */
+export function restoreBaskets(saved: MultiCart | null): MultiCart {
+  const baskets = (saved?.baskets ?? []).filter((b) => b.storeId && b.lines?.length).map(({ prescription, ...basket }) => basket);
+  const activeStoreId = baskets.some((b) => b.storeId === saved?.activeStoreId) ? saved?.activeStoreId ?? null : baskets[0]?.storeId ?? null;
+  return { activeStoreId, baskets };
+}
+
 function load(): MultiCart {
   const saved = getJSON<MultiCart>(MULTI_KEY);
-  if (saved?.baskets) return saved;
+  if (saved?.baskets) return restoreBaskets(saved);
   // One-time migration from the single-store cart.
   const legacy = getJSON<CartState>(KEYS.cart);
   if (legacy?.storeId && legacy.lines?.length) {
     storage.delete(KEYS.cart);
-    return { activeStoreId: legacy.storeId, baskets: [legacy] };
+    const migrated = restoreBaskets({ activeStoreId: legacy.storeId, baskets: [legacy] });
+    setJSON(MULTI_KEY, migrated);
+    return migrated;
   }
   return { activeStoreId: null, baskets: [] };
 }

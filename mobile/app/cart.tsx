@@ -1,18 +1,19 @@
-import { useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
-import { useTheme } from "react-native-paper";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { useEffect, useState } from "react";
+import { Alert, ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Button, useTheme } from "react-native-paper";
 import { useRouter } from "expo-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { MaterialCommunityIcons } from "@/components/Icon";
 import { AppImage } from "@/components/AppImage";
-import { cart, cartCount, cartSubtotal, useAllBaskets, useCart } from "@/lib/cart";
+import { BasketHeader } from "@/components/BasketHeader";
+import { EmptyBasket } from "@/components/EmptyBasket";
+import { cart, cartCount, cartSubtotal, totalCount, useAllBaskets, useCart } from "@/lib/cart";
 import { api } from "@/lib/api";
 import { PrescriptionScan } from "@/components/PrescriptionScan";
 import { storeQuery } from "@/lib/queries";
 import { formatEGP } from "@/lib/format";
 import { addressesQuery, useSelectedAddress } from "@/lib/addresses";
-import { ACCENT, BRAND, shadow } from "@/lib/theme";
+import { ACCENT, BRAND } from "@/lib/theme";
 import type { Address } from "@/lib/types";
 
 // Mirrors the website cart: brand header, item cards, delivery address,
@@ -33,6 +34,8 @@ export default function Cart() {
   const [code, setCode] = useState("");
   const [coupon, setCoupon] = useState<CouponResult | null>(null);
   const [promoError, setPromoError] = useState<string | null>(null);
+
+  useEffect(() => { setCoupon(null); setPromoError(null); setCode(""); }, [state.storeId]);
 
   const subtotal = cartSubtotal(state);
   const delivery = state.lines.length ? state.deliveryFee : 0;
@@ -56,55 +59,25 @@ export default function Cart() {
     },
   });
 
-  const goBack = () => (router.canGoBack() ? router.back() : router.replace("/(tabs)/home"));
-
+  const header = <BasketHeader count={totalCount(all)} stores={all.baskets.length} />;
   if (!state.lines.length && !state.prescription) {
-    return (
-      <SafeAreaView style={[styles.empty, { backgroundColor: c.background }]}>
-        <View style={styles.emptyIcon}>
-          <MaterialCommunityIcons name="cart-outline" size={40} color={BRAND} />
-        </View>
-        <Text style={[styles.emptyTitle, { color: c.onSurface }]}>سلتك فارغة</Text>
-        <Text style={{ fontSize: 14, color: c.onSurfaceVariant, marginTop: 8, textAlign: "center" }}>
-          اكتشف المتاجر وأضف أصنافك المفضلة إلى السلة.
-        </Text>
-        <Pressable onPress={() => router.replace("/(tabs)/home")} style={[styles.primaryBtn, { marginTop: 24, paddingHorizontal: 24 }]} accessibilityRole="button">
-          <Text style={styles.primaryText}>تصفح المتاجر</Text>
-        </Pressable>
-      </SafeAreaView>
-    );
+    return <View style={{ flex: 1, backgroundColor: c.background }}>{header}<EmptyBasket /></View>;
   }
 
   const list = addresses.data ?? [];
 
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
-      <ScrollView contentContainerStyle={{ paddingBottom: 32 }}>
-        {/* Header */}
-        <SafeAreaView edges={["top"]} style={styles.header}>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-            <Pressable onPress={goBack} hitSlop={8} accessibilityRole="button" accessibilityLabel="رجوع">
-              <MaterialCommunityIcons name="arrow-right" size={22} color="#fff" />
-            </Pressable>
-            <View style={{ flex: 1, alignItems: "flex-start" }}>
-              <Text style={{ color: "#fff", fontSize: 18, fontWeight: "700" }}>السلة</Text>
-              <Text style={{ color: "rgba(255,255,255,0.85)", fontSize: 14, marginTop: 4 }}>
-                من {state.storeName ?? "المتجر"} · {cartCount(state)} صنف
-              </Text>
-            </View>
-            <Pressable
-              onPress={() => {
-                cart.clear();
-                setCoupon(null);
-              }}
-              hitSlop={8}
-              accessibilityRole="button"
-              accessibilityLabel="تفريغ السلة"
-            >
-              <MaterialCommunityIcons name="delete-outline" size={22} color="#fff" />
-            </Pressable>
+      {header}
+      <ScrollView contentContainerStyle={{ paddingBottom: 24, width: "100%", maxWidth: 720, alignSelf: "center" }} keyboardShouldPersistTaps="handled">
+        <View style={[styles.storeHeading, { borderBottomColor: c.outlineVariant }]}>
+          <View style={[styles.storeIcon, { backgroundColor: c.primaryContainer }]}><MaterialCommunityIcons name="storefront-outline" size={24} color={c.primary} /></View>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text numberOfLines={2} style={{ color: c.onSurface, fontSize: 18, fontWeight: "800" }}>{state.storeName ?? "المتجر"}</Text>
+            <Text style={{ color: c.onSurfaceVariant, marginTop: 4 }}>{cartCount(state)} قطعة</Text>
           </View>
-        </SafeAreaView>
+          <Button compact textColor={c.error} onPress={() => Alert.alert("تفريغ السلة؟", "هنشيل أصناف المتجر ده بس.", [{ text: "إلغاء", style: "cancel" }, { text: "تفريغ", style: "destructive", onPress: () => cart.clear() }])}>تفريغ</Button>
+        </View>
 
         {multiStore && (
           <View style={{ paddingHorizontal: 20, marginTop: 16, gap: 10 }}>
@@ -164,7 +137,7 @@ export default function Cart() {
                     {line.options.join(" · ")}
                   </Text>
                 )}
-                <View style={{ marginTop: 8, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+                <View style={{ marginTop: 8, flexDirection: "row", flexWrap: "wrap", gap: 8, alignItems: "center", justifyContent: "space-between" }}>
                   <View style={[styles.qty, { backgroundColor: c.surfaceVariant }]}>
                     <Pressable onPress={() => cart.setQuantity(line.key, line.quantity - 1)} style={styles.qtyBtn} accessibilityLabel="تقليل">
                       <MaterialCommunityIcons name="minus" size={14} color={c.onSurface} />
@@ -301,22 +274,16 @@ export default function Cart() {
           </View>
         </View>
 
-        <View style={styles.section}>
-          {!address && <Text style={{ fontSize: 12, color: c.onSurfaceVariant, textAlign: "center", marginBottom: 8 }}>أضف عنوان التوصيل لعرض الرسوم والوقت النهائي</Text>}
-          <Pressable
-            onPress={() =>
-              router.push({
-                pathname: "/checkout",
-                params: coupon ? { code: coupon.code, discount: String(coupon.discount) } : {},
-              })
-            }
-            style={[styles.primaryBtn, shadow.card]}
-            accessibilityRole="button"
-          >
-            <Text style={styles.primaryText}>{state.prescription && !state.lines.length ? "متابعة طلب الروشتة" : `متابعة لإتمام الطلب · ${formatEGP(total)}`}</Text>
-          </Pressable>
-        </View>
       </ScrollView>
+      <View style={[styles.checkoutBar, { backgroundColor: c.surface, borderTopColor: c.outlineVariant }]}>
+        <View style={styles.checkoutInner}>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", gap: 8 }}>
+            <Text style={{ color: c.onSurfaceVariant }}>إجمالي المتجر</Text>
+            <Text style={{ color: c.onSurface, fontWeight: "800", fontSize: 18 }}>{state.prescription && !state.lines.length ? "بعد مراجعة الصيدلي" : formatEGP(total)}</Text>
+          </View>
+          <Button mode="contained" icon={({ size, color }) => <MaterialCommunityIcons name="arrow-left" size={size} color={color} />} style={{ borderRadius: 8 }} contentStyle={{ minHeight: 50 }} onPress={() => router.push({ pathname: "/checkout", params: coupon ? { code: coupon.code, discount: String(coupon.discount) } : {} })}>{state.prescription && !state.lines.length ? "متابعة طلب الروشتة" : "متابعة لإتمام الطلب"}</Button>
+        </View>
+      </View>
     </View>
   );
 }
@@ -357,16 +324,20 @@ function Row({ label, value, color, bold }: { label: string; value: string; colo
 }
 
 const styles = StyleSheet.create({
+  storeHeading: { flexDirection: "row", alignItems: "center", gap: 12, marginHorizontal: 20, paddingVertical: 20, borderBottomWidth: 1 },
+  storeIcon: { width: 48, height: 48, borderRadius: 8, alignItems: "center", justifyContent: "center" },
+  checkoutBar: { borderTopWidth: 1, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 16 },
+  checkoutInner: { gap: 12, width: "100%", maxWidth: 680, alignSelf: "center" },
   multiInfo: { flexDirection: "row", gap: 10, alignItems: "flex-start", padding: 12, borderRadius: 14, borderWidth: 1, backgroundColor: "rgba(245,158,11,0.08)" },
   basketTab: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 14, borderWidth: 1, alignItems: "flex-start" },
   empty: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 32 },
   emptyIcon: { width: 96, height: 96, borderRadius: 48, backgroundColor: "rgba(29,78,216,0.1)", alignItems: "center", justifyContent: "center", marginBottom: 16 },
   emptyTitle: { fontSize: 18, fontWeight: "700" },
   header: { backgroundColor: BRAND, paddingHorizontal: 20, paddingTop: 16, paddingBottom: 24, borderBottomLeftRadius: 24, borderBottomRightRadius: 24 },
-  item: { flexDirection: "row", gap: 12, borderRadius: 16, borderWidth: 1, padding: 12 },
+  item: { flexDirection: "row", gap: 12, borderRadius: 8, borderWidth: 1, padding: 12 },
   thumb: { width: 64, height: 64, borderRadius: 10, overflow: "hidden" },
   qty: { flexDirection: "row", alignItems: "center", borderRadius: 999 },
-  qtyBtn: { width: 28, height: 28, alignItems: "center", justifyContent: "center" },
+  qtyBtn: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   section: { paddingHorizontal: 20, marginTop: 20 },
   sectionHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 8 },
   sectionTitle: { fontSize: 14, fontWeight: "700" },
