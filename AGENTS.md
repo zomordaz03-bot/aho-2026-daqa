@@ -20,6 +20,7 @@
 - Mobile area list comes from `zonesRepo.list()`, which flattens the server's governorate groups (`mobile/src/lib/zones.ts`) — never read `/customer/zones` items as areas directly.
 - Mobile address create/edit is the full-screen `address-form` route, not a dialog; new addresses start from the auto-detected location (`mobile/src/lib/geo.ts`, detected once on app open) — dialogs with the map crashed on some phones.
 - Mobile cart holds one basket per store (`cart.v3`); `useCart()` is the basket open for checkout and each store is ordered separately with its own delivery fee — this is the multi-store service.
+- Mobile basket header and empty state are shared focused components; product basket persistence is synchronous and restoration strips prescription photos for privacy.
 - Mobile 401 on non-auth endpoints clears the session and routes to login (`onSessionExpired`); pending OTP login tokens are persisted so killing the app while reading the email doesn't lose the session.
 
 ## Prescription order attachment
