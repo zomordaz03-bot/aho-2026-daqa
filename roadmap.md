@@ -1,6 +1,6 @@
 # AHO mobile — match website
 
-- [ ] Customer OTP: registration/recovery only; remove OTP from all password logins and test.
+- [x] Customer password logins (including first login) no longer request OTP on web/mobile; registration verification preserved; 6 focused tests pass and browser flow verified with mocked API. Live recovery remains blocked as noted below.
 
 - [x] Home: flash offers strip (like web FlashSale)
 - [x] Profile (حسابي): account info, phone, join date, AHO Pay link — match web
