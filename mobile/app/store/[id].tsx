@@ -15,6 +15,7 @@ import { favorites, useFavorites } from "@/lib/favorites";
 import type { Product, ProductOption, Store } from "@/lib/types";
 import { ACCENT, BRAND, shadow } from "@/lib/theme";
 import { PrescriptionScan } from "@/components/PrescriptionScan";
+import { MarketCatalogue } from "@/components/MarketCatalogue";
 
 // Same layout as the website store page: cover, overlapping info card,
 // search + category chips + sort/availability filters, product cards, cart bar.
@@ -82,7 +83,7 @@ export default function StoreScreen() {
     }
     withStoreCheck(() => {
       cart.add(store, p, 1, [], 0);
-      router.push("/cart");
+      if (store.type !== "grocery") router.push("/cart");
     });
   };
 
@@ -227,6 +228,13 @@ export default function StoreScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
+      {store.type === "grocery" ? (
+        <MarketCatalogue store={store} products={products} visible={visible} categories={categories}
+          search={search} category={category} sort={sort} available={available}
+          onSearch={setSearch} onCategory={setCategory} onSort={setSort}
+          onAvailable={() => setAvailable((v) => !v)} onReset={clearFilters}
+          onOpen={(p) => p.isAvailable !== false && setSelected(p)} onAdd={quickAdd} />
+      ) : (
       <FlatList
         removeClippedSubviews
         initialNumToRender={6}
@@ -247,6 +255,7 @@ export default function StoreScreen() {
           </Text>
         }
       />
+      )}
 
       {forThisStore && (
         <Pressable onPress={() => router.push("/cart")} style={[styles.cartBar, shadow.card, { bottom: 12 + insets.bottom }]} accessibilityRole="button">
@@ -264,7 +273,7 @@ export default function StoreScreen() {
             withStoreCheck(() => {
               cart.add(store, selected, qty, labels, extra);
               setSelected(null);
-              router.push("/cart");
+              if (store.type !== "grocery") router.push("/cart");
             })
           }
         />
