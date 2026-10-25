@@ -10,6 +10,7 @@
 <!-- LOVABLE:END -->
 
 ## Mobile app (mobile/) rules
+- Mobile back controls use the shared BackButton and back-navigation policy; visible and Android back share safe in-app fallbacks so deep links never strand customers.
 - Maps use the built-in `TileMap` (raster tiles via the web maps proxy), never `react-native-maps` — the native SDK crashes Android without a Google Maps key.
 - Icons import `MaterialCommunityIcons` from `@/components/Icon`, not `@expo/vector-icons` — it falls back to the natively embedded font so icons never render blank.
 - Online order payments go through the website's `/api/payments/easykash` with the user's bearer token; the order is created with the same `paymentRef` first.
