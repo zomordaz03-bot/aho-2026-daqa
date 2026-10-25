@@ -1,6 +1,6 @@
 # AHO mobile — match website
 
-- [ ] Audit and unify visible back buttons on every mobile content screen; test safe history/deep-link fallbacks and Android back. Native device verification requires a device/runtime.
+- [x] Audit mobile content screens and add missing visible back controls, including guest/loading/error states; shared safe navigation tests pass. Native device verification remains blocked by no device/runtime; changes require a new mobile build.
 
 - [x] Apply shared reference grocery catalogue to all current/future markets on mobile and web; live web grocery tested at 320/390/768/1280 widths, search/sort/favorites/addition/reload retention passed; 13 regression tests passed. Native visual check remains blocked by no native runtime/device; mobile release requires a new build.
 
