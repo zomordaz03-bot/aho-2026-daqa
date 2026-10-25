@@ -26,6 +26,8 @@ import { formatEGP } from "@/lib/format";
 import { ErrorState, Skeleton } from "@/components/States";
 import { usePrefs } from "@/lib/prefs";
 import { ACCENT } from "@/lib/theme";
+import { BackButton } from "@/components/BackButton";
+import { goBackSafely } from "@/lib/back-navigation";
 
 const FALLBACK =
   "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=1000&q=70";
@@ -80,9 +82,7 @@ export default function ProductDetails() {
   return (
     <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
       <Appbar.Header mode="small" statusBarHeight={0}>
-        <Appbar.Action icon="arrow-right" accessibilityLabel="رجوع"
-          onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/home"))}
-        />
+        <BackButton />
         <Appbar.Content title={product?.name ?? t("تفاصيل الصنف", "Product details")} />
         {product && (
           <Appbar.Action
@@ -104,7 +104,7 @@ export default function ProductDetails() {
       ) : !product ? (
         <ErrorState
           message={t("الصنف مش موجود دلوقتي.", "This product is unavailable.")}
-          onRetry={() => router.back()}
+          onRetry={() => goBackSafely(router, `/product/${params.id}`)}
         />
       ) : (
         <>

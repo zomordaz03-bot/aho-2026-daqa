@@ -18,6 +18,8 @@ import { reviewsRepo } from "@/lib/repository";
 import { usePrefs } from "@/lib/prefs";
 import { validateComment, validateRating } from "@/lib/validation";
 import { ACCENT } from "@/lib/theme";
+import { BackButton } from "@/components/BackButton";
+import { goBackSafely } from "@/lib/back-navigation";
 
 export default function OrderReview() {
   const theme = useTheme();
@@ -48,7 +50,7 @@ export default function OrderReview() {
       await qc.invalidateQueries({ queryKey: ["reviews"] });
       await qc.invalidateQueries({ queryKey: ["orders"] });
       setToast(t("شكرًا لتقييمك 🌟", "Thanks for your rating 🌟"));
-      setTimeout(() => router.back(), 900);
+      setTimeout(() => goBackSafely(router, `/review/${orderId}`), 900);
     },
     onError: (e: Error) =>
       setToast(e.message || t("تعذّر إرسال التقييم", "Couldn't submit your rating")),
@@ -65,7 +67,7 @@ export default function OrderReview() {
   return (
     <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
       <Appbar.Header mode="small" statusBarHeight={0}>
-        <Appbar.Action icon="arrow-right" accessibilityLabel="رجوع" onPress={() => router.back()} />
+        <BackButton />
         <Appbar.Content title={t("تقييم الطلب", "Rate your order")} />
       </Appbar.Header>
 

@@ -19,6 +19,7 @@ import { addressesApi, addressesQuery } from "@/lib/addresses";
 import { zonesQuery } from "@/lib/queries";
 import { EmptyState, ErrorState, Skeleton } from "@/components/States";
 import type { Address } from "@/lib/types";
+import { BackButton } from "@/components/BackButton";
 
 
 export default function Addresses() {
@@ -68,7 +69,7 @@ export default function Addresses() {
   return (
     <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
       <Appbar.Header mode="small" statusBarHeight={0}>
-        <Appbar.Action icon="arrow-right" accessibilityLabel="رجوع" onPress={() => router.back()} />
+        <BackButton />
         <Appbar.Content title="عناوين التوصيل" />
         <Appbar.Action icon="plus" onPress={startCreate} />
       </Appbar.Header>

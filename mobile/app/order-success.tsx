@@ -9,6 +9,7 @@ import { pickupCode } from "@/lib/fulfillment";
 import { useCart } from "@/lib/cart";
 import { usePrefs } from "@/lib/prefs";
 import { ACCENT } from "@/lib/theme";
+import { BackButton } from "@/components/BackButton";
 
 export default function OrderSuccess() {
   const theme = useTheme();
@@ -33,6 +34,7 @@ export default function OrderSuccess() {
 
   return (
     <SafeAreaView style={{ flex: 1 }}>
+      <View style={{ alignItems: "flex-start", paddingHorizontal: 8 }}><BackButton /></View>
       <ScrollView contentContainerStyle={styles.content}>
         <Animated.View
           entering={ZoomIn.duration(420)}

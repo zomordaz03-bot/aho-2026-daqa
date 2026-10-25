@@ -4,6 +4,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { MaterialCommunityIcons } from "@/components/Icon";
+import { BackButton } from "@/components/BackButton";
 import { useQueryClient } from "@tanstack/react-query";
 import { auth } from "@/lib/api";
 import { BRAND } from "@/lib/theme";
@@ -77,6 +78,7 @@ export default function Verify() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
       <StatusBar style="dark" />
+      <View style={{ alignItems: "flex-start", paddingHorizontal: 8 }}><BackButton /></View>
       <ScrollView contentContainerStyle={styles.wrap} keyboardShouldPersistTaps="handled">
         <View style={{ alignItems: "center", marginBottom: 24 }}><LogoBox size={44} /></View>
         <Card>

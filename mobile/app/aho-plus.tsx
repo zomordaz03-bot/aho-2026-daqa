@@ -5,6 +5,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { MaterialCommunityIcons } from "@/components/Icon";
+import { BackButton } from "@/components/BackButton";
 import { useAuthed } from "@/lib/api";
 import { formatEGP } from "@/lib/format";
 import { ACCENT, BRAND } from "@/lib/theme";
@@ -50,11 +51,9 @@ export default function AhoPlus() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: c.background }} edges={["top"]}>
       <View style={[styles.header, { backgroundColor: BRAND }]}>
-        <Pressable onPress={() => router.back()} hitSlop={12} accessibilityLabel="رجوع">
-          <MaterialCommunityIcons name="arrow-right" size={24} color="#fff" />
-        </Pressable>
+        <BackButton color={c.onPrimary} />
         <Text style={styles.headerTitle}>AHO Plus</Text>
-        <View style={{ width: 24 }} />
+        <View style={{ width: 48 }} />
       </View>
       <ScrollView contentContainerStyle={{ paddingBottom: 140 }}>
         <View style={[styles.hero, { backgroundColor: BRAND }]}>

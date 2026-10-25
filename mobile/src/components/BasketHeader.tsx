@@ -4,6 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { MaterialCommunityIcons } from "@/components/Icon";
 import { usePrefs } from "@/lib/prefs";
+import { BackButton } from "@/components/BackButton";
 
 export function BasketHeader({ count, stores }: { count: number; stores: number }) {
   const { colors } = useTheme();
@@ -12,7 +13,7 @@ export function BasketHeader({ count, stores }: { count: number; stores: number 
   return (
     <SafeAreaView edges={["top"]} style={{ backgroundColor: colors.surface }}>
       <View style={[styles.bar, { borderBottomColor: colors.outlineVariant }]}>
-        <IconButton icon={({ size, color }) => <MaterialCommunityIcons name="arrow-right" size={size} color={color} />} iconColor={colors.onSurface} accessibilityLabel={t("رجوع", "Back")} onPress={() => router.canGoBack() ? router.back() : router.replace("/(tabs)/home")} />
+        <BackButton />
         <View style={styles.title}>
           <Text variant="titleLarge" numberOfLines={1}>{t("سلتك", "Your basket")}</Text>
           <Text variant="bodySmall" numberOfLines={1} style={{ color: colors.onSurfaceVariant }}>{count ? t(`${count} قطعة · ${stores} متجر`, `${count} items · ${stores} stores`) : "AHO · All Home Orders"}</Text>

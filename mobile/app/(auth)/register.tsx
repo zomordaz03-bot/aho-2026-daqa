@@ -4,6 +4,7 @@ import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { MaterialCommunityIcons } from "@/components/Icon";
+import { BackButton } from "@/components/BackButton";
 import { ApiError, api, type AuthTokens } from "@/lib/api";
 import { EMAIL_RE, extractTokens, sendOtp, setPendingAuth } from "@/lib/otp";
 import { C, Card, ErrorText, Field, LinkText, LogoBox, PrimaryButton } from "@/components/AuthUI";
@@ -49,9 +50,7 @@ export default function Register() {
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView contentContainerStyle={styles.wrap} keyboardShouldPersistTaps="handled">
           <View style={styles.header}>
-            <Pressable onPress={() => router.back()} hitSlop={10}>
-              <MaterialCommunityIcons name="arrow-right" size={22} color={C.text} />
-            </Pressable>
+            <BackButton />
             <View style={{ transform: [{ scale: 0.5 }], margin: -20 }}><LogoBox size={56} /></View>
           </View>
           <Text style={styles.h1}>إنشاء حساب جديد</Text>

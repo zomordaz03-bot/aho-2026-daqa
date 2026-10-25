@@ -11,10 +11,13 @@ import { takePushRoute } from "@/lib/deep-links";
 import { EMAIL_RE, clearPendingAuth } from "@/lib/otp";
 import { C, Card, ErrorText, Field, LinkText, LogoBox, PrimaryButton } from "@/components/AuthUI";
 import { MaterialCommunityIcons } from "@/components/Icon";
+import { BackButton } from "@/components/BackButton";
+import { useTheme } from "react-native-paper";
 
 /** Same flow as the website: email + password, without a login OTP. */
 export default function Login() {
   const router = useRouter();
+  const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const { redirect, expired } = useLocalSearchParams<{ redirect?: string; expired?: string }>();
   const qc = useQueryClient();
@@ -49,16 +52,9 @@ export default function Login() {
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
           <View style={[styles.hero, { paddingTop: insets.top + 24 }]}>
-            {router.canGoBack() && (
-              <Pressable
-                onPress={() => router.back()}
-                style={styles.backBtn}
-                accessibilityLabel="رجوع"
-                hitSlop={12}
-              >
-                <MaterialCommunityIcons name="arrow-right" size={24} color="#fff" />
-              </Pressable>
-            )}
+            <View style={[styles.backBtn, { top: insets.top + 8 }]}>
+              <BackButton color={colors.onPrimary} />
+            </View>
             <LogoBox size={64} />
             <Text style={styles.title}>AHO</Text>
             <Text style={styles.slogan}>ALL HOME ORDERS</Text>
@@ -87,7 +83,7 @@ export default function Login() {
 }
 
 const styles = StyleSheet.create({
-  backBtn: { position: "absolute", top: 56, end: 16, zIndex: 2, padding: 8 },
+  backBtn: { position: "absolute", end: 8, zIndex: 2 },
   hero: { backgroundColor: BRAND, paddingTop: 48, paddingBottom: 56, paddingHorizontal: 24, alignItems: "center", gap: 4 },
   title: { color: "#fff", fontSize: 30, fontWeight: "900", marginTop: 8 },
   slogan: { color: "#fff", fontSize: 11, fontWeight: "700", letterSpacing: 3 },

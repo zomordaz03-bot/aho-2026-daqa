@@ -10,6 +10,7 @@ import { formatEGP } from "@/lib/format";
 import { StoreCard } from "@/components/StoreCard";
 import { StoreCardSkeleton } from "@/components/States";
 import { DataList } from "@/components/DataList";
+import { BackButton } from "@/components/BackButton";
 
 export default function Search() {
   const router = useRouter();
@@ -40,13 +41,16 @@ export default function Search() {
   return (
     <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
       <View style={styles.header}>
+        <View style={{ flexDirection: "row", alignItems: "center" }}>
+        <BackButton />
         <Searchbar
           autoFocus={false}
           placeholder={t("اكتب اسم المتجر أو المنتج", "Search stores or products")}
           value={q}
           onChangeText={setQ}
-          style={{ borderRadius: 16 }}
+          style={{ borderRadius: 16, flex: 1, minWidth: 0 }}
         />
+        </View>
         <FlatList
           removeClippedSubviews
           initialNumToRender={6}
