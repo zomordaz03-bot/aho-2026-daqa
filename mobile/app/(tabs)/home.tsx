@@ -18,6 +18,7 @@ import { EmptyState, ErrorState, StoreCardSkeleton } from "@/components/States";
 import { totalCount, useAllBaskets } from "@/lib/cart";
 import { ACCENT, BRAND, shadow } from "@/lib/theme";
 import type { Store, Zone } from "@/lib/types";
+import { BackButton } from "@/components/BackButton";
 
 // Same filters, categories and banners as the website home page.
 const TYPE_OPTIONS = [
@@ -162,14 +163,17 @@ export default function Home() {
       </View>
 
       {/* Search */}
+      <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 8, marginBottom: 12 }}>
+      <BackButton onPress={() => router.replace("/onboarding")} />
       <Pressable
         onPress={() => router.push("/(tabs)/search")}
         accessibilityRole="search"
-        style={[styles.search, { backgroundColor: c.surface, borderColor: c.outlineVariant }]}
+        style={[styles.search, { flex: 1, minWidth: 0, marginHorizontal: 0, marginBottom: 0, backgroundColor: c.surface, borderColor: c.outlineVariant }]}
       >
         <MaterialCommunityIcons name="magnify" size={18} color={c.onSurfaceVariant} />
         <Text style={{ color: c.onSurfaceVariant, fontSize: 14, flex: 1, textAlign: "left" }}>ابحث عن متجر أو قسم...</Text>
       </Pressable>
+      </View>
 
       {/* Filter chips */}
       <View>

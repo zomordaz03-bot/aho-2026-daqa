@@ -13,6 +13,7 @@ import { useAuthed } from "@/lib/api";
 import { orderPickupCode } from "@/lib/fulfillment";
 import { BRAND } from "@/lib/theme";
 import type { Order } from "@/lib/types";
+import { BackButton } from "@/components/BackButton";
 
 // Same status colours as the website "طلباتي" page.
 const STATUS_COLOR: Record<string, [string, string]> = {
@@ -50,8 +51,13 @@ export default function Orders() {
 
   const header = (
     <SafeAreaView edges={["top"]} style={styles.header}>
+      <View style={{ flexDirection: "row", alignItems: "center" }}>
+      <BackButton color={c.onPrimary} />
+      <View style={{ flex: 1, minWidth: 0 }}>
       <Text style={styles.h1}>طلباتي</Text>
       <Text style={styles.sub}>تتبع حالة طلباتك الحالية والسابقة</Text>
+      </View>
+      </View>
     </SafeAreaView>
   );
 
