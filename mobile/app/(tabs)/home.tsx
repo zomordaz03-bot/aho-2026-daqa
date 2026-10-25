@@ -304,56 +304,98 @@ function HeroCarousel({ stores, onOpenStore }: { stores: Store[]; onOpenStore: (
   }, [stores]);
   const [index, setIndex] = useState(0);
   const count = slides.length;
+  const slideWidth = Math.max(0, width - 32);
+  const listRef = useRef<FlatList<Slide>>(null);
+  // Manual swipes pause auto-advance briefly so the user's slide isn't yanked away mid-read.
+  const pausedUntil = useRef(0);
 
   useEffect(() => {
     if (index >= count) setIndex(0);
   }, [count, index]);
+
+  const goTo = useCallback(
+    (i: number, animated = true) => {
+      const next = ((i % count) + count) % count;
+      setIndex(next);
+      listRef.current?.scrollToOffset({ offset: next * slideWidth, animated });
+    },
+    [count, slideWidth],
+  );
+
   useEffect(() => {
     if (count < 2) return;
-    const t = setInterval(() => setIndex((i) => (i + 1) % count), 4000);
+    const t = setInterval(() => {
+      if (Date.now() < pausedUntil.current) return;
+      setIndex((i) => goTo(i + 1));
+    }, 4000);
     return () => clearInterval(t);
-  }, [count]);
+  }, [count, goTo]);
 
-  const s = slides[index];
-  if (!s) return null;
+  const onScrollEnd = useCallback(
+    (e: { nativeEvent: { contentOffset: { x: number } } }) => {
+      if (slideWidth <= 0) return;
+      // RTL offsets can be negative on some Android builds; abs() normalises both.
+      const page = Math.round(Math.abs(e.nativeEvent.contentOffset.x) / slideWidth);
+      const clamped = Math.min(count - 1, Math.max(0, page));
+      if (clamped !== index) setIndex(clamped);
+      pausedUntil.current = Date.now() + 8000;
+    },
+    [slideWidth, count, index],
+  );
+
+  if (count === 0) return null;
 
   return (
     <View style={{ marginTop: 16, paddingHorizontal: 16 }}>
       <View style={[styles.hero, { height: Math.min(224, width * 0.45) }]}>
-        <Animated.View key={s.id} entering={FadeIn.duration(500)} style={StyleSheet.absoluteFill}>
-          {s.kind === "promo" ? (
-            <View style={[StyleSheet.absoluteFill, { backgroundColor: s.color, padding: 20 }]}>
-              <View style={{ maxWidth: "70%", alignItems: "flex-start" }}>
-                <Text style={styles.heroSub}>{s.subtitle}</Text>
-                <Text style={styles.heroTitle}>{s.title}</Text>
-                <View style={styles.heroCta}>
-                  <Text style={{ color: BRAND, fontSize: 12, fontWeight: "900" }}>{s.cta}</Text>
-                </View>
-              </View>
-              <Text style={styles.heroEmoji}>{s.emoji}</Text>
-            </View>
-          ) : (
-            <Pressable style={StyleSheet.absoluteFill} onPress={() => onOpenStore(s.store)} accessibilityRole="button" accessibilityLabel={s.store.name}>
-              <AppImage uri={s.store.cover || s.store.logo} fallback={STORE_FALLBACK} style={StyleSheet.absoluteFill} priority="high" decorative />
-              <View style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.4)" }]} />
-              <View style={styles.heroStore}>
-                <AppImage uri={s.store.logo || s.store.cover} fallback={STORE_FALLBACK} style={styles.heroLogo} decorative />
-                <View style={{ flex: 1, minWidth: 0, alignItems: "flex-start" }}>
-                  <Text style={styles.heroSub}>متجر مميز</Text>
-                  <Text numberOfLines={1} style={[styles.heroTitle, { fontSize: 18 }]}>{s.store.name}</Text>
-                  <View style={styles.row}>
-                    <MaterialCommunityIcons name="star" size={12} color={ACCENT} />
-                    <Text style={styles.heroMeta}>{s.store.rating?.toFixed(1) || "4.7"} • توصيل سريع</Text>
+        <FlatList
+          ref={listRef}
+          data={slides}
+          keyExtractor={(s) => s.id}
+          horizontal
+          pagingEnabled
+          showsHorizontalScrollIndicator={false}
+          onMomentumScrollEnd={onScrollEnd}
+          getItemLayout={(_, i) => ({ length: slideWidth, offset: slideWidth * i, index: i })}
+          initialNumToRender={2}
+          windowSize={3}
+          renderItem={({ item: s }) => (
+            <View style={{ width: slideWidth }}>
+              {s.kind === "promo" ? (
+                <View style={[StyleSheet.absoluteFill, { backgroundColor: s.color, padding: 20 }]}>
+                  <View style={{ maxWidth: "70%", alignItems: "flex-start" }}>
+                    <Text style={styles.heroSub}>{s.subtitle}</Text>
+                    <Text style={styles.heroTitle}>{s.title}</Text>
+                    <View style={styles.heroCta}>
+                      <Text style={{ color: BRAND, fontSize: 12, fontWeight: "900" }}>{s.cta}</Text>
+                    </View>
                   </View>
+                  <Text style={styles.heroEmoji}>{s.emoji}</Text>
                 </View>
-              </View>
-            </Pressable>
+              ) : (
+                <Pressable style={StyleSheet.absoluteFill} onPress={() => onOpenStore(s.store)} accessibilityRole="button" accessibilityLabel={s.store.name}>
+                  <AppImage uri={s.store.cover || s.store.logo} fallback={STORE_FALLBACK} style={StyleSheet.absoluteFill} priority="high" decorative />
+                  <View style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.4)" }]} />
+                  <View style={styles.heroStore}>
+                    <AppImage uri={s.store.logo || s.store.cover} fallback={STORE_FALLBACK} style={styles.heroLogo} decorative />
+                    <View style={{ flex: 1, minWidth: 0, alignItems: "flex-start" }}>
+                      <Text style={styles.heroSub}>متجر مميز</Text>
+                      <Text numberOfLines={1} style={[styles.heroTitle, { fontSize: 18 }]}>{s.store.name}</Text>
+                      <View style={styles.row}>
+                        <MaterialCommunityIcons name="star" size={12} color={ACCENT} />
+                        <Text style={styles.heroMeta}>{s.store.rating?.toFixed(1) || "4.7"} • توصيل سريع</Text>
+                      </View>
+                    </View>
+                  </View>
+                </Pressable>
+              )}
+            </View>
           )}
-        </Animated.View>
+        />
         {count > 1 && (
-          <View style={styles.dots}>
+          <View style={styles.dots} pointerEvents="box-none">
             {slides.map((sl, i) => (
-              <Pressable key={sl.id} onPress={() => setIndex(i)} hitSlop={6} accessibilityLabel={`شريحة ${i + 1}`}>
+              <Pressable key={sl.id} onPress={() => goTo(i)} hitSlop={6} accessibilityLabel={`شريحة ${i + 1}`}>
                 <View style={[styles.dotBar, { width: i === index ? 24 : 6, opacity: i === index ? 1 : 0.55 }]} />
               </Pressable>
             ))}
