@@ -1,5 +1,7 @@
 # AHO mobile — match website
 
+- [ ] Build signed AAB v2.1.6 (versionCode 11) with the latest back navigation, market, basket, password login and swipeable offers changes; validate bundle and signing certificate before delivery.
+
 - [x] Audit mobile content screens and add missing visible back controls, including guest/loading/error states; shared safe navigation tests pass. Native device verification remains blocked by no device/runtime; changes require a new mobile build.
 
 - [x] Apply shared reference grocery catalogue to all current/future markets on mobile and web; live web grocery tested at 320/390/768/1280 widths, search/sort/favorites/addition/reload retention passed; 13 regression tests passed. Native visual check remains blocked by no native runtime/device; mobile release requires a new build.
