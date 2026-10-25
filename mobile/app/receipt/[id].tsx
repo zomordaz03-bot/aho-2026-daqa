@@ -18,6 +18,7 @@ import { ORDER_STATUS_AR, formatDate, formatEGP } from "@/lib/format";
 import { ErrorState, LoadingState } from "@/components/States";
 import { receiptHtml, shareReceiptPdf } from "@/lib/receipt";
 import { ACCENT } from "@/lib/theme";
+import { BackButton } from "@/components/BackButton";
 
 /** Printable invoice for a single order, with a PDF export. */
 export default function Receipt() {
@@ -31,9 +32,8 @@ export default function Receipt() {
   const query = useQuery({ ...orderTrackQuery(String(id)), refetchInterval: false });
   const order = query.data;
 
-  if (query.isLoading) return <LoadingState label="بنجهّز الإيصال..." />;
-  if (query.isError || !order)
-    return <ErrorState error={query.error} onRetry={() => query.refetch()} />;
+  if (query.isLoading || query.isError || !order)
+    return <SafeAreaView style={{ flex: 1 }} edges={["top"]}><BackButton />{query.isLoading ? <LoadingState label="بنجهّز الإيصال..." /> : <ErrorState error={query.error} onRetry={() => query.refetch()} />}</SafeAreaView>;
 
   const storeName = typeof order.storeId === "object" ? order.storeId.name : "متجر AHO";
   const itemsTotal = order.items?.reduce((s, i) => s + i.price * i.quantity, 0) ?? order.subtotal;
@@ -52,9 +52,7 @@ export default function Receipt() {
   return (
     <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
       <Appbar.Header mode="small" statusBarHeight={0}>
-        <Appbar.Action icon="arrow-right" accessibilityLabel="رجوع"
-          onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/orders"))}
-        />
+        <BackButton />
         <Appbar.Content title="إيصال الطلب" subtitle={`#${String(order._id ?? (order as { orderNumber?: string }).orderNumber ?? "").slice(-6)}`} />
       </Appbar.Header>
 

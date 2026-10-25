@@ -168,15 +168,16 @@ export default function Checkout() {
     place.mutate(undefined);
   };
 
-  const goBack = () => (router.canGoBack() ? router.back() : router.replace("/cart"));
-
   if (!state.lines.length && !state.prescription) {
     return (
-      <SafeAreaView style={[styles.empty, { backgroundColor: c.background }]}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: c.background }}>
+        <BackButton />
+        <View style={styles.empty}>
         <Text style={{ fontSize: 18, fontWeight: "700", color: c.onSurface }}>لا يوجد ما يمكن إتمامه</Text>
         <Pressable onPress={() => router.replace("/(tabs)/home")} style={[styles.primaryBtn, { marginTop: 24, paddingHorizontal: 24 }]} accessibilityRole="button">
           <Text style={styles.primaryText}>تصفح المتاجر</Text>
         </Pressable>
+        </View>
       </SafeAreaView>
     );
   }
@@ -190,9 +191,7 @@ export default function Checkout() {
         {/* Header */}
         <SafeAreaView edges={["top"]} style={styles.header}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-            <Pressable onPress={goBack} hitSlop={8} accessibilityRole="button" accessibilityLabel="رجوع للسلة">
-              <MaterialCommunityIcons name="arrow-right" size={22} color="#fff" />
-            </Pressable>
+            <BackButton color={c.onPrimary} />
             <Text style={{ color: "#fff", fontSize: 18, fontWeight: "700" }}>إتمام الطلب</Text>
           </View>
           <Text style={{ color: "rgba(255,255,255,0.85)", fontSize: 14, marginTop: 4, textAlign: "left" }}>

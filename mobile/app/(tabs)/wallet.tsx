@@ -12,6 +12,7 @@ import { createWalletTopup, fetchPaymentStatus, claimPayment, type EasyKashMetho
 import { newPaymentRef } from "@/lib/checkout-total";
 import { ACCENT, BRAND } from "@/lib/theme";
 import type { WalletTransaction } from "@/lib/types";
+import { BackButton } from "@/components/BackButton";
 
 const QUICK = [50, 100, 200, 500];
 const GREEN = "#059669";
@@ -54,9 +55,7 @@ export default function Wallet() {
     <View style={{ flex: 1, backgroundColor: c.background }}>
       <SafeAreaView edges={["top"]} style={{ backgroundColor: c.background }}>
         <View style={styles.header}>
-          <Pressable onPress={() => router.push("/(tabs)/home")} style={[styles.hBtn, { backgroundColor: c.surface, borderColor: c.outlineVariant }]} accessibilityLabel="رجوع">
-            <MaterialCommunityIcons name="arrow-right" size={20} color={c.onSurface} />
-          </Pressable>
+          <BackButton />
           <Text style={{ flex: 1, textAlign: "center", fontSize: 18, fontWeight: "900", color: c.onSurface }}>AHO Pay</Text>
           <Pressable onPress={() => router.push("/notifications")} style={[styles.hBtn, { backgroundColor: c.surface, borderColor: c.outlineVariant }]} accessibilityLabel="الإشعارات">
             <MaterialCommunityIcons name="bell-outline" size={20} color={c.onSurfaceVariant} />
