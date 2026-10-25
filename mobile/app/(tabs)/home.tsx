@@ -5,7 +5,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
 import { MaterialCommunityIcons } from "@/components/Icon";
-import Animated, { FadeIn, FadeInDown } from "react-native-reanimated";
+import Animated, { FadeInDown } from "react-native-reanimated";
 import { meQuery, storesQuery } from "@/lib/queries";
 import { addressesQuery, useSelectedAddress } from "@/lib/addresses";
 import { useDetectedLocation } from "@/lib/geo";
