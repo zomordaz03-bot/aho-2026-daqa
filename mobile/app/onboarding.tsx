@@ -8,10 +8,13 @@ import { auth } from "@/lib/api";
 import { KEYS, storage } from "@/lib/storage";
 import { ONBOARDING_SLIDES } from "@/lib/promo";
 import { BRAND } from "@/lib/theme";
+import { BackButton } from "@/components/BackButton";
+import { useTheme } from "react-native-paper";
 
 /** Welcome story — same posters, dots and "التالي / تخطي" buttons as the website. */
 export default function Onboarding() {
   const router = useRouter();
+  const { colors } = useTheme();
   const [index, setIndex] = useState(0);
   const last = index === ONBOARDING_SLIDES.length - 1;
   const slide = ONBOARDING_SLIDES[index];
@@ -44,6 +47,9 @@ export default function Onboarding() {
         <AppImage uri={slide.image} style={StyleSheet.absoluteFill} contentFit="contain" priority="high" accessibilityLabel={slide.title} />
       </Animated.View>
       <View style={styles.shade} pointerEvents="none" />
+      <SafeAreaView edges={["top"]} style={{ position: "absolute", top: 0, start: 8 }}>
+        <BackButton color={colors.onPrimary} onPress={() => index > 0 ? setIndex(index - 1) : finish()} />
+      </SafeAreaView>
 
       <SafeAreaView edges={["bottom"]} style={styles.bottom}>
         <View style={styles.dots}>

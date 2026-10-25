@@ -31,6 +31,7 @@ import { ACCENT, BRAND, shadow } from "@/lib/theme";
 import { fetchDirections } from "@/lib/maps";
 import { distanceKm, type LatLng } from "@/lib/tile-math";
 import { TileMap, type MapMarker } from "@/components/TileMap";
+import { BackButton } from "@/components/BackButton";
 
 /** Delivery pipeline shown as a vertical timeline. */
 const CANCEL_REASONS = ["غيّرت رأيي", "الطلب اتأخر", "طلبت بالغلط", "عايز أعدّل الطلب"];
@@ -162,8 +163,10 @@ export default function OrderDetails() {
     if (order?.status) qc.invalidateQueries({ queryKey: ["orders"] });
   }, [order?.status, qc]);
 
-  if (query.isLoading && !order) return <LoadingState label="بنتابع طلبك..." />;
-  if (!order) return <ErrorState error={query.error} onRetry={() => query.refetch()} />;
+  if (!order) return <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
+    <BackButton />
+    {query.isLoading ? <LoadingState label="بنتابع طلبك..." /> : <ErrorState error={query.error} onRetry={() => query.refetch()} />}
+  </SafeAreaView>;
 
   const cancelled = order.status === "cancelled";
   const canCancel = ["pending", "accepted", "preparing"].includes(order.status);
@@ -174,15 +177,8 @@ export default function OrderDetails() {
     <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
       <View style={styles.brandHeader}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-          <Pressable
-            onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/orders"))}
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel="رجوع"
-          >
-            <MaterialCommunityIcons name="arrow-right" size={22} color="#fff" />
-          </Pressable>
-          <RNText style={{ color: "#fff", fontSize: 18, fontWeight: "700" }}>طلب #{String(order._id ?? (order as { orderNumber?: string }).orderNumber ?? "").slice(-6)}</RNText>
+          <BackButton color={theme.colors.onPrimary} />
+          <RNText style={{ color: theme.colors.onPrimary, fontSize: 18, fontWeight: "700", flex: 1 }} numberOfLines={1}>طلب #{String(order._id ?? (order as { orderNumber?: string }).orderNumber ?? "").slice(-6)}</RNText>
         </View>
         <RNText style={{ color: "rgba(255,255,255,0.85)", fontSize: 14, marginTop: 4, textAlign: "left" }}>{storeName}</RNText>
       </View>

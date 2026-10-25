@@ -8,6 +8,7 @@ import { usePrefs } from "@/lib/prefs";
 import { ACCENT, BRAND } from "@/lib/theme";
 import { api } from "@/lib/api";
 import { EMAIL_RE } from "@/lib/otp";
+import { BackButton } from "@/components/BackButton";
 
 type Step = "email" | "code" | "done";
 
@@ -24,7 +25,6 @@ export default function ForgotPassword() {
   const [error, setError] = useState<string | null>(null);
 
   const value = email.trim().toLowerCase();
-  const back = () => (router.canGoBack() ? router.back() : router.replace("/(auth)/login"));
   const fail = (e: unknown) => {
     const err = e as { message?: string; status?: number };
     setError(err.status === 404 ? t("الخدمة دي بتتفعّل على السيرفر حاليًا — حاول بعد شوية.", "Coming soon — please try later.") : err.message || t("حصلت مشكلة، حاول تاني", "Something went wrong"));
@@ -62,7 +62,7 @@ export default function ForgotPassword() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: BRAND }}>
       <View style={styles.top}>
-        <IconButton icon="arrow-right" iconColor="#fff" size={26} onPress={back} accessibilityLabel={t("رجوع", "Back")} />
+        <BackButton color={theme.colors.onPrimary} />
       </View>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">

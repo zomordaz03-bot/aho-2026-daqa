@@ -10,6 +10,7 @@ import { formatEGP } from "@/lib/format";
 import { usePrefs } from "@/lib/prefs";
 import type { Product, Store } from "@/lib/types";
 import { shadow } from "@/lib/theme";
+import { BackButton } from "@/components/BackButton";
 
 type Props = {
   store: Store; products: Product[]; visible: Product[]; categories: string[];
@@ -63,7 +64,7 @@ export function MarketCatalogue(props: Props) {
   </>;
   return <SafeAreaView edges={["top"]} style={[styles.screen, { backgroundColor: c.surface }]}>
     <View style={styles.searchRow}>
-      <IconButton icon="arrow-right" mode="outlined" accessibilityLabel={t("رجوع", "Back")} onPress={() => router.canGoBack() ? router.back() : router.replace("/(tabs)/home")} />
+      <BackButton />
       <TextInput mode="outlined" value={search} onChangeText={props.onSearch} placeholder={t("نفسك في إيه؟", "What are you looking for?")} accessibilityLabel={t("ابحث داخل الماركت", "Search market")} right={<TextInput.Icon icon="magnify" />} style={[styles.search, { backgroundColor: c.surface }]} />
     </View>
     <FlatList key={columns} numColumns={columns} data={visible} keyExtractor={(p) => p._id} ListHeaderComponent={header}

@@ -2,6 +2,7 @@ import { useCallback } from "react";
 import { FlatList, StyleSheet, View } from "react-native";
 import { Appbar, Badge, Card, Text, useTheme } from "react-native-paper";
 import { MaterialCommunityIcons } from "@/components/Icon";
+import { BackButton } from "@/components/BackButton";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { usePrefs } from "@/lib/prefs";
 import { useRouter } from "expo-router";
@@ -89,7 +90,7 @@ export default function NotificationsScreen() {
     return (
       <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
         <Appbar.Header mode="small" statusBarHeight={0}>
-          <Appbar.Action icon="arrow-right" accessibilityLabel="رجوع" onPress={() => router.back()} />
+          <BackButton />
           <Appbar.Content title={t("الإشعارات", "Notifications")} />
         </Appbar.Header>
         <EmptyState
@@ -105,7 +106,7 @@ export default function NotificationsScreen() {
   return (
     <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
       <Appbar.Header mode="small" statusBarHeight={0}>
-        <Appbar.Action icon="arrow-right" accessibilityLabel="رجوع" onPress={() => router.back()} />
+        <BackButton />
         <Appbar.Content
           title={t("الإشعارات", "Notifications")}
           subtitle={unreadCount ? t(`${unreadCount} غير مقروء`, `${unreadCount} unread`) : undefined}

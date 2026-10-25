@@ -4,6 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { usePrefs } from "@/lib/prefs";
+import { BackButton } from "@/components/BackButton";
 
 export type LegalSection = { ar: { h: string; b: string }; en: { h: string; b: string } };
 
@@ -26,9 +27,7 @@ export function LegalScreen({
   return (
     <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
       <Appbar.Header mode="small" statusBarHeight={0}>
-        <Appbar.BackAction
-          onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/profile"))}
-        />
+        <BackButton />
         <Appbar.Content title={title} />
       </Appbar.Header>
 

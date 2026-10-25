@@ -12,6 +12,7 @@ import { formatEGP } from "@/lib/format";
 import { MAPS_PROXY_URL } from "@/lib/maps";
 import { Skeleton } from "@/components/States";
 import { ACCENT, BRAND } from "@/lib/theme";
+import { BackButton } from "@/components/BackButton";
 
 type Row = { icon: string; label: string; go: () => void; badge?: string; trailing?: string };
 
@@ -61,12 +62,15 @@ export default function Profile() {
 
   if (!authed) {
     return (
-      <SafeAreaView style={[styles.center, { backgroundColor: c.background }]}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: c.background }}>
+        <View style={{ alignItems: "flex-start", paddingHorizontal: 8 }}><BackButton /></View>
+        <View style={styles.center}>
         <MaterialCommunityIcons name="account-circle-outline" size={64} color={BRAND} />
         <Text style={{ marginTop: 12, fontSize: 16, fontWeight: "700", color: c.onSurface }}>سجّل دخولك عشان تشوف حسابك</Text>
         <Pressable onPress={() => router.push("/(auth)/login")} style={[styles.primaryBtn, { marginTop: 20 }]} accessibilityRole="button">
           <Text style={styles.primaryText}>تسجيل الدخول</Text>
         </Pressable>
+        </View>
       </SafeAreaView>
     );
   }
@@ -77,6 +81,7 @@ export default function Profile() {
         {/* Header — like the website */}
         <SafeAreaView edges={["top"]} style={{ backgroundColor: c.surface }}>
           <View style={styles.header}>
+            <BackButton />
             <Pressable onPress={() => setEditName(true)} style={styles.iconBtn} accessibilityRole="button" accessibilityLabel="تعديل الحساب">
               <MaterialCommunityIcons name="cog-outline" size={22} color={c.onSurfaceVariant} />
             </Pressable>

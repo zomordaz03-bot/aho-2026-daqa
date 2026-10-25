@@ -1,5 +1,7 @@
 # AHO mobile — match website
 
+- [ ] Audit and unify visible back buttons on every mobile content screen; test safe history/deep-link fallbacks and Android back. Native device verification requires a device/runtime.
+
 - [x] Apply shared reference grocery catalogue to all current/future markets on mobile and web; live web grocery tested at 320/390/768/1280 widths, search/sort/favorites/addition/reload retention passed; 13 regression tests passed. Native visual check remains blocked by no native runtime/device; mobile release requires a new build.
 
 - [x] Improve mobile basket header/empty/full designs with back and notifications; fixed checkout footer and larger quantity controls. Native visual/device check remains blocked by no physical device or native runtime.

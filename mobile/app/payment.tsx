@@ -9,6 +9,7 @@ import { claimPayment, createOrderPayment, fetchPaymentStatus, type EasyKashMeth
 import { newPaymentRef } from "@/lib/checkout-total";
 import { formatEGP } from "@/lib/format";
 import { BRAND } from "@/lib/theme";
+import { BackButton } from "@/components/BackButton";
 
 type Stage = "choose" | "opening" | "waiting" | "failed";
 
@@ -98,16 +99,14 @@ export default function Payment() {
     }
   };
 
-  const later = () => router.replace(`/order/${orderId}`);
+  const later = () => orderId ? router.replace(`/order/${orderId}`) : router.replace("/(tabs)/orders");
   const locked = Boolean(gatewayUrl.current);
 
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
       <SafeAreaView edges={["top"]} style={styles.header}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-          <Pressable onPress={later} hitSlop={8} accessibilityRole="button" accessibilityLabel="رجوع">
-            <MaterialCommunityIcons name="arrow-right" size={22} color="#fff" />
-          </Pressable>
+          <BackButton color={c.onPrimary} onPress={later} />
           <Text style={{ color: "#fff", fontSize: 18, fontWeight: "700" }}>الدفع الإلكتروني</Text>
         </View>
         <Text style={styles.headerSub}>المبلغ المطلوب</Text>

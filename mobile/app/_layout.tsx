@@ -29,6 +29,7 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { installCrashReporter } from "@/lib/crash-reporter";
 import { installAndroidTextFix } from "@/lib/text-fix";
 import { installLiveTranslation } from "@/lib/translate";
+import { goBackSafely } from "@/lib/back-navigation";
 
 installCrashReporter();
 installAndroidTextFix();
@@ -234,13 +235,9 @@ function AndroidBack() {
     if (Platform.OS !== "android") return;
     let lastPress = 0;
     const sub = BackHandler.addEventListener("hardwareBackPress", () => {
-      if (router.canGoBack()) {
-        router.back();
-        return true;
-      }
-      const atRoot = ["/", "/home", "/onboarding", "/login"].includes(pathname);
+      const atRoot = ["/", "/home", "/onboarding"].includes(pathname);
       if (!atRoot) {
-        router.replace(pathname.startsWith("/(auth)") || pathname === "/register" || pathname === "/forgot-password" || pathname === "/verify" ? "/(auth)/login" : "/(tabs)/home");
+        goBackSafely(router, pathname);
         return true;
       }
       const now = Date.now();
@@ -278,6 +275,7 @@ function AppStack({ background, children }: { background: string; children: Reac
     <Stack
       screenOptions={({ route }) => ({
         headerShown: false,
+        gestureEnabled: route.name !== "order-success",
         animation: "slide_from_right",
         contentStyle: {
           backgroundColor: background,

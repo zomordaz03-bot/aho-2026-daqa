@@ -16,6 +16,7 @@ import type { Product, ProductOption, Store } from "@/lib/types";
 import { ACCENT, BRAND, shadow } from "@/lib/theme";
 import { PrescriptionScan } from "@/components/PrescriptionScan";
 import { MarketCatalogue } from "@/components/MarketCatalogue";
+import { BackButton } from "@/components/BackButton";
 
 // Same layout as the website store page: cover, overlapping info card,
 // search + category chips + sort/availability filters, product cards, cart bar.
@@ -90,13 +91,14 @@ export default function StoreScreen() {
   if (query.isLoading) {
     return (
       <SafeAreaView style={{ flex: 1, backgroundColor: c.background, padding: 20, gap: 16 }}>
+        <BackButton />
         <View style={[styles.skel, { height: 176, borderRadius: 24, backgroundColor: c.surfaceVariant }]} />
         <View style={[styles.skel, { height: 22, width: "50%", backgroundColor: c.surfaceVariant }]} />
         <View style={[styles.skel, { height: 80, borderRadius: 16, backgroundColor: c.surfaceVariant }]} />
       </SafeAreaView>
     );
   }
-  if (query.isError || !store) return <ErrorState error={query.error} onRetry={() => query.refetch()} />;
+  if (query.isError || !store) return <SafeAreaView style={{ flex: 1, backgroundColor: c.background }} edges={["top"]}><BackButton /><ErrorState error={query.error} onRetry={() => query.refetch()} /></SafeAreaView>;
 
   const fav = favs.stores.includes(store._id);
   const ratingValue = rating.data?.average ?? store.rating;
@@ -110,9 +112,7 @@ export default function StoreScreen() {
         <AppImage uri={store.cover || store.logo} style={StyleSheet.absoluteFill} priority="high" recyclingKey={store._id} decorative />
         <View style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.35)" }]} />
         <SafeAreaView edges={["top"]} style={styles.coverBar}>
-          <Pressable onPress={() => router.back()} style={styles.roundBtn} accessibilityRole="button" accessibilityLabel="رجوع">
-            <MaterialCommunityIcons name="arrow-right" size={18} color="#0F172A" />
-          </Pressable>
+          <View style={{ backgroundColor: c.surface, borderRadius: 24 }}><BackButton /></View>
           <Pressable
             onPress={() => favorites.toggleStore(store._id)}
             style={styles.roundBtn}
