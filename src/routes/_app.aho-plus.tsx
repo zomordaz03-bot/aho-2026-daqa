@@ -17,6 +17,7 @@ import { EasyKashSheet } from "@/components/EasyKashSheet";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { formatEGP } from "@/lib/format";
+import { TERMS_URL } from "@/lib/legal";
 import {
   PLUS_QUERY_KEY,
   formatPlusDate,
@@ -345,7 +346,15 @@ function AhoPlusPage() {
       </section>
 
       <p className="mt-4 px-5 text-center text-[11px] font-semibold text-muted-foreground">
-        7 أيام تجربة مجانية · يمكنك الإلغاء في أي وقت · تطبق الشروط والأحكام
+        7 أيام تجربة مجانية · يمكنك الإلغاء في أي وقت ·{" "}
+        <a
+          href={TERMS_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline underline-offset-2 hover:text-[var(--brand)]"
+        >
+          تطبق الشروط والأحكام
+        </a>
       </p>
 
       {/* Sticky CTA */}
@@ -452,9 +461,14 @@ function AhoPlusPage() {
             >
               ابدأ التجربة المجانية
             </button>
-            <p className="mt-3 text-center text-[11px] font-bold underline">
+            <a
+              href={TERMS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-3 block text-center text-[11px] font-bold underline"
+            >
               تطبق الشروط والأحكام
-            </p>
+            </a>
           </div>
         </DrawerContent>
       </Drawer>

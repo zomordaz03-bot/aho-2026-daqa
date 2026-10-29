@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageHeader } from "@/components/PageHeader";
 import { prefsActions, usePrefs, type Lang, type ThemeMode } from "@/lib/prefs";
+import { TERMS_URL } from "@/lib/legal";
 import {
   Bell,
   ChevronLeft,
@@ -162,11 +163,16 @@ function SettingsPage() {
             <span className="flex-1 text-sm font-black">سياسة الخصوصية</span>
             <ChevronLeft className="h-4 w-4 text-muted-foreground" />
           </Link>
-          <Link to="/terms" className="flex items-center gap-3 p-4">
+          <a
+            href={TERMS_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-3 p-4"
+          >
             <FileText className="h-4 w-4 text-[var(--brand-accent)]" />
             <span className="flex-1 text-sm font-black">الشروط والأحكام</span>
             <ChevronLeft className="h-4 w-4 text-muted-foreground" />
-          </Link>
+          </a>
         </section>
       </div>
     </div>

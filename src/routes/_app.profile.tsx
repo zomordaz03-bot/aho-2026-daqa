@@ -4,6 +4,7 @@ import { api, clearAuthTokens } from "@/lib/api";
 import { cartActions } from "@/lib/cart";
 import { useMe } from "@/lib/auth";
 import { AddressForm } from "@/components/AddressForm";
+import { TERMS_URL } from "@/lib/legal";
 
 import type { Zone, Address } from "@/lib/types";
 import { resolveZones } from "@/lib/zones";
