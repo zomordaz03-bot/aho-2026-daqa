@@ -105,12 +105,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         property: "og:image",
         content:
-          "https://aho-2026-daqa.lovable.app/__l5e/assets-v1/298e46c1-e9b2-4689-a240-70361a9b070c/aho-og.png",
+          "https://aho-server.online/og-image.png",
       },
       {
         name: "twitter:image",
         content:
-          "https://aho-2026-daqa.lovable.app/__l5e/assets-v1/298e46c1-e9b2-4689-a240-70361a9b070c/aho-og.png",
+          "https://aho-server.online/og-image.png",
       },
     ],
     links: [
