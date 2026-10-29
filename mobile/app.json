@@ -33,7 +33,7 @@
       },
       "associatedDomains": [
         "applinks:aho-psi.vercel.app",
-        "applinks:aho-2026-daqa.lovable.app"
+        "applinks:aho-server.online"
       ]
     },
     "android": {
@@ -66,7 +66,7 @@
             },
             {
               "scheme": "https",
-              "host": "aho-2026-daqa.lovable.app"
+              "host": "aho-server.online"
             }
           ],
           "category": [

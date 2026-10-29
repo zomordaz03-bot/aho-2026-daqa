@@ -8,7 +8,7 @@ import { ACCENT, BRAND } from "@/lib/theme";
 
 // Native partner sign-up form. Sent to the website server, which stores it and
 // emails support — the customer never sees a web page or link.
-const ENDPOINT = "https://aho-2026-daqa.lovable.app/api/public/partner";
+const ENDPOINT = "https://aho-server.online/api/public/partner";
 
 const TYPES = [
   { value: "market", label: "ماركت / بقالة", icon: "cart-outline" },

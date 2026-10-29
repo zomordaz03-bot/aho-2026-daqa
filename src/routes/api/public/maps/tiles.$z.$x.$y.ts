@@ -36,7 +36,7 @@ export const Route = createFileRoute("/api/public/maps/tiles/$z/$x/$y")({
           // Token missing the styles:tiles scope (403) or Mapbox down:
           // fall back to OSM so the courier map still renders.
           res = await fetch(`https://tile.openstreetmap.org/${z}/${x}/${y}.png`, {
-            headers: { "user-agent": "AHO-Delivery/1.0 (+https://aho-2026-daqa.lovable.app)" },
+            headers: { "user-agent": "AHO-Delivery/1.0 (+https://aho-server.online)" },
           });
           if (!res.ok) return new Response("tile unavailable", { status: 502 });
         }

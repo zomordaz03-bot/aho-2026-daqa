@@ -43,7 +43,7 @@ export const Route = createFileRoute("/install")({
   }),
 });
 
-const PUBLIC_ORIGIN = "https://aho-2026-daqa.lovable.app";
+const PUBLIC_ORIGIN = "https://aho-server.online";
 
 type Platform = "ios" | "android" | "desktop";
 

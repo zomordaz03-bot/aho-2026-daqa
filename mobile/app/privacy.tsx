@@ -1,5 +1,6 @@
 import { LegalScreen, type LegalSection } from "@/components/LegalScreen";
 import { usePrefs } from "@/lib/prefs";
+import { PRIVACY_URL } from "@/lib/legal";
 
 const SECTIONS: LegalSection[] = [
   {
@@ -85,6 +86,7 @@ export default function Privacy() {
         "Your privacy matters. This page explains exactly what data AHO collects and how we use it.",
       )}
       sections={SECTIONS}
+      officialUrl={PRIVACY_URL}
     />
   );
 }
