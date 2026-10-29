@@ -3,6 +3,7 @@ import { Appbar, Button, Card, Divider, List, Text, useTheme } from "react-nativ
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { usePrefs } from "@/lib/prefs";
+import { PRIVACY_URL, TERMS_URL } from "@/lib/legal";
 import { ACCENT } from "@/lib/theme";
 
 export default function About() {
@@ -49,18 +50,14 @@ export default function About() {
             title={t("سياسة الخصوصية", "Privacy policy")}
             left={(p) => <List.Icon {...p} icon="shield-lock-outline" />}
             right={(p) => <List.Icon {...p} icon="chevron-left" />}
-            onPress={() =>
-              Linking.openURL("https://aho-2026-daqa.lovable.app/privacy").catch(() => {})
-            }
+            onPress={() => Linking.openURL(PRIVACY_URL).catch(() => {})}
           />
           <Divider />
           <List.Item
             title={t("الشروط والأحكام", "Terms & conditions")}
             left={(p) => <List.Icon {...p} icon="file-document-outline" />}
             right={(p) => <List.Icon {...p} icon="chevron-left" />}
-            onPress={() =>
-              Linking.openURL("https://aho-2026-daqa.lovable.app/terms").catch(() => {})
-            }
+            onPress={() => Linking.openURL(TERMS_URL).catch(() => {})}
           />
           <Divider />
           <List.Item
