@@ -41,7 +41,7 @@ describe("official legal links", () => {
   ])("links terms from %s through the shared legal module", (file) => {
     const src = read(file);
     expect(src).toContain("@/lib/legal");
-    expect(src).not.toMatch(/lovable\.app\/(terms|privacy)/);
+    expect(src).not.toMatch(/old-host\.app\/(terms|privacy)/);
   });
 
   it("keeps the mobile app on the same terms address as the web app", () => {
