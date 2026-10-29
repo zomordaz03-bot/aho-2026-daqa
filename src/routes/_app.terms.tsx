@@ -1,7 +1,13 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { PageHeader } from "@/components/PageHeader";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { FileText } from "lucide-react";
+import { TERMS_URL } from "@/lib/legal";
 
+/**
+ * الشروط والأحكام لها نسخة رسمية واحدة على موقع أهوه.
+ * الصفحة دي موجودة علشان الروابط القديمة واللينكات الداخلية ما تنكسرش:
+ * بتحوّل العميل فورا على النسخة الرسمية، ولو التحول اتقاطع في WebView
+ * بيلاقي الرابط قدامه مكشوف.
+ */
 export const Route = createFileRoute("/_app/terms")({
   head: () => ({
     meta: [
@@ -14,72 +20,38 @@ export const Route = createFileRoute("/_app/terms")({
       { property: "og:description", content: "كل قواعد استخدام AHO بوضوح وبساطة." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { rel: "canonical", href: TERMS_URL },
+      { httpEquiv: "refresh", content: `0; url=${TERMS_URL}` },
     ],
   }),
-  component: TermsPage,
+  beforeLoad: () => {
+    throw redirect({ href: TERMS_URL });
+  },
+  component: TermsRedirect,
 });
 
-const SECTIONS = [
-  {
-    title: "استخدام التطبيق",
-    body: "التطبيق متاح للأشخاص فوق 18 سنة أو بموافقة ولي الأمر. أنت مسؤول عن دقة بياناتك وعن الحفاظ على سرية كود التحقق الخاص بيك.",
-  },
-  {
-    title: "الطلبات والأسعار",
-    body: "كل الأسعار بالجنيه المصري وشاملة قيمة الأصناف. رسوم التوصيل بتتحسب حسب المسافة والمنطقة وبتظهر قبل تأكيد الطلب. المتجر مسؤول عن جودة وتوافر الأصناف.",
-  },
-  {
-    title: "الدفع",
-    body: "تقدر تدفع كاش عند الاستلام أو من رصيد AHO Pay. عند الدفع بالمحفظة بيتم حجز المبلغ مؤقتًا لحد تأكيد الطلب، ولو فشل الدفع بيرجع الرصيد تلقائيًا.",
-  },
-  {
-    title: "الإلغاء والاسترجاع",
-    body: "تقدر تلغي الطلب قبل ما المتجر يبدأ التحضير من غير أي رسوم. بعد بدء التحضير ممكن يتم خصم جزء من قيمة الطلب. الاسترجاع لرصيد AHO Pay بيتم خلال 24 ساعة.",
-  },
-  {
-    title: "الكوبونات والمكافآت",
-    body: "كل كوبون له حد أدنى للطلب وتاريخ انتهاء، ومينفعش يتجمع مع عرض تاني إلا لو مذكور. أي استخدام مخالف بيلغي الكوبون والنقاط.",
-  },
-  {
-    title: "حدود المسؤولية",
-    body: "AHO منصة وسيطة بين العميل والمتاجر. بنبذل أقصى مجهود لدقة المعلومات ومواعيد التوصيل، لكن التأخير الناتج عن ظروف خارجة عن إرادتنا مش بيرتب تعويض.",
-  },
-  {
-    title: "تعديل الشروط",
-    body: "ممكن نحدّث الشروط دي في أي وقت، وهنبلغك داخل التطبيق. استمرارك في استخدام AHO بعد التحديث معناه موافقتك على النسخة الجديدة.",
-  },
-];
-
-function TermsPage() {
+function TermsRedirect() {
   return (
-    <div className="pb-10">
-      <PageHeader title="الشروط والأحكام" subtitle="آخر تحديث: 2026" />
-
-      <div className="px-5">
-        <div className="mb-4 flex items-center gap-3 rounded-3xl border border-border bg-card p-4 shadow-sm">
-          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--brand)]/10">
-            <FileText className="h-5 w-5 text-[var(--brand)]" />
-          </span>
-          <p className="text-xs font-bold leading-relaxed text-muted-foreground">
-            باستخدامك AHO — أول تطبيق توصيل يغطي كل مصر — أنت موافق على الشروط دي.
-          </p>
-        </div>
-
-        <ol className="space-y-3">
-          {SECTIONS.map((s, i) => (
-            <li key={s.title} className="rounded-3xl border border-border bg-card p-4 shadow-sm">
-              <h2 className="mb-1.5 flex items-center gap-2 text-sm font-black">
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-brand-gradient text-[11px] font-black text-white">
-                  {i + 1}
-                </span>
-                {s.title}
-              </h2>
-              <p className="text-[12px] font-semibold leading-relaxed text-muted-foreground">
-                {s.body}
-              </p>
-            </li>
-          ))}
-        </ol>
+    <div className="px-5 pb-10">
+      <div className="mt-6 rounded-3xl border border-border bg-card p-5 text-center shadow-sm">
+        <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--brand)]/10">
+          <FileText className="h-6 w-6 text-[var(--brand)]" />
+        </span>
+        <h1 className="mt-3 text-base font-black">الشروط والأحكام</h1>
+        <p className="mt-1 text-xs font-semibold text-muted-foreground">
+          بتتفتح دلوقتي على النسخة الرسمية على موقع أهوه.
+        </p>
+        <a
+          href={TERMS_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-4 flex h-12 items-center justify-center rounded-2xl bg-[var(--brand)] px-4 text-sm font-black text-primary-foreground"
+        >
+          افتح الشروط والأحكام
+        </a>
+        <p dir="ltr" className="mt-3 break-all text-[11px] font-bold text-muted-foreground">
+          {TERMS_URL}
+        </p>
       </div>
     </div>
   );

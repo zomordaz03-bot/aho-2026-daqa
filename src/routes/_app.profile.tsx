@@ -150,7 +150,7 @@ function ProfilePage() {
         <MenuRow to="/about" icon={Info} label="حول التطبيق" />
         <MenuRow to="/partner" icon={Store} label="انضم كشريك" />
         <MenuRow to="/privacy" icon={ShieldCheck} label="سياسة الخصوصية" />
-        <MenuRow to="/terms" icon={FileText} label="الشروط والأحكام" />
+        <MenuRow href={TERMS_URL} icon={FileText} label="الشروط والأحكام" />
       </section>
 
       {/* Addresses */}
@@ -237,22 +237,24 @@ function ProfilePage() {
 
 function MenuRow({
   to,
+  href,
   icon: Icon,
   label,
   trailing,
   badge,
 }: {
-  to: string;
+  to?: string;
+  /** رابط خارجي (زي الوثائق الرسمية) — بيتفتح في تبويب جديد. */
+  href?: string;
   icon: LucideIcon;
   label: string;
   trailing?: string;
   badge?: string;
 }) {
-  return (
-    <Link
-      to={to}
-      className="flex items-center gap-3 border-b border-border/60 px-5 py-4 transition-colors last:border-b-0 active:bg-muted/60"
-    >
+  const className =
+    "flex items-center gap-3 border-b border-border/60 px-5 py-4 transition-colors last:border-b-0 active:bg-muted/60";
+  const inner = (
+    <>
       <Icon className="h-5 w-5 shrink-0 text-[var(--brand)]" />
       <span className="flex-1 text-[15px] font-semibold text-foreground">{label}</span>
       {badge && (
@@ -262,6 +264,20 @@ function MenuRow({
       )}
       {trailing && <span className="text-xs text-muted-foreground">{trailing}</span>}
       <ChevronLeft className="h-4 w-4 text-muted-foreground" />
+    </>
+  );
+
+  if (href) {
+    return (
+      <a href={href} target="_blank" rel="noopener noreferrer" className={className}>
+        {inner}
+      </a>
+    );
+  }
+
+  return (
+    <Link to={to ?? "/"} className={className}>
+      {inner}
     </Link>
   );
 }
