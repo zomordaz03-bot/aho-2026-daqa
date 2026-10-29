@@ -78,15 +78,11 @@ npm run release:tf      # build + رفع تلقائي لـ TestFlight
 
 | الإعداد | المكان | ملاحظة |
 | --- | --- | --- |
-| origin الواجهة | `.env.local` → `AHO_WEB_URL` | يتحقن وقت البناء عبر `app.config.ts` |
-| Bundle ID (iOS) | `app.json` → `expo.ios.bundleIdentifier` | `app.aho.delivery` |
-| Package (Android) | `app.json` → `expo.android.package` | `app.aho.delivery` |
-| رقم النسخة | `app.json` → `expo.version` | `1.0.0` (build number آلي عبر EAS) |
+| رابط الخادم | `.env.local` → `AHO_API_URL` | اختياري؛ الافتراضي `https://aho-psi.vercel.app/api` |
+| Bundle ID (iOS) | `app.json` → `expo.ios.bundleIdentifier` | `com.aho.mohamedessa` |
+| Package (Android) | `app.json` → `expo.android.package` | `com.mohamedessa.aho` |
+| رقم النسخة | `app.json` → `expo.version` | `2.1.6` (build number آلي عبر EAS) |
 | بيانات الرفع | `.env.local` | `APPLE_ID` / `ASC_APP_ID` / `APPLE_TEAM_ID` |
-
-> الحاوية بتعرض واجهة AHO المنشورة بسلوك native (رجوع/تقدّم، pull-to-refresh،
-> safe area، خطوط مطابقة). لازم النسخة المشاورة عليها في `AHO_WEB_URL` تكون
-> شغّالة، وإلا الشاشة هتظهر فاضية.
 
 
 ## 6) حل المشاكل الشائعة
@@ -97,14 +93,15 @@ npm run release:tf      # build + رفع تلقائي لـ TestFlight
 | فشل CocoaPods | `cd ios && pod install --repo-update` |
 | Metro cache غريب | `npx expo start -c` |
 | Expo Go مش شايف السيرفر | `npx expo start --tunnel` |
-| شاشة بيضاء داخل التطبيق | تأكد إن `extra.webUrl` شغّال في المتصفح |
+| بيانات مش بتظهر | تأكد إن رابط الخادم شغّال |
 | تعارض إصدارات الحزم | `npx expo install --fix` |
 
 ## 7) بنية المشروع
 
 | ملف | الغرض |
 | --- | --- |
-| `App.tsx` | الحاوية الرئيسية: WebView + safe area + حالات التحميل/الخطأ |
+| `app/` | شاشات التطبيق (Expo Router) |
+| `src/` | المكونات والمنطق المشترك |
 | `app.json` | إعدادات Expo (الاسم، الأيقونة، bundle id، الرابط) |
 | `eas.json` | بروفايلات البناء (development / preview / testflight / production) |
 | `assets/` | الأيقونة وشاشة البداية واللوجو |
