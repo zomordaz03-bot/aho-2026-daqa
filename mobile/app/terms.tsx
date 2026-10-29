@@ -1,5 +1,6 @@
 import { LegalScreen, type LegalSection } from "@/components/LegalScreen";
 import { usePrefs } from "@/lib/prefs";
+import { TERMS_URL } from "@/lib/legal";
 
 const SECTIONS: LegalSection[] = [
   {
@@ -95,6 +96,7 @@ export default function Terms() {
         "These terms govern your use of AHO for ordering food, products, and delivery across Egypt.",
       )}
       sections={SECTIONS}
+      officialUrl={TERMS_URL}
     />
   );
 }

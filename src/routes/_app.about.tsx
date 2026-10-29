@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageHeader } from "@/components/PageHeader";
-import { Rocket, ShieldCheck, MapPin, Smartphone } from "lucide-react";
+import { Rocket, ShieldCheck, MapPin, Smartphone, FileText, ChevronLeft } from "lucide-react";
+import { LEGAL_LINKS } from "@/lib/legal";
 
 export const Route = createFileRoute("/_app/about")({
   head: () => ({
@@ -63,6 +64,28 @@ function AboutPage() {
           <p>الإصدار 1.0.0</p>
           <p className="mt-1">© {new Date().getFullYear()} AHO — All Home Orders</p>
         </div>
+
+        <section className="mt-4 overflow-hidden rounded-2xl border border-border bg-card">
+          <h2 className="border-b border-border px-4 py-3 text-[13px] font-black">
+            الوثائق الرسمية
+          </h2>
+          <ul className="divide-y divide-border">
+            {LEGAL_LINKS.map((l) => (
+              <li key={l.url}>
+                <a
+                  href={l.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-3 px-4 py-3 text-[13px] font-bold hover:bg-muted/60"
+                >
+                  <FileText className="h-4 w-4 shrink-0 text-[var(--brand)]" />
+                  <span className="flex-1">{l.label}</span>
+                  <ChevronLeft className="h-4 w-4 text-muted-foreground" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
 
         <Link
           to="/install"
