@@ -5,7 +5,7 @@
 الـ bundle identifier في المشروع هو:
 
 ```
-app.aho.delivery
+com.aho.mohamedessa
 ```
 
 مذكور في مكانين لازم يكونا متطابقين مع App Store Connect حرفيًا (حساس لحالة الأحرف):
@@ -16,14 +16,14 @@ app.aho.delivery
 خطوات التحقق:
 
 1. افتح [App Store Connect](https://appstoreconnect.apple.com) → **My Apps**.
-2. لو التطبيق مش موجود: **+ → New App**، واختر Bundle ID من القائمة (لازم يكون متسجّل قبلها في [Developer → Identifiers](https://developer.apple.com/account/resources/identifiers/list) باسم `app.aho.delivery`).
+2. لو التطبيق مش موجود: **+ → New App**، واختر Bundle ID من القائمة (لازم يكون متسجّل قبلها في [Developer → Identifiers](https://developer.apple.com/account/resources/identifiers/list) باسم `com.aho.mohamedessa`).
 3. لو التطبيق موجود: **App Information → General Information → Bundle ID** وقارنه بالسطر اللي فوق.
 4. من التيرمنال للتأكيد السريع:
    ```bash
    cd mobile
    node -e "console.log(require('./app.json').expo.ios.bundleIdentifier)"
    ```
-   لازم يطبع `app.aho.delivery`.
+   لازم يطبع `com.aho.mohamedessa`.
 
 > لو الـ Bundle ID في App Store Connect مختلف، **غيّره في المشروع** (مش في آبل) — الـ Bundle ID بعد إنشاء التطبيق ما ينفعش يتعدّل عند آبل.
 
@@ -58,7 +58,7 @@ npm run release:tf  # build + رفع تلقائي لـ TestFlight
 
 ```bash
 npm run build:tf
-npm run submit:tf
+eas submit --platform ios --profile testflight
 ```
 
 ## 4) بعد الرفع
@@ -72,4 +72,4 @@ npm run submit:tf
 
 - `appVersionSource: "remote"` مع `autoIncrement: "buildNumber"` معناها EAS بيرفع رقم الـ build تلقائيًا كل مرة، فمافيش تعارض "build number already used".
 - لتغيير رقم النسخة الظاهرة للمستخدم عدّل `expo.version` في `app.json` (مثلًا `1.0.1`).
-- التطبيق WebView بيفتح `https://aho-server.online` — **لازم نسخة الويب تكون منشورة ومحدّثة** قبل الرفع، لأن المراجعين والمختبرين هيشوفوا المحتوى المنشور.
+- التطبيق native بالكامل ويتصل بخادم AHO مباشرة؛ مفيش أي محتوى ويب داخل التطبيق.
