@@ -69,9 +69,8 @@ export function LegalScreen({
             style={({ pressed }) => [
               styles.official,
               {
-                backgroundColor: pressed
-                  ? theme.colors.elevation?.[3] ?? theme.colors.surfaceVariant
-                  : theme.colors.surfaceVariant,
+                backgroundColor: theme.colors.surfaceVariant,
+                opacity: pressed ? 0.85 : 1,
               },
             ]}
           >
