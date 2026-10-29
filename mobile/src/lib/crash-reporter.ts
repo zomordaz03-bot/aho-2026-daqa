@@ -3,7 +3,7 @@ import Constants from "expo-constants";
 import * as Device from "expo-device";
 
 // Anonymous crash reporting — no user, account or token data is sent.
-const ENDPOINT = "https://aho-2026-daqa.lovable.app/api/public/crash";
+const ENDPOINT = "https://aho-server.online/api/public/crash";
 let currentScreen: string | undefined;
 let sent = 0;
 

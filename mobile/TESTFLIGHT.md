@@ -72,4 +72,4 @@ npm run submit:tf
 
 - `appVersionSource: "remote"` مع `autoIncrement: "buildNumber"` معناها EAS بيرفع رقم الـ build تلقائيًا كل مرة، فمافيش تعارض "build number already used".
 - لتغيير رقم النسخة الظاهرة للمستخدم عدّل `expo.version` في `app.json` (مثلًا `1.0.1`).
-- التطبيق WebView بيفتح `https://aho-2026-daqa.lovable.app` — **لازم نسخة الويب تكون منشورة ومحدّثة** قبل الرفع، لأن المراجعين والمختبرين هيشوفوا المحتوى المنشور.
+- التطبيق WebView بيفتح `https://aho-server.online` — **لازم نسخة الويب تكون منشورة ومحدّثة** قبل الرفع، لأن المراجعين والمختبرين هيشوفوا المحتوى المنشور.

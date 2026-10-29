@@ -2,7 +2,7 @@
 import type { AuthTokens } from "@/lib/api";
 import { secureGetJSON, secureRemove, secureSetJSON } from "@/lib/secure-storage";
 
-const ENDPOINT = "https://aho-2026-daqa.lovable.app/api/auth/otp";
+const ENDPOINT = "https://aho-server.online/api/auth/otp";
 const PENDING_KEY = "auth.pending";
 
 export type OtpPurpose = "login" | "register";

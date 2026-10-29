@@ -9,7 +9,7 @@ import Constants from "expo-constants";
  */
 const extra = Constants.expoConfig?.extra as { mapsProxyUrl?: string } | undefined;
 
-export const MAPS_PROXY_URL = extra?.mapsProxyUrl ?? "https://aho-2026-daqa.lovable.app";
+export const MAPS_PROXY_URL = extra?.mapsProxyUrl ?? "https://aho-server.online";
 
 export type LatLng = { lat: number; lng: number };
 
