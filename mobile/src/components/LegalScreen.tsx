@@ -1,4 +1,4 @@
-import { ScrollView, StyleSheet, View } from "react-native";
+import { Linking, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { Appbar, Card, Divider, Text, useTheme } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
@@ -14,11 +14,14 @@ export function LegalScreen({
   updated,
   intro,
   sections,
+  officialUrl,
 }: {
   title: string;
   updated: string;
   intro: string;
   sections: LegalSection[];
+  /** النسخة الرسمية المنشورة على موقع أهوه — بتظهر كزر في آخر الصفحة. */
+  officialUrl?: string;
 }) {
   const theme = useTheme();
   const router = useRouter();
@@ -58,6 +61,43 @@ export function LegalScreen({
           );
         })}
 
+        {officialUrl ? (
+          <Pressable
+            accessibilityRole="link"
+            accessibilityLabel={t("النسخة الرسمية على موقع أهوه", "Official copy on aho-eg.com")}
+            onPress={() => Linking.openURL(officialUrl).catch(() => {})}
+            style={({ pressed }) => [
+              styles.official,
+              {
+                backgroundColor: pressed
+                  ? theme.colors.elevation?.[3] ?? theme.colors.surfaceVariant
+                  : theme.colors.surfaceVariant,
+              },
+            ]}
+          >
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text variant="titleSmall" style={{ fontWeight: "800" }}>
+                {t("النسخة الرسمية على موقع أهوه", "Official copy on aho-eg.com")}
+              </Text>
+              <Text
+                variant="bodySmall"
+                dir="ltr"
+                align="left"
+                style={{ color: theme.colors.onSurfaceVariant }}
+              >
+                {officialUrl}
+              </Text>
+            </View>
+            <Text
+              variant="titleMedium"
+              style={{ color: theme.colors.primary, fontWeight: "900" }}
+              accessibilityHidden
+            >
+              ↗
+            </Text>
+          </Pressable>
+        ) : null}
+
         <Text
           variant="bodySmall"
           style={{ color: theme.colors.onSurfaceVariant, textAlign: "center" }}
@@ -72,4 +112,13 @@ export function LegalScreen({
 const styles = StyleSheet.create({
   content: { padding: 16, gap: 12, paddingBottom: 40 },
   card: { borderRadius: 16 },
+  official: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    borderRadius: 16,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: "rgba(0,0,0,0.12)",
+    padding: 16,
+  },
 });
