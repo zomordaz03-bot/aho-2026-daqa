@@ -7,6 +7,8 @@ import { AppImage } from "@/components/AppImage";
 import { Skeleton } from "@/components/States";
 import { fetchFlashDeals, nextDeadline, type FlashDeal } from "@/lib/flash";
 import { formatEGP } from "@/lib/format";
+import { cart, useAllBaskets } from "@/lib/cart";
+import type { Product } from "@/lib/types";
 import { ACCENT, BRAND } from "@/lib/theme";
 
 const FALLBACK = "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=400&q=70";
@@ -75,6 +77,12 @@ export function FlashSale({ storeIds }: { storeIds: string[] }) {
 
 function DealCard({ deal }: { deal: FlashDeal }) {
   const router = useRouter();
+  const baskets = useAllBaskets();
+  const qty = baskets.baskets.find((b) => b.storeId === deal.storeId)?.lines.filter((l) => l.productId === deal.id).reduce((n, l) => n + l.quantity, 0) ?? 0;
+  const add = () => {
+    if (!deal.storeId) return;
+    cart.add({ _id: deal.storeId, name: deal.storeName || "المتجر" } as never, { _id: deal.id, name: deal.title, price: deal.price, image: deal.image } as Product);
+  };
   return (
     <Pressable
       onPress={() => deal.storeId && router.push(`/store/${deal.storeId}`)}
@@ -85,9 +93,9 @@ function DealCard({ deal }: { deal: FlashDeal }) {
       <View style={styles.imgBox}>
         <AppImage uri={deal.image} fallback={FALLBACK} style={styles.img} contentFit="contain" />
         {deal.discount > 0 && <Text style={styles.badge}>وفّر {deal.discount}%</Text>}
-        <View style={styles.plus}>
-          <MaterialCommunityIcons name="plus" size={24} color={BRAND} />
-        </View>
+        <Pressable onPress={add} hitSlop={6} style={[styles.plus, qty > 0 && { backgroundColor: BRAND }]} accessibilityRole="button" accessibilityLabel={`أضف ${deal.title} للسلة`}>
+          {qty > 0 ? <Text style={{ color: "#fff", fontWeight: "900", fontSize: 16 }}>{qty}</Text> : <MaterialCommunityIcons name="plus" size={24} color={BRAND} />}
+        </Pressable>
       </View>
       <Text numberOfLines={2} style={styles.name}>{deal.title}</Text>
       <Text style={styles.price}><Text style={styles.hl}>{formatEGP(deal.price)}</Text></Text>
