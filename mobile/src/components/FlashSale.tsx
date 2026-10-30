@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { useTheme } from "react-native-paper";
 import { useRouter } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
 import { MaterialCommunityIcons } from "@/components/Icon";
@@ -48,28 +47,26 @@ export function FlashSale({ storeIds }: { storeIds: string[] }) {
   return (
     <View style={styles.wrap}>
       <View style={styles.head}>
-        <View style={styles.row}>
-          <View style={styles.zap}>
-            <MaterialCommunityIcons name="lightning-bolt" size={20} color="#fff" />
-          </View>
-          <View>
-            <Text style={styles.title}>فلاش سيل ⚡</Text>
-            <Text style={styles.sub}>عروض محدودة تنتهي قريب</Text>
-          </View>
+        <View style={styles.zap}>
+          <Text style={{ color: "#fff", fontWeight: "900", fontSize: 13 }}>AHO</Text>
         </View>
-        <View style={[styles.row, { direction: "ltr" }]}>
-          <MaterialCommunityIcons name="timer-outline" size={16} color="rgba(255,255,255,0.9)" />
-          {[h, m, s].map((v, i) => (
-            <View key={i} style={styles.row}>
-              {i > 0 && <Text style={{ color: "rgba(255,255,255,0.7)" }}>:</Text>}
-              <Text style={styles.time}>{v}</Text>
-            </View>
-          ))}
+        <View style={{ flex: 1 }}>
+          <View style={[styles.row, { gap: 2 }]}>
+            <Text style={styles.title}>فلاش</Text>
+            <MaterialCommunityIcons name="lightning-bolt" size={24} color={ACCENT} />
+            <Text style={styles.title}>سيل</Text>
+          </View>
+          <Text style={styles.sub}>
+            عروض لفترة محدودة · <Text style={styles.hl}>{h}:{m}:{s}</Text>
+          </Text>
+        </View>
+        <View style={styles.arrow}>
+          <MaterialCommunityIcons name="arrow-left" size={22} color="#0F172A" />
         </View>
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.list}>
         {q.isLoading
-          ? [0, 1, 2].map((i) => <Skeleton key={i} width={150} height={190} radius={16} />)
+          ? [0, 1, 2].map((i) => <Skeleton key={i} width={150} height={220} radius={16} />)
           : deals.map((d) => <DealCard key={`${d.storeId}-${d.id}`} deal={d} />)}
       </ScrollView>
     </View>
@@ -77,49 +74,44 @@ export function FlashSale({ storeIds }: { storeIds: string[] }) {
 }
 
 function DealCard({ deal }: { deal: FlashDeal }) {
-  const c = useTheme().colors;
   const router = useRouter();
-  const pct = Math.round((deal.sold / Math.max(1, deal.total)) * 100);
   return (
     <Pressable
       onPress={() => deal.storeId && router.push(`/store/${deal.storeId}`)}
-      style={[styles.card, { backgroundColor: c.surface }]}
+      style={styles.card}
       accessibilityRole="button"
       accessibilityLabel={`${deal.title} ${formatEGP(deal.price)}`}
     >
-      <View>
-        <AppImage uri={deal.image} fallback={FALLBACK} style={styles.img} />
-        {deal.discount > 0 && <Text style={styles.badge}>-{deal.discount}%</Text>}
-      </View>
-      <View style={{ padding: 10, gap: 4 }}>
-        <Text numberOfLines={1} style={{ fontSize: 13, fontWeight: "700", color: c.onSurface, textAlign: "left" }}>{deal.title}</Text>
-        {!!deal.storeName && <Text numberOfLines={1} style={{ fontSize: 11, color: c.onSurfaceVariant, textAlign: "left" }}>{deal.storeName}</Text>}
-        <View style={styles.row}>
-          <Text style={{ fontSize: 14, fontWeight: "800", color: BRAND }}>{formatEGP(deal.price)}</Text>
-          {deal.oldPrice > deal.price && (
-            <Text style={{ fontSize: 11, color: c.onSurfaceVariant, textDecorationLine: "line-through" }}>{formatEGP(deal.oldPrice)}</Text>
-          )}
+      <View style={styles.imgBox}>
+        <AppImage uri={deal.image} fallback={FALLBACK} style={styles.img} contentFit="contain" />
+        {deal.discount > 0 && <Text style={styles.badge}>وفّر {deal.discount}%</Text>}
+        <View style={styles.plus}>
+          <MaterialCommunityIcons name="plus" size={24} color={BRAND} />
         </View>
-        <View style={[styles.bar, { backgroundColor: c.surfaceVariant }]}>
-          <View style={{ width: `${pct}%`, height: "100%", backgroundColor: ACCENT, borderRadius: 99 }} />
-        </View>
-        <Text style={{ fontSize: 10, fontWeight: "600", color: c.onSurfaceVariant, textAlign: "left" }}>اتباع {deal.sold} من {deal.total}</Text>
       </View>
+      <Text numberOfLines={2} style={styles.name}>{deal.title}</Text>
+      <Text style={styles.price}><Text style={styles.hl}>{formatEGP(deal.price)}</Text></Text>
+      {deal.oldPrice > deal.price && <Text style={styles.old}>{formatEGP(deal.oldPrice)}</Text>}
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { marginHorizontal: 16, marginTop: 20, borderRadius: 24, backgroundColor: BRAND, overflow: "hidden" },
-  head: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 10, paddingHorizontal: 16, paddingTop: 16 },
-  row: { flexDirection: "row", alignItems: "center", gap: 6 },
-  zap: { width: 36, height: 36, borderRadius: 18, backgroundColor: "rgba(255,255,255,0.25)", alignItems: "center", justifyContent: "center" },
-  title: { color: "#fff", fontSize: 16, fontWeight: "800", textAlign: "left" },
-  sub: { color: "rgba(255,255,255,0.8)", fontSize: 11, textAlign: "left" },
-  time: { minWidth: 32, borderRadius: 8, backgroundColor: "rgba(255,255,255,0.25)", paddingHorizontal: 6, paddingVertical: 3, textAlign: "center", color: "#fff", fontWeight: "800", fontSize: 14 },
-  list: { gap: 12, padding: 16 },
-  card: { width: 150, borderRadius: 16, overflow: "hidden" },
-  img: { width: 150, height: 96 },
-  badge: { position: "absolute", top: 8, end: 8, backgroundColor: ACCENT, color: "#fff", fontSize: 11, fontWeight: "800", paddingHorizontal: 8, paddingVertical: 2, borderRadius: 99, overflow: "hidden" },
-  bar: { height: 6, borderRadius: 99, overflow: "hidden", marginTop: 2 },
+  wrap: { marginTop: 8, backgroundColor: "#FFF4DD", paddingVertical: 16 },
+  head: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 16 },
+  row: { flexDirection: "row", alignItems: "center" },
+  zap: { width: 48, height: 48, borderRadius: 12, backgroundColor: BRAND, alignItems: "center", justifyContent: "center" },
+  title: { color: "#0F172A", fontSize: 24, fontWeight: "900", fontStyle: "italic" },
+  sub: { color: "#334155", fontSize: 13, textAlign: "left" },
+  hl: { backgroundColor: "#FDE68A", fontWeight: "800", color: "#0F172A" },
+  arrow: { width: 46, height: 46, borderRadius: 23, backgroundColor: "#fff", alignItems: "center", justifyContent: "center" },
+  list: { gap: 12, paddingHorizontal: 16, paddingTop: 14 },
+  card: { width: 150 },
+  imgBox: { width: 150, height: 150, borderRadius: 16, backgroundColor: "#fff", overflow: "hidden", alignItems: "center", justifyContent: "center" },
+  img: { width: 130, height: 120 },
+  badge: { position: "absolute", top: 8, end: 8, backgroundColor: ACCENT, color: "#0F172A", fontSize: 12, fontWeight: "900", paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, overflow: "hidden" },
+  plus: { position: "absolute", bottom: 8, start: 8, width: 40, height: 40, borderRadius: 20, backgroundColor: "#fff", alignItems: "center", justifyContent: "center", elevation: 3, shadowColor: "#000", shadowOpacity: 0.12, shadowRadius: 4, shadowOffset: { width: 0, height: 2 } },
+  name: { marginTop: 8, fontSize: 14, fontWeight: "700", color: "#0F172A", textAlign: "left", lineHeight: 20 },
+  price: { marginTop: 4, fontSize: 15, fontWeight: "900", color: "#0F172A", textAlign: "left" },
+  old: { fontSize: 12, color: "#64748B", textDecorationLine: "line-through", textAlign: "left" },
 });
