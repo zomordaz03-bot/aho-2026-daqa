@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { ScrollView, StyleSheet, Text as RNText, View } from "react-native";
 import {
   Appbar,
   Button,
@@ -19,6 +19,7 @@ import { ErrorState, LoadingState } from "@/components/States";
 import { receiptHtml, shareReceiptPdf } from "@/lib/receipt";
 import { ACCENT } from "@/lib/theme";
 import { BackButton } from "@/components/BackButton";
+import { Dashed, PageHeader } from "@/components/CheckoutUI";
 
 /** Printable invoice for a single order, with a PDF export. */
 export default function Receipt() {
@@ -49,86 +50,63 @@ export default function Receipt() {
     }
   };
 
+  const orderNo = String(order._id ?? (order as { orderNumber?: string }).orderNumber ?? "").slice(-6);
+  const payLabel = order.paymentMethod === "wallet" ? "AHO Pay" : order.paymentMethod === "card" ? "دفع أونلاين" : "كاش عند الاستلام";
+
   return (
-    <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
-      <Appbar.Header mode="small" statusBarHeight={0}>
-        <BackButton />
-        <Appbar.Content title="إيصال الطلب" subtitle={`#${String(order._id ?? (order as { orderNumber?: string }).orderNumber ?? "").slice(-6)}`} />
-      </Appbar.Header>
+    <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
+      <PageHeader title="إيصال الطلب" subtitle={`#${orderNo}`} />
 
       <ScrollView contentContainerStyle={styles.content}>
-        <Card mode="outlined" style={styles.card}>
-          <Card.Content style={{ gap: 2 }}>
-            <Text variant="titleLarge" style={{ fontWeight: "900", color: theme.colors.primary }}>
-              AHO
-            </Text>
-            <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-              All Home Orders · كل مصر
-            </Text>
-            <Divider style={{ marginVertical: 8 }} />
-            <Line label="المتجر" value={storeName} />
-            <Line label="رقم الطلب" value={`#${String(order._id ?? (order as { orderNumber?: string }).orderNumber ?? "").slice(-6)}`} />
-            <Line label="التاريخ" value={formatDate(order.createdAt)} />
-            <Line label="الحالة" value={ORDER_STATUS_AR[order.status] ?? order.status} />
-            {!!order.paymentMethod && (
-              <Line
-                label="طريقة الدفع"
-                value={
-                  order.paymentMethod === "cash"
-                    ? "كاش عند الاستلام"
-                    : order.paymentMethod === "wallet"
-                      ? "AHO Pay"
-                      : "بطاقة بنكية"
-                }
-              />
-            )}
-          </Card.Content>
-        </Card>
-
-        <Card mode="outlined" style={styles.card}>
-          <Card.Title title="المنتجات" />
-          <Card.Content style={{ gap: 8 }}>
-            {order.items?.map((item, i) => (
-              <View key={`${item.name}-${i}`} style={{ gap: 2 }}>
-                <View style={styles.row}>
-                  <Text style={{ flex: 1, fontWeight: "700" }}>
-                    {item.quantity}× {item.name}
-                  </Text>
-                  <Text style={{ fontWeight: "700" }}>{formatEGP((Number(item.price) || 0) * (Number(item.quantity) || 0))}</Text>
-                </View>
-                {!!item.selectedOptions?.length && (
-                  <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-                    {item.selectedOptions.join("، ")}
-                  </Text>
-                )}
+        <View style={[styles.ticket, { backgroundColor: theme.colors.surface }]}>
+          <View style={styles.brandRow}>
+            <View style={styles.logo}><RNText style={{ color: "#fff", fontWeight: "900", fontSize: 15 }}>AHO</RNText></View>
+            <View style={{ flex: 1 }}>
+              <RNText style={{ fontSize: 18, fontWeight: "900", color: theme.colors.onSurface, textAlign: "left" }}>All Home Order</RNText>
+              <RNText style={{ fontSize: 12, color: theme.colors.onSurfaceVariant, textAlign: "left" }}>{formatDate(order.createdAt)}</RNText>
+            </View>
+            <View style={[styles.status, order.status === "cancelled" && { backgroundColor: "#FEE2E2" }]}>
+              <RNText style={{ fontSize: 12, fontWeight: "800", color: order.status === "cancelled" ? "#B91C1C" : "#047857" }}>{ORDER_STATUS_AR[order.status] ?? order.status}</RNText>
+            </View>
+          </View>
+          <Dashed />
+          <Line label="المتجر" value={storeName} />
+          <Line label="رقم الطلب" value={`#${orderNo}`} />
+          <Line label="طريقة الدفع" value={payLabel} />
+          <Dashed />
+          <RNText style={[styles.h, { color: theme.colors.onSurface }]}>المنتجات</RNText>
+          {order.items?.map((item, i) => (
+            <View key={`${item.name}-${i}`} style={{ marginBottom: 8 }}>
+              <View style={styles.row}>
+                <View style={[styles.qty, { backgroundColor: theme.colors.surfaceVariant }]}><RNText style={{ fontWeight: "800", color: theme.colors.onSurface }}>{item.quantity}</RNText></View>
+                <Text style={{ flex: 1, fontWeight: "700" }}>{item.name}</Text>
+                <Text style={{ fontWeight: "700" }}>{formatEGP((Number(item.price) || 0) * (Number(item.quantity) || 0))}</Text>
               </View>
-            ))}
-          </Card.Content>
-        </Card>
-
-        <Card mode="outlined" style={styles.card}>
-          <Card.Title title="الفاتورة" />
-          <Card.Content style={{ gap: 6 }}>
-            <Line label="إجمالي المنتجات" value={formatEGP(itemsTotal)} />
-            <Line label="رسوم التوصيل" value={formatEGP(order.deliveryFee)} />
-            {!!order.tip && <Line label="إكرامية الكابتن" value={formatEGP(order.tip)} />}
-            {!!order.discount && <Line label="الخصم" value={`- ${formatEGP(order.discount)}`} />}
-            <Divider style={{ marginVertical: 6 }} />
-            <Line label="الإجمالي المدفوع" value={formatEGP(order.total)} bold />
-          </Card.Content>
-        </Card>
-
-        {!!order.address && (
-          <Card mode="outlined" style={styles.card}>
-            <Card.Title title="عنوان التوصيل" />
-            <Card.Content>
-              <Text>{order.address.line1}</Text>
-              {!!order.address.line2 && (
-                <Text style={{ color: theme.colors.onSurfaceVariant }}>{order.address.line2}</Text>
+              {!!item.selectedOptions?.length && (
+                <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant, marginStart: 42 }}>{item.selectedOptions.join("، ")}</Text>
               )}
-            </Card.Content>
-          </Card>
-        )}
+            </View>
+          ))}
+          <Dashed />
+          <Line label="إجمالي المنتجات" value={formatEGP(itemsTotal)} />
+          {order.fulfillment !== "pickup" && <Line label="رسوم التوصيل" value={formatEGP(order.deliveryFee)} />}
+          {!!order.tip && <Line label="إكرامية الكابتن" value={formatEGP(order.tip)} />}
+          {!!order.discount && <Line label="الخصم" value={`- ${formatEGP(order.discount)}`} />}
+          <Dashed />
+          <Line label="الإجمالي المدفوع" value={formatEGP(order.total)} bold />
+          {!!order.discount && (
+            <View style={styles.saved}><RNText style={{ fontWeight: "800", color: "#5A3B00" }}>لقد وفّرت {formatEGP(order.discount)} 🎉</RNText></View>
+          )}
+          {!!order.address && order.fulfillment !== "pickup" && (
+            <>
+              <Dashed />
+              <RNText style={[styles.h, { color: theme.colors.onSurface }]}>عنوان التوصيل</RNText>
+              <Text>{[order.address.line1, order.address.line2].filter(Boolean).join("، ")}</Text>
+            </>
+          )}
+          <Dashed />
+          <RNText style={{ textAlign: "center", color: theme.colors.onSurfaceVariant, fontSize: 13 }}>شكرًا إنك طلبت من AHO 💙</RNText>
+        </View>
       </ScrollView>
 
       <Surface elevation={3} style={[styles.bar, { backgroundColor: theme.colors.surface, bottom: 12 + insets.bottom }]}>
@@ -149,7 +127,7 @@ export default function Receipt() {
       <Snackbar visible={!!toast} onDismiss={() => setToast(null)} duration={3500}>
         {toast ?? ""}
       </Snackbar>
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -172,8 +150,14 @@ function Line({ label, value, bold }: { label: string; value: string; bold?: boo
 
 const styles = StyleSheet.create({
   content: { padding: 16, paddingBottom: 120, gap: 12 },
-  card: { borderRadius: 16 },
-  row: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8 },
+  ticket: { borderRadius: 22, padding: 18 },
+  brandRow: { flexDirection: "row", alignItems: "center", gap: 12 },
+  logo: { width: 48, height: 48, borderRadius: 14, backgroundColor: "#1D4ED8", alignItems: "center", justifyContent: "center" },
+  status: { backgroundColor: "#DCFCE7", borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4 },
+  h: { fontSize: 18, fontWeight: "900", textAlign: "left", marginBottom: 10 },
+  qty: { width: 30, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center" },
+  saved: { marginTop: 10, backgroundColor: "#FEF3C7", borderRadius: 12, padding: 10, alignItems: "center" },
+  row: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 6 },
   bar: {
     position: "absolute",
     insetInline: 12,
