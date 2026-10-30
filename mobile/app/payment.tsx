@@ -9,7 +9,7 @@ import { claimPayment, createOrderPayment, fetchPaymentStatus, type EasyKashMeth
 import { newPaymentRef } from "@/lib/checkout-total";
 import { formatEGP } from "@/lib/format";
 import { BRAND } from "@/lib/theme";
-import { BackButton } from "@/components/BackButton";
+import { BigTitle, PageHeader } from "@/components/CheckoutUI";
 
 type Stage = "choose" | "opening" | "waiting" | "failed";
 
@@ -104,18 +104,24 @@ export default function Payment() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
-      <SafeAreaView edges={["top"]} style={styles.header}>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-          <BackButton color={c.onPrimary} onPress={later} />
-          <Text style={{ color: "#fff", fontSize: 18, fontWeight: "700" }}>الدفع الإلكتروني</Text>
+      <PageHeader title="إتمام الدفع" subtitle={orderId ? `طلب #${orderId.slice(-6)}` : undefined} onBack={later} />
+      <View style={[styles.amountCard, { backgroundColor: c.surface, borderColor: c.outlineVariant }]}>
+        <Text style={{ fontSize: 14, color: c.onSurfaceVariant, textAlign: "left" }}>المبلغ المطلوب</Text>
+        <Text style={[styles.amount, { color: c.onSurface }]}>{formatEGP(amount)}</Text>
+        <View style={styles.steps}>
+          {["تأكيد الطلب", "الدفع", "تتبّع الطلب"].map((t, i) => (
+            <View key={t} style={styles.stepItem}>
+              <View style={[styles.stepDot, { backgroundColor: i <= 1 ? BRAND : c.outlineVariant }]}>
+                <MaterialCommunityIcons name={i === 0 ? "check" : i === 1 ? "credit-card-outline" : "moped"} size={14} color="#fff" />
+              </View>
+              <Text style={{ fontSize: 12, fontWeight: i === 1 ? "900" : "600", color: i <= 1 ? c.onSurface : c.onSurfaceVariant }}>{t}</Text>
+            </View>
+          ))}
         </View>
-        <Text style={styles.headerSub}>المبلغ المطلوب</Text>
-        <Text style={styles.amount}>{formatEGP(amount)}</Text>
-        {!!orderId && <Text style={styles.headerSub}>طلب #{orderId.slice(-6)}</Text>}
-      </SafeAreaView>
+      </View>
 
       <ScrollView contentContainerStyle={{ padding: 20, gap: 10 }}>
-        <Text style={{ fontSize: 14, fontWeight: "700", color: c.onSurface, textAlign: "left" }}>اختار وسيلة الدفع</Text>
+        <BigTitle>اختار وسيلة الدفع</BigTitle>
         {METHODS.map((m) => {
           const active = method === m.id;
           return (
@@ -191,13 +197,15 @@ export default function Payment() {
 }
 
 const styles = StyleSheet.create({
-  header: { backgroundColor: BRAND, paddingHorizontal: 20, paddingTop: 16, paddingBottom: 24, borderBottomLeftRadius: 24, borderBottomRightRadius: 24 },
-  headerSub: { color: "rgba(255,255,255,0.85)", fontSize: 13, marginTop: 8, textAlign: "left" },
-  amount: { color: "#fff", fontSize: 30, fontWeight: "900", textAlign: "left" },
+  amountCard: { margin: 16, marginBottom: 0, borderRadius: 20, borderWidth: 1, padding: 18 },
+  amount: { fontSize: 34, fontWeight: "900", textAlign: "left", marginTop: 4 },
+  steps: { flexDirection: "row", justifyContent: "space-between", marginTop: 16 },
+  stepItem: { alignItems: "center", gap: 6, flex: 1 },
+  stepDot: { width: 28, height: 28, borderRadius: 14, alignItems: "center", justifyContent: "center" },
   option: { flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 16, borderWidth: 1, padding: 12 },
   optionActive: { borderColor: BRAND, borderWidth: 2, backgroundColor: "rgba(29,78,216,0.05)" },
   note: { flexDirection: "row", alignItems: "center", gap: 8, borderRadius: 14, borderWidth: 1, padding: 12 },
-  primary: { height: 52, borderRadius: 14, backgroundColor: BRAND, alignItems: "center", justifyContent: "center", marginTop: 6 },
+  primary: { height: 56, borderRadius: 16, backgroundColor: BRAND, alignItems: "center", justifyContent: "center", marginTop: 6 },
   primaryText: { color: "#fff", fontSize: 15, fontWeight: "800" },
   outline: { height: 48, borderRadius: 14, borderWidth: 1, alignItems: "center", justifyContent: "center" },
 });
