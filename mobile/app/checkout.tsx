@@ -19,6 +19,8 @@ import { checkoutTotal, newPaymentRef } from "@/lib/checkout-total";
 import { orderPickupCode, pickupReadyMinutes, type Fulfillment } from "@/lib/fulfillment";
 import { storeQuery } from "@/lib/queries";
 import { Skeleton } from "@/components/States";
+import { BigTitle, FeesSheet, PageHeader, SavedStrip } from "@/components/CheckoutUI";
+import { TERMS_URL } from "@/lib/legal";
 import { ACCENT, BRAND, shadow } from "@/lib/theme";
 import type { Order } from "@/lib/types";
 
@@ -48,6 +50,7 @@ export default function Checkout() {
   const [notes, setNotes] = useState("");
   const [toast, setToast] = useState<string | null>(null);
   const [gateway, setGateway] = useState(false);
+  const [feesOpen, setFeesOpen] = useState(false);
   const [tipPreset, setTipPreset] = useState<number | "custom">(0);
   const [customTip, setCustomTip] = useState("");
 
@@ -189,19 +192,10 @@ export default function Checkout() {
     <View style={{ flex: 1, backgroundColor: c.background }}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <ScrollView contentContainerStyle={{ paddingBottom: 32 }} keyboardShouldPersistTaps="handled">
-        {/* Header */}
-        <SafeAreaView edges={["top"]} style={styles.header}>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-            <BackButton color={c.onPrimary} />
-            <Text style={{ color: "#fff", fontSize: 18, fontWeight: "700" }}>إتمام الطلب</Text>
-          </View>
-          <Text style={{ color: "rgba(255,255,255,0.85)", fontSize: 14, marginTop: 4, textAlign: "left" }}>
-            من {state.storeName ?? "المتجر"} · {cartCount(state)} صنف
-          </Text>
-        </SafeAreaView>
+        <PageHeader title="تنفيذ الطلب" subtitle={`${state.storeName ?? "المتجر"} · ${cartCount(state)} صنف`} />
 
         {/* Delivery vs. self pickup — same switch as the website */}
-        <View style={[styles.section, { marginTop: -12 }]}>
+        <View style={styles.section}>
           <View accessibilityRole="radiogroup" style={[styles.switch, shadow.card, { backgroundColor: c.surface, borderColor: c.outlineVariant }]}>
             {(
               [
@@ -367,6 +361,10 @@ export default function Checkout() {
             />
             <PayOption icon="credit-card-outline" title="بطاقة / محفظة موبايل / فوري" subtitle="دفع آمن أونلاين قبل توصيل الطلب" active={method === "card"} onPress={() => { if (!requestOnly) setMethod("card"); }} />
           </View>
+          <View style={styles.secure}>
+            <MaterialCommunityIcons name="shield-check" size={18} color={BRAND} />
+            <Text style={{ flex: 1, fontSize: 13, fontWeight: "700", color: BRAND, textAlign: "left" }}>مدفوعاتك مؤمّنة ومشفّرة بالكامل</Text>
+          </View>
           {method === "wallet" && walletEnough && (
             <Text style={{ marginTop: 8, fontSize: 12, fontWeight: "700", color: GREEN, textAlign: "left" }}>
               هيتخصم {formatEGP(total)} من رصيد AHO Pay · المتبقي {formatEGP(Math.max(0, balance - total))}
@@ -422,54 +420,70 @@ export default function Checkout() {
               </Text>
             </View>
           )}
-          <View style={[styles.box, { backgroundColor: c.surface, borderColor: c.outlineVariant, padding: 16, gap: 8 }]}>
-            <Row label="الإجمالي الفرعي" value={formatEGP(quoteSubtotal)} />
+          <BigTitle>ملخّص الدفع</BigTitle>
+          <View style={{ gap: 12 }}>
+            <Row label="المجموع الفرعي" value={formatEGP(quoteSubtotal)} />
             {quoteDiscount > 0 && <Row label={params.code ? `خصم الأصناف (${params.code})` : "خصم العروض"} value={`- ${formatEGP(quoteDiscount)}`} color={GREEN} bold />}
             {isPickup ? (
               <Row label="رسوم التوصيل" value={delivery > 0 ? `مجاناً (وفّرت ${formatEGP(delivery)})` : "مجاناً"} color={GREEN} bold />
             ) : (
-              <Row label="رسوم التوصيل" value={formatEGP(quoteDelivery)} />
+              <Row label="رسوم التوصيل" value={formatEGP(quoteDelivery)} onInfo={() => setFeesOpen(true)} />
             )}
             {quoteTax > 0 && <Row label="ضريبة القيمة المضافة (14% على التوصيل)" value={formatEGP(quoteTax)} />}
             {tip > 0 && <Row label="إكرامية الكابتن" value={formatEGP(tip)} />}
             <Row label={isPickup ? "جاهز للاستلام خلال" : "وقت التوصيل المتوقع"} value={`${isPickup ? readyMinutes : eta} دقيقة`} icon="clock-outline" />
             <View style={{ height: 1, backgroundColor: c.outlineVariant, marginVertical: 4 }} />
             <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-              <Text style={{ fontSize: 16, fontWeight: "700", color: c.onSurface }}>الإجمالي النهائي</Text>
+              <Text style={{ fontSize: 18, fontWeight: "900", color: c.onSurface }}>المبلغ الإجمالي</Text>
               {quote.isFetching ? (
                 <ActivityIndicator size="small" color={BRAND} />
               ) : (
-                <Text style={{ fontSize: 16, fontWeight: "700", color: BRAND }}>{requestOnly ? "بعد مراجعة الصيدلي" : formatEGP(total)}</Text>
+                <Text style={{ fontSize: 18, fontWeight: "900", color: c.onSurface }}>{requestOnly ? "بعد مراجعة الصيدلي" : formatEGP(total)}</Text>
               )}
             </View>
-            {quoteDiscount > 0 && <Text style={{ fontSize: 12, fontWeight: "700", color: GREEN, textAlign: "left" }}>وفّرت {formatEGP(quoteDiscount)} 🎉</Text>}
           </View>
         </View>
 
-        {/* Confirm */}
         <View style={styles.section}>
-          {!!blockReason && (
-            <View style={[styles.rowGap, { justifyContent: "center", marginBottom: 8 }]}>
-              <MaterialCommunityIcons name="information-outline" size={14} color={c.onSurfaceVariant} />
-              <Text style={{ fontSize: 12, color: c.onSurfaceVariant }}>{blockReason}</Text>
-            </View>
-          )}
+          <Text style={{ fontSize: 13, color: c.onSurfaceVariant, textAlign: "left", lineHeight: 21 }}>
+            بتنفيذك للطلب انت موافق على{" "}
+            <Text onPress={() => Linking.openURL(TERMS_URL).catch(() => {})} style={{ fontWeight: "800", color: c.onSurface, textDecorationLine: "underline" }}>الشروط والأحكام</Text>
+          </Text>
+        </View>
+      </ScrollView>
+      </KeyboardAvoidingView>
+
+      <SafeAreaView edges={["bottom"]} style={[styles.bottomBar, { backgroundColor: c.surface, borderTopColor: c.outlineVariant }]}>
+        {quoteDiscount > 0 && <SavedStrip amount={formatEGP(quoteDiscount)} />}
+        {!!blockReason && (
+          <View style={[styles.rowGap, { justifyContent: "center", paddingTop: 8 }]}>
+            <MaterialCommunityIcons name="information-outline" size={14} color={c.onSurfaceVariant} />
+            <Text style={{ fontSize: 12, color: c.onSurfaceVariant }}>{blockReason}</Text>
+          </View>
+        )}
+        <View style={{ padding: 12 }}>
           <Pressable
             onPress={submit}
             disabled={place.isPending}
-            style={[styles.primaryBtn, shadow.card, { opacity: place.isPending || blockReason ? 0.6 : 1 }]}
+            style={[styles.ctaBtn, { opacity: place.isPending || blockReason ? 0.6 : 1 }]}
             accessibilityRole="button"
             accessibilityState={{ disabled: place.isPending || !!blockReason }}
           >
             {place.isPending ? (
               <ActivityIndicator color="#fff" />
+            ) : requestOnly ? (
+              <Text style={styles.ctaText}>إرسال طلب الروشتة للصيدلية</Text>
             ) : (
-              <Text style={styles.primaryText}>{requestOnly ? "إرسال طلب الروشتة للصيدلية" : `تأكيد الطلب · ${formatEGP(total)}`}</Text>
+              <>
+                <Text style={styles.ctaText}>تنفيذ الطلب</Text>
+                <Text style={[styles.ctaText, { fontSize: 18 }]}>{formatEGP(total)}</Text>
+              </>
             )}
           </Pressable>
         </View>
-      </ScrollView>
-      </KeyboardAvoidingView>
+      </SafeAreaView>
+
+      <FeesSheet visible={feesOpen} onClose={() => setFeesOpen(false)} />
 
       {/* Online payment confirm */}
       <Modal visible={gateway} transparent animationType="fade" onRequestClose={() => setGateway(false)}>
@@ -511,7 +525,7 @@ function SectionTitle({ title, icon, iconColor, action, onAction }: { title: str
     <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
       <View style={styles.rowGap}>
         {icon && <MaterialCommunityIcons name={icon as never} size={16} color={iconColor ?? BRAND} />}
-        <Text style={{ fontSize: 14, fontWeight: "700", color: c.onSurface }}>{title}</Text>
+        <Text style={{ fontSize: 20, fontWeight: "900", color: c.onSurface }}>{title}</Text>
       </View>
       {action && (
         <Pressable onPress={onAction} hitSlop={8} accessibilityRole="button">
@@ -577,14 +591,19 @@ function TipPill({ label, active, onPress }: { label: string; active: boolean; o
   );
 }
 
-function Row({ label, value, color, bold, icon }: { label: string; value: string; color?: string; bold?: boolean; icon?: string }) {
+function Row({ label, value, color, bold, icon, onInfo }: { label: string; value: string; color?: string; bold?: boolean; icon?: string; onInfo?: () => void }) {
   const c = useTheme().colors;
   const col = color ?? c.onSurfaceVariant;
   return (
     <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 8 }}>
       <View style={[styles.rowGap, { flex: 1 }]}>
         {icon && <MaterialCommunityIcons name={icon as never} size={14} color={col} />}
-        <Text style={{ fontSize: 14, color: col, fontWeight: bold ? "700" : "400", textAlign: "left", flexShrink: 1 }}>{label}</Text>
+        <Text style={{ fontSize: 15, color: col, fontWeight: bold ? "700" : "400", textAlign: "left", flexShrink: 1 }}>{label}</Text>
+        {onInfo && (
+          <Pressable onPress={onInfo} hitSlop={10} accessibilityRole="button" accessibilityLabel="آلية عمل الرسوم">
+            <MaterialCommunityIcons name="information-outline" size={16} color={c.onSurfaceVariant} />
+          </Pressable>
+        )}
       </View>
       <Text style={{ fontSize: 14, color: col, fontWeight: bold ? "700" : "400" }}>{value}</Text>
     </View>
@@ -594,7 +613,11 @@ function Row({ label, value, color, bold, icon }: { label: string; value: string
 const styles = StyleSheet.create({
   empty: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 32 },
   header: { backgroundColor: BRAND, paddingHorizontal: 20, paddingTop: 16, paddingBottom: 24, borderBottomLeftRadius: 24, borderBottomRightRadius: 24 },
-  section: { paddingHorizontal: 20, marginTop: 20 },
+  section: { paddingHorizontal: 20, marginTop: 24 },
+  secure: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 10, padding: 12, borderRadius: 12, backgroundColor: "rgba(29,78,216,0.06)" },
+  bottomBar: { borderTopWidth: 1 },
+  ctaBtn: { height: 58, borderRadius: 16, backgroundColor: BRAND, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 20 },
+  ctaText: { color: "#fff", fontSize: 16, fontWeight: "900" },
   rowGap: { flexDirection: "row", alignItems: "center", gap: 6 },
   dashed: { padding: 16, borderRadius: 16, borderWidth: 2, borderStyle: "dashed" },
   option: { flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 12, borderWidth: 1, padding: 12 },
