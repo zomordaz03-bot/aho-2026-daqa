@@ -20,7 +20,7 @@ import { orderPickupCode, pickupReadyMinutes, type Fulfillment } from "@/lib/ful
 import { storeQuery } from "@/lib/queries";
 import { Skeleton } from "@/components/States";
 import { BigTitle, FeesSheet, PageHeader, SavedStrip } from "@/components/CheckoutUI";
-import { LEGAL_URLS } from "@/lib/legal";
+import { TERMS_URL } from "@/lib/legal";
 import { ACCENT, BRAND, shadow } from "@/lib/theme";
 import type { Order } from "@/lib/types";
 
@@ -447,7 +447,7 @@ export default function Checkout() {
         <View style={styles.section}>
           <Text style={{ fontSize: 13, color: c.onSurfaceVariant, textAlign: "left", lineHeight: 21 }}>
             بتنفيذك للطلب انت موافق على{" "}
-            <Text onPress={() => Linking.openURL(LEGAL_URLS.terms).catch(() => {})} style={{ fontWeight: "800", color: c.onSurface, textDecorationLine: "underline" }}>الشروط والأحكام</Text>
+            <Text onPress={() => Linking.openURL(TERMS_URL).catch(() => {})} style={{ fontWeight: "800", color: c.onSurface, textDecorationLine: "underline" }}>الشروط والأحكام</Text>
           </Text>
         </View>
       </ScrollView>
