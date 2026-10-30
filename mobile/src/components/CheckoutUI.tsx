@@ -46,8 +46,21 @@ export function SavedStrip({ amount }: { amount: string }) {
 }
 
 /** "آلية عمل الرسوم" bottom sheet. */
-export function FeesSheet({ visible, onClose, minFee, maxFee }: { visible: boolean; onClose: () => void; minFee?: string; maxFee?: string }) {
+export type FeeBreakdown = {
+  itemsCount: number;
+  linesCount: number;
+  subtotal: string;
+  delivery: string;
+  discount?: string;
+  tax?: string;
+  total: string;
+  loading?: boolean;
+  pickup?: boolean;
+};
+
+export function FeesSheet({ visible, onClose, minFee, maxFee, breakdown }: { visible: boolean; onClose: () => void; minFee?: string; maxFee?: string; breakdown?: FeeBreakdown }) {
   const c = useTheme().colors;
+  const b = breakdown;
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <Pressable style={s.backdrop} onPress={onClose} accessibilityLabel="إغلاق" />
@@ -57,8 +70,24 @@ export function FeesSheet({ visible, onClose, minFee, maxFee }: { visible: boole
           <MaterialCommunityIcons name="close" size={20} color={c.onSurface} />
         </Pressable>
         <Text style={[s.big, { color: c.onSurface, marginVertical: 12 }]}>آلية عمل الرسوم</Text>
+        {b && (
+          <View style={{ borderWidth: 1, borderColor: c.outlineVariant, borderRadius: 14, padding: 14, marginBottom: 8 }}>
+            <Text style={{ fontSize: 15, fontWeight: "900", color: c.onSurface, textAlign: "left", marginBottom: 8 }}>
+              {`رسوم طلبك الحالي (${b.itemsCount} قطعة · ${b.linesCount} صنف)`}
+            </Text>
+            <BreakRow label={`المنتجات (${b.itemsCount})`} value={b.subtotal} />
+            <BreakRow label="رسوم التوصيل" value={b.pickup ? "مجانًا (استلام بنفسك)" : b.delivery} />
+            {!!b.tax && <BreakRow label="ضريبة/خدمة" value={b.tax} />}
+            {!!b.discount && <BreakRow label="الخصم" value={`- ${b.discount}`} />}
+            <View style={{ borderTopWidth: 1, borderStyle: "dashed", borderColor: c.outline, marginVertical: 8 }} />
+            <BreakRow label="الإجمالي قبل الإكرامية" value={b.loading ? "جاري الحساب…" : b.total} bold />
+            <Text style={{ fontSize: 12, color: c.onSurfaceVariant, textAlign: "left", marginTop: 6 }}>
+              الأرقام دي محسوبة من السيرفر لطلبك بالظبط وبتتحدث مع أي تغيير في الأصناف أو العنوان.
+            </Text>
+          </View>
+        )}
         <FeeItem icon="moped" title="رسوم التوصيل">
-          {`بتختلف رسوم التوصيل حسب بُعدك عن المتجر ومنطقتك. كل ما كنت أقرب، الرسوم بتقل.${minFee && maxFee ? ` بتبدأ من ${minFee} لحد ${maxFee}.` : ""}`}
+          {`بتختلف رسوم التوصيل حسب بُعدك عن المتجر ومنطقتك وعدد الأصناف وحجم الطلب.${minFee && maxFee ? ` بتبدأ من ${minFee} لحد ${maxFee}.` : ""}`}
         </FeeItem>
         <FeeItem icon="storefront-outline" title="استلم بنفسك">
           اختار «استلم بنفسك» ووفّر رسوم التوصيل والإكرامية بالكامل.
@@ -73,6 +102,16 @@ export function FeesSheet({ visible, onClose, minFee, maxFee }: { visible: boole
         </View>
       </View>
     </Modal>
+  );
+}
+
+function BreakRow({ label, value, bold }: { label: string; value: string; bold?: boolean }) {
+  const c = useTheme().colors;
+  return (
+    <View style={{ flexDirection: "row", justifyContent: "space-between", paddingVertical: 3 }}>
+      <Text style={{ fontSize: 14, color: bold ? c.onSurface : c.onSurfaceVariant, fontWeight: bold ? "900" : "500" }}>{label}</Text>
+      <Text style={{ fontSize: 14, color: c.onSurface, fontWeight: bold ? "900" : "700" }}>{value}</Text>
+    </View>
   );
 }
 

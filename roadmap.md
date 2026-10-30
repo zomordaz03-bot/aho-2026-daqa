@@ -39,3 +39,9 @@
 - [x] استبدال قراءة AI باختيار/تصوير صورة مرفقة بسلة الصيدلية في الموقع والموبايل، وإيقاف إنشاء الطلب عند فشل رفعها.
 - [ ] وصول الصورة مع الطلب للصيدلية — blocked: `/customer/prescriptions` returned 404; backend team must implement upload/order linkage, photo-only review/pricing and pharmacy view before end-to-end verification.
 - [x] تحديث ملف التسليم إلى مراجعة يدوية للروشتات بدون AI، وتوضيح العقود والربط الناقص.
+
+# Checkout fees & captain flow (2026-10-30)
+- [x] Fees sheet (ⓘ) shows the real server quote for the current order: item count, products, delivery, tax, discount, total.
+- [x] Captain notification + automatic order stages: already wired (server notifies captains; customer tracking listens live with 60s fallback).
+- [ ] Full captain app with map — blocked: decide with user (rider/ is only a connection kit, needs its own app + Play listing).
+- [ ] Sample captain account + live end-to-end order — blocked: captain accounts are created by the main server admin; a real order would charge a real store.
