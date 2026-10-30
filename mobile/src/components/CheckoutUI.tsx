@@ -105,6 +105,16 @@ export function FeesSheet({ visible, onClose, minFee, maxFee, breakdown }: { vis
   );
 }
 
+function BreakRow({ label, value, bold }: { label: string; value: string; bold?: boolean }) {
+  const c = useTheme().colors;
+  return (
+    <View style={{ flexDirection: "row", justifyContent: "space-between", paddingVertical: 3 }}>
+      <Text style={{ fontSize: 14, color: bold ? c.onSurface : c.onSurfaceVariant, fontWeight: bold ? "900" : "500" }}>{label}</Text>
+      <Text style={{ fontSize: 14, color: c.onSurface, fontWeight: bold ? "900" : "700" }}>{value}</Text>
+    </View>
+  );
+}
+
 function FeeItem({ icon, title, children }: { icon: string; title: string; children: string }) {
   const c = useTheme().colors;
   return (
