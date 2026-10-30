@@ -32,6 +32,9 @@ import { fetchDirections } from "@/lib/maps";
 import { distanceKm, type LatLng } from "@/lib/tile-math";
 import { TileMap, type MapMarker } from "@/components/TileMap";
 import { BackButton } from "@/components/BackButton";
+import { AppImage } from "@/components/AppImage";
+import { FlashSale } from "@/components/FlashSale";
+import { SectionTitle, StatusCard, UpdatesSheet } from "@/components/OrderTracking";
 
 /** Delivery pipeline shown as a vertical timeline. */
 const CANCEL_REASONS = ["غيّرت رأيي", "الطلب اتأخر", "طلبت بالغلط", "عايز أعدّل الطلب"];
@@ -57,6 +60,7 @@ export default function OrderDetails() {
   const [cancelOpen, setCancelOpen] = useState(false);
   const [reason, setReason] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [updatesOpen, setUpdatesOpen] = useState(false);
 
   const { online, wasOffline } = useNetwork();
   const cached = useMemo(() => getCachedOrder(String(id)), [id]);
@@ -173,16 +177,23 @@ export default function OrderDetails() {
   const currentIndex = STEPS.findIndex((s) => s.status === order.status);
   const storeName = typeof order.storeId === "object" ? order.storeId.name : "متجر AHO";
 
-  return (
-    <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
-      <View style={styles.brandHeader}>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-          <BackButton color={theme.colors.onPrimary} />
-          <RNText style={{ color: theme.colors.onPrimary, fontSize: 18, fontWeight: "700", flex: 1 }} numberOfLines={1}>طلب #{String(order._id ?? (order as { orderNumber?: string }).orderNumber ?? "").slice(-6)}</RNText>
-        </View>
-        <RNText style={{ color: "rgba(255,255,255,0.85)", fontSize: 14, marginTop: 4, textAlign: "left" }}>{storeName}</RNText>
-      </View>
+  const storeObj = typeof order.storeId === "object" ? order.storeId : null;
+  const storeId = typeof order.storeId === "object" ? order.storeId._id : order.storeId;
+  const showMap = !cancelled && order.status !== "delivered" && ["picked_up", "on_the_way", "arrived"].includes(order.status) && order.fulfillment !== "pickup";
+  const orderNo = String((order as { orderNumber?: string }).orderNumber ?? order._id ?? "").slice(-10);
+  const statusCard = (
+    <StatusCard
+      status={order.status}
+      cancelled={cancelled}
+      etaMinutes={etaMinutes}
+      logo={storeObj?.logo}
+      riderName={order.rider?.name}
+      onOpenUpdates={() => setUpdatesOpen(true)}
+    />
+  );
 
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.background }} edges={["top"]}>
       {confirmed === "1" && (
         <Banner
           visible
@@ -236,230 +247,164 @@ export default function OrderDetails() {
         </Banner>
       )}
 
-      <ScrollView contentContainerStyle={styles.content}>
-        <LiveHero
-          status={order.status}
-          cancelled={cancelled}
-          etaMinutes={etaMinutes}
-          updatedAt={query.dataUpdatedAt || Date.now()}
-          subtitle={`${formatDate(order.createdAt)}${
-            !online
-              ? " · بيانات محفوظة (أوفلاين)"
-              : realtime.state === "live"
-                ? " · متابعة لحظية 🟢"
-                : query.isFetching
-                  ? " · بنحدّث الحالة..."
-                  : " · تحديث كل ٨ ثواني"
-          }`}
-        />
-
-        {order.fulfillment === "pickup" && !cancelled && order.status !== "delivered" && (
-          <Card mode="outlined" style={[styles.card, { borderColor: "rgba(29,78,216,0.35)" }]}>
-            <Card.Content style={{ alignItems: "center", gap: 4 }}>
-              <Text style={{ fontWeight: "700" }}>استلم بنفسك من الفرع</Text>
-              <Text style={{ fontSize: 12, opacity: 0.7 }}>قول الكود ده للكاشير علشان تاخد طلبك</Text>
-              <Text style={{ fontSize: 34, fontWeight: "900", letterSpacing: 8 }}>{orderPickupCode(order)}</Text>
-            </Card.Content>
-          </Card>
-        )}
-
-        {!cancelled && (
-          <Card mode="outlined" style={styles.card}>
-            <Card.Content>
-              {STEPS.map((step, i) => {
-                const done = i <= currentIndex;
-                const active = i === currentIndex;
-                return (
-                  <Animated.View key={step.status} entering={FadeIn} style={styles.step}>
-                    <View style={styles.stepIconCol}>
-                      <View
-                        style={[
-                          styles.dot,
-                          {
-                            backgroundColor: done
-                              ? theme.colors.primary
-                              : theme.colors.surfaceVariant,
-                            borderColor: active ? ACCENT : "transparent",
-                          },
-                        ]}
-                      >
-                        <MaterialCommunityIcons
-                          name={step.icon as never}
-                          size={16}
-                          color={done ? "#fff" : theme.colors.onSurfaceVariant}
-                        />
-                      </View>
-                      {i < STEPS.length - 1 && (
-                        <View
-                          style={[
-                            styles.line,
-                            {
-                              backgroundColor:
-                                i < currentIndex
-                                  ? theme.colors.primary
-                                  : theme.colors.surfaceVariant,
-                            },
-                          ]}
-                        />
-                      )}
-                    </View>
-                    <View style={{ flex: 1, paddingBottom: 18 }}>
-                      <Text style={{ fontWeight: active ? "800" : "600" }}>
-                        {ORDER_STATUS_AR[step.status] ?? step.status}
-                      </Text>
-                      {active && (
-                        <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-                          جاري التنفيذ الآن
-                        </Text>
-                      )}
-                    </View>
-                  </Animated.View>
-                );
-              })}
-            </Card.Content>
-          </Card>
-        )}
-
-        <OrderMap
-          rider={order.rider}
-          address={order.address}
-          store={storeLatLng(order.storeId)}
-          route={order.route}
-          etaMinutes={etaMinutes}
-          live={realtime.state === "live"}
-          status={order.status}
-          active={!cancelled && order.status !== "delivered"}
-        />
-
-        {!!order.rider?.name && (
-          <View style={[styles.riderCard, { backgroundColor: theme.colors.surface, borderColor: theme.colors.outlineVariant }]}>
-            <View style={styles.riderIcon}>
-              <MaterialCommunityIcons name="motorbike" size={18} color={BRAND} />
+      <ScrollView contentContainerStyle={{ paddingBottom: 40 }}>
+        {showMap ? (
+          <View>
+            <OrderMap
+              rider={order.rider}
+              address={order.address}
+              store={storeLatLng(order.storeId)}
+              route={order.route}
+              etaMinutes={etaMinutes}
+              live={realtime.state === "live"}
+              status={order.status}
+              active
+            />
+            <View style={styles.closeAbs}><BackButton /></View>
+            <View style={{ paddingHorizontal: 16, marginTop: -40 }}>{statusCard}</View>
+          </View>
+        ) : (
+          <View>
+            <View style={[styles.hero, cancelled && { backgroundColor: "#B91C1C" }, order.status === "delivered" && { backgroundColor: theme.colors.primaryContainer }]}>
+              <View style={styles.heroDeco} pointerEvents="none">
+                {(["food", "cart-outline", "pill", "basket-outline", "silverware-fork-knife", "gift-outline"] as const).map((n, i) => (
+                  <MaterialCommunityIcons key={n} name={n} size={46} color="rgba(255,255,255,0.12)" style={{ position: "absolute", top: (i % 3) * 52 + 8, left: (i * 67) % 340, transform: [{ rotate: `${i * 25 - 30}deg` }] }} />
+                ))}
+              </View>
+              <BackButton color={order.status === "delivered" ? BRAND : "#fff"} />
             </View>
-            <View style={{ flex: 1, alignItems: "flex-start" }}>
-              <RNText numberOfLines={1} style={{ fontSize: 13, fontWeight: "700", color: theme.colors.onSurface }}>{order.rider.name}</RNText>
-              <RNText style={{ fontSize: 11, color: theme.colors.onSurfaceVariant }}>الكابتن بتاعك</RNText>
-            </View>
-            {!!order.rider.phone && (
-              <Pressable
-                onPress={() => Linking.openURL(`tel:${order.rider!.phone}`)}
-                style={styles.callBtn}
-                accessibilityRole="button"
-                accessibilityLabel="اتصل بالكابتن"
-              >
-                <MaterialCommunityIcons name="phone" size={16} color="#fff" />
-              </Pressable>
-            )}
+            <View style={{ paddingHorizontal: 16, marginTop: -84 }}>{statusCard}</View>
           </View>
         )}
 
-        <Card mode="outlined" style={styles.card}>
-          <Card.Content style={{ gap: 8 }}>
-            <Text variant="titleSmall" style={{ fontWeight: "800" }}>
-              تفاصيل الطلب
-            </Text>
-            {order.items?.map((item, i) => (
-              <View key={`${item.name}-${i}`} style={styles.row}>
-                <Text style={{ flex: 1 }}>
-                  {item.quantity}× {item.name}
-                </Text>
-                <Text>{formatEGP((Number(item.price) || 0) * (Number(item.quantity) || 0))}</Text>
-              </View>
-            ))}
-            <Divider style={{ marginVertical: 4 }} />
-            <View style={styles.row}>
-              <Text style={{ flex: 1 }}>الإجمالي الفرعي</Text>
-              <Text>{formatEGP(order.subtotal)}</Text>
-            </View>
-            <View style={styles.row}>
-              <Text style={{ flex: 1 }}>التوصيل</Text>
-              <Text>{formatEGP(order.deliveryFee)}</Text>
-            </View>
-            {!!order.discount && (
-              <View style={styles.row}>
-                <Text style={{ flex: 1 }}>الخصم</Text>
-                <Text style={{ color: theme.colors.primary }}>-{formatEGP(order.discount)}</Text>
-              </View>
-            )}
-            <View style={styles.row}>
-              <Text style={{ flex: 1, fontWeight: "800" }}>الإجمالي</Text>
-              <Text style={{ fontWeight: "800" }}>{formatEGP(order.total)}</Text>
-            </View>
-          </Card.Content>
-        </Card>
+        <View style={styles.content}>
+          {order.fulfillment === "pickup" && !cancelled && order.status !== "delivered" && (
+            <Card mode="outlined" style={[styles.card, { borderColor: "rgba(29,78,216,0.35)" }]}>
+              <Card.Content style={{ alignItems: "center", gap: 4 }}>
+                <Text style={{ fontWeight: "700" }}>استلم بنفسك من الفرع</Text>
+                <Text style={{ fontSize: 12, opacity: 0.7 }}>قول الكود ده للكاشير علشان تاخد طلبك</Text>
+                <Text style={{ fontSize: 34, fontWeight: "900", letterSpacing: 8 }}>{orderPickupCode(order)}</Text>
+              </Card.Content>
+            </Card>
+          )}
 
-        {!!order.address && (
-          <Card mode="outlined" style={styles.card}>
-            <Card.Content>
-              <Text variant="titleSmall" style={{ fontWeight: "800" }}>
-                عنوان التوصيل
-              </Text>
-              <Text>{order.address.line1}</Text>
-              {!!order.address.line2 && (
-                <Text style={{ color: theme.colors.onSurfaceVariant }}>{order.address.line2}</Text>
+          {!!order.rider?.name && (
+            <View style={styles.riderRow}>
+              <View style={styles.riderIcon}>
+                <MaterialCommunityIcons name="moped" size={26} color="#fff" />
+              </View>
+              <View style={{ flex: 1 }}>
+                <RNText numberOfLines={1} style={{ fontSize: 20, fontWeight: "900", color: theme.colors.onSurface, textAlign: "left" }}>{order.rider.name}</RNText>
+                <RNText style={{ fontSize: 14, color: theme.colors.onSurfaceVariant, textAlign: "left" }}>
+                  {order.status === "delivered" ? "شكرًا إنك طلبت من AHO!" : "هيوصلّك طلبك النهارده!"}
+                </RNText>
+              </View>
+              {!!order.rider.phone && (
+                <>
+                  <Pressable onPress={() => Linking.openURL(`tel:${order.rider!.phone}`)} style={[styles.roundBtn, { borderColor: theme.colors.outlineVariant }]} accessibilityRole="button" accessibilityLabel="اتصل بالكابتن">
+                    <MaterialCommunityIcons name="phone-outline" size={20} color={theme.colors.onSurface} />
+                  </Pressable>
+                  <Pressable onPress={() => Linking.openURL(`sms:${order.rider!.phone}`)} style={[styles.roundBtn, { borderColor: theme.colors.outlineVariant }]} accessibilityRole="button" accessibilityLabel="راسل الكابتن">
+                    <MaterialCommunityIcons name="message-outline" size={20} color={theme.colors.onSurface} />
+                  </Pressable>
+                </>
               )}
-            </Card.Content>
-          </Card>
-        )}
-        <Button
-          mode="outlined"
-          icon="receipt"
-          onPress={() => router.push(`/receipt/${order._id}`)}
-          style={{ borderRadius: 14 }}
-        >
-          عرض إيصال الطلب
-        </Button>
+            </View>
+          )}
 
-        {(order.paymentMethod === "card" || order.paymentMethod === "wallet") && !cancelled && (
-          <Button
-            mode="outlined"
-            icon={pendingPayment ? "progress-clock" : "credit-card-check-outline"}
-            loading={confirmPayment.isPending}
-            disabled={confirmPayment.isPending || !!pendingPayment}
-            onPress={() => confirmPayment.mutate()}
-            style={{ borderRadius: 14 }}
-          >
-            {pendingPayment ? "تأكيد الدفع معلّق..." : "تأكيد / تحديث الدفع"}
-          </Button>
-        )}
+          <Pressable onPress={() => router.push("/aho-plus")} style={styles.plusCard} accessibilityRole="button">
+            <View style={{ flex: 1, gap: 6 }}>
+              <RNText style={{ fontSize: 19, fontWeight: "900", color: "#0B2A73", textAlign: "left" }}>وفّر أكتر مع AHO Plus</RNText>
+              <RNText style={{ fontSize: 14, color: "#1E3A8A", textAlign: "left", lineHeight: 22 }}>توصيل مجاني وعروض حصرية على طلباتك الجاية</RNText>
+              <RNText style={{ fontSize: 14, fontWeight: "800", color: BRAND, textDecorationLine: "underline", textAlign: "left" }}>اشترك دلوقتي!</RNText>
+            </View>
+            <View style={styles.plusBadge}>
+              <MaterialCommunityIcons name="crown" size={34} color={ACCENT} />
+              <RNText style={{ color: "#fff", fontWeight: "900", fontSize: 13 }}>Plus</RNText>
+            </View>
+          </Pressable>
 
-        {canCancel && (
-          <Button
-            mode="text"
-            icon={pendingCancel ? "progress-clock" : "close-circle-outline"}
-            textColor={theme.colors.error}
-            disabled={!!pendingCancel && pendingCancel.status === "pending"}
-            onPress={() => (pendingCancel?.status === "pending" ? undefined : setCancelOpen(true))}
-          >
-            {pendingCancel?.status === "pending"
-              ? "طلب الإلغاء معلّق — هيتبعت أول ما النت يرجع"
-              : online
-                ? "إلغاء الطلب"
-                : "إلغاء الطلب (هيتبعت لما النت يرجع)"}
-          </Button>
-        )}
-        {!!pendingCancel && pendingCancel.status === "pending" && (
-          <Button mode="text" onPress={() => removeAction(pendingCancel.id)}>
-            تراجع عن طلب الإلغاء المعلّق
-          </Button>
-        )}
-        {order.status === "delivered" && (
-          <Button
-            mode="contained"
-            icon="star-outline"
-            onPress={() => router.push(`/review/${order._id}`)}
-          >
-            قيّم الطلب والكابتن
-          </Button>
-        )}
-        {!canCancel && !cancelled && order.status !== "delivered" && (
-          <Text
-            variant="bodySmall"
-            style={{ textAlign: "center", color: theme.colors.onSurfaceVariant }}
-          >
-            مش هينفع تلغي الطلب بعد ما الكابتن استلمه — كلّم الدعم لو محتاج مساعدة.
-          </Text>
-        )}
+          {!!order.address && order.fulfillment !== "pickup" && (
+            <View style={{ gap: 4 }}>
+              <Text style={{ color: theme.colors.onSurfaceVariant, textAlign: "left" }}>{order.status === "delivered" ? "تم توصيل الطلب إلى" : "سيوصل الطلب إلى"}</Text>
+              <RNText style={{ fontSize: 20, fontWeight: "900", color: theme.colors.onSurface, textAlign: "left" }}>🏠 {order.address.label || "عنوان التوصيل"}</RNText>
+              <Text style={{ color: theme.colors.onSurfaceVariant, textAlign: "left", lineHeight: 22 }}>
+                {[order.address.line1, order.address.line2].filter(Boolean).join("، ")}
+              </Text>
+            </View>
+          )}
+        </View>
+
+        {!!storeId && <FlashSale storeIds={[String(storeId)]} />}
+
+        <View style={styles.content}>
+          <View style={styles.storeRow}>
+            <View style={{ flex: 1 }}>
+              <Text style={{ color: theme.colors.onSurfaceVariant, textAlign: "left" }}>طلبك من</Text>
+              <RNText style={{ fontSize: 22, fontWeight: "900", color: theme.colors.onSurface, textAlign: "left" }}>{storeName}</RNText>
+            </View>
+            <View style={styles.storeLogo}>
+              {storeObj?.logo ? <AppImage uri={storeObj.logo} style={{ width: 60, height: 60 }} /> : <MaterialCommunityIcons name="storefront" size={28} color={BRAND} />}
+            </View>
+          </View>
+          {order.items?.map((item, i) => (
+            <View key={`${item.name}-${i}`} style={styles.itemRow}>
+              <View style={[styles.qty, { backgroundColor: theme.colors.surfaceVariant }]}>
+                <RNText style={{ fontWeight: "800", color: theme.colors.onSurface }}>{item.quantity}</RNText>
+              </View>
+              <Text style={{ flex: 1, fontSize: 15, textAlign: "left" }}>{item.name}</Text>
+              <Text style={{ color: theme.colors.onSurfaceVariant }}>{formatEGP((Number(item.price) || 0) * (Number(item.quantity) || 0))}</Text>
+            </View>
+          ))}
+
+          <SectionTitle>تفاصيل الدفع</SectionTitle>
+          <PayRow label="المجموع الفرعي" value={formatEGP(order.subtotal)} />
+          {!!order.discount && <PayRow label="خصم" value={`- ${formatEGP(order.discount)}`} highlight />}
+          {order.fulfillment !== "pickup" && <PayRow label="رسوم التوصيل" value={formatEGP(order.deliveryFee)} />}
+          {!!order.tip && <PayRow label="إكرامية الكابتن" value={formatEGP(order.tip)} />}
+          <PayRow label="إجمالي المبلغ" value={formatEGP(order.total)} bold />
+          {!!order.discount && (
+            <View style={styles.saved}>
+              <MaterialCommunityIcons name="piggy-bank-outline" size={22} color={ACCENT} />
+              <RNText style={{ fontWeight: "800", color: "#5A3B00" }}>لقد وفّرت {formatEGP(order.discount)} في الطلب ده</RNText>
+            </View>
+          )}
+
+          <SectionTitle>الدعم</SectionTitle>
+          <Text style={{ textAlign: "left", color: theme.colors.onSurfaceVariant }}>رقم الطلب #{orderNo}</Text>
+          <LinkRow label="عرض إيصال الطلب" onPress={() => router.push(`/receipt/${order._id}`)} />
+          <LinkRow label="مركز المساعدة" onPress={() => router.push("/support")} />
+          {(order.paymentMethod === "card" || order.paymentMethod === "wallet") && !cancelled && (
+            <LinkRow
+              label={pendingPayment ? "تأكيد الدفع معلّق..." : "تأكيد / تحديث الدفع"}
+              onPress={() => !confirmPayment.isPending && !pendingPayment && confirmPayment.mutate()}
+            />
+          )}
+          {order.status === "delivered" && <LinkRow label="قيّم الطلب والكابتن" onPress={() => router.push(`/review/${order._id}`)} />}
+          {canCancel && (
+            <LinkRow
+              danger
+              label={
+                pendingCancel?.status === "pending"
+                  ? "طلب الإلغاء معلّق — هيتبعت أول ما النت يرجع"
+                  : online
+                    ? "ألغِ الطلب"
+                    : "ألغِ الطلب (هيتبعت لما النت يرجع)"
+              }
+              onPress={() => (pendingCancel?.status === "pending" ? undefined : setCancelOpen(true))}
+            />
+          )}
+          {!!pendingCancel && pendingCancel.status === "pending" && (
+            <Button mode="text" onPress={() => removeAction(pendingCancel.id)}>
+              تراجع عن طلب الإلغاء المعلّق
+            </Button>
+          )}
+          {!canCancel && !cancelled && order.status !== "delivered" && (
+            <Text variant="bodySmall" style={{ textAlign: "center", color: theme.colors.onSurfaceVariant }}>
+              مش هينفع تلغي الطلب بعد ما الكابتن استلمه — كلّم الدعم لو محتاج مساعدة.
+            </Text>
+          )}
+        </View>
       </ScrollView>
 
       <Portal>
@@ -509,6 +454,8 @@ export default function OrderDetails() {
           </Dialog.Actions>
         </Dialog>
       </Portal>
+
+      <UpdatesSheet visible={updatesOpen} onClose={() => setUpdatesOpen(false)} status={order.status} storeName={storeName} createdAt={order.createdAt} />
 
       <Snackbar visible={!!toast} onDismiss={() => setToast(null)} duration={3500}>
         {toast ?? ""}
@@ -702,16 +649,51 @@ function OrderMap({
   );
 }
 
+function PayRow({ label, value, bold, highlight }: { label: string; value: string; bold?: boolean; highlight?: boolean }) {
+  const c = useTheme().colors;
+  const t = { fontSize: bold ? 18 : 15, fontWeight: bold ? ("900" as const) : ("500" as const), color: c.onSurface };
+  const hl = highlight ? { backgroundColor: "#FEF3C7", paddingHorizontal: 4, borderRadius: 4 } : null;
+  return (
+    <View style={styles.row}>
+      <RNText style={[t, hl, { textAlign: "left" }]}>{label}</RNText>
+      <View style={{ flex: 1 }} />
+      <RNText style={[t, hl]}>{value}</RNText>
+    </View>
+  );
+}
+
+function LinkRow({ label, onPress, danger }: { label: string; onPress: () => void; danger?: boolean }) {
+  const c = useTheme().colors;
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" style={[styles.linkRow, { borderBottomColor: c.outlineVariant }]}>
+      <RNText style={{ flex: 1, fontSize: 16, fontWeight: "700", color: danger ? c.error : c.onSurface, textAlign: "left" }}>{label}</RNText>
+      <MaterialCommunityIcons name="chevron-left" size={24} color={c.onSurfaceVariant} />
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
+  closeAbs: { position: "absolute", top: 8, start: 8, backgroundColor: "#fff", borderRadius: 24 },
+  heroDeco: { ...StyleSheet.absoluteFillObject, overflow: "hidden" },
+  riderRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 6 },
+  roundBtn: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, alignItems: "center", justifyContent: "center" },
+  plusCard: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#DBEAFE", borderRadius: 18, padding: 18 },
+  plusBadge: { width: 84, height: 84, borderRadius: 42, backgroundColor: BRAND, alignItems: "center", justifyContent: "center" },
+  storeRow: { flexDirection: "row", alignItems: "center", gap: 12 },
+  storeLogo: { width: 60, height: 60, borderRadius: 14, overflow: "hidden", backgroundColor: "rgba(29,78,216,0.08)", alignItems: "center", justifyContent: "center" },
+  itemRow: { flexDirection: "row", alignItems: "center", gap: 12 },
+  qty: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center" },
+  saved: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: "#FEF3C7", borderRadius: 14, padding: 14 },
+  linkRow: { flexDirection: "row", alignItems: "center", paddingVertical: 14, borderBottomWidth: 1 },
   brandHeader: { backgroundColor: BRAND, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 20, borderBottomLeftRadius: 24, borderBottomRightRadius: 24 },
-  hero: { backgroundColor: BRAND, borderRadius: 20, padding: 16 },
+  hero: { backgroundColor: BRAND, height: 210, paddingHorizontal: 8, paddingTop: 8, borderBottomLeftRadius: 28, borderBottomRightRadius: 28, overflow: "hidden" },
   heroStage: { color: "rgba(255,255,255,0.9)", fontSize: 12, fontWeight: "700", textAlign: "left" },
   heroTime: { color: "#fff", fontSize: 40, fontWeight: "900", writingDirection: "ltr" },
   heroSmall: { color: "rgba(255,255,255,0.9)", fontSize: 11, textAlign: "left" },
   riderCard: { flexDirection: "row", alignItems: "center", gap: 10, borderRadius: 14, borderWidth: 1, padding: 10 },
   riderIcon: { width: 36, height: 36, borderRadius: 18, backgroundColor: "rgba(29,78,216,0.1)", alignItems: "center", justifyContent: "center" },
   callBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: BRAND, alignItems: "center", justifyContent: "center" },
-  content: { padding: 16, paddingBottom: 32, gap: 12 },
+  content: { padding: 16, gap: 14 },
   card: { borderRadius: 16 },
   map: { width: "100%", height: 210 },
   etaBar: {
