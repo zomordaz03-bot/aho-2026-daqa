@@ -483,7 +483,21 @@ export default function Checkout() {
         </View>
       </SafeAreaView>
 
-      <FeesSheet visible={feesOpen} onClose={() => setFeesOpen(false)} />
+      <FeesSheet
+        visible={feesOpen}
+        onClose={() => setFeesOpen(false)}
+        breakdown={{
+          itemsCount: state.lines.reduce((n, l) => n + l.quantity, 0),
+          linesCount: state.lines.length,
+          subtotal: formatEGP(quoteSubtotal),
+          delivery: formatEGP(quoteDelivery),
+          tax: quoteTax > 0 ? formatEGP(quoteTax) : undefined,
+          discount: quoteDiscount > 0 ? formatEGP(quoteDiscount) : undefined,
+          total: formatEGP(total - tip),
+          loading: quote.isFetching,
+          pickup: isPickup,
+        }}
+      />
 
       {/* Online payment confirm */}
       <Modal visible={gateway} transparent animationType="fade" onRequestClose={() => setGateway(false)}>
