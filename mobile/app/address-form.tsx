@@ -5,6 +5,9 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import LocationPicker from "@/components/LocationPicker";
+import { MaterialCommunityIcons } from "@/components/Icon";
+import AreaPicker from "@/components/AreaPicker";
+import { sameGovernorate } from "@/lib/egypt-governorates";
 import { Skeleton } from "@/components/States";
 import {
   addressesApi,
@@ -89,7 +92,6 @@ export default function AddressForm() {
   const selectedZone = allZones.find((z) => z._id === form.zoneId);
   const [gov, setGov] = useState<string | null>(null);
   const activeGov = gov ?? selectedZone?.governorateAr ?? groups[0]?.name ?? null;
-  const govZones = groups.find((g) => g.name === activeGov)?.zones ?? [];
 
   // The address text is always generated from the pin — never typed by hand.
   const [locating, setLocating] = useState(false);
@@ -190,57 +192,33 @@ export default function AddressForm() {
             {errors.lat}
           </HelperText>
 
-          <Text style={styles.label}>المنطقة</Text>
+          <Text style={styles.label}>المحافظة والمنطقة</Text>
           {zones.isLoading ? (
-            <Skeleton height={80} radius={12} />
+            <Skeleton height={64} radius={16} />
           ) : (
-            <View style={{ gap: 8 }}>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-                {groups.map((g) => {
-                  const active = g.name === activeGov;
-                  return (
-                    <Pressable
-                      key={g.name}
-                      onPress={() => setGov(g.name)}
-                      style={[styles.chip, { borderColor: active ? BRAND : c.outlineVariant, backgroundColor: active ? BRAND : c.surface }]}
-                      accessibilityRole="button"
-                      accessibilityState={{ selected: active }}
-                    >
-                      <Text style={{ color: active ? "#fff" : c.onSurface, fontWeight: "700", fontSize: 13 }}>{g.name}</Text>
-                    </Pressable>
-                  );
-                })}
-              </ScrollView>
-              <View style={styles.wrap}>
-                {govZones.map((z) => {
-                  const active = z._id === form.zoneId;
-                  return (
-                    <Pressable
-                      key={z._id}
-                      onPress={() => {
-                        manualZone.current = true;
-                        setForm((f) => ({ ...f, zoneId: z._id }));
-                      }}
-                      style={[styles.chip, { borderColor: active ? ACCENT : c.outlineVariant, backgroundColor: active ? "rgba(245,158,11,0.15)" : c.surface }]}
-                      accessibilityRole="radio"
-                      accessibilityState={{ selected: active }}
-                    >
-                      <Text style={{ color: c.onSurface, fontWeight: active ? "800" : "500", fontSize: 13 }}>{z.nameAr}</Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
-              {!!selectedZone && (
-                <Text style={{ fontSize: 12, color: c.onSurfaceVariant }}>
-                  المنطقة المختارة: {selectedZone.nameAr}
-                  {selectedZone.governorateAr ? ` — ${selectedZone.governorateAr}` : ""}
-                </Text>
-              )}
-            </View>
-          )}
-          <HelperText type="error" visible={touched && Boolean(errors.zoneId)}>
-            {errors.zoneId}
-          </HelperText>
+            <AreaPicker
+              zones={allZones}
+              governorate={activeGov}
+              zoneId={form.zoneId}
+              onGovernorate={(g) => {
+                setGov(g.nameAr);
+                setJump({ lat: g.lat, lng: g.lng });
+                if (selectedZone && !sameGovernorate(selectedZone.governorateAr, g.nameAr)) {
+                  manualZone.current = true;
+                  setForm((f) => ({ ...f, zoneId: "" }));
+                }
+              }}
+              onZone={(z) => {
+                manualZone.current = true;
+                if (z.governorateAr) setGov(z.governorateAr);
+                setForm((f) => ({ ...f, zoneId: z._id }));
+                if (typeof z.lat === "number" && typeof z.lng === "number") {
+                  setJump({ lat: z.lat, lng: z.lng });
+                  setForm((f) => ({ ...f, lat: z.lat, lng: z.lng }));
+                }
+              }}
+              error={touched ? errors.zoneId : undefined}
+            />
 
           <TextInput
             mode="outlined"
@@ -272,6 +250,25 @@ export default function AddressForm() {
             onChangeText={(v) => setForm((f) => ({ ...f, label: v }))}
             error={touched && Boolean(errors.label)}
           />
+          <View style={[styles.wrap, { marginTop: 8 }]}>
+            {[
+              { t: "البيت", i: "home-outline" },
+              { t: "الشغل", i: "briefcase-outline" },
+              { t: "بيت العيلة", i: "account-group-outline" },
+            ].map((o) => {
+              const active = form.label?.trim() === o.t;
+              return (
+                <Pressable
+                  key={o.t}
+                  onPress={() => setForm((f) => ({ ...f, label: o.t }))}
+                  style={[styles.chip, { flexDirection: "row", gap: 6, alignItems: "center", borderColor: active ? BRAND : c.outlineVariant, backgroundColor: active ? BRAND : c.surface }]}
+                >
+                  <MaterialCommunityIcons name={o.i as never} size={16} color={active ? "#fff" : BRAND} />
+                  <Text style={{ color: active ? "#fff" : c.onSurface, fontWeight: "700", fontSize: 13 }}>{o.t}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
           <HelperText type="error" visible={touched && Boolean(errors.label || errors.duplicate)}>
             {errors.label || errors.duplicate}
           </HelperText>
