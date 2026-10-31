@@ -1,6 +1,12 @@
 import { mock } from "bun:test";
 // Stubs so the RN module graph can be imported inside plain Bun.
-mock.module("react-native", () => ({ AppState: { addEventListener: () => ({ remove() {} }) } }));
+mock.module("react-native", () => ({
+  AppState: { addEventListener: () => ({ remove() {} }) },
+  I18nManager: { isRTL: true, allowRTL: () => {}, forceRTL: () => {} },
+  Platform: { OS: "ios", select: (o: Record<string, unknown>) => o.ios },
+  Text: (p: { children?: unknown }) => p?.children ?? null,
+  TextInput: () => null,
+}));
 // Every hook a lib module imports at module scope has to exist here, or Bun
 // fails the import with "Export named 'useX' not found".
 mock.module("react", () => ({
