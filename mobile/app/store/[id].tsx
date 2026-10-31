@@ -258,10 +258,30 @@ export default function StoreScreen() {
       )}
 
       {forThisStore && (
-        <Pressable onPress={() => router.push("/cart")} style={[styles.cartBar, shadow.card, { bottom: 12 + insets.bottom }]} accessibilityRole="button">
-          <Text style={{ color: "#fff", fontWeight: "700", fontSize: 14 }}>{count} عنصر · اعرض السلة</Text>
-          <Text style={{ color: "#fff", fontWeight: "700" }}>{formatEGP(cartSubtotal(cartState))}</Text>
-        </Pressable>
+        <View style={[styles.cartBarWrap, { bottom: 12 + insets.bottom }]}>
+          <Pressable
+            onPress={() => router.push("/quick-order")}
+            style={[styles.quickBar, shadow.card]}
+            accessibilityRole="button"
+            accessibilityLabel="طلب سريع — أرسل الطلب فورًا"
+          >
+            <MaterialCommunityIcons name="lightning-bolt" size={18} color="#fff" />
+            <View style={{ flex: 1, alignItems: "flex-start" }}>
+              <Text style={{ color: "#fff", fontWeight: "900", fontSize: 14 }}>طلب سريع</Text>
+              <Text style={{ color: "rgba(255,255,255,0.85)", fontSize: 11 }}>يُرسل فورًا · كاش عند الاستلام</Text>
+            </View>
+            <Text style={{ color: "#fff", fontWeight: "900" }}>{formatEGP(cartSubtotal(cartState) + cartState.deliveryFee)}</Text>
+          </Pressable>
+          <Pressable
+            onPress={() => router.push("/cart")}
+            style={[styles.cartBar, shadow.card]}
+            accessibilityRole="button"
+            accessibilityLabel="اعرض السلة"
+          >
+            <MaterialCommunityIcons name="basket-outline" size={18} color="#fff" />
+            <Text style={{ color: "#fff", fontWeight: "700", fontSize: 13 }}>{count} عنصر · السلة</Text>
+          </Pressable>
+        </View>
       )}
 
       {selected && (
@@ -472,7 +492,9 @@ const styles = StyleSheet.create({
   outlineBtn: { flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 16, borderWidth: 1, paddingHorizontal: 14, paddingVertical: 9 },
   card: { borderRadius: 24, borderWidth: 1, overflow: "hidden" },
   addBtn: { flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: BRAND, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
-  cartBar: { position: "absolute", bottom: 24, start: 20, end: 20, flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: BRAND, borderRadius: 16, paddingHorizontal: 16, paddingVertical: 14 },
+  cartBarWrap: { position: "absolute", bottom: 24, start: 16, end: 16, flexDirection: "row", gap: 10 },
+  quickBar: { flex: 1.4, flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: BRAND, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 12 },
+  cartBar: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, backgroundColor: "#0F172A", borderRadius: 18, paddingHorizontal: 12, paddingVertical: 12 },
   backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.5)" },
   sheet: { maxHeight: "88%", borderTopLeftRadius: 28, borderTopRightRadius: 28, overflow: "hidden" },
   choice: { flexDirection: "row", alignItems: "center", gap: 10, borderWidth: 1, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12 },
