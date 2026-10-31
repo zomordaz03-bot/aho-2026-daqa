@@ -1,5 +1,7 @@
 /** All 27 Egyptian governorates with an approximate centre (for moving the map). */
-export type Governorate = { nameAr: string; nameEn: string; lat: number; lng: number };
+import type { Zone } from "./types";
+
+export type Governorate = { nameAr: string; nameEn: string; lat?: number; lng?: number };
 
 export const EGYPT_GOVERNORATES: Governorate[] = [
   { nameAr: "القاهرة", nameEn: "Cairo", lat: 30.0444, lng: 31.2357 },
@@ -46,4 +48,16 @@ export function normAr(s: string | undefined | null): string {
 
 export function sameGovernorate(a?: string | null, b?: string | null) {
   return !!a && !!b && normAr(a) === normAr(b);
+}
+
+/** Only server-listed service areas can introduce a selectable governorate. */
+export function serviceGovernorates(zones: Zone[]): Governorate[] {
+  const out: Governorate[] = [];
+  for (const zone of zones) {
+    const name = zone.governorateAr;
+    if (zone.deliverable === false || !name || out.some((g) => sameGovernorate(g.nameAr, name))) continue;
+    const known = EGYPT_GOVERNORATES.find((g) => sameGovernorate(g.nameAr, name));
+    out.push({ nameAr: name, nameEn: known?.nameEn ?? name, lat: zone.lat ?? known?.lat, lng: zone.lng ?? known?.lng });
+  }
+  return out;
 }

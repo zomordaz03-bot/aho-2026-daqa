@@ -3,7 +3,7 @@ import { FlatList, Modal, Pressable, StyleSheet, View } from "react-native";
 import { Text, TextInput, useTheme } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { MaterialCommunityIcons } from "@/components/Icon";
-import { EGYPT_GOVERNORATES, normAr, sameGovernorate, type Governorate } from "@/lib/egypt-governorates";
+import { serviceGovernorates, normAr, sameGovernorate, type Governorate } from "@/lib/egypt-governorates";
 import { ACCENT, BRAND } from "@/lib/theme";
 import type { Zone } from "@/lib/types";
 
@@ -18,33 +18,31 @@ type Props = {
 
 /**
  * Two clear fields (governorate → area) that open a searchable full-screen list.
- * Every Egyptian governorate is listed; ones without service yet are marked.
+ * Only governorates with server-listed service areas are selectable.
  */
 export default function AreaPicker({ zones, governorate, zoneId, onGovernorate, onZone, error }: Props) {
   const c = useTheme().colors;
   const [open, setOpen] = useState<null | "gov" | "zone">(null);
   const [q, setQ] = useState("");
 
-  const served = (name: string) => zones.some((z) => sameGovernorate(z.governorateAr, name));
+  const serviceZones = useMemo(() => zones.filter((z) => z.deliverable !== false), [zones]);
+  const served = (name: string) => serviceZones.some((z) => sameGovernorate(z.governorateAr, name));
   const govZones = useMemo(
-    () => zones.filter((z) => sameGovernorate(z.governorateAr, governorate)),
-    [zones, governorate],
+    () => governorate ? serviceZones.filter((z) => sameGovernorate(z.governorateAr, governorate)) : serviceZones,
+    [serviceZones, governorate],
   );
-  const zone = zones.find((z) => z._id === zoneId);
+  const zone = serviceZones.find((z) => z._id === zoneId);
 
   const govList = useMemo(() => {
     const n = normAr(q);
-    return EGYPT_GOVERNORATES.filter((g) => !n || normAr(g.nameAr).includes(n) || g.nameEn.toLowerCase().includes(n))
-      .map((g) => ({ g, ok: served(g.nameAr) }))
-      .sort((a, b) => Number(b.ok) - Number(a.ok));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [q, zones]);
+    return serviceGovernorates(serviceZones).filter((g) => !n || normAr(g.nameAr).includes(n) || g.nameEn.toLowerCase().includes(n));
+  }, [q, serviceZones]);
   const zoneList = useMemo(() => {
     const n = normAr(q);
     // While searching, look across all served areas so typing "أجا" works from anywhere.
-    const src = n ? zones : govZones;
+    const src = n ? serviceZones : govZones;
     return src.filter((z) => !n || normAr(z.nameAr).includes(n));
-  }, [q, zones, govZones]);
+  }, [q, serviceZones, govZones]);
 
   const close = () => {
     setOpen(null);
@@ -87,7 +85,7 @@ export default function AreaPicker({ zones, governorate, zoneId, onGovernorate, 
         <View style={[styles.note, { backgroundColor: "rgba(245,158,11,0.12)" }]}>
           <MaterialCommunityIcons name="clock-outline" size={18} color={ACCENT} />
           <Text style={{ flex: 1, fontSize: 12, color: c.onSurface }}>
-            خدمة AHO لسه موصلتش {governorate}، قريبًا إن شاء الله. تقدر تختار محافظة تانية متاحة.
+            المنطقة دي مش متاحة للتوصيل حاليًا. اختار منطقة من مناطق الخدمة المتاحة.
           </Text>
         </View>
       )}
@@ -119,24 +117,25 @@ export default function AreaPicker({ zones, governorate, zoneId, onGovernorate, 
           {open === "gov" ? (
             <FlatList
               data={govList}
-              keyExtractor={(i) => i.g.nameEn}
+              keyExtractor={(g) => g.nameAr}
               keyboardShouldPersistTaps="handled"
               contentContainerStyle={{ padding: 16, paddingTop: 4, gap: 8 }}
-              renderItem={({ item: { g, ok } }) => {
+              ListEmptyComponent={<Text style={{ textAlign: "center", color: c.onSurfaceVariant, marginTop: 24 }}>مفيش محافظات متاحة مطابقة</Text>}
+              renderItem={({ item: g }) => {
                 const active = sameGovernorate(g.nameAr, governorate);
                 return (
                   <Pressable
                     onPress={() => {
                       onGovernorate(g);
                       setQ("");
-                      setOpen(ok ? "zone" : null);
+                      setOpen("zone");
                     }}
                     style={[styles.row, { borderColor: active ? BRAND : c.outlineVariant, backgroundColor: active ? "rgba(29,78,216,0.08)" : c.surface }]}
                   >
-                    <MaterialCommunityIcons name={ok ? "check-decagram" : "clock-outline"} size={20} color={ok ? BRAND : c.onSurfaceVariant} />
+                    <MaterialCommunityIcons name="check-decagram" size={20} color={BRAND} />
                     <Text style={{ flex: 1, fontSize: 15, fontWeight: active ? "800" : "600" }}>{g.nameAr}</Text>
-                    <View style={[styles.badge, { backgroundColor: ok ? "rgba(29,78,216,0.1)" : c.surfaceVariant }]}>
-                      <Text style={{ fontSize: 11, fontWeight: "700", color: ok ? BRAND : c.onSurfaceVariant }}>{ok ? "متاح" : "قريبًا"}</Text>
+                    <View style={[styles.badge, { backgroundColor: "rgba(29,78,216,0.1)" }]}>
+                      <Text style={{ fontSize: 11, fontWeight: "700", color: BRAND }}>متاح</Text>
                     </View>
                   </Pressable>
                 );

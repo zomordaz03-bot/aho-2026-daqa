@@ -202,7 +202,7 @@ export default function AddressForm() {
               zoneId={form.zoneId}
               onGovernorate={(g) => {
                 setGov(g.nameAr);
-                setJump({ lat: g.lat, lng: g.lng });
+                if (typeof g.lat === "number" && typeof g.lng === "number") setJump({ lat: g.lat, lng: g.lng });
                 if (selectedZone && !sameGovernorate(selectedZone.governorateAr, g.nameAr)) {
                   manualZone.current = true;
                   setForm((f) => ({ ...f, zoneId: "" }));
