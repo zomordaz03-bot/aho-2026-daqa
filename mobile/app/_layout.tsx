@@ -119,6 +119,7 @@ export default function RootLayout() {
               <StatusBar style={isDark ? "light" : "dark"} />
               <AppStack background={theme.colors.background}>
                 <Stack.Screen name="index" options={{ animation: "fade" }} />
+                <Stack.Screen name="onboarding" options={{ animation: "fade" }} />
                 <Stack.Screen name="(auth)/login" />
                 <Stack.Screen name="(auth)/register" />
                 <Stack.Screen name="(auth)/forgot-password" />
@@ -263,6 +264,7 @@ function AndroidBack() {
  */
 const OWN_BOTTOM_INSET = new Set([
   "index",
+  "onboarding",
   "(tabs)",
   "(auth)/login",
   "address-form",

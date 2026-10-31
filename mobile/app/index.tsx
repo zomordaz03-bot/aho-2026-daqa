@@ -1,7 +1,6 @@
 import { Redirect } from "expo-router";
-import { auth } from "@/lib/api";
 
-/** The launch cover plays first, then straight in: home when signed in, login otherwise. */
+/** The video cover plays first, then the retained illustrated introduction. */
 export default function Splash() {
-  return <Redirect href={auth.isAuthenticated ? "/(tabs)/home" : "/(auth)/login"} />;
+  return <Redirect href="/onboarding" />;
 }
