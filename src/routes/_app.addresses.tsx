@@ -7,7 +7,7 @@ import type { Address, Zone } from "@/lib/types";
 import { PageHeader } from "@/components/PageHeader";
 import { AddressForm } from "@/components/AddressForm";
 import { EmptyState, ErrorState } from "@/components/Skeletons";
-import { GOVERNORATE_AR, resolveZones } from "@/lib/zones";
+import { resolveZones } from "@/lib/zones";
 import { MapPin, Plus, Pencil, Trash2, Loader2, Star } from "lucide-react";
 
 export const Route = createFileRoute("/_app/addresses")({
@@ -16,7 +16,7 @@ export const Route = createFileRoute("/_app/addresses")({
       { title: "عناوين التوصيل — AHO" },
       {
         name: "description",
-        content: "أضف وعدّل عناوين التوصيل الخاصة بك في كل محافظات مصر لطلب أسرع.",
+        content: "أضف وعدّل عناوين التوصيل الخاصة بك داخل مناطق خدمة AHO المتاحة.",
       },
       { property: "og:title", content: "عناوين التوصيل — AHO" },
       { property: "og:description", content: "إدارة عناوينك المحفوظة لتوصيل أسرع وأدق." },
@@ -29,7 +29,7 @@ export const Route = createFileRoute("/_app/addresses")({
 
 function zoneName(z: Address["zoneId"], zones: Zone[]): string {
   if (typeof z === "object" && z) return z.nameAr;
-  return zones.find((x) => x._id === z)?.nameAr ?? GOVERNORATE_AR;
+  return zones.find((x) => x._id === z)?.nameAr ?? "منطقة العنوان";
 }
 
 function AddressesPage() {
@@ -83,7 +83,7 @@ function AddressesPage() {
     <div className="pb-10">
       <PageHeader
         title="عناوين التوصيل"
-        subtitle={`التوصيل لـ${GOVERNORATE_AR}`}
+        subtitle="التوصيل داخل مناطق الخدمة المتاحة"
         action={
           <button
             onClick={() => {
