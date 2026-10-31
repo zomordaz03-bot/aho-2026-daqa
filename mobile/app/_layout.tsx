@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { InteractionManager } from "react-native";
 import { useColorScheme } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -30,6 +30,7 @@ import { installCrashReporter } from "@/lib/crash-reporter";
 import { installAndroidTextFix } from "@/lib/text-fix";
 import { installLiveTranslation } from "@/lib/translate";
 import { goBackSafely } from "@/lib/back-navigation";
+import { LaunchSplash } from "@/components/LaunchSplash";
 
 installCrashReporter();
 installAndroidTextFix();
@@ -40,6 +41,8 @@ export default function RootLayout() {
   const scheme = useColorScheme();
   const { theme: mode } = usePrefs();
   const [ready, setReady] = useState(false);
+  const [launchDone, setLaunchDone] = useState(false);
+  const finishLaunch = useCallback(() => setLaunchDone(true), []);
 
   const client = useMemo(
     () =>
@@ -81,9 +84,11 @@ export default function RootLayout() {
       .catch(() => {})
       .finally(() => {
         setReady(true);
-        SplashScreen.hideAsync().catch(() => {});
       });
+  }, []);
 
+  useEffect(() => {
+    if (!launchDone) return;
     const task = InteractionManager.runAfterInteractions(() => {
       pruneCache();
       syncFavorites().catch(() => {});
@@ -91,7 +96,7 @@ export default function RootLayout() {
       requestPushPermission().catch(() => {});
     });
     return () => task.cancel();
-  }, []);
+  }, [launchDone]);
 
   if (!ready) return null;
 
@@ -109,7 +114,7 @@ export default function RootLayout() {
               <SessionBootstrap />
               <AuthCacheSync />
               <AndroidBack />
-              <LocationBootstrap />
+              {launchDone && <LocationBootstrap />}
               <ActiveOrderAlerts />
               <StatusBar style={isDark ? "light" : "dark"} />
               <AppStack background={theme.colors.background}>
@@ -146,6 +151,7 @@ export default function RootLayout() {
                 <Stack.Screen name="referral" />
                 <Stack.Screen name="review/[id]" />
               </AppStack>
+              {!launchDone && <LaunchSplash onFinished={finishLaunch} />}
             </ErrorBoundary>
           </PaperProvider>
         </QueryClientProvider>
