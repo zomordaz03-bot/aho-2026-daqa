@@ -1,5 +1,7 @@
 # AHO mobile — match website
 
+- [x] Deliver dated customer test APK v2.1.8 (2026-10-31) with the redesigned cancel dialog, live tracking map, richer receipt and flash-sale add-to-cart; current Hermes bundle + 25 assets repackaged on v2.1.7 native binaries (EAS monthly quota still blocks a fresh native build), zipalign and v2/v3 signature verified, manifest versionName patched to 2.1.8, 7 content checks passed. Real-phone launch and the cancel flow remain unverified; the previous build must be uninstalled first because this APK is signed with a different debug key.
+
 - [x] Redesign the cancel-order dialog: reason chips became labelled selectable rows (icon + radio, AHO blue on selection), headed sheet with warning badge, full-width destructive confirm; elevated surfaces now tint with AHO blue instead of Paper's purple default. Reasons moved to `mobile/src/lib/cancel-reasons.ts` with a test that fails if any reason loses its English translation; duplicate `callBtn` style that shrank the full-screen "call the captain" button removed; mobile suite now runs with a bare `bun test` (29 pass). Real-phone visual check blocked: no native runtime/device.
 
 
