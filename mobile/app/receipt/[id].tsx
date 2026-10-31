@@ -17,6 +17,7 @@ import { orderTrackQuery } from "@/lib/queries";
 import { ORDER_STATUS_AR, formatDate, formatEGP } from "@/lib/format";
 import { ErrorState, LoadingState } from "@/components/States";
 import { receiptHtml, shareReceiptPdf } from "@/lib/receipt";
+import { receiptDetails } from "@/lib/receipt-details";
 import { ACCENT } from "@/lib/theme";
 import { BackButton } from "@/components/BackButton";
 import { Dashed, PageHeader } from "@/components/CheckoutUI";
@@ -37,7 +38,7 @@ export default function Receipt() {
     return <SafeAreaView style={{ flex: 1 }} edges={["top"]}><BackButton />{query.isLoading ? <LoadingState label="بنجهّز الإيصال..." /> : <ErrorState error={query.error} onRetry={() => query.refetch()} />}</SafeAreaView>;
 
   const storeName = typeof order.storeId === "object" ? order.storeId.name : "متجر AHO";
-  const itemsTotal = order.items?.reduce((s, i) => s + i.price * i.quantity, 0) ?? order.subtotal;
+  const d = receiptDetails(order);
 
   const download = async () => {
     setBusy(true);
@@ -50,12 +51,10 @@ export default function Receipt() {
     }
   };
 
-  const orderNo = String(order._id ?? (order as { orderNumber?: string }).orderNumber ?? "").slice(-6);
-  const payLabel = order.paymentMethod === "wallet" ? "AHO Pay" : order.paymentMethod === "card" ? "دفع أونلاين" : "كاش عند الاستلام";
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
-      <PageHeader title="إيصال الطلب" subtitle={`#${orderNo}`} />
+      <PageHeader title="إيصال الطلب" subtitle={`#${d.orderNo}`} />
 
       <ScrollView contentContainerStyle={styles.content}>
         <View style={[styles.ticket, { backgroundColor: theme.colors.surface }]}>
@@ -71,10 +70,16 @@ export default function Receipt() {
           </View>
           <Dashed />
           <Line label="المتجر" value={storeName} />
-          <Line label="رقم الطلب" value={`#${orderNo}`} />
-          <Line label="طريقة الدفع" value={payLabel} />
+          <Line label="رقم الطلب" value={`#${d.orderNo}`} />
+          <Line label="طريقة الدفع" value={d.payment} />
+          {!!d.placed && <Line label="تاريخ الطلب" value={`${d.placed.day}، ${d.placed.date}`} />}
+          {!!d.placed && <Line label="ساعة الطلب" value={d.placed.time} />}
+          {!!d.delivered && <Line label={d.pickup ? "تاريخ الاستلام" : "تاريخ التوصيل"} value={`${d.delivered.day}، ${d.delivered.date}`} />}
+          {!!d.delivered && <Line label={d.pickup ? "ساعة الاستلام" : "ساعة التوصيل"} value={d.delivered.time} />}
+          {!d.pickup && !!d.riderName && <Line label="الكابتن" value={d.riderName} />}
+          {!!d.customerName && <Line label="اسم العميل" value={d.customerName} />}
           <Dashed />
-          <RNText style={[styles.h, { color: theme.colors.onSurface }]}>المنتجات</RNText>
+          <RNText style={[styles.h, { color: theme.colors.onSurface }]}>المنتجات ({d.itemsCount} قطعة)</RNText>
           {order.items?.map((item, i) => (
             <View key={`${item.name}-${i}`} style={{ marginBottom: 8 }}>
               <View style={styles.row}>
@@ -88,14 +93,13 @@ export default function Receipt() {
             </View>
           ))}
           <Dashed />
-          <Line label="إجمالي المنتجات" value={formatEGP(itemsTotal)} />
-          {order.fulfillment !== "pickup" && <Line label="رسوم التوصيل" value={formatEGP(order.deliveryFee)} />}
-          {!!order.tip && <Line label="إكرامية الكابتن" value={formatEGP(order.tip)} />}
-          {!!order.discount && <Line label="الخصم" value={`- ${formatEGP(order.discount)}`} />}
+          <RNText style={[styles.h, { color: theme.colors.onSurface }]}>تفاصيل الحساب</RNText>
+          {d.fees.map((f) => <Line key={f.label} label={f.label} value={formatEGP(f.amount)} />)}
+          {d.discounts.map((f) => <Line key={f.label} label={f.label} value={`- ${formatEGP(f.amount)}`} green />)}
           <Dashed />
           <Line label="الإجمالي المدفوع" value={formatEGP(order.total)} bold />
-          {!!order.discount && (
-            <View style={styles.saved}><RNText style={{ fontWeight: "800", color: "#5A3B00" }}>لقد وفّرت {formatEGP(order.discount)} 🎉</RNText></View>
+          {!!d.saved && (
+            <View style={styles.saved}><RNText style={{ fontWeight: "800", color: "#5A3B00" }}>لقد وفّرت {formatEGP(d.saved)} 🎉</RNText></View>
           )}
           {!!order.address && order.fulfillment !== "pickup" && (
             <>
@@ -131,7 +135,7 @@ export default function Receipt() {
   );
 }
 
-function Line({ label, value, bold }: { label: string; value: string; bold?: boolean }) {
+function Line({ label, value, bold, green }: { label: string; value: string; bold?: boolean; green?: boolean }) {
   const theme = useTheme();
   return (
     <View style={styles.row}>
@@ -143,7 +147,7 @@ function Line({ label, value, bold }: { label: string; value: string; bold?: boo
       >
         {label}
       </Text>
-      <Text style={{ fontWeight: bold ? "900" : "700" }}>{value}</Text>
+      <Text style={{ fontWeight: bold ? "900" : "700", color: green ? "#047857" : undefined }}>{value}</Text>
     </View>
   );
 }
