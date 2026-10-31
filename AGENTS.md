@@ -34,3 +34,5 @@
 
 ## Legal documents
 - Legal pages (terms/privacy/support) are published once on the official site and every entry point links there through the shared modules `src/lib/legal.ts` and `mobile/src/lib/legal.ts`; never hardcode a legal URL in a screen — legal copy is edited on the official site and a second in-app draft silently drifts out of date.
+
+- Customer push uses direct FCM device tokens (`getDevicePushTokenAsync`, sent with `provider: "fcm"`); backend sends via firebase-admin, no Expo push relay — avoids uploading FCM keys to Expo.
