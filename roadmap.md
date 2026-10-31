@@ -1,5 +1,7 @@
 # AHO mobile — match website
 
+- [ ] Replace customer launch animation with the uploaded four-second AHO video; bundle for offline startup, safe completion/fallback, preserve onboarding and deep links. Native playback check requires a fresh native build/device.
+
 - [x] Order invoice fields: app already renders captain name, delivery date/time, tax, app commission and new-customer discount when the backend sends them; added `mobile/test/receipt-details.test.ts` locking the exact field names (rider.name, deliveredAt, tax/taxPercent, serviceFee|appFee|platformFee, newCustomerDiscount|firstOrderDiscount) — 39 mobile tests pass. Backend handover MD saved to Files (`AHO-Backend-Order-Invoice-Fields-2026-10-31.md`); the fields won't appear until the backend sends them.
 
 
