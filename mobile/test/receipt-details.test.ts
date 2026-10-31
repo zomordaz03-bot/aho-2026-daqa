@@ -24,7 +24,8 @@ test("receipt shows captain name and delivery date when the server sends them", 
   const r = receiptDetails(base);
   expect(r.riderName).toBe("كابتن محمد");
   expect(r.delivered).not.toBeNull();
-  expect(r.delivered!.date).toContain("2026");
+  // ar-EG formats with Arabic-Indic digits, so the year renders as ٢٠٢٦.
+  expect(r.delivered!.date).toMatch(/٢٠٢٦|2026/);
   expect(r.delivered!.time.length).toBeGreaterThan(0);
   expect(r.delivered!.day.length).toBeGreaterThan(0);
 });
