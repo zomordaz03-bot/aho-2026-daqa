@@ -505,6 +505,7 @@ export default function OrderDetails() {
               تراجع
             </Button>
           </Dialog.Actions>
+        </Dialog>
       </Portal>
 
       <UpdatesSheet visible={updatesOpen} onClose={() => setUpdatesOpen(false)} status={order.status} storeName={storeName} createdAt={order.createdAt} />
