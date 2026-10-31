@@ -1,6 +1,6 @@
 import { orderPickupCode } from "@/lib/fulfillment";
-import { useEffect, useMemo, useState } from "react";
-import { Linking, Pressable, ScrollView, StyleSheet, Text as RNText, View } from "react-native";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Linking, Pressable, ScrollView, StyleSheet, Text as RNText, View, Modal, useWindowDimensions } from "react-native";
 import {
   Banner,
   Button,
@@ -179,7 +179,7 @@ export default function OrderDetails() {
 
   const storeObj = typeof order.storeId === "object" ? order.storeId : null;
   const storeId = typeof order.storeId === "object" ? order.storeId._id : order.storeId;
-  const showMap = !cancelled && order.status !== "delivered" && ["picked_up", "on_the_way", "arrived"].includes(order.status) && order.fulfillment !== "pickup";
+  const showMap = !cancelled && order.status !== "delivered" && order.fulfillment !== "pickup";
   const orderNo = String((order as { orderNumber?: string }).orderNumber ?? order._id ?? "").slice(-10);
   const statusCard = (
     <StatusCard
@@ -549,6 +549,7 @@ function OrderMap({
   active: boolean;
 }) {
   const theme = useTheme();
+  const { height: winH } = useWindowDimensions();
 
   const destination = useMemo<LatLng>(
     () => (okPoint(address) ? { lat: Number(address!.lat), lng: Number(address!.lng) } : FALLBACK),
@@ -562,6 +563,8 @@ function OrderMap({
     () => (okPoint(store) ? { lat: Number(store!.lat), lng: Number(store!.lng) } : null),
     [store?.lat, store?.lng],
   );
+  const shownRider = useGlide(riderPoint);
+  const [full, setFull] = useState(false);
   const hasServerRoute = Boolean(route && route.length > 1);
   const [mapboxRoute, setMapboxRoute] = useState<LatLng[] | null>(null);
   const [mapboxEta, setMapboxEta] = useState<number | null>(null);
@@ -596,7 +599,7 @@ function OrderMap({
 
   const markers: MapMarker[] = [{ id: "home", coord: destination, color: BRAND, icon: "home" }];
   if (storePoint) markers.push({ id: "store", coord: storePoint, color: "#059669", icon: "storefront" });
-  if (riderPoint) markers.push({ id: "rider", coord: riderPoint, color: ACCENT, icon: "motorbike" });
+  if (shownRider) markers.push({ id: "rider", coord: shownRider, color: ACCENT, icon: "motorbike" });
 
   const hint = riderPoint
     ? live
@@ -608,15 +611,56 @@ function OrderMap({
 
   return (
     <Card mode="outlined" style={[styles.card, { overflow: "hidden" }]}>
-      <TileMap
-        height={210}
-        markers={markers}
-        path={path}
-        dashed={straightLine}
-        fit={markers.map((m) => m.coord)}
-        center={destination}
-        dark={theme.dark}
-      />
+      <View>
+        <TileMap
+          height={riderPoint ? 340 : 240}
+          markers={markers}
+          path={path}
+          dashed={straightLine}
+          fit={[destination, ...(storePoint ? [storePoint] : []), ...(riderPoint ? [riderPoint] : [])]}
+          center={destination}
+          dark={theme.dark}
+        />
+        {riderPoint && (
+          <View style={styles.livePill} pointerEvents="none">
+            <View style={styles.liveDot} />
+            <RNText style={{ color: "#fff", fontWeight: "800", fontSize: 12 }}>تتبع مباشر</RNText>
+          </View>
+        )}
+        <Pressable onPress={() => setFull(true)} style={styles.expandBtn} accessibilityRole="button" accessibilityLabel="تكبير الخريطة">
+          <MaterialCommunityIcons name="arrow-expand" size={20} color={BRAND} />
+        </Pressable>
+      </View>
+      <Modal visible={full} animationType="slide" onRequestClose={() => setFull(false)}>
+        <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
+          <TileMap
+            height={winH}
+            markers={markers}
+            path={path}
+            dashed={straightLine}
+            fit={[destination, ...(storePoint ? [storePoint] : []), ...(riderPoint ? [riderPoint] : [])]}
+            center={destination}
+            dark={theme.dark}
+          />
+          <Pressable onPress={() => setFull(false)} style={[styles.expandBtn, { top: 44, width: 46, height: 46 }]} accessibilityRole="button" accessibilityLabel="رجوع">
+            <MaterialCommunityIcons name="arrow-right" size={24} color={BRAND} />
+          </Pressable>
+          <View style={[styles.fullSheet, { backgroundColor: theme.colors.surface }]}>
+            <RNText style={{ fontSize: 20, fontWeight: "900", color: theme.colors.onSurface, textAlign: "left" }}>
+              {shownEta != null ? `يوصل خلال ~${shownEta} دقيقة` : "متابعة الطلب"}
+            </RNText>
+            <RNText style={{ color: theme.colors.onSurfaceVariant, textAlign: "left", marginTop: 4 }}>
+              {(rider?.name ? `${rider.name} · ` : "") + (km != null ? `${km.toFixed(1)} كم منك` : hint)}
+            </RNText>
+            {!!rider?.phone && (
+              <Pressable onPress={() => Linking.openURL(`tel:${rider.phone}`)} style={styles.callBtn} accessibilityRole="button">
+                <MaterialCommunityIcons name="phone" size={18} color="#fff" />
+                <RNText style={{ color: "#fff", fontWeight: "800" }}>اتصل بالكابتن</RNText>
+              </Pressable>
+            )}
+          </View>
+        </View>
+      </Modal>
 
       {active && (shownEta != null || riderPoint) && (
         <View style={[styles.etaBar, { backgroundColor: theme.colors.primaryContainer }]}>
@@ -649,6 +693,46 @@ function OrderMap({
   );
 }
 
+/**
+ * Glides the captain's marker between GPS updates (like ride-hailing apps)
+ * instead of jumping every few seconds.
+ */
+function useGlide(target: LatLng | null): LatLng | null {
+  const [pos, setPos] = useState<LatLng | null>(target);
+  const cur = useRef<LatLng | null>(target);
+  useEffect(() => {
+    if (!target) {
+      cur.current = null;
+      setPos(null);
+      return;
+    }
+    const from = cur.current;
+    if (!from || distanceKm(from, target) > 3) {
+      cur.current = target;
+      setPos(target);
+      return;
+    }
+    const start = Date.now();
+    const DUR = 2000;
+    let raf = 0;
+    let last = 0;
+    const step = () => {
+      const t = Math.min(1, (Date.now() - start) / DUR);
+      const e = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+      const p = { lat: from.lat + (target.lat - from.lat) * e, lng: from.lng + (target.lng - from.lng) * e };
+      cur.current = p;
+      if (t === 1 || Date.now() - last > 50) {
+        last = Date.now();
+        setPos(p);
+      }
+      if (t < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [target?.lat, target?.lng]);
+  return pos;
+}
+
 function PayRow({ label, value, bold, highlight }: { label: string; value: string; bold?: boolean; highlight?: boolean }) {
   const c = useTheme().colors;
   const t = { fontSize: bold ? 18 : 15, fontWeight: bold ? ("900" as const) : ("500" as const), color: c.onSurface };
@@ -673,6 +757,11 @@ function LinkRow({ label, onPress, danger }: { label: string; onPress: () => voi
 }
 
 const styles = StyleSheet.create({
+  livePill: { position: "absolute", top: 10, left: 10, flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: "rgba(15,23,42,0.75)", paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999 },
+  liveDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: "#22C55E" },
+  expandBtn: { position: "absolute", bottom: 10, right: 10, width: 40, height: 40, borderRadius: 20, backgroundColor: "#fff", alignItems: "center", justifyContent: "center", elevation: 3 },
+  fullSheet: { position: "absolute", left: 0, right: 0, bottom: 0, padding: 20, paddingBottom: 32, borderTopLeftRadius: 24, borderTopRightRadius: 24, elevation: 8 },
+  callBtn: { marginTop: 14, flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center", backgroundColor: "#1D4ED8", borderRadius: 14, height: 48 },
   closeAbs: { position: "absolute", top: 8, start: 8, backgroundColor: "#fff", borderRadius: 24 },
   heroDeco: { ...StyleSheet.absoluteFillObject, overflow: "hidden" },
   riderRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 6 },
