@@ -219,6 +219,7 @@ export default function AddressForm() {
               }}
               error={touched ? errors.zoneId : undefined}
             />
+          )}
 
           <TextInput
             mode="outlined"
