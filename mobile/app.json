@@ -38,6 +38,7 @@
     },
     "android": {
       "package": "com.mohamedessa.aho",
+      "googleServicesFile": "./google-services.json",
       "allowBackup": false,
       "versionCode": 12,
       "softwareKeyboardLayoutMode": "resize",
