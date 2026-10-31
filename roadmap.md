@@ -1,4 +1,5 @@
 # AHO mobile — match website
+- [ ] Build a fresh native customer AAB locally with current FCM/video modules; verify upload certificate, package/version, bundle validation and 16KB compatibility before delivery. No repackaging older native binaries.
 - [x] Restrict web/mobile address governorates and areas to server-listed service zones; no national fallback or unavailable area choices; newly opened regions introduce their governorate automatically. 12 focused tests passed, web build OK. Native visual verification requires a fresh APK/device.
 
 - [x] Restore the illustrated introduction with Next/Skip after the video cover; keep the removed legacy blue splash absent. Native display remains unverified until a fresh APK is available.
