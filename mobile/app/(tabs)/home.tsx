@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { BackHandler, FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useTheme } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
@@ -164,7 +164,7 @@ export default function Home() {
 
       {/* Search */}
       <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 8, marginBottom: 12 }}>
-      <BackButton onPress={() => router.replace("/onboarding")} />
+      <BackButton onPress={() => BackHandler.exitApp()} />
       <Pressable
         onPress={() => router.push("/(tabs)/search")}
         accessibilityRole="search"

@@ -1,6 +1,7 @@
 import { Redirect } from "expo-router";
+import { auth } from "@/lib/api";
 
-/** The root launch cover plays first; preserve the existing welcome flow. */
+/** The launch cover plays first, then straight in: home when signed in, login otherwise. */
 export default function Splash() {
-  return <Redirect href="/onboarding" />;
+  return <Redirect href={auth.isAuthenticated ? "/(tabs)/home" : "/(auth)/login"} />;
 }
