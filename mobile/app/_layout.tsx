@@ -119,7 +119,6 @@ export default function RootLayout() {
               <StatusBar style={isDark ? "light" : "dark"} />
               <AppStack background={theme.colors.background}>
                 <Stack.Screen name="index" options={{ animation: "fade" }} />
-                <Stack.Screen name="onboarding" options={{ animation: "fade" }} />
                 <Stack.Screen name="(auth)/login" />
                 <Stack.Screen name="(auth)/register" />
                 <Stack.Screen name="(auth)/forgot-password" />
@@ -241,7 +240,7 @@ function AndroidBack() {
     if (Platform.OS !== "android") return;
     let lastPress = 0;
     const sub = BackHandler.addEventListener("hardwareBackPress", () => {
-      const atRoot = ["/", "/home", "/onboarding"].includes(pathname);
+      const atRoot = ["/", "/home"].includes(pathname);
       if (!atRoot) {
         goBackSafely(router, pathname);
         return true;
@@ -264,7 +263,6 @@ function AndroidBack() {
  */
 const OWN_BOTTOM_INSET = new Set([
   "index",
-  "onboarding",
   "(tabs)",
   "(auth)/login",
   "address-form",

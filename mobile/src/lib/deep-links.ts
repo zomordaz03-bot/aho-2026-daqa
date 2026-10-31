@@ -240,8 +240,6 @@ export function useNotificationDeepLinks() {
     if (!navReady) return;
 
     const drain = () => {
-      // First launch: the welcome story always comes first; links wait.
-      if (!storage.getBoolean(KEYS.onboarded)) return;
       const pending = peekPushRoute();
       if (!pending) return;
 
