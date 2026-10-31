@@ -3,6 +3,9 @@ import { configureFonts, MD3DarkTheme, MD3LightTheme, type MD3Theme } from "reac
 export const BRAND = "#1D4ED8";
 export const ACCENT = "#F59E0B";
 
+/** Destructive actions (cancel, delete) use one red everywhere — never the theme default. */
+export const DANGER = "#DC2626";
+
 /** 4pt spacing scale — every screen uses these instead of magic numbers. */
 export const spacing = {
   xs: 4,
@@ -67,7 +70,10 @@ export const lightTheme: MD3Theme = {
     onSurfaceVariant: "#475569",
     outline: "#CBD5E1",
     outlineVariant: "#E2E8F0",
-    error: "#DC2626",
+    error: DANGER,
+    // Elevated surfaces (dialogs, menus) are tinted with surfaceTint, not primary.
+    // Left at Paper's purple default it made every dialog lavender — keep it AHO blue.
+    surfaceTint: BRAND,
   },
 };
 
@@ -93,6 +99,7 @@ export const darkTheme: MD3Theme = {
     outline: "#33415C",
     outlineVariant: "#22304C",
     error: "#F87171",
+    surfaceTint: "#7CA0FF",
   },
 };
 
