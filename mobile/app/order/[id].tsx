@@ -1,6 +1,6 @@
 import { orderPickupCode } from "@/lib/fulfillment";
-import { useEffect, useMemo, useState } from "react";
-import { Linking, Pressable, ScrollView, StyleSheet, Text as RNText, View } from "react-native";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Linking, Pressable, ScrollView, StyleSheet, Text as RNText, View, Modal, useWindowDimensions } from "react-native";
 import {
   Banner,
   Button,
