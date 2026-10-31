@@ -1,4 +1,5 @@
 # AHO mobile — match website
+- [ ] Restrict address governorates and areas to server-listed service zones; automatically include newly opened regions and test the selection rules.
 
 - [x] Restore the illustrated introduction with Next/Skip after the video cover; keep the removed legacy blue splash absent. Native display remains unverified until a fresh APK is available.
 
