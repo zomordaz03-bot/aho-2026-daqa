@@ -5,7 +5,6 @@ import {
   Banner,
   Button,
   Card,
-  Chip,
   Dialog,
   Divider,
   Portal,
@@ -27,7 +26,7 @@ import { estimateEta, useOrderStageAlerts } from "@/lib/live-order";
 import { ORDER_STATUS_AR, formatDate, formatEGP } from "@/lib/format";
 import { ErrorState, LoadingState } from "@/components/States";
 import type { Address, OrderStatus } from "@/lib/types";
-import { ACCENT, BRAND, shadow } from "@/lib/theme";
+import { ACCENT, BRAND, DANGER, shadow } from "@/lib/theme";
 import { fetchDirections } from "@/lib/maps";
 import { distanceKm, type LatLng } from "@/lib/tile-math";
 import { TileMap, type MapMarker } from "@/components/TileMap";
@@ -35,10 +34,9 @@ import { BackButton } from "@/components/BackButton";
 import { AppImage } from "@/components/AppImage";
 import { FlashSale } from "@/components/FlashSale";
 import { SectionTitle, StatusCard, UpdatesSheet } from "@/components/OrderTracking";
+import { CANCEL_REASONS } from "@/lib/cancel-reasons";
 
 /** Delivery pipeline shown as a vertical timeline. */
-const CANCEL_REASONS = ["غيّرت رأيي", "الطلب اتأخر", "طلبت بالغلط", "عايز أعدّل الطلب"];
-
 const STEPS: { status: OrderStatus; icon: string }[] = [
   { status: "pending", icon: "clock-outline" },
   { status: "accepted", icon: "check-circle-outline" },
@@ -408,48 +406,96 @@ export default function OrderDetails() {
       </ScrollView>
 
       <Portal>
-        <Dialog visible={cancelOpen} onDismiss={() => !cancel.isPending && setCancelOpen(false)}>
-          <Dialog.Title>تأكيد إلغاء الطلب</Dialog.Title>
-          <Dialog.Content style={{ gap: 12 }}>
-            <Text>
+        <Dialog
+          visible={cancelOpen}
+          onDismiss={() => !cancel.isPending && setCancelOpen(false)}
+          style={styles.dialog}
+        >
+          <View style={styles.dialogHead}>
+            <View style={styles.dialogBadge}>
+              <MaterialCommunityIcons name="alert-circle-outline" size={22} color={DANGER} />
+            </View>
+            <Text style={[styles.dialogTitle, { color: theme.colors.onSurface }]}>تأكيد إلغاء الطلب</Text>
+            <Text style={[styles.dialogSub, { color: theme.colors.onSurfaceVariant }]}>
               {online
                 ? "متأكد إنك عايز تلغي الطلب؟ الخطوة دي مش هينفع تتراجع فيها."
                 : "مفيش نت دلوقتي — هنسجّل طلب الإلغاء ونبعته تلقائي أول ما الاتصال يرجع."}
             </Text>
+          </View>
+
+          <Dialog.Content style={styles.dialogBody}>
+            <View style={styles.reasonsHead}>
+              <Text style={[styles.reasonsLabel, { color: theme.colors.onSurfaceVariant }]}>سبب الإلغاء</Text>
+              <Text style={[styles.reasonsHint, { color: theme.colors.onSurfaceVariant }]}>اختياري</Text>
+            </View>
             <View style={styles.reasons}>
-              {CANCEL_REASONS.map((r) => (
-                <Chip
-                  key={r}
-                  selected={reason === r}
-                  showSelectedCheck={false}
-                  onPress={() => setReason(reason === r ? null : r)}
-                  style={
-                    reason === r ? { backgroundColor: theme.colors.errorContainer } : undefined
-                  }
-                >
-                  {r}
-                </Chip>
-              ))}
+              {CANCEL_REASONS.map((r) => {
+                const active = reason === r.label;
+                return (
+                  <Pressable
+                    key={r.label}
+                    onPress={() => setReason(active ? null : r.label)}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected: active }}
+                    style={[
+                      styles.reasonRow,
+                      active
+                        ? styles.reasonRowActive
+                        : { borderColor: theme.colors.outlineVariant, backgroundColor: theme.colors.surface },
+                    ]}
+                  >
+                    <View
+                      style={[
+                        styles.reasonIcon,
+                        { backgroundColor: active ? "rgba(29,78,216,0.12)" : theme.colors.surfaceVariant },
+                      ]}
+                    >
+                      <MaterialCommunityIcons
+                        name={r.icon}
+                        size={17}
+                        color={active ? BRAND : theme.colors.onSurfaceVariant}
+                      />
+                    </View>
+                    <Text
+                      style={{
+                        flex: 1,
+                        fontSize: 14,
+                        fontWeight: active ? "800" : "700",
+                        color: active ? BRAND : theme.colors.onSurface,
+                      }}
+                    >
+                      {r.label}
+                    </Text>
+                    <MaterialCommunityIcons
+                      name={active ? "radiobox-marked" : "radiobox-blank"}
+                      size={20}
+                      color={active ? BRAND : theme.colors.outline}
+                    />
+                  </Pressable>
+                );
+              })}
             </View>
             {cancel.isError && (
-              <Text variant="bodySmall" style={{ color: theme.colors.error }}>
+              <Text variant="bodySmall" style={{ color: theme.colors.error, marginTop: 10 }}>
                 {(cancel.error as Error)?.message || "تعذّر إلغاء الطلب."}
               </Text>
             )}
           </Dialog.Content>
-          <Dialog.Actions>
-            <Button disabled={cancel.isPending} onPress={() => setCancelOpen(false)}>
-              رجوع
-            </Button>
+
+          <Dialog.Actions style={styles.dialogActions}>
             <Button
               mode="contained"
-              buttonColor={theme.colors.error}
-              textColor="#fff"
+              buttonColor={DANGER}
+              textColor="#FFFFFF"
               loading={cancel.isPending}
               disabled={cancel.isPending}
               onPress={() => cancel.mutate()}
+              style={styles.confirmBtn}
             >
               تأكيد الإلغاء
+            </Button>
+            <Button mode="text" disabled={cancel.isPending} onPress={() => setCancelOpen(false)}>
+              تراجع
             </Button>
           </Dialog.Actions>
         </Dialog>
@@ -781,7 +827,6 @@ const styles = StyleSheet.create({
   heroSmall: { color: "rgba(255,255,255,0.9)", fontSize: 11, textAlign: "left" },
   riderCard: { flexDirection: "row", alignItems: "center", gap: 10, borderRadius: 14, borderWidth: 1, padding: 10 },
   riderIcon: { width: 36, height: 36, borderRadius: 18, backgroundColor: "rgba(29,78,216,0.1)", alignItems: "center", justifyContent: "center" },
-  callBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: BRAND, alignItems: "center", justifyContent: "center" },
   content: { padding: 16, gap: 14 },
   card: { borderRadius: 16 },
   map: { width: "100%", height: 210 },
@@ -804,7 +849,52 @@ const styles = StyleSheet.create({
   },
   line: { width: 2, flex: 1, minHeight: 18 },
   row: { flexDirection: "row", alignItems: "center", gap: 8 },
-  reasons: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  dialog: { borderRadius: 24, maxWidth: 440, overflow: "hidden" },
+  dialogHead: { alignItems: "center", gap: 6, paddingHorizontal: 24, paddingTop: 2, paddingBottom: 14 },
+  dialogBadge: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    backgroundColor: "rgba(220,38,38,0.10)",
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 6,
+  },
+  dialogTitle: { fontSize: 18, fontWeight: "900", textAlign: "center" },
+  dialogSub: { fontSize: 13, lineHeight: 21, textAlign: "center" },
+  dialogBody: { paddingHorizontal: 18, paddingTop: 0, paddingBottom: 2 },
+  reasonsHead: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 4,
+    marginBottom: 10,
+  },
+  reasonsLabel: { fontSize: 12, fontWeight: "800" },
+  reasonsHint: { fontSize: 11, fontWeight: "700", opacity: 0.75 },
+  reasons: { gap: 8 },
+  reasonRow: {
+    minHeight: 54,
+    borderRadius: 14,
+    borderWidth: 1.5,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+  },
+  reasonRowActive: { borderColor: BRAND, backgroundColor: "rgba(29,78,216,0.06)" },
+  reasonIcon: { width: 34, height: 34, borderRadius: 11, alignItems: "center", justifyContent: "center" },
+  dialogActions: {
+    flexDirection: "column",
+    alignItems: "stretch",
+    justifyContent: "center",
+    paddingHorizontal: 18,
+    paddingTop: 14,
+    paddingBottom: 12,
+    gap: 2,
+  },
+  confirmBtn: { height: 48, borderRadius: 14 },
 });
 
 /** True when the object carries real numeric coordinates (null/""/NaN rejected). */

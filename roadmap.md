@@ -1,5 +1,8 @@
 # AHO mobile — match website
 
+- [x] Redesign the cancel-order dialog: reason chips became labelled selectable rows (icon + radio, AHO blue on selection), headed sheet with warning badge, full-width destructive confirm; elevated surfaces now tint with AHO blue instead of Paper's purple default. Reasons moved to `mobile/src/lib/cancel-reasons.ts` with a test that fails if any reason loses its English translation; duplicate `callBtn` style that shrank the full-screen "call the captain" button removed; mobile suite now runs with a bare `bun test` (29 pass). Real-phone visual check blocked: no native runtime/device.
+
+
 - [x] Deliver dated customer test APK (2026-10-30) with current checkout, tracking, receipt, flash-sale addition and domain configuration; current Hermes bundle/assets repackaged on v2.1.6 native binaries because Expo monthly quota blocked a fresh native build. Upload-key signature and alignment verified, 28 isolated mobile tests passed. Real-phone launch, order flow and push notification delivery remain unverified; no captain UI added.
 
 - [x] Deliver signed AAB v2.1.6 (versionCode 11) with latest back navigation, market, basket, password login and swipeable offers changes. Repackaged current Hermes code/assets onto v2.1.5 native binaries after EAS monthly quota blocked a fresh build; same upload certificate verified, bundletool validation/APK conversion passed, and 28 mobile tests passed individually. No native device verification available.

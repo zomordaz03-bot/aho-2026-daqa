@@ -2,7 +2,14 @@ import { beforeEach, expect, mock, test } from "bun:test";
 
 const api = mock(async () => ({ accessToken: "test-access", refreshToken: "test-refresh" }));
 const save = mock(() => {});
-mock.module("../src/lib/api", () => ({ api, auth: { set: save } }));
+// Everything the app imports from ./api has to be here: other suites load
+// modules (realtime, errors) that read API_URL / ApiError from the same module.
+mock.module("../src/lib/api", () => ({
+  api,
+  auth: { set: save },
+  API_URL: "https://aho.test/api",
+  ApiError: class ApiError extends Error {},
+}));
 mock.module("../src/lib/otp", () => ({
   extractTokens: (r: { accessToken?: string; refreshToken?: string }) => r?.accessToken ? r : undefined,
 }));
