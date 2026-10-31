@@ -5,6 +5,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import LocationPicker from "@/components/LocationPicker";
+import { MaterialCommunityIcons } from "@/components/Icon";
 import AreaPicker from "@/components/AreaPicker";
 import { sameGovernorate } from "@/lib/egypt-governorates";
 import { Skeleton } from "@/components/States";
@@ -249,6 +250,25 @@ export default function AddressForm() {
             onChangeText={(v) => setForm((f) => ({ ...f, label: v }))}
             error={touched && Boolean(errors.label)}
           />
+          <View style={[styles.wrap, { marginTop: 8 }]}>
+            {[
+              { t: "البيت", i: "home-outline" },
+              { t: "الشغل", i: "briefcase-outline" },
+              { t: "بيت العيلة", i: "account-group-outline" },
+            ].map((o) => {
+              const active = form.label?.trim() === o.t;
+              return (
+                <Pressable
+                  key={o.t}
+                  onPress={() => setForm((f) => ({ ...f, label: o.t }))}
+                  style={[styles.chip, { flexDirection: "row", gap: 6, alignItems: "center", borderColor: active ? BRAND : c.outlineVariant, backgroundColor: active ? BRAND : c.surface }]}
+                >
+                  <MaterialCommunityIcons name={o.i as never} size={16} color={active ? "#fff" : BRAND} />
+                  <Text style={{ color: active ? "#fff" : c.onSurface, fontWeight: "700", fontSize: 13 }}>{o.t}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
           <HelperText type="error" visible={touched && Boolean(errors.label || errors.duplicate)}>
             {errors.label || errors.duplicate}
           </HelperText>
