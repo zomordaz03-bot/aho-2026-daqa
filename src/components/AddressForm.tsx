@@ -3,12 +3,9 @@ import { api } from "@/lib/api";
 import type { Address, Zone } from "@/lib/types";
 import { zoneIdOf } from "@/lib/delivery";
 import {
-  DAKAHLIA_HUBS,
-  GOVERNORATES,
-  HUB_RADIUS_KM,
   coordsForZone,
-  hubOfZone,
   resolveZones,
+  serviceZoneGroups,
 } from "@/lib/zones";
 import { getStoredLocation, nearestZoneId } from "@/lib/geolocation";
 
@@ -30,8 +27,7 @@ export function AddressForm({ address, onDone, onCancel }: Props) {
   });
 
   const zones = resolveZones(zonesQ.data);
-  /** نعرض المناطق مجمّعة تحت الهَبّات فقط لو كل مناطق السيرفر معروفة عندنا. */
-  const grouped = zones.every((z) => !!hubOfZone(z._id));
+  const groups = serviceZoneGroups(zones);
 
 
   // موقع العميل الملتقط تلقائيًا عند فتح التطبيق (لو موجود)
@@ -90,6 +86,7 @@ export function AddressForm({ address, onDone, onCancel }: Props) {
 
   const save = useMutation({
     mutationFn: () => {
+      if (!selectedZone) throw new Error("اختار منطقة من مناطق الخدمة المتاحة");
       if (!coords) throw new Error("محتاجين نحدد موقع المنطقة — جرّب زرار «استخدم موقعي الحالي»");
       const body = JSON.stringify({ ...form, lat: coords.lat, lng: coords.lng });
       return address
@@ -105,7 +102,7 @@ export function AddressForm({ address, onDone, onCancel }: Props) {
     },
   });
 
-  const valid = form.line1.trim().length > 2 && !!form.zoneId;
+  const valid = form.line1.trim().length > 2 && !!selectedZone;
 
   return (
     <div className="mt-3 bg-card border border-[var(--brand)]/30 rounded-2xl p-4 space-y-3">
@@ -122,25 +119,18 @@ export function AddressForm({ address, onDone, onCancel }: Props) {
         className="w-full h-10 rounded-xl border border-border px-3 text-sm bg-background focus:outline-none focus:ring-2 focus:ring-[var(--brand)]/40"
       >
         <option value="">اختر المحافظة / المنطقة</option>
-        {grouped
-          ? GOVERNORATES.map((g) => (
-              <optgroup key={g.id} label={g.nameAr}>
+        {groups.map((g) => (
+              <optgroup key={g.nameAr} label={g.nameAr}>
                 {g.zones.map((z) => (
-                  <option key={z.id} value={z.id}>
+                  <option key={z._id} value={z._id}>
                     {z.nameAr}
                   </option>
                 ))}
               </optgroup>
-            ))
-          : zones.map((z) => (
-              <option key={z._id} value={z._id}>
-                {z.nameAr}
-              </option>
             ))}
       </select>
       <p className="text-[11px] text-muted-foreground">
-        بنوصّل لـ {GOVERNORATES.length} محافظة في كل مصر ({DAKAHLIA_HUBS.length} منطقة) — التوصيل
-        السريع داخل نطاق {HUB_RADIUS_KM} كم من أقرب فرع، وباقي المحافظات بشحن بين المدن.
+        {zonesQ.isPending ? "جاري تحميل مناطق الخدمة…" : zonesQ.isError ? "تعذّر تحميل مناطق الخدمة، جرّب تاني." : zones.length ? "التوصيل متاح للمناطق الموجودة في القائمة بس." : "مفيش مناطق خدمة متاحة حاليًا."}
       </p>
 
 

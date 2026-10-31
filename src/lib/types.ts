@@ -6,6 +6,11 @@ export interface Zone {
   _id: string;
   nameAr: string;
   nameEn?: string;
+  governorateAr?: string;
+  governorateId?: string;
+  deliverable?: boolean;
+  lat?: number;
+  lng?: number;
 }
 
 export interface Address {

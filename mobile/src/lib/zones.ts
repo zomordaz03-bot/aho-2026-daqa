@@ -13,7 +13,7 @@ export function flattenZones(items: unknown[]): Zone[] {
   const seen = new Set<string>();
   const push = (z: RawZone, group?: RawGroup) => {
     const id = z._id ?? z.objectId;
-    if (!id || !z.nameAr || seen.has(id)) return;
+    if (!id || !z.nameAr || z.deliverable === false || seen.has(id)) return;
     seen.add(id);
     out.push({
       _id: id,
@@ -40,7 +40,8 @@ export function groupByGovernorate(zones: Zone[]) {
   for (const z of zones) {
     const key = z.governorateAr ?? "مناطق أخرى";
     if (!map.has(key)) map.set(key, { name: key, zones: [] });
-    map.get(key)!.zones.push(z);
+    const group = map.get(key);
+    if (group) group.zones.push(z);
   }
   return [...map.values()];
 }

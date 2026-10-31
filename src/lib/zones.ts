@@ -525,7 +525,7 @@ export function tierForKm(km: number): DeliveryTier | null {
 }
 
 /**
- * قائمة المناطق المعروضة: مناطق السيرفر إن وُجدت، وإلا مناطق الدقهلية المحلية.
+ * قائمة المناطق المعروضة تأتي من السيرفر فقط، بلا مناطق احتياطية محلية.
  * السيرفر بيرجّع أحياناً array وأحياناً envelope { items: [...] }.
  */
 export function resolveZones(serverZones?: unknown): Zone[] {
@@ -534,8 +534,31 @@ export function resolveZones(serverZones?: unknown): Zone[] {
     : (((serverZones as { items?: Zone[]; zones?: Zone[]; data?: Zone[] })?.items ??
         (serverZones as { zones?: Zone[] })?.zones ??
         (serverZones as { data?: Zone[] })?.data) as Zone[] | undefined);
-  if (list && list.length) return list;
-  return DAKAHLIA_HUBS.map((h) => ({ _id: h.id, nameAr: h.nameAr }) as Zone);
+  const out: Zone[] = [];
+  const seen = new Set<string>();
+  for (const item of list ?? []) {
+    const group = item as Zone & { zones?: Array<Zone & { objectId?: string }> };
+    const areas = Array.isArray(group.zones) ? group.zones : [group];
+    for (const area of areas) {
+      const id = area._id ?? (area as { objectId?: string }).objectId;
+      if (!id || !area.nameAr || area.deliverable === false || seen.has(id)) continue;
+      seen.add(id);
+      out.push({ ...area, _id: id, governorateAr: area.governorateAr ?? group.governorateAr, governorateId: area.governorateId ?? group.governorateId });
+    }
+  }
+  return out;
+}
+
+export function serviceZoneGroups(zones: Zone[]) {
+  const groups = new Map<string, Zone[]>();
+  for (const zone of zones) {
+    if (zone.deliverable === false) continue;
+    const name = zone.governorateAr ?? "مناطق الخدمة";
+    const areas = groups.get(name) ?? [];
+    areas.push(zone);
+    groups.set(name, areas);
+  }
+  return [...groups].map(([nameAr, areas]) => ({ nameAr, zones: areas }));
 }
 
 /**
