@@ -71,10 +71,16 @@ export default function Receipt() {
           </View>
           <Dashed />
           <Line label="المتجر" value={storeName} />
-          <Line label="رقم الطلب" value={`#${orderNo}`} />
-          <Line label="طريقة الدفع" value={payLabel} />
+          <Line label="رقم الطلب" value={`#${d.orderNo}`} />
+          <Line label="طريقة الدفع" value={d.payment} />
+          {!!d.placed && <Line label="تاريخ الطلب" value={`${d.placed.day}، ${d.placed.date}`} />}
+          {!!d.placed && <Line label="ساعة الطلب" value={d.placed.time} />}
+          {!!d.delivered && <Line label={d.pickup ? "تاريخ الاستلام" : "تاريخ التوصيل"} value={`${d.delivered.day}، ${d.delivered.date}`} />}
+          {!!d.delivered && <Line label={d.pickup ? "ساعة الاستلام" : "ساعة التوصيل"} value={d.delivered.time} />}
+          {!d.pickup && !!d.riderName && <Line label="الكابتن" value={d.riderName} />}
+          {!!d.customerName && <Line label="اسم العميل" value={d.customerName} />}
           <Dashed />
-          <RNText style={[styles.h, { color: theme.colors.onSurface }]}>المنتجات</RNText>
+          <RNText style={[styles.h, { color: theme.colors.onSurface }]}>المنتجات ({d.itemsCount} قطعة)</RNText>
           {order.items?.map((item, i) => (
             <View key={`${item.name}-${i}`} style={{ marginBottom: 8 }}>
               <View style={styles.row}>
@@ -88,14 +94,13 @@ export default function Receipt() {
             </View>
           ))}
           <Dashed />
-          <Line label="إجمالي المنتجات" value={formatEGP(itemsTotal)} />
-          {order.fulfillment !== "pickup" && <Line label="رسوم التوصيل" value={formatEGP(order.deliveryFee)} />}
-          {!!order.tip && <Line label="إكرامية الكابتن" value={formatEGP(order.tip)} />}
-          {!!order.discount && <Line label="الخصم" value={`- ${formatEGP(order.discount)}`} />}
+          <RNText style={[styles.h, { color: theme.colors.onSurface }]}>تفاصيل الحساب</RNText>
+          {d.fees.map((f) => <Line key={f.label} label={f.label} value={formatEGP(f.amount)} />)}
+          {d.discounts.map((f) => <Line key={f.label} label={f.label} value={`- ${formatEGP(f.amount)}`} green />)}
           <Dashed />
           <Line label="الإجمالي المدفوع" value={formatEGP(order.total)} bold />
-          {!!order.discount && (
-            <View style={styles.saved}><RNText style={{ fontWeight: "800", color: "#5A3B00" }}>لقد وفّرت {formatEGP(order.discount)} 🎉</RNText></View>
+          {!!d.saved && (
+            <View style={styles.saved}><RNText style={{ fontWeight: "800", color: "#5A3B00" }}>لقد وفّرت {formatEGP(d.saved)} 🎉</RNText></View>
           )}
           {!!order.address && order.fulfillment !== "pickup" && (
             <>
