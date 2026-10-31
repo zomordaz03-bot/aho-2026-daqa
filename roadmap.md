@@ -1,5 +1,8 @@
 # AHO mobile — match website
 
+- [x] Order invoice fields: app already renders captain name, delivery date/time, tax, app commission and new-customer discount when the backend sends them; added `mobile/test/receipt-details.test.ts` locking the exact field names (rider.name, deliveredAt, tax/taxPercent, serviceFee|appFee|platformFee, newCustomerDiscount|firstOrderDiscount) — 39 mobile tests pass. Backend handover MD saved to Files (`AHO-Backend-Order-Invoice-Fields-2026-10-31.md`); the fields won't appear until the backend sends them.
+
+
 - [x] Quick order (طلب سريع): new `mobile/app/quick-order.tsx` screen — review basket, edit quantities, confirm address, send immediately (delivery + cash, no payment/tip/notes steps) via the same server quote and `/customer/orders` endpoint; store cart bar split into a "طلب سريع ⚡" button (shows subtotal + delivery) and a "السلة" button. Prescription baskets are blocked from quick order and routed to normal checkout. 35 mobile tests pass (6 new), esbuild clean, web build OK. Native device check remains blocked: no emulator/device.
 
 
