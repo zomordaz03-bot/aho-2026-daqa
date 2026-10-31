@@ -29,3 +29,10 @@ export const POSTERS = [
   { id: "fast-en", src: PROMO.p77, label: "Fast Delivery" },
   { id: "home-en", src: PROMO.p79, label: "All your home needs" },
 ];
+
+/** Retained illustrated introduction shown after the video launch cover. */
+export const ONBOARDING_SLIDES = [
+  { id: "egypt", image: PROMO.p76, title: "توصيل لكل محافظات مصر" },
+  { id: "shops", image: PROMO.p72, title: "اشتري أونلاين من محلات مدينتك" },
+  { id: "delivery", image: PROMO.p69, title: "توصيل سريع وتتبع لحظة بلحظة" },
+];
