@@ -433,6 +433,7 @@ export const EN: Record<string, string> = {
  "رقم الهاتف": "Phone number",
  "رقم الهاتف غير صحيح. مثال: 01012345678": "Invalid phone number. Example: 01012345678",
  "زوّر مركز المساعدة": "Visit the Help Center",
+ "سبب الإلغاء": "Cancellation reason",
  "سجل الإشعارات": "Notification history",
  "سجّل الدخول لمتابعة إشعاراتك": "Log in to view your notifications",
  "سجّل دخول": "Log in",
