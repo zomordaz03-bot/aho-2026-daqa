@@ -77,8 +77,8 @@ test("accepted backend aliases all map to the same lines", () => {
   }
 });
 
-import { receiptDetails as rd2 } from "../src/lib/receipt-details";
-import { test as t2, expect as e2 } from "vitest";
+const rd2 = receiptDetails;
+const t2 = test, e2 = expect;
 t2("backend sample: welcome 5% is part of discount, never deducted twice", () => {
   const r = rd2({ _id: "x", items: [{ price: 10000, quantity: 1 }], subtotal: 10000, deliveryFee: 2000, discount: 500, total: 11780, tax: 280, taxPercent: 14, serviceFee: 0, newCustomerDiscount: 500, welcomeDiscountPercent: 5 } as any);
   e2(r.saved).toBe(500);
