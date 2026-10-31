@@ -59,7 +59,9 @@ export async function registerForPush(): Promise<string | null> {
   if (status !== "granted") return null;
 
   try {
-    const { data: token } = await Notifications.getExpoPushTokenAsync();
+    // Direct FCM: native device token (Android = FCM registration token), no Expo relay.
+    const { data } = await Notifications.getDevicePushTokenAsync();
+    const token = typeof data === "string" ? data : null;
     if (token && storage.getString(KEYS.pushToken) !== token) {
       storage.set(KEYS.pushToken, token);
       await api("/customer/devices", {
@@ -68,6 +70,7 @@ export async function registerForPush(): Promise<string | null> {
         body: JSON.stringify({
           pushToken: token,
           token,
+          provider: Platform.OS === "ios" ? "apns" : "fcm",
           platform: Platform.OS === "ios" ? "ios" : "android",
           deviceId: deviceId(),
           locale: "ar",
