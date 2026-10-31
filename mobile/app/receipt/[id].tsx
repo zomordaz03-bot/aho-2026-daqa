@@ -17,6 +17,7 @@ import { orderTrackQuery } from "@/lib/queries";
 import { ORDER_STATUS_AR, formatDate, formatEGP } from "@/lib/format";
 import { ErrorState, LoadingState } from "@/components/States";
 import { receiptHtml, shareReceiptPdf } from "@/lib/receipt";
+import { receiptDetails } from "@/lib/receipt-details";
 import { ACCENT } from "@/lib/theme";
 import { BackButton } from "@/components/BackButton";
 import { Dashed, PageHeader } from "@/components/CheckoutUI";
@@ -37,7 +38,7 @@ export default function Receipt() {
     return <SafeAreaView style={{ flex: 1 }} edges={["top"]}><BackButton />{query.isLoading ? <LoadingState label="بنجهّز الإيصال..." /> : <ErrorState error={query.error} onRetry={() => query.refetch()} />}</SafeAreaView>;
 
   const storeName = typeof order.storeId === "object" ? order.storeId.name : "متجر AHO";
-  const itemsTotal = order.items?.reduce((s, i) => s + i.price * i.quantity, 0) ?? order.subtotal;
+  const d = receiptDetails(order);
 
   const download = async () => {
     setBusy(true);
@@ -50,12 +51,10 @@ export default function Receipt() {
     }
   };
 
-  const orderNo = String(order._id ?? (order as { orderNumber?: string }).orderNumber ?? "").slice(-6);
-  const payLabel = order.paymentMethod === "wallet" ? "AHO Pay" : order.paymentMethod === "card" ? "دفع أونلاين" : "كاش عند الاستلام";
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
-      <PageHeader title="إيصال الطلب" subtitle={`#${orderNo}`} />
+      <PageHeader title="إيصال الطلب" subtitle={`#${d.orderNo}`} />
 
       <ScrollView contentContainerStyle={styles.content}>
         <View style={[styles.ticket, { backgroundColor: theme.colors.surface }]}>
@@ -136,7 +135,7 @@ export default function Receipt() {
   );
 }
 
-function Line({ label, value, bold }: { label: string; value: string; bold?: boolean }) {
+function Line({ label, value, bold, green }: { label: string; value: string; bold?: boolean; green?: boolean }) {
   const theme = useTheme();
   return (
     <View style={styles.row}>
@@ -148,7 +147,7 @@ function Line({ label, value, bold }: { label: string; value: string; bold?: boo
       >
         {label}
       </Text>
-      <Text style={{ fontWeight: bold ? "900" : "700" }}>{value}</Text>
+      <Text style={{ fontWeight: bold ? "900" : "700", color: green ? "#047857" : undefined }}>{value}</Text>
     </View>
   );
 }
