@@ -20,6 +20,21 @@
 
 ## التركيب
 
+## ملف إشعارات Android المعتمد
+
+ملف المندوب المعتمد هو `rider/google-services.json`، والحزمة المطابقة له هي `com.aho.driver`. لا يُستخدم في تطبيق العميل.
+
+المجلد الحالي أدوات ربط فقط، وليس تطبيق مندوب كامل قابل للبناء. عند دمجه في تطبيق المندوب Expo، انسخ الملف إلى جذر تطبيق المندوب وأضف الإعدادين التاليين إلى `expo.android` في إعداداته:
+
+```json
+{
+  "package": "com.aho.driver",
+  "googleServicesFile": "./google-services.json"
+}
+```
+
+اعتماد الملف وحده لا يثبت وصول الإشعارات؛ يلزم ضبط بيانات إرسال FCM في خدمة البناء ثم بناء نسخة Android جديدة واختبار وصول إشعار على جهاز حقيقي.
+
 ```bash
 cp -r rider/src/lib <rider-app>/src/lib
 npx expo install expo-constants expo-location expo-notifications expo-device react-native-mmkv
