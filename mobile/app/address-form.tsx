@@ -144,6 +144,10 @@ export default function AddressForm() {
 
   const submit = async () => {
     setTouched(true);
+    if (!selectedZone || selectedZone.deliverable === false) {
+      setToast("اختار منطقة من مناطق الخدمة المتاحة");
+      return;
+    }
     // Saving while the street name is still resolving used to be blocked
     // ("حرّك الدبوس"), which felt like the add button did nothing.
     if (!form.line1 && typeof form.lat === "number" && typeof form.lng === "number") {
