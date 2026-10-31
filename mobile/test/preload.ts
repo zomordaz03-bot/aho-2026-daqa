@@ -1,7 +1,19 @@
 import { mock } from "bun:test";
 // Stubs so the RN module graph can be imported inside plain Bun.
 mock.module("react-native", () => ({ AppState: { addEventListener: () => ({ remove() {} }) } }));
-mock.module("react", () => ({ useEffect: () => {}, useRef: (v: unknown) => ({ current: v }), useState: (v: unknown) => [v, () => {}], useSyncExternalStore: (_s: unknown, get: () => unknown) => get() }));
+// Every hook a lib module imports at module scope has to exist here, or Bun
+// fails the import with "Export named 'useX' not found".
+mock.module("react", () => ({
+  default: {},
+  useEffect: () => {},
+  useCallback: <T>(v: T) => v,
+  useMemo: <T>(fn: () => T) => fn(),
+  useReducer: <T>(reducer: unknown, init: T) => [init, () => {}],
+  useLayoutEffect: () => {},
+  useRef: (v: unknown) => ({ current: v }),
+  useState: (v: unknown) => [v, () => {}],
+  useSyncExternalStore: (_s: unknown, get: () => unknown) => get(),
+}));
 mock.module("expo-constants", () => ({ default: { expoConfig: { extra: {} } } }));
 mock.module("react-native-mmkv", () => ({ MMKV: class MMKV {
   static saved = new Map<string, string>();
