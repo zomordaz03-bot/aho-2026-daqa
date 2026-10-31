@@ -34,16 +34,9 @@ import { BackButton } from "@/components/BackButton";
 import { AppImage } from "@/components/AppImage";
 import { FlashSale } from "@/components/FlashSale";
 import { SectionTitle, StatusCard, UpdatesSheet } from "@/components/OrderTracking";
+import { CANCEL_REASONS } from "@/lib/cancel-reasons";
 
 /** Delivery pipeline shown as a vertical timeline. */
-/** Why the customer is cancelling — selectable rows, not loose chips. */
-const CANCEL_REASONS: { label: string; icon: string }[] = [
-  { label: "غيّرت رأيي", icon: "thumb-down-outline" },
-  { label: "الطلب اتأخر", icon: "clock-alert-outline" },
-  { label: "طلبت بالغلط", icon: "help-circle-outline" },
-  { label: "عايز أعدّل الطلب", icon: "pencil-outline" },
-];
-
 const STEPS: { status: OrderStatus; icon: string }[] = [
   { status: "pending", icon: "clock-outline" },
   { status: "accepted", icon: "check-circle-outline" },
@@ -834,7 +827,6 @@ const styles = StyleSheet.create({
   heroSmall: { color: "rgba(255,255,255,0.9)", fontSize: 11, textAlign: "left" },
   riderCard: { flexDirection: "row", alignItems: "center", gap: 10, borderRadius: 14, borderWidth: 1, padding: 10 },
   riderIcon: { width: 36, height: 36, borderRadius: 18, backgroundColor: "rgba(29,78,216,0.1)", alignItems: "center", justifyContent: "center" },
-  callBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: BRAND, alignItems: "center", justifyContent: "center" },
   content: { padding: 16, gap: 14 },
   card: { borderRadius: 16 },
   map: { width: "100%", height: 210 },
