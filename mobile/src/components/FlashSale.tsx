@@ -32,6 +32,7 @@ function useCountdown(endsAt?: string) {
 
 /** "فلاش سيل ⚡" strip — same content, countdown and look as the website home. */
 export function FlashSale({ storeIds }: { storeIds: string[] }) {
+  const router = useRouter();
   const ids = storeIds.filter(Boolean).slice(0, 3);
   const q = useQuery({
     queryKey: ["flash-deals", ids],
@@ -53,18 +54,23 @@ export function FlashSale({ storeIds }: { storeIds: string[] }) {
           <Text style={{ color: "#fff", fontWeight: "900", fontSize: 13 }}>AHO</Text>
         </View>
         <View style={{ flex: 1 }}>
-          <View style={[styles.row, { gap: 2 }]}>
-            <Text style={styles.title}>فلاش</Text>
+          <View style={[styles.row, { gap: 4 }]}>
+            <Text style={styles.title} numberOfLines={1}>Flash Sale</Text>
             <MaterialCommunityIcons name="lightning-bolt" size={24} color={ACCENT} />
-            <Text style={styles.title}>سيل</Text>
           </View>
           <Text style={styles.sub}>
             عروض لفترة محدودة · <Text style={styles.hl}>{h}:{m}:{s}</Text>
           </Text>
         </View>
-        <View style={styles.arrow}>
+        <Pressable
+          onPress={() => router.push({ pathname: "/flash-sale", params: { stores: ids.join(",") } } as never)}
+          hitSlop={10}
+          style={({ pressed }) => [styles.arrow, pressed && { opacity: 0.6 }]}
+          accessibilityRole="button"
+          accessibilityLabel="عرض كل عروض Flash Sale"
+        >
           <MaterialCommunityIcons name="arrow-left" size={22} color="#0F172A" />
-        </View>
+        </Pressable>
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.list}>
         {q.isLoading
@@ -75,7 +81,7 @@ export function FlashSale({ storeIds }: { storeIds: string[] }) {
   );
 }
 
-function DealCard({ deal }: { deal: FlashDeal }) {
+export function DealCard({ deal }: { deal: FlashDeal }) {
   const router = useRouter();
   const baskets = useAllBaskets();
   const qty = baskets.baskets.find((b) => b.storeId === deal.storeId)?.lines.filter((l) => l.productId === deal.id).reduce((n, l) => n + l.quantity, 0) ?? 0;
@@ -109,7 +115,7 @@ const styles = StyleSheet.create({
   head: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 16 },
   row: { flexDirection: "row", alignItems: "center" },
   zap: { width: 48, height: 48, borderRadius: 12, backgroundColor: BRAND, alignItems: "center", justifyContent: "center" },
-  title: { color: "#0F172A", fontSize: 24, fontWeight: "900", fontStyle: "italic" },
+  title: { color: "#0F172A", fontSize: 24, fontWeight: "900" },
   sub: { color: "#334155", fontSize: 13, textAlign: "left" },
   hl: { backgroundColor: "#FDE68A", fontWeight: "800", color: "#0F172A" },
   arrow: { width: 46, height: 46, borderRadius: 23, backgroundColor: "#fff", alignItems: "center", justifyContent: "center" },
