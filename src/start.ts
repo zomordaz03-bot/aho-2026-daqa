@@ -1,6 +1,7 @@
 import { createStart, createMiddleware } from "@tanstack/react-start";
 
 import { renderErrorPage } from "./lib/error-page";
+import { gateDecision, renderGatePage } from "./lib/web-gate";
 import { attachSupabaseAuth } from "@/integrations/supabase/auth-attacher";
 
 const errorMiddleware = createMiddleware().server(async ({ next }) => {
@@ -18,7 +19,17 @@ const errorMiddleware = createMiddleware().server(async ({ next }) => {
   }
 });
 
+const webGateMiddleware = createMiddleware().server(async ({ next, request }) => {
+  const url = new URL(request.url);
+  const decision = gateDecision(url);
+  if (decision === "pass") return next();
+  return new Response(renderGatePage(decision, url), {
+    status: 200,
+    headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
+  });
+});
+
 export const startInstance = createStart(() => ({
   functionMiddleware: [attachSupabaseAuth],
-  requestMiddleware: [errorMiddleware],
+  requestMiddleware: [webGateMiddleware, errorMiddleware],
 }));

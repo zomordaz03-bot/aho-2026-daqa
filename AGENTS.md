@@ -36,3 +36,4 @@
 - Legal pages (terms/privacy/support) are published once on the official site and every entry point links there through the shared modules `src/lib/legal.ts` and `mobile/src/lib/legal.ts`; never hardcode a legal URL in a screen — legal copy is edited on the official site and a second in-app draft silently drifts out of date.
 
 - Customer push uses direct FCM device tokens (`getDevicePushTokenAsync`, sent with `provider: "fcm"`); backend sends via firebase-admin, no Expo push relay — avoids uploading FCM keys to Expo.
+- The public website is closed to customers: `src/lib/web-gate.ts` (request middleware in `src/start.ts`) serves an install-the-app page for every page route outside the editor preview, keeps `/api/*` open for the mobile apps, and turns `/payment-result` into a return-to-app page — customers must only ever see the mobile app.
