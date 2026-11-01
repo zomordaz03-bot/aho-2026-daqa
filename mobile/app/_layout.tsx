@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
-import { InteractionManager } from "react-native";
+import { AppState, InteractionManager } from "react-native";
 import { useColorScheme } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { PaperProvider } from "react-native-paper";
@@ -7,7 +7,9 @@ import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-cont
 import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
 import { Stack, usePathname, useRouter } from "expo-router";
 import { BackHandler, Platform, ToastAndroid } from "react-native";
-import { api, auth, onSessionExpired } from "@/lib/api";
+import { api, auth, onSessionExpired, renewSavedSession } from "@/lib/api";
+import NetInfo from "@react-native-community/netinfo";
+import { startSessionMaintenance } from "@/lib/session-maintenance";
 import { LocationBootstrap } from "@/lib/geo";
 import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
@@ -181,6 +183,22 @@ function NotificationDeepLinks() {
  * "الجلسة انتهت" while the splash thought the user was signed in.
  */
 function SessionBootstrap() {
+  useEffect(() => startSessionMaintenance({
+    renew: renewSavedSession,
+    isActive: () => AppState.currentState === "active",
+    onActivity: (listener) => {
+      const subscription = AppState.addEventListener("change", (state) => listener(state === "active"));
+      return () => subscription.remove();
+    },
+    onReconnect: (listener) => {
+      let wasOnline = false;
+      return NetInfo.addEventListener((state) => {
+        const online = Boolean(state.isConnected && state.isInternetReachable !== false);
+        if (online && !wasOnline) listener();
+        wasOnline = online;
+      });
+    },
+  }), []);
   useEffect(() => {
     if (!auth.isAuthenticated) return;
     api("/auth/me", { retry: false }).catch(() => {

@@ -1,4 +1,5 @@
 # AHO mobile — match website
+- [ ] Keep customer login persistent with automatic foreground/resume renewal; retain tokens on temporary failures and respect explicit logout/revocation; test renewal and session races.
 - [x] Fresh native customer AAB built locally (2.1.8, versionCode 13, com.mohamedessa.aho) with FCM/video modules; 44 tests passed, bundletool validation and upload certificate match v2.1.6 passed. No older native binary repackaging. Delivered as a local build, not Play-ready: 18 arm64 native libraries fail 16KB ELF alignment; requires a compatible native dependency/toolchain upgrade before Play submission. Real-device startup/push remain unverified.
 - [x] Restrict web/mobile address governorates and areas to server-listed service zones; no national fallback or unavailable area choices; newly opened regions introduce their governorate automatically. 12 focused tests passed, web build OK. Native visual verification requires a fresh APK/device.
 
