@@ -111,11 +111,14 @@ function refresh(): Promise<RefreshResult> {
   refreshing = (async (): Promise<RefreshResult> => {
     const refreshToken = auth.get()?.refreshToken;
     if (!refreshToken) return auth.get()?.accessToken ? "offline" : "rejected";
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
     try {
       const res = await fetch(`${API_URL}/auth/refresh`, {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({ refreshToken }),
+        signal: controller.signal,
       });
       if (!res.ok) {
         // Only a definitive "no" from the server ends the session. A busy
@@ -136,6 +139,9 @@ function refresh(): Promise<RefreshResult> {
       const data = body?.data;
       const accessToken = data?.accessToken ?? data?.tokens?.accessToken;
       const nextRefresh = data?.refreshToken ?? data?.tokens?.refreshToken;
+      // A late response must not revive an explicitly signed-out session or
+      // overwrite a different customer's newer login.
+      if (auth.get()?.refreshToken !== refreshToken) return "offline";
       if (accessToken) {
         auth.set({ ...auth.get(), accessToken, ...(nextRefresh ? { refreshToken: nextRefresh } : {}) });
         return "ok";
@@ -145,6 +151,8 @@ function refresh(): Promise<RefreshResult> {
     } catch {
       /* offline — keep tokens, surface the network error to the caller */
       return "offline";
+    } finally {
+      clearTimeout(timer);
     }
   })().finally(() => {
     refreshing = null;
@@ -156,16 +164,36 @@ function refresh(): Promise<RefreshResult> {
 async function sessionIsDead(): Promise<boolean> {
   const token = auth.get()?.accessToken;
   if (!token) return true;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   try {
     const res = await fetch(`${API_URL}/auth/me`, {
       headers: { Accept: "application/json", Authorization: `Bearer ${token}` },
+      signal: controller.signal,
     });
     // Token renewed by someone else meanwhile → session alive.
     if (auth.get()?.accessToken !== token) return false;
     return res.status === 401;
   } catch {
     return false;
+  } finally {
+    clearTimeout(timer);
   }
+}
+
+/** Renew a saved login without requiring the customer to enter a password. */
+export async function renewSavedSession(): Promise<RefreshResult> {
+  const saved = auth.get();
+  if (!saved?.refreshToken) return "offline";
+  const outcome = await refresh();
+  if (outcome === "rejected" && await sessionIsDead()) {
+    // Re-check after the probe: logout/account switches win over old requests.
+    if (auth.get()?.refreshToken === saved.refreshToken && auth.get()?.accessToken === saved.accessToken) {
+      auth.clear();
+      emitSessionExpired();
+    }
+  }
+  return outcome;
 }
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
