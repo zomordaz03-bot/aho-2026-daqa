@@ -71,9 +71,15 @@ function LaunchVideo({ onFinished }: { onFinished: () => void }) {
   });
 
   useEffect(() => {
-    const play = () => {
-      if (AppState.currentState === "active" && player.status === "readyToPlay") player.play();
+    let alive = true;
+    // The native player can be released before these calls land; never let that crash startup.
+    const safe = (fn: () => void) => {
+      if (!alive) return;
+      try { fn(); } catch { /* player already released */ }
     };
+    const play = () => safe(() => {
+      if (AppState.currentState === "active" && player.status === "readyToPlay") player.play();
+    });
     const ended = player.addListener("playToEnd", onFinished);
     const status = player.addListener("statusChange", ({ status }) => {
       if (status === "error") onFinished();
@@ -81,15 +87,18 @@ function LaunchVideo({ onFinished }: { onFinished: () => void }) {
     });
     const appState = AppState.addEventListener("change", (state) => {
       if (state === "active") play();
-      else player.pause();
+      else safe(() => player.pause());
     });
-    if (player.status === "error") onFinished();
+    let initialError = false;
+    try { initialError = player.status === "error"; } catch { initialError = true; }
+    if (initialError) onFinished();
     else play();
     return () => {
+      alive = false;
       ended.remove();
       status.remove();
       appState.remove();
-      player.pause();
+      // Unmount releases the player itself; pausing a released player throws natively.
     };
   }, [player, onFinished]);
 
