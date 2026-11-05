@@ -18,7 +18,18 @@ mock.module("../src/lib/api", () => ({
     subscribe: () => () => {},
   },
   API_URL: "https://aho.test/api",
-  ApiError: class ApiError extends Error {},
+  // Mirrors the real ApiError (status + isNetwork) — error-copy suites build
+  // ApiError("x", 401) and branch on the status.
+  ApiError: class ApiError extends Error {
+    status: number;
+    constructor(message: string, status: number) {
+      super(message);
+      this.name = "ApiError";
+      this.status = status;
+    }
+    get isNetwork() { return this.status === 0; }
+    get isAuth() { return this.status === 401 || this.status === 403; }
+  },
 }));
 mock.module("../src/lib/otp", () => ({
   extractTokens: (r: { accessToken?: string; refreshToken?: string }) => r?.accessToken ? r : undefined,
