@@ -50,14 +50,14 @@ export default function About() {
             title={t("سياسة الخصوصية", "Privacy policy")}
             left={(p) => <List.Icon {...p} icon="shield-lock-outline" />}
             right={(p) => <List.Icon {...p} icon="chevron-left" />}
-            onPress={() => Linking.openURL(PRIVACY_URL).catch(() => {})}
+            onPress={() => router.push("/privacy")}
           />
           <Divider />
           <List.Item
             title={t("الشروط والأحكام", "Terms & conditions")}
             left={(p) => <List.Icon {...p} icon="file-document-outline" />}
             right={(p) => <List.Icon {...p} icon="chevron-left" />}
-            onPress={() => Linking.openURL(TERMS_URL).catch(() => {})}
+            onPress={() => router.push("/terms")}
           />
           <Divider />
           <List.Item

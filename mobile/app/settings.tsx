@@ -73,9 +73,9 @@ export default function Settings() {
               value={language}
               onValueChange={(v) => changeLanguage(v as Language)}
             >
-              <RadioButton.Item label="العربية (من اليمين لليسار)" value="ar" />
+              <RadioButton.Item label="العربية" value="ar" />
               <Divider />
-              <RadioButton.Item label="English (left to right)" value="en" />
+              <RadioButton.Item label="English" value="en" />
             </RadioButton.Group>
           </List.Section>
         </Card>
