@@ -9,6 +9,8 @@ export function gateDecision(url: URL): GateDecision {
   if (host === "localhost" || host === "127.0.0.1" || host.startsWith("id-preview--") || host.endsWith(".lovableproject.com")) return "pass";
   const p = url.pathname;
   if (p.startsWith("/api/") || p === "/api") return "pass";
+  // Staff content dashboard (admin-role protected) stays reachable.
+  if (p === "/admin" || p.startsWith("/admin/")) return "pass";
   // static build assets / files
   if (p.startsWith("/assets/") || p.startsWith("/_build/") || /\.[a-z0-9]{2,5}$/i.test(p)) return "pass";
   if (p === "/payment-result") return "return-to-app";

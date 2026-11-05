@@ -13,19 +13,26 @@ import { PLUS_PRICES, PLUS_TRIAL_DAYS, isPlusActive, plusApi, plusDate, type Plu
 
 const BENEFITS: Record<PlusPlan, { icon: string; title: string; body: string }[]> = {
   family: [
-    { icon: "moped", title: "توصيل مجاني للعائلة كلها", body: "على الطلبات من 100 ج.م فأكثر." },
-    { icon: "account-group-outline", title: "شارك المزايا مع 3 أفراد", body: "كل فرد بحسابه ومن غير أي تكلفة إضافية." },
-    { icon: "wallet-outline", title: "حدد مصروف لكل فرد", body: "حد شهري مخصص لكل فرد في العيلة." },
-    { icon: "ticket-percent-outline", title: "خصومات حصرية", body: "عروض لأعضاء Plus بس طول الشهر." },
-    { icon: "headset", title: "دعم أولوية", body: "خدمة عملاء أسرع لطلباتك." },
+    { icon: "moped", title: "توصيل مجاني لكل طلبات العيلة", body: "رسوم التوصيل بصفر على أي طلب من 100 ج.م أو أكتر، من أي مطعم أو ماركت أو صيدلية." },
+    { icon: "account-group-outline", title: "اشتراك واحد لـ 4 أفراد", body: "صاحب الاشتراك + 3 أفراد، كل واحد بحسابه وعنوانه، من غير أي تكلفة زيادة." },
+    { icon: "wallet-outline", title: "مصروف شهري لكل فرد", body: "تحدد حد صرف لكل فرد من AHO Pay وتتابع طلباتهم من حسابك." },
+    { icon: "ticket-percent-outline", title: "خصومات وعروض لأعضاء Plus بس", body: "كوبونات شهرية وأسعار خاصة بتظهر للأعضاء في التطبيق." },
+    { icon: "headset", title: "دعم بأولوية", body: "طلباتك ومشاكلك بتترد عليها قبل الطابور العادي." },
   ],
   single: [
-    { icon: "moped", title: "توصيل مجاني غير محدود", body: "على الطلبات من 150 ج.م فأكثر." },
-    { icon: "ticket-percent-outline", title: "خصومات حصرية", body: "كوبونات شهرية لأعضاء AHO Plus." },
-    { icon: "gift-outline", title: "كاش باك على المحفظة", body: "جزء من قيمة كل طلب يرجعلك في AHO Pay." },
-    { icon: "headset", title: "دعم أولوية", body: "دعم أسرع في أي وقت." },
+    { icon: "moped", title: "توصيل مجاني غير محدود", body: "رسوم التوصيل بصفر على أي طلب من 150 ج.م أو أكتر، مهما كان عدد طلباتك في الشهر." },
+    { icon: "ticket-percent-outline", title: "كوبونات شهرية حصرية", body: "خصومات بتنزل لحسابك كل شهر لأعضاء AHO Plus بس." },
+    { icon: "gift-outline", title: "كاش باك في AHO Pay", body: "جزء من قيمة طلباتك بيرجعلك رصيد في المحفظة تستخدمه في الطلب الجاي." },
+    { icon: "headset", title: "دعم بأولوية", body: "خدمة عملاء أسرع لأي مشكلة في طلبك." },
   ],
 };
+
+const HOW = [
+  { icon: "gift-open-outline", text: `أول ${PLUS_TRIAL_DAYS} أيام مجانًا بالكامل — مش هيتخصم منك أي حاجة.` },
+  { icon: "calendar-sync-outline", text: "بعد التجربة الاشتراك بيتجدد تلقائيًا بالسعر المكتوب فوق." },
+  { icon: "close-circle-outline", text: "تقدر تلغي في أي وقت من نفس الصفحة دي، والمزايا بتفضل لحد آخر المدة." },
+  { icon: "check-decagram-outline", text: "الخصم والتوصيل المجاني بيتطبقوا لوحدهم في صفحة الدفع." },
+];
 
 export default function AhoPlus() {
   const c = useTheme().colors;
@@ -113,6 +120,16 @@ export default function AhoPlus() {
                 <Text style={{ fontWeight: "800", color: c.onSurface, textAlign: "right" }}>{b.title}</Text>
                 <Text style={{ color: c.onSurfaceVariant, textAlign: "right", marginTop: 2 }}>{b.body}</Text>
               </View>
+            </View>
+          ))}
+        </View>
+
+        <View style={[styles.card, { backgroundColor: c.surface }]}>
+          <Text style={[styles.cardTitle, { color: c.onSurface, marginBottom: 6 }]}>إزاي الاشتراك بيشتغل؟</Text>
+          {HOW.map((h) => (
+            <View key={h.text} style={[styles.benefit, { paddingVertical: 6 }]}>
+              <MaterialCommunityIcons name={h.icon} size={20} color={ACCENT} />
+              <Text style={{ flex: 1, color: c.onSurfaceVariant, textAlign: "right" }}>{h.text}</Text>
             </View>
           ))}
         </View>

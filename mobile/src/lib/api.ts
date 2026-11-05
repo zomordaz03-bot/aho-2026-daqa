@@ -289,6 +289,14 @@ export async function api<T = unknown>(path: string, opts: ApiOptions = {}): Pro
           if (!path.startsWith("/auth/")) emitSessionExpired();
           throw new ApiError("الجلسة انتهت. سجّل دخولك تاني عشان تكمل.", 401);
         }
+        // Session confirmed alive: replay once with whatever token is current
+        // (another request may have renewed it meanwhile).
+        try {
+          res = await call();
+        } catch {
+          lastError = new ApiError("تعذّر الاتصال بالإنترنت. تأكد من الشبكة وحاول تاني.", 0);
+          res = null;
+        }
         break;
       } else {
         // Offline: the 401 might be a stale access token we couldn't renew.

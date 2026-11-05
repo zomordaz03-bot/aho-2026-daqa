@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/_app'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as InstallRouteImport } from './routes/install'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as LoginHelpRouteImport } from './routes/login-help'
@@ -57,6 +58,7 @@ import { Route as ApiAuthOtpRouteImport } from './routes/api/auth/otp'
 import { Route as ApiCustomerStoresRouteImport } from './routes/api/customer/stores'
 import { Route as ApiPaymentsEasykashRouteImport } from './routes/api/payments/easykash'
 import { Route as ApiProxySplatRouteImport } from './routes/api/proxy.$'
+import { Route as ApiPublicAppContentRouteImport } from './routes/api/public/app-content'
 import { Route as ApiPublicCrashRouteImport } from './routes/api/public/crash'
 import { Route as ApiPublicPartnerRouteImport } from './routes/api/public/partner'
 import { Route as ApiOrdersIdTrackRouteImport } from './routes/api/orders.$id.track'
@@ -73,6 +75,11 @@ const IndexRoute = IndexRouteImport.update({
 } as any)
 const AppRoute = AppRouteImport.update({
   id: '/_app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const InstallRoute = InstallRouteImport.update({
@@ -305,6 +312,11 @@ const ApiProxySplatRoute = ApiProxySplatRouteImport.update({
   path: '/api/proxy/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAppContentRoute = ApiPublicAppContentRouteImport.update({
+  id: '/api/public/app-content',
+  path: '/api/public/app-content',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicCrashRoute = ApiPublicCrashRouteImport.update({
   id: '/api/public/crash',
   path: '/api/public/crash',
@@ -350,6 +362,7 @@ const ApiPublicMapsTilesZXYRoute = ApiPublicMapsTilesZXYRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/install': typeof InstallRoute
   '/login': typeof LoginRoute
   '/login-help': typeof LoginHelpRoute
@@ -396,6 +409,7 @@ export interface FileRoutesByFullPath {
   '/api/customer/stores': typeof ApiCustomerStoresRoute
   '/api/payments/easykash': typeof ApiPaymentsEasykashRoute
   '/api/proxy/$': typeof ApiProxySplatRoute
+  '/api/public/app-content': typeof ApiPublicAppContentRoute
   '/api/public/crash': typeof ApiPublicCrashRoute
   '/api/public/partner': typeof ApiPublicPartnerRoute
   '/api/orders/$id/track': typeof ApiOrdersIdTrackRoute
@@ -407,6 +421,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/install': typeof InstallRoute
   '/login': typeof LoginRoute
   '/login-help': typeof LoginHelpRoute
@@ -453,6 +468,7 @@ export interface FileRoutesByTo {
   '/api/customer/stores': typeof ApiCustomerStoresRoute
   '/api/payments/easykash': typeof ApiPaymentsEasykashRoute
   '/api/proxy/$': typeof ApiProxySplatRoute
+  '/api/public/app-content': typeof ApiPublicAppContentRoute
   '/api/public/crash': typeof ApiPublicCrashRoute
   '/api/public/partner': typeof ApiPublicPartnerRoute
   '/api/orders/$id/track': typeof ApiOrdersIdTrackRoute
@@ -466,6 +482,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_app': typeof AppRouteWithChildren
+  '/admin': typeof AdminRoute
   '/install': typeof InstallRoute
   '/login': typeof LoginRoute
   '/login-help': typeof LoginHelpRoute
@@ -512,6 +529,7 @@ export interface FileRoutesById {
   '/api/customer/stores': typeof ApiCustomerStoresRoute
   '/api/payments/easykash': typeof ApiPaymentsEasykashRoute
   '/api/proxy/$': typeof ApiProxySplatRoute
+  '/api/public/app-content': typeof ApiPublicAppContentRoute
   '/api/public/crash': typeof ApiPublicCrashRoute
   '/api/public/partner': typeof ApiPublicPartnerRoute
   '/api/orders/$id/track': typeof ApiOrdersIdTrackRoute
@@ -525,6 +543,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/admin'
     | '/install'
     | '/login'
     | '/login-help'
@@ -571,6 +590,7 @@ export interface FileRouteTypes {
     | '/api/customer/stores'
     | '/api/payments/easykash'
     | '/api/proxy/$'
+    | '/api/public/app-content'
     | '/api/public/crash'
     | '/api/public/partner'
     | '/api/orders/$id/track'
@@ -582,6 +602,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/admin'
     | '/install'
     | '/login'
     | '/login-help'
@@ -628,6 +649,7 @@ export interface FileRouteTypes {
     | '/api/customer/stores'
     | '/api/payments/easykash'
     | '/api/proxy/$'
+    | '/api/public/app-content'
     | '/api/public/crash'
     | '/api/public/partner'
     | '/api/orders/$id/track'
@@ -640,6 +662,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_app'
+    | '/admin'
     | '/install'
     | '/login'
     | '/login-help'
@@ -686,6 +709,7 @@ export interface FileRouteTypes {
     | '/api/customer/stores'
     | '/api/payments/easykash'
     | '/api/proxy/$'
+    | '/api/public/app-content'
     | '/api/public/crash'
     | '/api/public/partner'
     | '/api/orders/$id/track'
@@ -699,6 +723,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppRoute: typeof AppRouteWithChildren
+  AdminRoute: typeof AdminRoute
   InstallRoute: typeof InstallRoute
   LoginRoute: typeof LoginRoute
   LoginHelpRoute: typeof LoginHelpRoute
@@ -714,6 +739,7 @@ export interface RootRouteChildren {
   ApiCustomerStoresRoute: typeof ApiCustomerStoresRoute
   ApiPaymentsEasykashRoute: typeof ApiPaymentsEasykashRoute
   ApiProxySplatRoute: typeof ApiProxySplatRoute
+  ApiPublicAppContentRoute: typeof ApiPublicAppContentRoute
   ApiPublicCrashRoute: typeof ApiPublicCrashRoute
   ApiPublicPartnerRoute: typeof ApiPublicPartnerRoute
   ApiOrdersIdTrackRoute: typeof ApiOrdersIdTrackRoute
@@ -738,6 +764,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/install': {
@@ -1062,6 +1095,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiProxySplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/app-content': {
+      id: '/api/public/app-content'
+      path: '/api/public/app-content'
+      fullPath: '/api/public/app-content'
+      preLoaderRoute: typeof ApiPublicAppContentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/crash': {
       id: '/api/public/crash'
       path: '/api/public/crash'
@@ -1194,6 +1234,7 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppRoute: AppRouteWithChildren,
+  AdminRoute: AdminRoute,
   InstallRoute: InstallRoute,
   LoginRoute: LoginRoute,
   LoginHelpRoute: LoginHelpRoute,
@@ -1209,6 +1250,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiCustomerStoresRoute: ApiCustomerStoresRoute,
   ApiPaymentsEasykashRoute: ApiPaymentsEasykashRoute,
   ApiProxySplatRoute: ApiProxySplatRoute,
+  ApiPublicAppContentRoute: ApiPublicAppContentRoute,
   ApiPublicCrashRoute: ApiPublicCrashRoute,
   ApiPublicPartnerRoute: ApiPublicPartnerRoute,
   ApiOrdersIdTrackRoute: ApiOrdersIdTrackRoute,

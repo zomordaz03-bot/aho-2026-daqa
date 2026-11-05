@@ -31,39 +31,6 @@ type Coupon = {
   expiresAt: string;
 };
 
-/** Fallback catalogue used until /customer/coupons ships — same shape as the API. */
-const FALLBACK: Coupon[] = [
-  {
-    code: "AHO50",
-    titleAr: "خصم ٥٠ جنيه",
-    titleEn: "50 EGP off",
-    descAr: "على أول طلب من أي مطعم",
-    descEn: "On your first order from any restaurant",
-    value: 5000,
-    minOrder: 15000,
-    expiresAt: "2026-12-31",
-  },
-  {
-    code: "FREEDEL",
-    titleAr: "توصيل مجاني",
-    titleEn: "Free delivery",
-    descAr: "على الطلبات فوق ١٠٠ جنيه",
-    descEn: "On orders above 100 EGP",
-    value: 2000,
-    minOrder: 10000,
-    expiresAt: "2026-12-31",
-  },
-  {
-    code: "PHARMA20",
-    titleAr: "خصم ٢٠ جنيه صيدليات",
-    titleEn: "20 EGP off pharmacy",
-    descAr: "على طلبات الصيدليات",
-    descEn: "On pharmacy orders",
-    value: 2000,
-    minOrder: 8000,
-    expiresAt: "2026-12-31",
-  },
-];
 
 export default function Coupons() {
   const theme = useTheme();
@@ -77,15 +44,15 @@ export default function Coupons() {
     queryFn: async () => {
       const data = await api<Coupon[] | { items?: Coupon[] }>("/customer/coupons");
       const items = Array.isArray(data) ? data : (data.items ?? []);
-      return items.length ? items : FALLBACK;
+      return items;
     },
     // The endpoint is optional on the backend — never block the screen on it.
     retry: false,
-    placeholderData: FALLBACK,
     staleTime: 5 * 60_000,
   });
 
-  const coupons = query.data ?? FALLBACK;
+  // Only real, server-issued coupons are listed — no sample codes.
+  const coupons = query.data ?? [];
 
   const apply = (value: string) => {
     const picked = value.trim().toUpperCase();
@@ -136,6 +103,11 @@ export default function Coupons() {
               </Button>
             </Card.Content>
           </Card>
+        }
+        ListEmptyComponent={
+          <Text style={{ textAlign: "center", color: theme.colors.onSurfaceVariant, marginTop: 24 }}>
+            {t("مفيش كوبونات متاحة دلوقتي — هتظهر هنا أول ما يكون فيه عرض.", "No coupons right now — new offers will show up here.")}
+          </Text>
         }
         renderItem={({ item, index }) => (
           <Animated.View entering={FadeInDown.delay(index * 60).duration(280)}>
