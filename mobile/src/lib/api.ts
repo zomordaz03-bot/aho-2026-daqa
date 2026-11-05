@@ -181,10 +181,30 @@ async function sessionIsDead(): Promise<boolean> {
   }
 }
 
+const RENEW_BEFORE_EXPIRY_MS = 10 * 60_000;
+
+/** True when the JWT expires within 10 minutes, or its expiry can't be read. */
+export function accessExpiresSoon(token: string | undefined, now = Date.now()): boolean {
+  if (!token) return true;
+  try {
+    const part = token.split(".")[1];
+    if (!part) return true;
+    const b64 = part.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(part.length / 4) * 4, "=");
+    const exp = (JSON.parse(atob(b64)) as { exp?: number }).exp;
+    if (typeof exp !== "number") return true;
+    return exp * 1000 - now < RENEW_BEFORE_EXPIRY_MS;
+  } catch {
+    return true;
+  }
+}
+
 /** Renew a saved login without requiring the customer to enter a password. */
 export async function renewSavedSession(): Promise<RefreshResult> {
   const saved = auth.get();
   if (!saved?.refreshToken) return "offline";
+  // Each server refresh rotates the token; a lost response then burns the
+  // session. Only rotate when the access token is actually close to expiry.
+  if (!accessExpiresSoon(saved.accessToken)) return "ok";
   const outcome = await refresh();
   if (outcome === "rejected" && await sessionIsDead()) {
     // Re-check after the probe: logout/account switches win over old requests.
