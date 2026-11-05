@@ -1,4 +1,4 @@
-import { beforeEach, expect, mock, test } from "bun:test";
+import { afterAll, beforeEach, expect, mock, test } from "bun:test";
 
 const api = mock(async () => ({ accessToken: "test-access", refreshToken: "test-refresh" }));
 const save = mock(() => {});
@@ -16,6 +16,9 @@ mock.module("../src/lib/otp", () => ({
 const { passwordLogin } = await import("../src/lib/password-login");
 
 beforeEach(() => { api.mockClear(); save.mockClear(); });
+// Module mocks leak into sibling suites in the same bun process — restore the
+// real ../src/lib/api so session suites see the genuine auth object.
+afterAll(() => mock.restore());
 
 test("first mobile login requests only password login and immediately saves the session", async () => {
   await passwordLogin(" First@Example.com ", "test-password");
