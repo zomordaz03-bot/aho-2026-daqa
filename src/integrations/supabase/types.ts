@@ -14,6 +14,57 @@ export type Database = {
   }
   public: {
     Tables: {
+      app_content: {
+        Row: {
+          active: boolean
+          created_at: string
+          ends_at: string | null
+          id: string
+          image_url: string | null
+          old_price_piasters: number | null
+          price_piasters: number | null
+          section: string
+          sort_order: number
+          starts_at: string | null
+          store_id: string | null
+          store_name: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          ends_at?: string | null
+          id?: string
+          image_url?: string | null
+          old_price_piasters?: number | null
+          price_piasters?: number | null
+          section: string
+          sort_order?: number
+          starts_at?: string | null
+          store_id?: string | null
+          store_name?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          ends_at?: string | null
+          id?: string
+          image_url?: string | null
+          old_price_piasters?: number | null
+          price_piasters?: number | null
+          section?: string
+          sort_order?: number
+          starts_at?: string | null
+          store_id?: string | null
+          store_name?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       crash_reports: {
         Row: {
           ai_diagnosis: string | null
@@ -305,15 +356,39 @@ export type Database = {
         }
         Relationships: []
       }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "moderator" | "user"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -440,6 +515,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "moderator", "user"],
+    },
   },
 } as const
