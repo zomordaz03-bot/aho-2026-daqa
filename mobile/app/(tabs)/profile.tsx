@@ -89,9 +89,8 @@ export default function Profile() {
               {me.isLoading ? (
                 <Skeleton height={20} width={140} />
               ) : (
-                <Text numberOfLines={1} style={{ fontSize: 20, fontWeight: "800", color: c.onSurface }}>{user?.name || "أهلاً بيك"}</Text>
+                <Text numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.75} style={{ fontSize: 16, fontWeight: "800", color: c.onSurface, textAlign: "center" }}>{user?.name || "أهلاً بيك"}</Text>
               )}
-              <Text style={{ fontSize: 13, color: c.onSurfaceVariant, marginTop: 2 }}>🇪🇬 كل محافظات مصر</Text>
             </View>
             <View style={styles.avatar}>
               <Text style={{ fontSize: 20, fontWeight: "800", color: BRAND }}>{(user?.name || "A").trim().charAt(0).toUpperCase()}</Text>

@@ -65,7 +65,7 @@ export function LegalScreen({
           <Pressable
             accessibilityRole="link"
             accessibilityLabel={t("النسخة الرسمية على موقع أهوه", "Official copy on aho-eg.com")}
-            onPress={() => Linking.openURL(officialUrl).catch(() => {})}
+            onPress={() => router.push({ pathname: "/web", params: { url: officialUrl, title: t("أهوه", "AHO") } })}
             style={({ pressed }) => [
               styles.official,
               {
