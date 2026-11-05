@@ -1,10 +1,11 @@
-import { Linking, ScrollView, StyleSheet, View } from "react-native";
-import { Appbar, Button, Card, Divider, List, Text, useTheme } from "react-native-paper";
+import { Image, StyleSheet, View } from "react-native";
+import { Appbar, Text, useTheme } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { usePrefs } from "@/lib/prefs";
-import { PRIVACY_URL, TERMS_URL } from "@/lib/legal";
-import { ACCENT } from "@/lib/theme";
+import { ACCENT, BRAND } from "@/lib/theme";
+
+const LOGO = require("@/assets/logo-tight.png");
 
 export default function About() {
   const theme = useTheme();
@@ -12,7 +13,7 @@ export default function About() {
   const { t } = usePrefs();
 
   return (
-    <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.background }} edges={["top"]}>
       <Appbar.Header mode="small" statusBarHeight={0}>
         <Appbar.Action icon="arrow-right" accessibilityLabel="رجوع"
           onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/profile"))}
@@ -20,67 +21,43 @@ export default function About() {
         <Appbar.Content title={t("عن التطبيق", "About AHO")} />
       </Appbar.Header>
 
-      <ScrollView contentContainerStyle={styles.content}>
-        <Card mode="contained" style={{ backgroundColor: theme.colors.primary, borderRadius: 18 }}>
-          <Card.Content style={{ gap: 8, paddingVertical: 20 }}>
-            <Text
-              variant="headlineSmall"
-              style={{ color: theme.colors.onPrimary, fontWeight: "900" }}
-            >
-              AHO
-            </Text>
-            <Text style={{ color: ACCENT, fontWeight: "800" }}>All Home Orders</Text>
-            <Text style={{ color: theme.colors.onPrimary, opacity: 0.9 }}>
-              {t(
-                "تطبيق توصيل بيغطي كل محافظات مصر — أكل، سوبر ماركت، صيدليات وكل اللي بيتك محتاجه لحد باب البيت.",
-                "The first delivery app built in Egypt — food, groceries, pharmacies and everything your home needs.",
-              )}
-            </Text>
-          </Card.Content>
-        </Card>
-
-        <Card mode="outlined" style={styles.card}>
-          <List.Item
-            title={t("الإصدار", "Version")}
-            description="2.0.0 (native)"
-            left={(p) => <List.Icon {...p} icon="cellphone-information" />}
-          />
-          <Divider />
-          <List.Item
-            title={t("سياسة الخصوصية", "Privacy policy")}
-            left={(p) => <List.Icon {...p} icon="shield-lock-outline" />}
-            right={(p) => <List.Icon {...p} icon="chevron-left" />}
-            onPress={() => router.push("/privacy")}
-          />
-          <Divider />
-          <List.Item
-            title={t("الشروط والأحكام", "Terms & conditions")}
-            left={(p) => <List.Icon {...p} icon="file-document-outline" />}
-            right={(p) => <List.Icon {...p} icon="chevron-left" />}
-            onPress={() => router.push("/terms")}
-          />
-          <Divider />
-          <List.Item
-            title={t("انضم كشريك", "Become a partner")}
-            left={(p) => <List.Icon {...p} icon="storefront-outline" />}
-            right={(p) => <List.Icon {...p} icon="chevron-left" />}
-            onPress={() =>
-              router.push("/partner")
-            }
-          />
-        </Card>
-
-        <View style={{ alignItems: "center" }}>
-          <Button compact onPress={() => router.push("/support")}>
-            {t("محتاج مساعدة؟", "Need help?")}
-          </Button>
+      <View style={styles.body}>
+        <View style={[styles.logoBox, { backgroundColor: theme.colors.surface }]}>
+          <Image source={LOGO} style={styles.logo} resizeMode="contain" />
         </View>
-      </ScrollView>
+
+        <Text style={[styles.name, { color: BRAND }]}>AHO</Text>
+        <Text style={[styles.fullName, { color: ACCENT }]}>All Home Orders</Text>
+        <Text style={[styles.slogan, { color: theme.colors.onSurfaceVariant }]}>
+          Always Here, On-demand
+        </Text>
+      </View>
+
+      <Text style={[styles.version, { color: theme.colors.onSurfaceVariant }]}>
+        {t("الإصدار", "Version")} 2.1.8
+      </Text>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { padding: 16, paddingBottom: 40, gap: 14 },
-  card: { borderRadius: 18, overflow: "hidden" },
+  body: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 32 },
+  logoBox: {
+    width: 132,
+    height: 132,
+    borderRadius: 32,
+    alignItems: "center",
+    justifyContent: "center",
+    overflow: "hidden",
+    shadowColor: "#0F172A",
+    shadowOpacity: 0.12,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 4,
+  },
+  logo: { width: 132, height: 132 },
+  name: { marginTop: 24, fontSize: 34, fontWeight: "900", letterSpacing: 2 },
+  fullName: { marginTop: 4, fontSize: 17, fontWeight: "800" },
+  slogan: { marginTop: 10, fontSize: 14, fontWeight: "600", letterSpacing: 0.5 },
+  version: { textAlign: "center", fontSize: 12, paddingBottom: 24 },
 });
