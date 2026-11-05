@@ -5,7 +5,7 @@ import { useRouter } from "expo-router";
 import { usePrefs } from "@/lib/prefs";
 import { ACCENT, BRAND } from "@/lib/theme";
 
-const LOGO = require("@/assets/logo-tight.png");
+const LOGO = require("../assets/logo-tight.png");
 
 export default function About() {
   const theme = useTheme();
