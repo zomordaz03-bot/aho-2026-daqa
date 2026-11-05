@@ -66,3 +66,6 @@
 - [x] Captain notification + automatic order stages: already wired (server notifies captains; customer tracking listens live with 60s fallback).
 - [ ] Full captain app with map — blocked: decide with user (rider/ is only a connection kit, needs its own app + Play listing).
 - [ ] Sample captain account + live end-to-end order — blocked: captain accounts are created by the main server admin; a real order would charge a real store.
+
+- [x] Nov 5 tester feedback: no false "session ended" on notifications/addresses, clearer AHO Plus, sample coupons removed, legal pages in-app, sections renamed (مطاعم/ماركت/صيدليات/كافيهات/أخرى) with HD square art, basket inside tabs with brand colours, Market/Pharmacy shortcuts filtered, full-square logo, profile name smaller, language picker simplified, full English dictionary rebuilt, dashboard (/admin) for home posters, launch ads, featured stores and flash deals. Needs new APK/AAB; native visuals unverified.
+- [ ] First dashboard admin account — blocked: needs the staff email to grant the admin role.
