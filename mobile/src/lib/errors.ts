@@ -1,4 +1,4 @@
-import { ApiError } from "./api";
+import { ApiError, auth } from "./api";
 
 export type FriendlyError = {
   /** Short headline, e.g. "مفيش نت". */
@@ -25,8 +25,23 @@ export function describeError(error: unknown): FriendlyError {
       };
     }
     switch (error.status) {
-      case 401:
       case 403:
+        return {
+          title: "مش متاح دلوقتي",
+          message: isArabic(error.message) ? error.message : "الخدمة دي مش متاحة لحسابك حاليًا.",
+          retryable: true,
+        };
+      case 401:
+        // A screen-level 401 while the saved login is still alive is a stale
+        // token race, not a dead session — never tell a signed-in customer
+        // their session ended (the api layer signs out only on a confirmed death).
+        if (auth.isAuthenticated) {
+          return {
+            title: "مقدرناش نحمّل البيانات",
+            message: "اسحب لتحت أو دوس حاول تاني.",
+            retryable: true,
+          };
+        }
         return {
           title: "محتاج تسجّل دخول",
           message: "الجلسة انتهت. سجّل دخولك تاني عشان تكمل.",
