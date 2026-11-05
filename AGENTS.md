@@ -37,3 +37,4 @@
 
 - Customer push uses direct FCM device tokens (`getDevicePushTokenAsync`, sent with `provider: "fcm"`); backend sends via firebase-admin, no Expo push relay — avoids uploading FCM keys to Expo.
 - The public website is closed to customers: `src/lib/web-gate.ts` (request middleware in `src/start.ts`) serves an install-the-app page for every page route outside the editor preview, keeps `/api/*` open for the mobile apps, and turns `/payment-result` into a return-to-app page — customers must only ever see the mobile app.
+- Dashboard-managed mobile home content (posters, launch ads, featured stores, flash deals) lives in Lovable Cloud table app_content, edited at website /admin (admin role via user_roles) and served by /api/public/app-content; the app keeps built-in content as fallback so it works offline/empty.
