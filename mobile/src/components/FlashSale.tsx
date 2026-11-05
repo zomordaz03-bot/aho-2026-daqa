@@ -10,6 +10,7 @@ import { formatEGP } from "@/lib/format";
 import { cart, useAllBaskets } from "@/lib/cart";
 import type { Product } from "@/lib/types";
 import { ACCENT, BRAND } from "@/lib/theme";
+import { useAppContent } from "@/lib/app-content";
 
 const FALLBACK = "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=400&q=70";
 
@@ -42,10 +43,24 @@ export function FlashSale({ storeIds }: { storeIds: string[] }) {
     refetchInterval: 5 * 60_000,
     retry: 1,
   });
-  const deals = q.data ?? [];
+  // Deals added from the content dashboard take over the strip; otherwise live store offers.
+  const managed = useAppContent("flash_deal").map<FlashDeal>((d) => ({
+    id: `cms-${d.id}`,
+    title: d.title,
+    storeId: d.storeId ?? "",
+    storeName: d.storeName ?? "",
+    image: d.image ?? undefined,
+    price: d.price ?? 0,
+    oldPrice: d.oldPrice ?? d.price ?? 0,
+    discount: d.oldPrice && d.price && d.oldPrice > d.price ? Math.round((1 - d.price / d.oldPrice) * 100) : 0,
+    sold: 0,
+    total: 0,
+    endsAt: d.endsAt ?? undefined,
+  }));
+  const deals = managed.length ? managed : (q.data ?? []);
   const [h, m, s] = useCountdown(deals[0]?.endsAt);
 
-  if (!ids.length || q.isError || (!q.isLoading && deals.length === 0)) return null;
+  if (!managed.length && (!ids.length || q.isError || (!q.isLoading && deals.length === 0))) return null;
 
   return (
     <View style={styles.wrap}>
@@ -73,7 +88,7 @@ export function FlashSale({ storeIds }: { storeIds: string[] }) {
         </Pressable>
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.list}>
-        {q.isLoading
+        {q.isLoading && !managed.length
           ? [0, 1, 2].map((i) => <Skeleton key={i} width={150} height={220} radius={16} />)
           : deals.map((d) => <DealCard key={`${d.storeId}-${d.id}`} deal={d} />)}
       </ScrollView>
@@ -99,9 +114,9 @@ export function DealCard({ deal }: { deal: FlashDeal }) {
       <View style={styles.imgBox}>
         <AppImage uri={deal.image} fallback={FALLBACK} style={styles.img} contentFit="contain" />
         {deal.discount > 0 && <Text style={styles.badge}>وفّر {deal.discount}%</Text>}
-        <Pressable onPress={add} hitSlop={6} style={[styles.plus, qty > 0 && { backgroundColor: BRAND }]} accessibilityRole="button" accessibilityLabel={`أضف ${deal.title} للسلة`}>
+        {!deal.id.startsWith("cms-") && <Pressable onPress={add} hitSlop={6} style={[styles.plus, qty > 0 && { backgroundColor: BRAND }]} accessibilityRole="button" accessibilityLabel={`أضف ${deal.title} للسلة`}>
           {qty > 0 ? <Text style={{ color: "#fff", fontWeight: "900", fontSize: 16 }}>{qty}</Text> : <MaterialCommunityIcons name="plus" size={24} color={BRAND} />}
-        </Pressable>
+        </Pressable>}
       </View>
       <Text numberOfLines={2} style={styles.name}>{deal.title}</Text>
       <Text style={styles.price}><Text style={styles.hl}>{formatEGP(deal.price)}</Text></Text>
