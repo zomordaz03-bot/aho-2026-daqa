@@ -57,12 +57,6 @@ export default function TabsLayout() {
             <MaterialCommunityIcons name="shopping-outline" color={color} size={size} />
           ),
         }}
-        listeners={{
-          tabPress: (e) => {
-            e.preventDefault();
-            router.push("/cart");
-          },
-        }}
       />
       <Tabs.Screen
         name="wallet"

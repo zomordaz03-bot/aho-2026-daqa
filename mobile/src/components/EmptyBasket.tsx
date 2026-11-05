@@ -19,10 +19,10 @@ export function EmptyBasket() {
       <Button mode="contained" icon={({ size, color }) => <MaterialCommunityIcons name="storefront-outline" size={size} color={color} />} onPress={() => router.replace("/(tabs)/home")} contentStyle={{ minHeight: 50 }} style={styles.button}>{t("تصفح المتاجر", "Browse stores")}</Button>
       <View style={[styles.categories, { borderTopColor: colors.outlineVariant }]}>
         {([
-          ["silverware-fork-knife", "مطاعم", "Restaurants", "/restaurants"],
-          ["basket-outline", "بقالة", "Groceries", "/categories"],
-          ["medical-bag", "صيدليات", "Pharmacies", "/categories"],
-        ] as const).map(([icon, ar, en, path]) => <Button key={ar} compact mode="text" icon={({ size, color }) => <MaterialCommunityIcons name={icon} size={size} color={color} />} onPress={() => router.push(path)} style={styles.category}>{t(ar, en)}</Button>)}
+          ["silverware-fork-knife", "مطاعم", "Restaurants", "restaurant"],
+          ["basket-outline", "ماركت", "Market", "grocery"],
+          ["medical-bag", "صيدليات", "Pharmacies", "pharmacy"],
+        ] as const).map(([icon, ar, en, type]) => <Button key={ar} compact mode="text" icon={({ size, color }) => <MaterialCommunityIcons name={icon} size={size} color={color} />} onPress={() => router.push({ pathname: "/restaurants", params: { type, title: t(ar, en) } })} style={styles.category}>{t(ar, en)}</Button>)}
       </View>
     </View>
   );
