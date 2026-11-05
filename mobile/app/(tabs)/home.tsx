@@ -13,40 +13,34 @@ import { StoreCard, StoreCardCompact } from "@/components/StoreCard";
 import { AppImage } from "@/components/AppImage";
 import { PromoPosters } from "@/components/PromoPosters";
 import { FlashSale } from "@/components/FlashSale";
-import { LogoBox } from "@/components/AuthUI";
 import { EmptyState, ErrorState, StoreCardSkeleton } from "@/components/States";
 import { totalCount, useAllBaskets } from "@/lib/cart";
 import { ACCENT, BRAND, shadow } from "@/lib/theme";
 import type { Store, Zone } from "@/lib/types";
 import { BackButton } from "@/components/BackButton";
+import { Image } from "expo-image";
+import { FOOD_CATEGORIES } from "@/lib/sections";
+import { useAppContent } from "@/lib/app-content";
+import { storeQuery } from "@/lib/queries";
+import { LaunchAds } from "@/components/LaunchAds";
+import { useQueries } from "@tanstack/react-query";
 
 // Same filters, categories and banners as the website home page.
 const TYPE_OPTIONS = [
   // Built-in icon font, not emoji: emoji on some Android phones blink in and out on re-render.
   { value: "all", label: "الكل", icon: "view-grid-outline" },
   { value: "restaurant", label: "مطاعم", icon: "silverware-fork-knife" },
-  { value: "grocery", label: "بقالة", icon: "cart-outline" },
-  { value: "pharmacy", label: "صيدلية", icon: "pill" },
-  { value: "bakery", label: "مخبز", icon: "baguette" },
-  { value: "coffee", label: "كافيه", icon: "coffee-outline" },
+  { value: "grocery", label: "ماركت", icon: "cart-outline" },
+  { value: "pharmacy", label: "صيدليات", icon: "pill" },
+  { value: "coffee", label: "كافيهات", icon: "coffee-outline" },
   { value: "other", label: "أخرى", icon: "storefront-outline" },
 ];
 
-const CATEGORIES = [
-  { id: "burger", name: "برجر", emoji: "🍔" },
-  { id: "pizza", name: "بيتزا", emoji: "🍕" },
-  { id: "chicken", name: "دجاج", emoji: "🍗" },
-  { id: "grill", name: "مشويات", emoji: "🥩" },
-  { id: "sweets", name: "حلويات", emoji: "🍰" },
-  { id: "coffee", name: "قهوة", emoji: "☕" },
-  { id: "juice", name: "عصائر", emoji: "🥤" },
-  { id: "healthy", name: "صحي", emoji: "🥗" },
-];
 
 const STORE_FALLBACK = "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=600&q=70";
 
 const BANNERS = [
-  { id: "b1", title: "خصم 50% على أول طلب", subtitle: "استخدم كود AHO50 عند الدفع", cta: "اطلب الآن", color: BRAND, emoji: "🎉" },
+  { id: "b1", title: "كل طلبات البيت في مكان واحد", subtitle: "مطاعم، ماركت وصيدليات لحد باب البيت", cta: "اطلب الآن", color: BRAND, emoji: "🛵" },
   { id: "b2", title: "توصيل مجاني اليوم", subtitle: "على جميع المطاعم القريبة منك", cta: "استكشف", color: ACCENT, emoji: "🚀" },
 ];
 
@@ -76,6 +70,11 @@ export default function Home() {
 
   const activeFilter = type !== "all" || !!category || openOnly;
   const featured = stores.slice(0, 5);
+  // Featured row is chosen from the content dashboard; nearby stores fill in until then.
+  const managedFeatured = useAppContent("featured_store");
+  const featuredDetails = useQueries({ queries: managedFeatured.map((f) => storeQuery(f.storeId ?? "")) });
+  const pinned = featuredDetails.map((q) => q.data?.store).filter((x): x is Store => !!x);
+  const featuredRow = managedFeatured.length ? pinned : featured;
   const open = (s: Store) => router.push(`/store/${s._id}`);
   const clearFilters = () => {
     setType("all");
@@ -97,12 +96,12 @@ export default function Home() {
 
       <Section title="ماذا تحب أن تأكل اليوم؟" subtitle="اختر من أفضل الأصناف" onAll={() => router.push("/categories")}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.catRow}>
-          {CATEGORIES.map((cat) => {
+          {FOOD_CATEGORIES.map((cat) => {
             const active = category === cat.id;
             return (
               <Pressable key={cat.id} onPress={() => setCategory(active ? "" : cat.id)} style={styles.catItem} accessibilityRole="button" accessibilityState={{ selected: active }}>
-                <View style={[styles.catCircle, active ? { backgroundColor: BRAND, borderColor: BRAND } : { backgroundColor: c.surface, borderColor: c.outlineVariant }]}>
-                  <Text style={{ fontSize: 30 }}>{cat.emoji}</Text>
+                <View style={[styles.catCircle, { borderColor: active ? BRAND : "transparent" }]}>
+                  <Image source={cat.image} style={StyleSheet.absoluteFill} contentFit="cover" transition={120} />
                 </View>
                 <Text numberOfLines={1} style={[styles.catLabel, { color: active ? BRAND : c.onSurface }]}>{cat.name}</Text>
               </Pressable>
@@ -111,14 +110,14 @@ export default function Home() {
         </ScrollView>
       </Section>
 
-      {!activeFilter && (query.isLoading || featured.length > 0) && (
-        <Section title="مطاعم مميزة" subtitle="اختيارات AHO لك">
+      {!activeFilter && featuredRow.length > 0 && (
+        <View style={{ marginTop: 20 }}>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingHorizontal: 16, paddingBottom: 8 }}>
-            {featured.map((s) => (
+            {featuredRow.map((s) => (
               <StoreCardCompact key={s._id} store={s} onPress={() => open(s)} />
             ))}
           </ScrollView>
-        </Section>
+        </View>
       )}
 
       <Section
@@ -130,11 +129,12 @@ export default function Home() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: c.background }} edges={["top"]}>
+      <LaunchAds />
       {/* App bar */}
       <View style={styles.appBar}>
         <View style={styles.addrWrap}>
           <View style={[styles.logoWrap, shadow.card]}>
-            <LogoBox size={40} />
+            <Image source={require("../../assets/logo-tight.png")} style={{ width: 48, height: 48 }} contentFit="cover" accessibilityLabel="AHO" />
           </View>
           <View style={{ flex: 1, minWidth: 0 }}>
             <View style={styles.row}>
@@ -410,7 +410,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 4 },
   appBar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12 },
   addrWrap: { flex: 1, flexDirection: "row", alignItems: "center", gap: 12, minWidth: 0 },
-  logoWrap: { backgroundColor: "#fff", borderRadius: 16, padding: 4 },
+  logoWrap: { backgroundColor: "#fff", borderRadius: 14, overflow: "hidden", width: 48, height: 48 },
   deliverTo: { fontSize: 11, fontWeight: "600" },
   zone: { fontSize: 14, fontWeight: "700", flexShrink: 1 },
   square: { width: 44, height: 44, borderRadius: 16, borderWidth: 1, alignItems: "center", justifyContent: "center", marginStart: 8, ...shadow.card },
@@ -438,7 +438,7 @@ const styles = StyleSheet.create({
   sectionTitle: { fontSize: 18, fontWeight: "700", textAlign: "left" },
   sectionSub: { fontSize: 12, marginTop: 2, textAlign: "left" },
   catRow: { gap: 16, paddingHorizontal: 16, paddingBottom: 4 },
-  catItem: { width: 80, alignItems: "center", gap: 8 },
-  catCircle: { width: 64, height: 64, borderRadius: 32, borderWidth: 1, alignItems: "center", justifyContent: "center", ...shadow.card },
-  catLabel: { fontSize: 11, fontWeight: "600", alignSelf: "stretch", textAlign: "center", paddingHorizontal: 2 },
+  catItem: { width: 96, alignItems: "center", gap: 8 },
+  catCircle: { width: 96, height: 96, borderRadius: 20, borderWidth: 3, overflow: "hidden", ...shadow.card },
+  catLabel: { fontSize: 13, fontWeight: "800", alignSelf: "stretch", textAlign: "center", paddingHorizontal: 2 },
 });
