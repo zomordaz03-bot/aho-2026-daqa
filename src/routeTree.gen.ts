@@ -57,6 +57,7 @@ import { Route as ApiAuthOtpRouteImport } from './routes/api/auth/otp'
 import { Route as ApiCustomerStoresRouteImport } from './routes/api/customer/stores'
 import { Route as ApiPaymentsEasykashRouteImport } from './routes/api/payments/easykash'
 import { Route as ApiProxySplatRouteImport } from './routes/api/proxy.$'
+import { Route as ApiPublicAppContentRouteImport } from './routes/api/public/app-content'
 import { Route as ApiPublicCrashRouteImport } from './routes/api/public/crash'
 import { Route as ApiPublicPartnerRouteImport } from './routes/api/public/partner'
 import { Route as ApiOrdersIdTrackRouteImport } from './routes/api/orders.$id.track'
@@ -305,6 +306,11 @@ const ApiProxySplatRoute = ApiProxySplatRouteImport.update({
   path: '/api/proxy/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAppContentRoute = ApiPublicAppContentRouteImport.update({
+  id: '/api/public/app-content',
+  path: '/api/public/app-content',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicCrashRoute = ApiPublicCrashRouteImport.update({
   id: '/api/public/crash',
   path: '/api/public/crash',
@@ -396,6 +402,7 @@ export interface FileRoutesByFullPath {
   '/api/customer/stores': typeof ApiCustomerStoresRoute
   '/api/payments/easykash': typeof ApiPaymentsEasykashRoute
   '/api/proxy/$': typeof ApiProxySplatRoute
+  '/api/public/app-content': typeof ApiPublicAppContentRoute
   '/api/public/crash': typeof ApiPublicCrashRoute
   '/api/public/partner': typeof ApiPublicPartnerRoute
   '/api/orders/$id/track': typeof ApiOrdersIdTrackRoute
@@ -453,6 +460,7 @@ export interface FileRoutesByTo {
   '/api/customer/stores': typeof ApiCustomerStoresRoute
   '/api/payments/easykash': typeof ApiPaymentsEasykashRoute
   '/api/proxy/$': typeof ApiProxySplatRoute
+  '/api/public/app-content': typeof ApiPublicAppContentRoute
   '/api/public/crash': typeof ApiPublicCrashRoute
   '/api/public/partner': typeof ApiPublicPartnerRoute
   '/api/orders/$id/track': typeof ApiOrdersIdTrackRoute
@@ -512,6 +520,7 @@ export interface FileRoutesById {
   '/api/customer/stores': typeof ApiCustomerStoresRoute
   '/api/payments/easykash': typeof ApiPaymentsEasykashRoute
   '/api/proxy/$': typeof ApiProxySplatRoute
+  '/api/public/app-content': typeof ApiPublicAppContentRoute
   '/api/public/crash': typeof ApiPublicCrashRoute
   '/api/public/partner': typeof ApiPublicPartnerRoute
   '/api/orders/$id/track': typeof ApiOrdersIdTrackRoute
@@ -571,6 +580,7 @@ export interface FileRouteTypes {
     | '/api/customer/stores'
     | '/api/payments/easykash'
     | '/api/proxy/$'
+    | '/api/public/app-content'
     | '/api/public/crash'
     | '/api/public/partner'
     | '/api/orders/$id/track'
@@ -628,6 +638,7 @@ export interface FileRouteTypes {
     | '/api/customer/stores'
     | '/api/payments/easykash'
     | '/api/proxy/$'
+    | '/api/public/app-content'
     | '/api/public/crash'
     | '/api/public/partner'
     | '/api/orders/$id/track'
@@ -686,6 +697,7 @@ export interface FileRouteTypes {
     | '/api/customer/stores'
     | '/api/payments/easykash'
     | '/api/proxy/$'
+    | '/api/public/app-content'
     | '/api/public/crash'
     | '/api/public/partner'
     | '/api/orders/$id/track'
@@ -714,6 +726,7 @@ export interface RootRouteChildren {
   ApiCustomerStoresRoute: typeof ApiCustomerStoresRoute
   ApiPaymentsEasykashRoute: typeof ApiPaymentsEasykashRoute
   ApiProxySplatRoute: typeof ApiProxySplatRoute
+  ApiPublicAppContentRoute: typeof ApiPublicAppContentRoute
   ApiPublicCrashRoute: typeof ApiPublicCrashRoute
   ApiPublicPartnerRoute: typeof ApiPublicPartnerRoute
   ApiOrdersIdTrackRoute: typeof ApiOrdersIdTrackRoute
@@ -1062,6 +1075,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiProxySplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/app-content': {
+      id: '/api/public/app-content'
+      path: '/api/public/app-content'
+      fullPath: '/api/public/app-content'
+      preLoaderRoute: typeof ApiPublicAppContentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/crash': {
       id: '/api/public/crash'
       path: '/api/public/crash'
@@ -1209,6 +1229,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiCustomerStoresRoute: ApiCustomerStoresRoute,
   ApiPaymentsEasykashRoute: ApiPaymentsEasykashRoute,
   ApiProxySplatRoute: ApiProxySplatRoute,
+  ApiPublicAppContentRoute: ApiPublicAppContentRoute,
   ApiPublicCrashRoute: ApiPublicCrashRoute,
   ApiPublicPartnerRoute: ApiPublicPartnerRoute,
   ApiOrdersIdTrackRoute: ApiOrdersIdTrackRoute,
