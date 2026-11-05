@@ -3,17 +3,20 @@ import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-nati
 import { useTheme } from "react-native-paper";
 import { AppImage } from "@/components/AppImage";
 import { MaterialCommunityIcons } from "@/components/Icon";
-import { POSTERS } from "@/lib/promo";
+import { POSTERS as BUILT_IN } from "@/lib/promo";
 import { BRAND } from "@/lib/theme";
+import { useAppContent } from "@/lib/app-content";
 
-/** "اكتشف مع أهو" — story-style portrait posters with a full-screen viewer, like the website. */
+/** Home poster row (dashboard-managed) — story-style portrait posters with a full-screen viewer, like the website. */
 export function PromoPosters() {
   const c = useTheme().colors;
   const [open, setOpen] = useState<number | null>(null);
+  // Dashboard posters replace the built-in set as soon as any are published.
+  const managed = useAppContent("discover").filter((p) => p.image).map((p) => ({ id: p.id, src: p.image as string, label: p.title }));
+  const POSTERS = managed.length ? managed : BUILT_IN;
 
   return (
     <View style={{ marginTop: 20 }}>
-      <Text style={[styles.title, { color: c.onSurface }]}>اكتشف مع أهو</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
         {POSTERS.map((p, i) => (
           <Pressable key={p.id} onPress={() => setOpen(i)} accessibilityRole="button" accessibilityLabel={p.label} style={styles.card}>

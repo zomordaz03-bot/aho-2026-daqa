@@ -3,7 +3,8 @@ import { Appbar, Card, Text, useTheme } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import Animated, { FadeInDown } from "react-native-reanimated";
-import { APP_CATEGORIES } from "@/lib/queries";
+import { Image } from "expo-image";
+import { MAIN_SECTIONS } from "@/lib/sections";
 import { usePrefs } from "@/lib/prefs";
 
 export default function Categories() {
@@ -27,11 +28,11 @@ export default function Categories() {
 
       <ScrollView contentContainerStyle={styles.content}>
         <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
-          {t("اختار القسم اللي نفسك فيه دلوقتي", "Pick what you're craving right now")}
+          {t("اختار القسم", "Pick a section")}
         </Text>
 
         <View style={[styles.grid, { gap }]}>
-          {APP_CATEGORIES.map((c, i) => (
+          {MAIN_SECTIONS.map((c, i) => (
             <Animated.View key={c.id} entering={FadeInDown.delay(i * 40).duration(280)}>
               <Card
                 mode="outlined"
@@ -40,20 +41,15 @@ export default function Categories() {
                   router.push({
                     pathname: "/restaurants",
                     params: {
-                      category: c.id,
                       type: c.type,
                       title: language === "ar" ? c.name : c.nameEn,
                     },
                   })
                 }
               >
+                <Image source={c.image} style={{ width: "100%", aspectRatio: 1, borderTopLeftRadius: 18, borderTopRightRadius: 18 }} contentFit="cover" transition={150} />
                 <Card.Content style={styles.cardContent}>
-                  <View
-                    style={[styles.emojiWrap, { backgroundColor: theme.colors.primaryContainer }]}
-                  >
-                    <Text style={styles.emoji}>{c.emoji}</Text>
-                  </View>
-                  <Text variant="titleSmall" style={{ fontWeight: "800", textAlign: "center" }}>
+                  <Text variant="titleMedium" style={{ fontWeight: "900", textAlign: "center" }}>
                     {language === "ar" ? c.name : c.nameEn}
                   </Text>
                 </Card.Content>
@@ -69,7 +65,7 @@ export default function Categories() {
 const styles = StyleSheet.create({
   content: { padding: 16, gap: 14, paddingBottom: 40 },
   grid: { flexDirection: "row", flexWrap: "wrap" },
-  cardContent: { alignItems: "center", gap: 10, paddingVertical: 16 },
+  cardContent: { alignItems: "center", paddingVertical: 12 },
   emojiWrap: {
     width: 62,
     height: 62,

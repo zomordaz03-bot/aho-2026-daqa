@@ -10,9 +10,6 @@ export const APP_CATEGORIES = [
   { id: "chicken", name: "دجاج", nameEn: "Chicken", emoji: "🍗", type: "restaurant" },
   { id: "grill", name: "مشويات", nameEn: "Grills", emoji: "🥩", type: "restaurant" },
   { id: "seafood", name: "أسماك", nameEn: "Seafood", emoji: "🐟", type: "restaurant" },
-  { id: "koshary", name: "كشري", nameEn: "Koshary", emoji: "🍚", type: "restaurant" },
   { id: "sweets", name: "حلويات", nameEn: "Desserts", emoji: "🍰", type: "bakery" },
   { id: "coffee", name: "قهوة", nameEn: "Coffee", emoji: "☕", type: "coffee" },
-  { id: "grocery", name: "سوبر ماركت", nameEn: "Grocery", emoji: "🛒", type: "grocery" },
-  { id: "pharmacy", name: "صيدليات", nameEn: "Pharmacy", emoji: "💊", type: "pharmacy" },
 ] as const;
