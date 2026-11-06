@@ -231,6 +231,13 @@ export async function api<T = unknown>(path: string, opts: ApiOptions = {}): Pro
   const method = (init.method ?? "GET").toUpperCase();
   const retryable = retry ?? isIdempotent(method);
   const started = Date.now();
+  // After days closed, renew before the first protected read/write, not after
+  // sending an expired token. Share the same in-flight refresh with bootstrap.
+  if (!path.startsWith("/auth/") && auth.get()?.refreshToken && accessExpiresSoon(auth.get()?.accessToken)) {
+    const outcome = await renewSavedSession();
+    if (outcome === "offline") throw new ApiError("تعذّر الاتصال بالإنترنت. تأكد من الشبكة وحاول تاني.", 0);
+    if (!auth.isAuthenticated) throw new ApiError("محتاج تسجّل دخول لتأكيد حسابك.", 401);
+  }
 
   // Token the last attempt was sent with — lets a late 401 tell "my token was
   // already renewed by another request" apart from "the session is dead".
@@ -284,7 +291,8 @@ export async function api<T = unknown>(path: string, opts: ApiOptions = {}): Pro
         // Only sign out when the server confirms the session itself is dead —
         // a single endpoint answering 401 must never throw the customer out
         // right after login.
-        if (await sessionIsDead()) {
+        const rejectedSession = auth.get();
+        if (await sessionIsDead() && auth.get()?.accessToken === rejectedSession?.accessToken && auth.get()?.refreshToken === rejectedSession?.refreshToken) {
           auth.clear();
           if (!path.startsWith("/auth/")) emitSessionExpired();
           throw new ApiError("الجلسة انتهت. سجّل دخولك تاني عشان تكمل.", 401);

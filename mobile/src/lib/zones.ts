@@ -13,7 +13,7 @@ export function flattenZones(items: unknown[]): Zone[] {
   const seen = new Set<string>();
   const push = (z: RawZone, group?: RawGroup) => {
     const id = z._id ?? z.objectId;
-    if (!id || !z.nameAr || z.deliverable === false || seen.has(id)) return;
+    if (!id || !z.nameAr || z.deliverable === false || z.active === false || seen.has(id)) return;
     seen.add(id);
     out.push({
       _id: id,
@@ -24,6 +24,9 @@ export function flattenZones(items: unknown[]): Zone[] {
       governorateId: z.governorateId ?? group?.governorateId,
       governorateAr: z.governorateAr ?? group?.governorateAr,
       deliverable: z.deliverable,
+      active: z.active,
+      boundary: z.boundary,
+      radiusKm: z.radiusKm,
     });
   };
   for (const item of items ?? []) {

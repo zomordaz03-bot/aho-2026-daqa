@@ -9,6 +9,10 @@ export interface Zone {
   governorateId?: string;
   governorateAr?: string;
   deliverable?: boolean;
+  active?: boolean;
+  /** Exact area geometry supplied by the main dashboard, never invented locally. */
+  boundary?: { type: "Polygon"; coordinates: number[][][] };
+  radiusKm?: number;
 }
 
 export interface Address {
