@@ -5,6 +5,8 @@ export const ACCENT = "#F59E0B";
 
 /** Destructive actions (cancel, delete) use one red everywhere — never the theme default. */
 export const DANGER = "#DC2626";
+export const SERVICE_OPEN = "#16A34A";
+export const SERVICE_CLOSED = DANGER;
 
 /** 4pt spacing scale — every screen uses these instead of magic numbers. */
 export const spacing = {

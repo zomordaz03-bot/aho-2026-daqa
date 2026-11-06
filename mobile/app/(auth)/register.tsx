@@ -7,6 +7,7 @@ import { MaterialCommunityIcons } from "@/components/Icon";
 import { BackButton } from "@/components/BackButton";
 import { ApiError, api, type AuthTokens } from "@/lib/api";
 import { EMAIL_RE, extractTokens, sendOtp, setPendingAuth } from "@/lib/otp";
+import { prepareRegistration, registrationError } from "@/lib/registration";
 import { C, Card, ErrorText, Field, LinkText, LogoBox, PrimaryButton } from "@/components/AuthUI";
 
 export default function Register() {
@@ -30,15 +31,13 @@ export default function Register() {
     if (password !== confirm) return setError("كلمتا المرور غير متطابقتين");
     setLoading(true);
     try {
-      const res = await api<AuthTokens>("/auth/register", {
+      await prepareRegistration(e, () => api<AuthTokens>("/auth/register", {
         method: "POST",
         body: JSON.stringify({ name: name.trim(), email: e, phone: p, password, client: "mobile" }),
-      });
-      await sendOtp(e, "register");
-      setPendingAuth({ email: e, purpose: "register", tokens: extractTokens(res) });
+      }));
       router.replace({ pathname: "/(auth)/verify", params: { email: e } });
     } catch (err) {
-      setError(err instanceof ApiError || err instanceof Error ? err.message : "تعذر إنشاء الحساب");
+      setError(registrationError(err));
     } finally {
       setLoading(false);
     }

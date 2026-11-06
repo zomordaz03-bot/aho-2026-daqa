@@ -91,7 +91,8 @@ export function zonesQuery() {
   return queryOptions({
     queryKey: ["zones"],
     queryFn: () => zonesRepo.list(),
-    staleTime: 10 * 60_000,
+    staleTime: 0,
+    refetchOnWindowFocus: true,
   });
 }
 
