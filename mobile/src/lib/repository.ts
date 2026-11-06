@@ -333,8 +333,7 @@ export const zonesRepo = {
     // The server groups areas by governorate ({ governorateAr, zones: [...] });
     // older builds treated the groups as areas, so no area had an id and saving
     // an address always failed. Flatten to one list of real areas.
-    return cached("zones.v2", async () =>
-      flattenZones(toList(await api<ListEnvelope<unknown>>("/customer/zones")).items),
-    );
+    // Availability cannot fall back to yesterday's open zones when the dashboard closes them.
+    return flattenZones(toList(await api<ListEnvelope<unknown>>("/customer/zones")).items);
   },
 };

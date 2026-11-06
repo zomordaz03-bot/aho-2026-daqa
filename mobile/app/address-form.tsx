@@ -17,7 +17,8 @@ import {
   type AddressInput,
 } from "@/lib/addresses";
 import { zonesQuery } from "@/lib/queries";
-import { groupByGovernorate, nearestZone } from "@/lib/zones";
+import { groupByGovernorate } from "@/lib/zones";
+import { addressCoverageError, zoneAtPoint } from "@/lib/service-coverage";
 import { addressFromPoint, detectLocation, getDetectedLocation } from "@/lib/geo";
 import { ACCENT, BRAND } from "@/lib/theme";
 
@@ -118,8 +119,8 @@ export default function AddressForm() {
     setForm((f) => {
       const next = { ...f, lat: p.lat, lng: p.lng };
       if (!manualZone.current) {
-        const z = nearestZone(p.lat, p.lng, allZones);
-        if (z) next.zoneId = z._id;
+        const z = zoneAtPoint(p, allZones);
+        next.zoneId = z?._id ?? "";
       }
       return next;
     });
@@ -129,7 +130,12 @@ export default function AddressForm() {
   const valid = Object.keys(errors).length === 0;
 
   const save = useMutation({
-    mutationFn: (input: AddressInput) => (editing ? addressesApi.update(editing._id, input) : addressesApi.create(input)),
+    mutationFn: async (input: AddressInput) => {
+      const fresh = await qc.fetchQuery({ ...zonesQuery(), staleTime: 0 });
+      const issue = addressCoverageError(input.zoneId, { lat: input.lat ?? NaN, lng: input.lng ?? NaN }, fresh);
+      if (issue) throw new Error(issue);
+      return editing ? addressesApi.update(editing._id, input) : addressesApi.create(input);
+    },
     onSuccess: async (saved) => {
       if (saved?._id) setSelectedAddressId(saved._id);
       await Promise.all([
@@ -144,6 +150,8 @@ export default function AddressForm() {
 
   const submit = async () => {
     setTouched(true);
+    const coverageError = addressCoverageError(form.zoneId, { lat: form.lat ?? NaN, lng: form.lng ?? NaN }, allZones);
+    if (coverageError) return setToast(coverageError);
     if (!selectedZone || selectedZone.deliverable === false) {
       setToast("اختار منطقة من مناطق الخدمة المتاحة");
       return;
@@ -189,9 +197,11 @@ export default function AddressForm() {
             key={editing?._id ?? "new"}
             value={typeof form.lat === "number" && typeof form.lng === "number" ? { lat: form.lat, lng: form.lng } : null}
             onChange={onPin}
+            zones={allZones}
             jump={jump}
             height={Math.round(winHeight * 0.68)}
           />
+          <HelperText type="info">الأخضر: التوصيل متاح · الأحمر: خارج مناطق التوصيل</HelperText>
           <HelperText type="error" visible={touched && Boolean(errors.lat)}>
             {errors.lat}
           </HelperText>

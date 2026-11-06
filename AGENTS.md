@@ -21,10 +21,12 @@
 - Mobile AHO Pay top-up uses the website's EasyKash endpoint with `purpose: "wallet_topup"` and polls status — one payment gateway for web and app.
 - Mobile area list comes from `zonesRepo.list()`, which flattens the server's governorate groups (`mobile/src/lib/zones.ts`) — never read `/customer/zones` items as areas directly.
 - Address selectors on web and mobile derive governorates only from server-listed service zones; local geographic catalogues supply metadata, never selectable fallback areas, so opening a region needs no app code change.
+- Mobile delivery coverage uses exact dashboard-supplied zone polygons or explicit zone radii, never nearest-centre guesses or hub-wide radii; refresh availability before saving and fail closed without geometry. The main backend must enforce the same check on quote/order creation.
 - Mobile address create/edit is the full-screen `address-form` route, not a dialog; new addresses start from the auto-detected location (`mobile/src/lib/geo.ts`, detected once on app open) — dialogs with the map crashed on some phones.
 - Mobile cart holds one basket per store (`cart.v3`); `useCart()` is the basket open for checkout and each store is ordered separately with its own delivery fee — this is the multi-store service.
 - Mobile basket header and empty state are shared focused components; product basket persistence is synchronous and restoration strips prescription photos for privacy.
 - Mobile sessions renew through single-flight refresh on foreground/resume/reconnect; clear and route to login only after refresh rejection plus a definitive auth/me rejection, never on transient failures. Late refresh responses must not revive logout or overwrite another account; pending registration tokens survive process restarts.
+- Protected mobile requests renew expired saved credentials before sending; successful registration is persisted before OTP delivery so a resend never creates a duplicate account.
 - Android push config is per app: the customer reads `mobile/google-services.json` through `expo.android.googleServicesFile`, the rider keeps `rider/google-services.json`; each file must contain an entry whose package matches that app exactly, because a mismatched package silently delivers nothing — never swap one file into the other app.
 
 ## Prescription order attachment

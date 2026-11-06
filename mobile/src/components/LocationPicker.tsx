@@ -3,9 +3,12 @@ import { StyleSheet, View } from "react-native";
 import { TileMap } from "@/components/TileMap";
 import { Button, Text, useTheme } from "react-native-paper";
 import * as Location from "expo-location";
+import type { Zone } from "@/lib/types";
+import { SERVICE_OPEN, SERVICE_CLOSED } from "@/lib/theme";
+import { zoneAtPoint } from "@/lib/service-coverage";
 
-/** Mansoura, Egypt — the operating centre of AHO. */
-const FALLBACK = { latitude: 31.0409, longitude: 31.3785 };
+/** Neutral map view only; never seeds an address or authorises delivery. */
+const FALLBACK = { latitude: 31.1822, longitude: 31.8644 };
 
 export type Coords = { lat: number; lng: number };
 
@@ -18,12 +21,14 @@ export default function LocationPicker({
   onChange,
   height = 200,
   jump,
+  zones = [],
 }: {
   value?: Coords | null;
   onChange: (coords: Coords) => void;
   height?: number;
   /** Moves the map here when it changes (e.g. GPS arrived after the form opened). */
   jump?: Coords | null;
+  zones?: Zone[];
 }) {
   const theme = useTheme();
   // Centre pushed into the map only by "use my location" (dragging is internal).
@@ -40,13 +45,6 @@ export default function LocationPicker({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   );
-
-  // Seed a location for brand-new addresses so the pin isn't arbitrary.
-  useEffect(() => {
-    if (value) return;
-    onChange({ lat: initial.latitude, lng: initial.longitude });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   useEffect(() => {
     if (jump) setJumpTo(jump);
@@ -89,10 +87,11 @@ export default function LocationPicker({
           zoom={16}
           center={jumpTo ?? { lat: initial.latitude, lng: initial.longitude }}
           onCenterChange={handleMove}
+          serviceZones={zones}
         />
         <View pointerEvents="none" style={styles.centerPin}>
-          <View style={[styles.pin, { backgroundColor: theme.colors.primary }]} />
-          <View style={[styles.pinStem, { backgroundColor: theme.colors.primary }]} />
+          <View style={[styles.pin, { backgroundColor: value && zoneAtPoint(value, zones) ? SERVICE_OPEN : SERVICE_CLOSED }]} />
+          <View style={[styles.pinStem, { backgroundColor: value && zoneAtPoint(value, zones) ? SERVICE_OPEN : SERVICE_CLOSED }]} />
         </View>
       </View>
 

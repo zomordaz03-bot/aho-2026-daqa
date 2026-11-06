@@ -2,7 +2,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import * as Location from "expo-location";
 import { getJSON, setJSON } from "./storage";
 import { zonesRepo } from "./repository";
-import { nearestZone } from "./zones";
+import { zoneAtPoint } from "./service-coverage";
 import { createLogger } from "./logger";
 
 /**
@@ -53,7 +53,7 @@ export function detectLocation(): Promise<DetectedLocation | null> {
       const { latitude: lat, longitude: lng } = pos.coords;
 
       const zones = await zonesRepo.list().catch(() => []);
-      const zone = nearestZone(lat, lng, zones);
+      const zone = zoneAtPoint({ lat, lng }, zones);
 
       let street: string | undefined;
       try {
