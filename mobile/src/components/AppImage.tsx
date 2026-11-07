@@ -16,6 +16,7 @@ const BLURHASH = "|rF?hV%2WCj[ayj[a|j[az_NaeWBj@ayfQay";
 export type AppImageProps = {
   uri?: string | null;
   fallback?: string;
+  bundledFallback?: number;
   style?: StyleProp<ImageStyle>;
   contentFit?: ImageContentFit;
   /** Above-the-fold hero images should pass "high". */
@@ -30,6 +31,7 @@ export type AppImageProps = {
 function AppImageBase({
   uri,
   fallback,
+  bundledFallback,
   style,
   contentFit = "cover",
   priority = "normal",
@@ -43,9 +45,9 @@ function AppImageBase({
   const source = uri && failed !== uri ? uri : fallback;
   return (
     <Image
-      source={source ? { uri: source } : undefined}
+      source={source ? { uri: source } : bundledFallback}
       onError={() => {
-        if (uri && source === uri && fallback) setFailed(uri);
+        if (uri && source === uri && (fallback || bundledFallback)) setFailed(uri);
       }}
       placeholder={{ blurhash: BLURHASH }}
       placeholderContentFit="cover"
