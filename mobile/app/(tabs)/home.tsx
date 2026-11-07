@@ -3,7 +3,7 @@ import { BackHandler, FlatList, Pressable, RefreshControl, ScrollView, StyleShee
 import { useTheme } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { MaterialCommunityIcons } from "@/components/Icon";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { meQuery, storesQuery } from "@/lib/queries";
@@ -22,7 +22,6 @@ import { Image } from "expo-image";
 import { FOOD_CATEGORIES } from "@/lib/sections";
 import { useAppContent } from "@/lib/app-content";
 import { storeQuery } from "@/lib/queries";
-import { LaunchAds } from "@/components/LaunchAds";
 import { useQueries } from "@tanstack/react-query";
 
 // Same filters, categories and banners as the website home page.
@@ -45,6 +44,7 @@ const BANNERS = [
 ];
 
 export default function Home() {
+  const queryClient = useQueryClient();
   const theme = useTheme();
   const c = theme.colors;
   const router = useRouter();
@@ -74,7 +74,7 @@ export default function Home() {
   const managedFeatured = useAppContent("featured_store");
   const featuredDetails = useQueries({ queries: managedFeatured.map((f) => storeQuery(f.storeId ?? "")) });
   const pinned = featuredDetails.map((q) => q.data?.store).filter((x): x is Store => !!x);
-  const featuredRow = managedFeatured.length ? pinned : featured;
+  const featuredRow = pinned.length ? pinned : featured;
   const open = (s: Store) => router.push(`/store/${s._id}`);
   const clearFilters = () => {
     setType("all");
@@ -129,7 +129,6 @@ export default function Home() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: c.background }} edges={["top"]}>
-      <LaunchAds />
       {/* App bar */}
       <View style={styles.appBar}>
         <View style={styles.addrWrap}>
@@ -208,7 +207,7 @@ export default function Home() {
           keyExtractor={(s) => s._id}
           ListHeaderComponent={header}
           contentContainerStyle={[{ paddingBottom: 80 }, storeColumns > 1 && { alignSelf: "center", width: "100%", maxWidth: 1200 }]}
-          refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={() => query.refetch()} colors={[BRAND]} />}
+          refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={() => { void query.refetch(); void queryClient.invalidateQueries({ queryKey: ["app-content"] }); }} colors={[BRAND]} />}
           renderItem={({ item, index }) => (
             <Animated.View entering={FadeInDown.delay(Math.min(index, 6) * 40)} style={storeColumns > 1 ? { flex: 1 } : { paddingHorizontal: 16 }}>
               <StoreCard store={item} onPress={() => open(item)} />

@@ -6,29 +6,32 @@ import { MaterialCommunityIcons } from "@/components/Icon";
 import { POSTERS as BUILT_IN } from "@/lib/promo";
 import { BRAND } from "@/lib/theme";
 import { useAppContent } from "@/lib/app-content";
+import { useRouter } from "expo-router";
 
 /** Home poster row (dashboard-managed) — story-style portrait posters with a full-screen viewer, like the website. */
 export function PromoPosters() {
+  const router = useRouter();
   const c = useTheme().colors;
   const [open, setOpen] = useState<number | null>(null);
   // Dashboard posters replace the built-in set as soon as any are published.
-  const managed = useAppContent("discover").filter((p) => p.image).map((p) => ({ id: p.id, src: p.image as string, label: p.title }));
-  const POSTERS = managed.length ? managed : BUILT_IN;
+  const managed = useAppContent("discover").filter((p) => p.image).map((p) => ({ id: p.id, src: p.image as string, label: p.title, storeId: p.storeId }));
+  const POSTERS = managed.length ? managed : BUILT_IN.map((p) => ({ ...p, storeId: null }));
+  const selected = open === null ? undefined : POSTERS[open];
 
   return (
     <View style={{ marginTop: 20 }}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
         {POSTERS.map((p, i) => (
-          <Pressable key={p.id} onPress={() => setOpen(i)} accessibilityRole="button" accessibilityLabel={p.label} style={styles.card}>
-            <AppImage uri={p.src} style={StyleSheet.absoluteFill} contentFit="contain" recyclingKey={p.id} decorative />
+          <Pressable key={p.id} onPress={() => p.storeId ? router.push(`/store/${p.storeId}`) : setOpen(i)} accessibilityRole="button" accessibilityLabel={p.label} style={styles.card}>
+            <AppImage uri={p.src} bundledFallback={require("../../assets/categories/market.jpg")} style={StyleSheet.absoluteFill} contentFit="contain" recyclingKey={p.id} decorative />
           </Pressable>
         ))}
       </ScrollView>
 
-      <Modal visible={open !== null} transparent animationType="fade" onRequestClose={() => setOpen(null)}>
+      <Modal visible={!!selected} transparent animationType="fade" onRequestClose={() => setOpen(null)}>
         <Pressable style={styles.viewer} onPress={() => setOpen((v) => (v === null ? null : (v + 1) % POSTERS.length))}>
-          {open !== null && (
-            <AppImage uri={POSTERS[open].src} style={styles.full} contentFit="contain" accessibilityLabel={POSTERS[open].label} />
+          {selected && (
+            <AppImage uri={selected.src} bundledFallback={require("../../assets/categories/market.jpg")} style={styles.full} contentFit="contain" accessibilityLabel={selected.label} />
           )}
           <Pressable onPress={() => setOpen(null)} style={styles.close} hitSlop={10} accessibilityRole="button" accessibilityLabel="إغلاق">
             <MaterialCommunityIcons name="close" size={22} color="#111827" />

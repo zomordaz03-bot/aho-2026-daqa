@@ -33,6 +33,7 @@ import { installAndroidTextFix } from "@/lib/text-fix";
 import { installLiveTranslation } from "@/lib/translate";
 import { goBackSafely } from "@/lib/back-navigation";
 import { LaunchSplash } from "@/components/LaunchSplash";
+import { LaunchAds } from "@/components/LaunchAds";
 
 installCrashReporter();
 installAndroidTextFix();
@@ -154,6 +155,7 @@ export default function RootLayout() {
                 <Stack.Screen name="review/[id]" />
               </AppStack>
               {!launchDone && <LaunchSplash onFinished={finishLaunch} />}
+              <LaunchAds videoDone={launchDone} />
             </ErrorBoundary>
           </PaperProvider>
         </QueryClientProvider>
