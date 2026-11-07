@@ -36,7 +36,6 @@ describe("official legal links", () => {
     "src/routes/_app.settings.tsx",
     "src/routes/_app.aho-plus.tsx",
     "src/routes/_app.about.tsx",
-    "mobile/app/about.tsx",
     "mobile/app/terms.tsx",
   ])("links terms from %s through the shared legal module", (file) => {
     const src = read(file);

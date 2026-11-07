@@ -61,7 +61,7 @@ export default function Receipt() {
           <View style={styles.brandRow}>
             <View style={styles.logo}><RNText style={{ color: "#fff", fontWeight: "900", fontSize: 15 }}>AHO</RNText></View>
             <View style={{ flex: 1 }}>
-              <RNText style={{ fontSize: 18, fontWeight: "900", color: theme.colors.onSurface, textAlign: "left" }}>All Home Order</RNText>
+              <RNText style={{ fontSize: 18, fontWeight: "900", color: theme.colors.onSurface, textAlign: "left" }}>All Home Orders</RNText>
               <RNText style={{ fontSize: 12, color: theme.colors.onSurfaceVariant, textAlign: "left" }}>{formatDate(order.createdAt)}</RNText>
             </View>
             <View style={[styles.status, order.status === "cancelled" && { backgroundColor: "#FEE2E2" }]}>
