@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ActivityIndicator, Linking, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
-import { Snackbar, useTheme } from "react-native-paper";
+import { Button, Snackbar, useTheme } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -13,6 +13,7 @@ import { MAPS_PROXY_URL } from "@/lib/maps";
 import { Skeleton } from "@/components/States";
 import { ACCENT, BRAND } from "@/lib/theme";
 import { BackButton } from "@/components/BackButton";
+import { DELETE_ACCOUNT_URL } from "@/lib/legal";
 
 type Row = { icon: string; label: string; go: () => void; badge?: string; trailing?: string };
 
@@ -226,6 +227,7 @@ function EditName({ current, onClose, onSaved }: { current: string; onClose: () 
 function DeleteAccount({ onClose, onDeleted }: { onClose: () => void; onDeleted: () => void }) {
   const c = useTheme().colors;
   const [confirm, setConfirm] = useState("");
+  const [linkError, setLinkError] = useState(false);
   const remove = useMutation({
     mutationFn: () => api("/customer/account", { method: "DELETE" }),
     onSuccess: onDeleted,
@@ -237,6 +239,18 @@ function DeleteAccount({ onClose, onDeleted }: { onClose: () => void; onDeleted:
           <MaterialCommunityIcons name="trash-can-outline" size={32} color={c.error} />
           <Text style={{ marginTop: 12, fontSize: 16, fontWeight: "900", color: c.onSurface }}>متأكد إنك عايز تحذف حسابك؟</Text>
           <Text style={{ marginTop: 6, fontSize: 12, color: c.onSurfaceVariant, textAlign: "center" }}>هيتم حذف بياناتك وعناوينك وسلة مشترياتك نهائيًا، والخطوة دي مش ممكن التراجع عنها.</Text>
+          <Button
+            mode="text"
+            icon="open-in-new"
+            disabled={remove.isPending}
+            onPress={() => {
+              setLinkError(false);
+              void Linking.openURL(DELETE_ACCOUNT_URL).catch(() => setLinkError(true));
+            }}
+          >
+            طلب حذف الحساب من الموقع الرسمي
+          </Button>
+          {linkError && <Text style={{ fontSize: 12, color: c.error, textAlign: "center" }}>تعذّر فتح الموقع، حاول تاني.</Text>}
           <Text style={{ marginTop: 14, alignSelf: "flex-start", fontSize: 12, fontWeight: "700", color: c.onSurfaceVariant }}>اكتب كلمة «حذف» للتأكيد</Text>
           <TextInput value={confirm} onChangeText={setConfirm} placeholder="حذف" placeholderTextColor={c.onSurfaceVariant} style={[styles.input, { alignSelf: "stretch", borderColor: c.outlineVariant, color: c.onSurface }]} />
           {remove.isError && <Text style={{ marginTop: 6, fontSize: 12, color: c.error }}>{(remove.error as Error)?.message || "تعذّر حذف الحساب دلوقتي، حاول تاني بعد شوية."}</Text>}

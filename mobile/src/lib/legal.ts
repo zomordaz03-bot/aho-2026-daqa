@@ -15,3 +15,6 @@ export const PRIVACY_URL = `${OFFICIAL_SITE}/privacy/customer`;
 
 /** مركز المساعدة. */
 export const SUPPORT_URL = `${OFFICIAL_SITE}/contact/support`;
+
+/** حذف الحساب والبيانات من الموقع الرسمي. */
+export const DELETE_ACCOUNT_URL = `${OFFICIAL_SITE}/delete-account`;
