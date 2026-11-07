@@ -5,8 +5,8 @@ import { StatusBar } from "expo-status-bar";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { MaterialCommunityIcons } from "@/components/Icon";
 import { BackButton } from "@/components/BackButton";
-import { ApiError, api, type AuthTokens } from "@/lib/api";
-import { EMAIL_RE, extractTokens, sendOtp, setPendingAuth } from "@/lib/otp";
+import { api, type AuthTokens } from "@/lib/api";
+import { EMAIL_RE } from "@/lib/otp";
 import { prepareRegistration, registrationError } from "@/lib/registration";
 import { C, Card, ErrorText, Field, LinkText, LogoBox, PrimaryButton } from "@/components/AuthUI";
 
