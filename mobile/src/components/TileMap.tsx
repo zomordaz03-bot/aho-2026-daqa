@@ -2,6 +2,10 @@ import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { I18nManager, Image, PanResponder, Platform, Pressable, StyleSheet, View, type LayoutChangeEvent } from "react-native";
 import { MaterialCommunityIcons } from "@/components/Icon";
 import { tileUrlTemplate } from "@/lib/maps";
+import Svg, { Path, Circle, Rect } from "react-native-svg";
+import type { Zone } from "@/lib/types";
+import { isOpenZone } from "@/lib/service-coverage";
+import { SERVICE_OPEN, SERVICE_CLOSED } from "@/lib/theme";
 import {
   MAX_ZOOM,
   MIN_ZOOM,
@@ -39,6 +43,7 @@ function TileMapBase({
   showZoom = false,
   dark = false,
   onCenterChange,
+  serviceZones,
 }: {
   height: number;
   markers?: MapMarker[];
@@ -53,6 +58,7 @@ function TileMapBase({
   showZoom?: boolean;
   dark?: boolean;
   onCenterChange?: (c: LatLng) => void;
+  serviceZones?: Zone[];
 }) {
   const [width, setWidth] = useState(0);
   const [zoom, setZoom] = useState(initialZoom);
@@ -197,6 +203,24 @@ function TileMapBase({
             fadeDuration={0}
           />
         ))}
+        {origin && serviceZones && width > 0 && (
+          <Svg width={width} height={height} style={StyleSheet.absoluteFill}>
+            <Rect width={width} height={height} fill={SERVICE_CLOSED} fillOpacity={0.2} />
+            {serviceZones.filter(isOpenZone).map((zone) => {
+              if (zone.boundary?.type === "Polygon") {
+                const d = zone.boundary.coordinates.map((ring) => ring.map(([lng, lat], i) => {
+                  const p = toScreen({ lat, lng });
+                  return `${i === 0 ? "M" : "L"}${p.x},${p.y}`;
+                }).join(" ") + " Z").join(" ");
+                return <Path key={zone._id} d={d} fillRule="evenodd" fill={SERVICE_OPEN} fillOpacity={0.45} stroke={SERVICE_OPEN} strokeWidth={2} />;
+              }
+              if (typeof zone.lat !== "number" || typeof zone.lng !== "number" || !zone.radiusKm) return null;
+              const p = toScreen({ lat: zone.lat, lng: zone.lng });
+              const metersPerPixel = 156543.03392 * Math.cos(zone.lat * Math.PI / 180) / 2 ** zoom;
+              return <Circle key={zone._id} cx={p.x} cy={p.y} r={zone.radiusKm * 1000 / metersPerPixel} fill={SERVICE_OPEN} fillOpacity={0.45} stroke={SERVICE_OPEN} strokeWidth={2} />;
+            })}
+          </Svg>
+        )}
         {segments.map((s, i) => (
           <View
             key={i}
