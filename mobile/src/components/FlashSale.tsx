@@ -11,6 +11,7 @@ import { cart, useAllBaskets } from "@/lib/cart";
 import type { Product } from "@/lib/types";
 import { ACCENT, BRAND } from "@/lib/theme";
 import { useAppContent } from "@/lib/app-content";
+import { contentFlashDeals } from "@/lib/app-content-contract";
 
 const FALLBACK = "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=400&q=70";
 
@@ -44,19 +45,7 @@ export function FlashSale({ storeIds }: { storeIds: string[] }) {
     retry: 1,
   });
   // Deals added from the content dashboard take over the strip; otherwise live store offers.
-  const managed = useAppContent("flash_deal").map<FlashDeal>((d) => ({
-    id: `cms-${d.id}`,
-    title: d.title,
-    storeId: d.storeId ?? "",
-    storeName: d.storeName ?? "",
-    image: d.image ?? undefined,
-    price: d.price ?? 0,
-    oldPrice: d.oldPrice ?? d.price ?? 0,
-    discount: d.oldPrice && d.price && d.oldPrice > d.price ? Math.round((1 - d.price / d.oldPrice) * 100) : 0,
-    sold: 0,
-    total: 0,
-    endsAt: d.endsAt ?? undefined,
-  }));
+  const managed = contentFlashDeals(useAppContent("flash_deal"));
   const deals = managed.length ? managed : (q.data ?? []);
   const [h, m, s] = useCountdown(deals[0]?.endsAt);
 
@@ -74,7 +63,7 @@ export function FlashSale({ storeIds }: { storeIds: string[] }) {
             <MaterialCommunityIcons name="lightning-bolt" size={24} color={ACCENT} />
           </View>
           <Text style={styles.sub}>
-            عروض لفترة محدودة · <Text style={styles.hl}>{h}:{m}:{s}</Text>
+            عروض لفترة محدودة{!managed.length && <> · <Text style={styles.hl}>{h}:{m}:{s}</Text></>}
           </Text>
         </View>
         <Pressable

@@ -3,6 +3,7 @@ import { useSyncExternalStore } from "react";
 import { KEYS } from "./storage";
 import { secureGetJSON, secureRemove, secureSetJSON } from "./secure-storage";
 import { createLogger } from "./logger";
+import { PRODUCTION_API_URL } from "./app-content-contract";
 
 /**
  * Direct backend client. The native app talks to the AHO REST API itself —
@@ -17,7 +18,7 @@ import { createLogger } from "./logger";
  */
 export const API_URL =
   (Constants.expoConfig?.extra as { apiUrl?: string } | undefined)?.apiUrl ??
-  "https://aho-psi.vercel.app/api";
+  PRODUCTION_API_URL;
 
 const logger = createLogger("api");
 

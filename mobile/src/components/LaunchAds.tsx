@@ -4,25 +4,27 @@ import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { MaterialCommunityIcons } from "@/components/Icon";
 import { useAppContent } from "@/lib/app-content";
+import { createLaunchAdGate, type ContentItem } from "@/lib/app-content-contract";
 
 // Shown once per app launch, right after the intro video, when the dashboard has ads.
-let shownThisLaunch = false;
+const launchGate = createLaunchAdGate();
 
-export function LaunchAds() {
+export function LaunchAds({ videoDone }: { videoDone: boolean }) {
   const router = useRouter();
   const ads = useAppContent("launch_ad").filter((a) => a.image);
   const [index, setIndex] = useState<number | null>(null);
+  const [openingAds, setOpeningAds] = useState<ContentItem[]>([]);
 
   useEffect(() => {
-    if (!shownThisLaunch && ads.length) {
-      shownThisLaunch = true;
+    if (launchGate.claim(videoDone, ads.length)) {
+      setOpeningAds(ads);
       setIndex(0);
     }
-  }, [ads.length]);
+  }, [videoDone, ads]);
 
-  if (index === null || !ads[index]) return null;
-  const ad = ads[index];
-  const next = () => setIndex(index + 1 < ads.length ? index + 1 : null);
+  if (index === null || !openingAds[index]) return null;
+  const ad = openingAds[index];
+  const next = () => setIndex(index + 1 < openingAds.length ? index + 1 : null);
 
   return (
     <Modal visible transparent animationType="fade" onRequestClose={() => setIndex(null)}>
@@ -30,21 +32,20 @@ export function LaunchAds() {
         <Pressable
           style={styles.card}
           onPress={() => {
-            setIndex(null);
-            if (ad.storeId) router.push(`/store/${ad.storeId}`);
+            if (ad.storeId) { setIndex(null); router.push(`/store/${ad.storeId}`); }
             else next();
           }}
           accessibilityRole="button"
           accessibilityLabel={ad.title || "إعلان"}
         >
-          <Image source={{ uri: ad.image as string }} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} />
+          <Image source={{ uri: ad.image as string }} style={StyleSheet.absoluteFill} contentFit="contain" transition={150} onError={next} />
         </Pressable>
         <Pressable onPress={next} style={styles.close} hitSlop={12} accessibilityRole="button" accessibilityLabel="إغلاق">
           <MaterialCommunityIcons name="close" size={22} color="#111827" />
         </Pressable>
-        {ads.length > 1 && (
+        {openingAds.length > 1 && (
           <View style={styles.dots}>
-            {ads.map((a, i) => <View key={a.id} style={[styles.dot, { opacity: i === index ? 1 : 0.4, width: i === index ? 20 : 6 }]} />)}
+            {openingAds.map((a, i) => <View key={a.id} style={[styles.dot, { opacity: i === index ? 1 : 0.4, width: i === index ? 20 : 6 }]} />)}
           </View>
         )}
       </View>

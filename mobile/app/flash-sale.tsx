@@ -8,6 +8,8 @@ import { DealCard } from "@/components/FlashSale";
 import { Skeleton } from "@/components/States";
 import { fetchFlashDeals } from "@/lib/flash";
 import { ACCENT } from "@/lib/theme";
+import { useAppContent } from "@/lib/app-content";
+import { contentFlashDeals } from "@/lib/app-content-contract";
 
 export default function FlashSaleScreen() {
   const { stores } = useLocalSearchParams<{ stores?: string }>();
@@ -18,7 +20,9 @@ export default function FlashSaleScreen() {
     enabled: ids.length > 0,
     staleTime: 2 * 60_000,
   });
-  const deals = q.data ?? [];
+  const managed = contentFlashDeals(useAppContent("flash_deal"));
+  const deals = managed.length ? managed : q.data ?? [];
+  const loading = !managed.length && ids.length > 0 && q.isLoading;
 
   return (
     <SafeAreaView style={styles.page} edges={["top", "bottom"]}>
@@ -28,10 +32,10 @@ export default function FlashSaleScreen() {
         <MaterialCommunityIcons name="lightning-bolt" size={24} color={ACCENT} />
       </View>
       <ScrollView contentContainerStyle={styles.grid}>
-        {q.isLoading
+        {loading
           ? [0, 1, 2, 3].map((i) => <Skeleton key={i} width={160} height={220} radius={16} />)
           : deals.map((d) => <DealCard key={`${d.storeId}-${d.id}`} deal={d} />)}
-        {!q.isLoading && deals.length === 0 && <Text style={styles.empty}>مفيش عروض متاحة دلوقتي</Text>}
+        {!loading && deals.length === 0 && <Text style={styles.empty}>مفيش عروض متاحة دلوقتي</Text>}
       </ScrollView>
     </SafeAreaView>
   );
