@@ -34,7 +34,7 @@ export default function About() {
       </View>
 
       <Text style={[styles.version, { color: theme.colors.onSurfaceVariant }]}>
-        {t("الإصدار", "Version")} 2.1.8
+        {t("الإصدار", "Version")} 2.1.9
       </Text>
     </SafeAreaView>
   );
