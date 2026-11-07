@@ -9,12 +9,12 @@ export const Route = createFileRoute("/_app/about")({
       { title: "حول تطبيق AHO — All Home Orders" },
       {
         name: "description",
-        content: "AHO تطبيق توصيل طلبات في كل محافظات مصر: مطاعم، سوبر ماركت، صيدليات وأكتر.",
+        content: "AHO — All Home Orders. Always Here, On-demand. التوصيل داخل مناطق الخدمة المفتوحة فقط.",
       },
       { property: "og:title", content: "حول تطبيق AHO" },
       {
         property: "og:description",
-        content: "All Home Orders — كل طلبات البيت من مكان واحد في كل مصر.",
+        content: "All Home Orders — Always Here, On-demand. مناطق التوصيل المتاحة بتتحدث حسب التشغيل.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -35,21 +35,20 @@ function AboutPage() {
           </div>
           <h2 className="mt-3 text-lg font-black">All Home Orders</h2>
           <p className="mt-1 text-xs font-semibold text-primary-foreground/85">
-            تطبيق توصيل طلبات بيغطي كل محافظات مصر
+            Always Here, On-demand
           </p>
         </div>
 
         <p className="mt-5 text-sm leading-relaxed text-muted-foreground">
           AHO اتعمل عشان يجمعلك كل طلبات البيت في مكان واحد: مطاعم، سوبر ماركت، خضار وفاكهة، صيدليات
-          وحلويات — من المنصورة لطلخا لميت غمر ولكل محافظات مصر، بتوصيل سريع وأسعار واضحة من غير
-          مفاجآت.
+          وحلويات. الخدمة الحالية في الجمالية والمنزلة، والتوصيل داخل المناطق المفتوحة فقط.
         </p>
 
         <div className="mt-5 space-y-2">
           <Feature
             icon={MapPin}
-            title="تغطية كل كل مصر"
-            desc="19 منطقة تشغيل ومستمرين في التوسّع"
+            title="الجمالية والمنزلة"
+            desc="التوصيل متاح داخل مناطق الخدمة المفتوحة فقط"
           />
           <Feature icon={Rocket} title="توصيل سريع" desc="متوسط وقت التوصيل من 25 لـ 45 دقيقة" />
           <Feature icon={ShieldCheck} title="دفع آمن" desc="كاش عند الاستلام أو رصيد AHO Pay" />
