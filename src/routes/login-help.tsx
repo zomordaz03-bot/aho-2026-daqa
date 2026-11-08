@@ -37,7 +37,7 @@ function LoginHelpPage() {
         <h1 className="text-2xl font-black">استعادة الدخول</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           الدخول بالإيميل اللي سجّلت بيه وكلمة المرور، مش برقم الموبايل. لو نسيت كلمة المرور،
-          استخدم «نسيت كلمة المرور؟» من شاشة الدخول في التطبيق.
+          استخدم «نسيت كلمة المرور؟» من شاشة الدخول.
         </p>
 
         <div className="mt-6 rounded-3xl border border-border bg-card p-6 shadow-brand">
@@ -48,9 +48,13 @@ function LoginHelpPage() {
           <ul className="mt-3 space-y-2 text-xs text-muted-foreground">
             <li>• اتأكد إن الإيميل مكتوب صح ومن غير مسافات، وإنه نفس إيميل حسابك.</li>
             <li>• اتأكد إن كلمة المرور مكتوبة بنفس الحروف الكبيرة/الصغيرة.</li>
-            <li>• لو نسيت كلمة المرور، اطلب استعادتها بالإيميل من التطبيق.</li>
+            <li>• لو نسيت كلمة المرور، اطلب كود استعادتها بالإيميل.</li>
             <li>• لو معندكش حساب، أنشئ حساب جديد بإيميلك.</li>
           </ul>
+
+          <Link to="/forgot-password" className="mt-4 inline-block text-sm font-semibold text-primary">
+            نسيت كلمة المرور؟
+          </Link>
 
           <Link
             to="/register"
