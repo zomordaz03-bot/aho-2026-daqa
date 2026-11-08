@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-const UPSTREAM = "https://aho-psi.vercel.app/api";
+const UPSTREAM = "https://www.aho-eg.com/api";
 
 async function handle({ request, params }: { request: Request; params: { _splat?: string } }) {
   const rest = params._splat ?? "";
