@@ -5,6 +5,7 @@ import { useState } from "react";
 import { ApiError } from "@/lib/api";
 import { passwordLogin } from "@/lib/password-login";
 import { AhoLogo } from "@/components/AhoLogo";
+import { Button } from "@/components/ui/button";
 import { isSafeRedirect, peekRedirect } from "@/lib/redirect";
 import { clearPendingAuth } from "@/lib/otp";
 import { Loader2, Mail, Shield, Zap, Handshake, Lock, Eye, EyeOff } from "lucide-react";
@@ -148,6 +149,10 @@ function LoginPage() {
               </button>
             </div>
           </label>
+
+          <Button asChild variant="link" className="mt-2 px-0">
+            <Link to="/forgot-password">نسيت كلمة المرور؟</Link>
+          </Button>
 
           {error && <p className="mt-3 text-sm text-destructive font-medium">{error}</p>}
 
