@@ -302,6 +302,7 @@ function HeroCarousel({ stores, onOpenStore }: { stores: Store[]; onOpenStore: (
     return out;
   }, [stores]);
   const [index, setIndex] = useState(0);
+  const indexRef = useRef(0);
   const count = slides.length;
   const slideWidth = Math.max(0, width - 32);
   const listRef = useRef<FlatList<Slide>>(null);
