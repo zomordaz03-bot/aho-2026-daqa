@@ -36,8 +36,8 @@ function LoginHelpPage() {
       <main className="mx-auto w-full max-w-md flex-1 px-6 pt-8 pb-12">
         <h1 className="text-2xl font-black">استعادة الدخول</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          الدخول دلوقتي برقم الموبايل وكلمة المرور. لو نسيت كلمة المرور، فريق الدعم هيساعدك تستعيد
-          حسابك.
+          الدخول بالإيميل اللي سجّلت بيه وكلمة المرور، مش برقم الموبايل. لو نسيت كلمة المرور،
+          استخدم «نسيت كلمة المرور؟» من شاشة الدخول في التطبيق.
         </p>
 
         <div className="mt-6 rounded-3xl border border-border bg-card p-6 shadow-brand">
@@ -46,9 +46,10 @@ function LoginHelpPage() {
             جرّب الخطوات دي الأول
           </p>
           <ul className="mt-3 space-y-2 text-xs text-muted-foreground">
-            <li>• اتأكد إن الرقم مكتوب صح ويبدأ بـ 01.</li>
+            <li>• اتأكد إن الإيميل مكتوب صح ومن غير مسافات، وإنه نفس إيميل حسابك.</li>
             <li>• اتأكد إن كلمة المرور مكتوبة بنفس الحروف الكبيرة/الصغيرة.</li>
-            <li>• لو معندكش حساب، اعمل حساب جديد في أقل من دقيقة.</li>
+            <li>• لو نسيت كلمة المرور، اطلب استعادتها بالإيميل من التطبيق.</li>
+            <li>• لو معندكش حساب، أنشئ حساب جديد بإيميلك.</li>
           </ul>
 
           <Link
@@ -65,7 +66,7 @@ function LoginHelpPage() {
             محتاج مساعدة؟
           </p>
           <p className="mt-2 text-xs text-muted-foreground">
-            كلّم فريق الدعم وهنساعدك في استعادة حسابك أو تغيير كلمة المرور.
+            لو استعادة كلمة المرور مش شغالة أو مش قادر توصل لإيميل حسابك، تواصل مع الدعم.
           </p>
           <Link to="/help" className="mt-3 inline-block text-sm font-semibold text-[var(--brand)]">
             صفحة المساعدة والدعم
