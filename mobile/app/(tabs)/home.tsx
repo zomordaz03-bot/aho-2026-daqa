@@ -315,6 +315,7 @@ function HeroCarousel({ stores, onOpenStore }: { stores: Store[]; onOpenStore: (
   const goTo = useCallback(
     (i: number, animated = true) => {
       const next = ((i % count) + count) % count;
+      indexRef.current = next;
       setIndex(next);
       listRef.current?.scrollToOffset({ offset: next * slideWidth, animated });
     },
@@ -325,7 +326,7 @@ function HeroCarousel({ stores, onOpenStore }: { stores: Store[]; onOpenStore: (
     if (count < 2) return;
     const t = setInterval(() => {
       if (Date.now() < pausedUntil.current) return;
-      setIndex((i) => goTo(i + 1));
+      goTo(indexRef.current + 1);
     }, 4000);
     return () => clearInterval(t);
   }, [count, goTo]);
