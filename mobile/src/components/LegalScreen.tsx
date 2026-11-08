@@ -80,9 +80,7 @@ export function LegalScreen({
               </Text>
               <Text
                 variant="bodySmall"
-                dir="ltr"
-                align="left"
-                style={{ color: theme.colors.onSurfaceVariant }}
+                style={{ color: theme.colors.onSurfaceVariant, textAlign: "left", writingDirection: "ltr" }}
               >
                 {officialUrl}
               </Text>
@@ -90,7 +88,8 @@ export function LegalScreen({
             <Text
               variant="titleMedium"
               style={{ color: theme.colors.primary, fontWeight: "900" }}
-              accessibilityHidden
+              importantForAccessibility="no"
+              accessibilityElementsHidden
             >
               ↗
             </Text>

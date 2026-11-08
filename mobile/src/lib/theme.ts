@@ -75,6 +75,7 @@ export const lightTheme: MD3Theme = {
     error: DANGER,
     // Elevated surfaces (dialogs, menus) are tinted with surfaceTint, not primary.
     // Left at Paper's purple default it made every dialog lavender — keep it AHO blue.
+    // @ts-expect-error Paper reads surfaceTint at runtime; missing from MD3Colors typings.
     surfaceTint: BRAND,
   },
 };
@@ -101,6 +102,7 @@ export const darkTheme: MD3Theme = {
     outline: "#33415C",
     outlineVariant: "#22304C",
     error: "#F87171",
+    // @ts-expect-error Paper reads surfaceTint at runtime; missing from MD3Colors typings.
     surfaceTint: "#7CA0FF",
   },
 };

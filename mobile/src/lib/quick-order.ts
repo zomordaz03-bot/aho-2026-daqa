@@ -1,6 +1,7 @@
 import { api } from "./api";
 import { ordersRepo } from "./repository";
-import type { Address, CartLine, Order } from "./types";
+import type { Address, Order } from "./types";
+import type { CartLine } from "./cart";
 
 /**
  * Quick order (طلب سريع): the customer picks products and sends the order in
