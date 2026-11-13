@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Component, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Animated, AppState, Image, StyleSheet, View } from "react-native";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { StatusBar } from "expo-status-bar";
@@ -56,9 +56,21 @@ export function LaunchSplash({ onFinished }: { onFinished: () => void }) {
     >
       <StatusBar hidden />
       <Image source={POSTER} resizeMode="contain" style={styles.media} />
-      {reduceMotion === false && <LaunchVideo onFinished={finish} />}
+      {reduceMotion === false && (
+        <VideoGuard onError={finish}>
+          <LaunchVideo onFinished={finish} />
+        </VideoGuard>
+      )}
     </Animated.View>
   );
+}
+
+/** Any native video failure silently skips to the app instead of the crash screen. */
+class VideoGuard extends Component<{ onError: () => void; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch() { this.props.onError(); }
+  render() { return this.state.failed ? null : this.props.children; }
 }
 
 function LaunchVideo({ onFinished }: { onFinished: () => void }) {
@@ -80,9 +92,10 @@ function LaunchVideo({ onFinished }: { onFinished: () => void }) {
     const play = () => safe(() => {
       if (AppState.currentState === "active" && player.status === "readyToPlay") player.play();
     });
-    const ended = player.addListener("playToEnd", onFinished);
+    const done = () => { if (alive) { alive = false; onFinished(); } };
+    const ended = player.addListener("playToEnd", done);
     const status = player.addListener("statusChange", ({ status }) => {
-      if (status === "error") onFinished();
+      if (status === "error") done();
       if (status === "readyToPlay") play();
     });
     const appState = AppState.addEventListener("change", (state) => {
@@ -91,7 +104,7 @@ function LaunchVideo({ onFinished }: { onFinished: () => void }) {
     });
     let initialError = false;
     try { initialError = player.status === "error"; } catch { initialError = true; }
-    if (initialError) onFinished();
+    if (initialError) done();
     else play();
     return () => {
       alive = false;
