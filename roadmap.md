@@ -1,4 +1,6 @@
 # AHO mobile — match website
+- [ ] Nov 15 export standalone customer app source ZIP without platform metadata, dependencies, generated output or private credential files; include current iOS handover guidance.
+- [ ] Nov 15 link Resend fresh in the new workspace; previous workspace connections are not valid here.
 - [x] Nov 8 recovery UI: visible Forgot password link, email-code/new-password/confirmation/resend/success states; official proxy destination corrected. Ten recovery/login tests pass. Browser live recovery request returns HTTP 200 with sent=true, expires=600s/resend=45s; mismatch, Arabic digits, simulated reset success and return-to-login verified. Professional HTML email and integration guide delivered in Files.
 - [ ] Nov 8 live recovery completion: recipient must confirm email arrival and enter its code privately in the UI, change password, then test new/old password login; no live password changed by agent. Professional email template must be installed by official backend owner; its source/deployment are unavailable here.
 - [x] Link requested Resend connection to this project; generated-app credential check returns HTTP 200 and aho-eg.com verified. Existing local email helper now uses connector gateway and verified-domain sender instead of onboarding sender. No email sent or OTP verification performed.
