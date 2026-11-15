@@ -1,6 +1,6 @@
 # AHO mobile — match website
 - [x] Nov 15 upload the inspected standalone customer source ZIP to the private GitHub repository zomordaz03-bot/AHO-cst without platform metadata or credentials; repository made private, 186 files verified on main.
-- [ ] Nov 15 (second request) connect Resend fresh in the new workspace.
+- [x] Nov 15 (second request) connect Resend fresh in the new workspace; link confirmed, no email sent.
 - [x] Nov 15 export standalone customer app source ZIP without platform metadata, dependencies, generated output or private credential files; revised iOS handover included, 75 tests pass and ZIP CRC/entries inspected. Source remains SDK52; native iOS build and device checks not performed.
 - [x] Nov 15 link Resend fresh in the new workspace; connection tool confirmed success. Previous workspace connections are not valid here; external backend email settings were not changed.
 - [x] Nov 8 recovery UI: visible Forgot password link, email-code/new-password/confirmation/resend/success states; official proxy destination corrected. Ten recovery/login tests pass. Browser live recovery request returns HTTP 200 with sent=true, expires=600s/resend=45s; mismatch, Arabic digits, simulated reset success and return-to-login verified. Professional HTML email and integration guide delivered in Files.
