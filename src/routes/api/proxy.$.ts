@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-const UPSTREAM = "https://www.aho-eg.com/api";
+import { PRODUCTION_API_URL as UPSTREAM } from "@/lib/backend-config";
 
 async function handle({ request, params }: { request: Request; params: { _splat?: string } }) {
   const rest = params._splat ?? "";

@@ -4,7 +4,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 
-const UPSTREAM = "https://aho-psi.vercel.app/api";
+import { PRODUCTION_API_URL as UPSTREAM } from "@/lib/backend-config";
 
 const subscribeSchema = z.object({
   plan: z.enum(["single", "family"]),

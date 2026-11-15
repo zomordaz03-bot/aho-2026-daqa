@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { validatePrescriptionImage } from "@/lib/prescription-attachment";
 
-const UPSTREAM = "https://aho-psi.vercel.app/api";
+import { PRODUCTION_API_URL as UPSTREAM } from "@/lib/backend-config";
 const schema = z.object({ storeId: z.string().min(1).max(64), image: z.string().max(7_000_000) });
 const json = (data: unknown, status = 200) => Response.json(data, { status, headers: { "cache-control": "no-store" } });
 

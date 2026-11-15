@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { validateCoupon } from "@/lib/coupons.server";
 
-const UPSTREAM = "https://aho-psi.vercel.app/api";
+import { PRODUCTION_API_URL as UPSTREAM } from "@/lib/backend-config";
 
 const BodySchema = z.object({
   code: z.string().min(1).max(32),
