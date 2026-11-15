@@ -32,8 +32,6 @@
         ]
       },
       "associatedDomains": [
-        "applinks:aho-eg.com",
-        "applinks:www.aho-eg.com",
         "applinks:aho-psi.vercel.app",
         "applinks:aho-server.online"
       ]
@@ -63,14 +61,6 @@
           "action": "VIEW",
           "autoVerify": true,
           "data": [
-            {
-              "scheme": "https",
-              "host": "aho-eg.com"
-            },
-            {
-              "scheme": "https",
-              "host": "www.aho-eg.com"
-            },
             {
               "scheme": "https",
               "host": "aho-psi.vercel.app"
