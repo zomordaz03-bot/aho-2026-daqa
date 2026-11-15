@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { buildTracking, type TrackingSource } from "@/lib/order-tracking.server";
 
-const UPSTREAM = "https://aho-psi.vercel.app/api";
+import { PRODUCTION_API_URL as UPSTREAM } from "@/lib/backend-config";
 
 export const Route = createFileRoute("/api/orders/$id/track")({
   server: {

@@ -35,6 +35,7 @@
 - Pharmacy photos remain memory-only in store baskets; upload through the website manual `/api/prescription` bridge to the main backend `/customer/prescriptions`, then send `prescriptionId` during order creation. Never fall back to AI or support email, or confirm success when upload fails; this preserves human review and pharmacy ownership.
 
 ## Legal documents
+- Customer web API bridges share the upstream constant in `src/lib/backend-config.ts`; one destination prevents partial migrations from breaking authenticated services.
 - Web email password recovery uses the official backend's forgot-password/reset-password code contract through the same-origin proxy, without saved-session headers; the external backend owns OTP issuance, expiry, mail delivery and password mutation.
 - Project-local transactional email uses the linked Resend connector gateway with server-only credentials and a verified-domain sender; the customer app's official external backend owns its own OTP verification and mail setup, so never replace that authentication with local email_otps.
 - Legal pages (terms/privacy/support) are published once on the official site and every entry point links there through the shared modules `src/lib/legal.ts` and `mobile/src/lib/legal.ts`; never hardcode a legal URL in a screen — legal copy is edited on the official site and a second in-app draft silently drifts out of date.
