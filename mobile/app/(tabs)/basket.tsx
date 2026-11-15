@@ -13,7 +13,7 @@ import { PrescriptionScan } from "@/components/PrescriptionScan";
 import { storeQuery } from "@/lib/queries";
 import { formatEGP } from "@/lib/format";
 import { addressesQuery, useSelectedAddress } from "@/lib/addresses";
-import { ACCENT, BRAND } from "@/lib/theme";
+import { ACCENT, ACCENT_ON, BRAND, BRAND_ON } from "@/lib/theme";
 import type { Address } from "@/lib/types";
 
 // Mirrors the website cart: brand header, item cards, delivery address,
@@ -21,7 +21,7 @@ import type { Address } from "@/lib/types";
 type CouponResult = { code: string; discount: number; message?: string };
 const GREEN = "#059669";
 /** Soft AHO-blue canvas instead of a plain white page. */
-const BASKET_BG = "#EEF3FF";
+
 
 export default function BasketTab() {
   const c = useTheme().colors;
@@ -63,13 +63,13 @@ export default function BasketTab() {
 
   const header = <BasketHeader count={totalCount(all)} stores={all.baskets.length} />;
   if (!state.lines.length && !state.prescription) {
-    return <View style={{ flex: 1, backgroundColor: BASKET_BG }}>{header}<EmptyBasket /></View>;
+    return <View style={{ flex: 1, backgroundColor: c.background }}>{header}<EmptyBasket /></View>;
   }
 
   const list = addresses.data ?? [];
 
   return (
-    <View style={{ flex: 1, backgroundColor: BASKET_BG }}>
+    <View style={{ flex: 1, backgroundColor: c.background }}>
       {header}
       <ScrollView contentContainerStyle={{ paddingBottom: 24, width: "100%", maxWidth: 720, alignSelf: "center" }} keyboardShouldPersistTaps="handled">
         <View style={[styles.storeHeading, { borderBottomColor: c.outlineVariant }]}>
@@ -83,7 +83,7 @@ export default function BasketTab() {
 
         {multiStore && (
           <View style={{ paddingHorizontal: 20, marginTop: 16, gap: 10 }}>
-            <View style={[styles.multiInfo, { borderColor: "rgba(245,158,11,0.4)" }]}>
+            <View style={[styles.multiInfo, { borderColor: c.secondary, backgroundColor: c.secondaryContainer }]}>
               <MaterialCommunityIcons name="store-plus-outline" size={20} color={ACCENT} />
               <Text style={{ flex: 1, fontSize: 12, color: c.onSurface, textAlign: "left" }}>
                 طلب من {all.baskets.length} متاجر — كل متجر بيتوصّل كطلب منفصل برسوم توصيل خاصة بيه. كمّل طلب متجر، وبعده السلة التانية هتفتح لوحدها.
@@ -103,10 +103,10 @@ export default function BasketTab() {
                     accessibilityRole="tab"
                     accessibilityState={{ selected: on }}
                   >
-                    <Text style={{ fontSize: 13, fontWeight: "700", color: on ? "#fff" : c.onSurface }}>
+                    <Text style={{ fontSize: 13, fontWeight: "700", color: on ? BRAND_ON : c.onSurface }}>
                       {b.storeName ?? "متجر"} · {cartCount(b)}
                     </Text>
-                    <Text style={{ fontSize: 11, color: on ? "rgba(255,255,255,0.85)" : c.onSurfaceVariant }}>
+                    <Text style={{ fontSize: 11, color: on ? ACCENT : c.onSurfaceVariant }}>
                       {formatEGP(cartSubtotal(b) + b.deliveryFee)}
                     </Text>
                   </Pressable>
@@ -140,7 +140,7 @@ export default function BasketTab() {
                   </Text>
                 )}
                 <View style={{ marginTop: 8, flexDirection: "row", flexWrap: "wrap", gap: 8, alignItems: "center", justifyContent: "space-between" }}>
-                  <View style={[styles.qty, { backgroundColor: c.surfaceVariant }]}>
+                  <View style={[styles.qty, { backgroundColor: c.secondaryContainer }]}>
                     <Pressable onPress={() => cart.setQuantity(line.key, line.quantity - 1)} style={styles.qtyBtn} accessibilityLabel="تقليل">
                       <MaterialCommunityIcons name="minus" size={14} color={c.onSurface} />
                     </Pressable>
@@ -179,7 +179,7 @@ export default function BasketTab() {
               ))}
             </View>
           )}
-          <View style={styles.estimate}>
+          <View style={[styles.estimate, { backgroundColor: c.primaryContainer, borderColor: c.primary }]}>
             <View style={styles.rowGap}>
               <MaterialCommunityIcons name="clock-outline" size={16} color={BRAND} />
               <Text style={{ fontSize: 14, fontWeight: "700", color: c.onSurface }}>يُحسب نهائياً عند الإتمام</Text>
@@ -194,7 +194,7 @@ export default function BasketTab() {
         {/* Group order */}
         <View style={styles.section}>
           <Pressable onPress={() => router.push("/group-order")} style={[styles.groupCard, { backgroundColor: c.surface, borderColor: c.outlineVariant }]} accessibilityRole="button">
-            <View style={styles.groupIcon}>
+            <View style={[styles.groupIcon, { backgroundColor: c.secondaryContainer }]}>
               <MaterialCommunityIcons name="account-group-outline" size={20} color={ACCENT} />
             </View>
             <View style={{ flex: 1, alignItems: "flex-start" }}>
@@ -263,7 +263,7 @@ export default function BasketTab() {
 
         {/* Summary */}
         <View style={styles.section}>
-          <View style={[styles.summary, { backgroundColor: c.surface, borderColor: c.outlineVariant }]}>
+          <View style={[styles.summary, { backgroundColor: c.surface, borderColor: c.secondary, borderTopWidth: 4 }]}>
             <Row label="الإجمالي الفرعي" value={formatEGP(subtotal)} />
             {discount > 0 && <Row label={`خصم (${coupon?.code})`} value={`- ${formatEGP(discount)}`} color={GREEN} bold />}
             <Row label="رسوم التوصيل" value={formatEGP(delivery)} />
@@ -277,13 +277,13 @@ export default function BasketTab() {
         </View>
 
       </ScrollView>
-      <View style={[styles.checkoutBar, { backgroundColor: c.surface, borderTopColor: c.outlineVariant }]}>
+      <View style={[styles.checkoutBar, { backgroundColor: BRAND, borderTopColor: ACCENT, borderTopWidth: 3 }]}>
         <View style={styles.checkoutInner}>
           <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", gap: 8 }}>
-            <Text style={{ color: c.onSurfaceVariant }}>إجمالي المتجر</Text>
-            <Text style={{ color: c.onSurface, fontWeight: "800", fontSize: 18 }}>{state.prescription && !state.lines.length ? "بعد مراجعة الصيدلي" : formatEGP(total)}</Text>
+            <Text style={{ color: BRAND_ON }}>إجمالي المتجر</Text>
+            <Text style={{ color: ACCENT, fontWeight: "800", fontSize: 18 }}>{state.prescription && !state.lines.length ? "بعد مراجعة الصيدلي" : formatEGP(total)}</Text>
           </View>
-          <Button mode="contained" icon={({ size, color }) => <MaterialCommunityIcons name="arrow-left" size={size} color={color} />} style={{ borderRadius: 8 }} contentStyle={{ minHeight: 50 }} onPress={() => router.push({ pathname: "/checkout", params: coupon ? { code: coupon.code, discount: String(coupon.discount) } : {} })}>{state.prescription && !state.lines.length ? "متابعة طلب الروشتة" : "متابعة لإتمام الطلب"}</Button>
+          <Button mode="contained" buttonColor={ACCENT} textColor={ACCENT_ON} icon={({ size, color }) => <MaterialCommunityIcons name="arrow-left" size={size} color={color} />} style={{ borderRadius: 8 }} contentStyle={{ minHeight: 50 }} onPress={() => router.push({ pathname: "/checkout", params: coupon ? { code: coupon.code, discount: String(coupon.discount) } : {} })}>{state.prescription && !state.lines.length ? "متابعة طلب الروشتة" : "متابعة لإتمام الطلب"}</Button>
         </View>
       </View>
     </View>
@@ -297,7 +297,7 @@ function AddressRow({ address: a, active, onSelect, onEdit }: { address: Address
     <View
       style={[
         styles.addr,
-        active ? { borderColor: BRAND, backgroundColor: "rgba(29,78,216,0.05)", borderWidth: 2 } : { borderColor: c.outlineVariant, backgroundColor: c.surface },
+        active ? { borderColor: BRAND, backgroundColor: c.primaryContainer, borderWidth: 2 } : { borderColor: c.outlineVariant, backgroundColor: c.surface },
       ]}
     >
       <Pressable onPress={onSelect} style={{ flex: 1, minWidth: 0, alignItems: "flex-start" }} accessibilityRole="radio" accessibilityState={{ selected: active }}>
@@ -352,7 +352,7 @@ const styles = StyleSheet.create({
   groupIcon: { width: 40, height: 40, borderRadius: 16, backgroundColor: "rgba(245,158,11,0.15)", alignItems: "center", justifyContent: "center" },
   promoOk: { flexDirection: "row", alignItems: "center", gap: 8, borderRadius: 16, borderWidth: 1, borderColor: "rgba(16,185,129,0.4)", backgroundColor: "rgba(16,185,129,0.1)", padding: 12 },
   xBtn: { width: 28, height: 28, borderRadius: 14, borderWidth: 1, alignItems: "center", justifyContent: "center" },
-  input: { flex: 1, height: 44, borderRadius: 12, borderWidth: 1, paddingHorizontal: 12, fontSize: 14, letterSpacing: 1, textAlign: "right" },
+  input: { flex: 1, height: 44, borderRadius: 12, borderWidth: 1, paddingHorizontal: 12, fontSize: 14, letterSpacing: 0, textAlign: "right" },
   applyBtn: { height: 44, paddingHorizontal: 20, borderRadius: 12, backgroundColor: BRAND, flexDirection: "row", alignItems: "center", gap: 6 },
   summary: { borderRadius: 16, borderWidth: 1, padding: 16, gap: 8 },
   primaryBtn: { height: 48, borderRadius: 12, backgroundColor: BRAND, alignItems: "center", justifyContent: "center" },
