@@ -21,6 +21,7 @@ import { receiptDetails } from "@/lib/receipt-details";
 import { ACCENT } from "@/lib/theme";
 import { BackButton } from "@/components/BackButton";
 import { Dashed, PageHeader } from "@/components/CheckoutUI";
+import { AhoLogo } from "@/components/AhoLogo";
 
 /** Printable invoice for a single order, with a PDF export. */
 export default function Receipt() {
@@ -59,7 +60,7 @@ export default function Receipt() {
       <ScrollView contentContainerStyle={styles.content}>
         <View style={[styles.ticket, { backgroundColor: theme.colors.surface }]}>
           <View style={styles.brandRow}>
-            <View style={styles.logo}><RNText style={{ color: "#fff", fontWeight: "900", fontSize: 15 }}>AHO</RNText></View>
+            <AhoLogo size={48} />
             <View style={{ flex: 1 }}>
               <RNText style={{ fontSize: 18, fontWeight: "900", color: theme.colors.onSurface, textAlign: "left" }}>All Home Orders</RNText>
               <RNText style={{ fontSize: 12, color: theme.colors.onSurfaceVariant, textAlign: "left" }}>{formatDate(order.createdAt)}</RNText>
