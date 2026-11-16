@@ -1,4 +1,4 @@
-import logoUrl from "@/assets/aho-logo.svg";
+import logoAsset from "@/assets/aho-primary-logo.png.asset.json";
 
 type AhoLogoProps = {
   /** Maximum (design) height in px on large screens. */
@@ -31,7 +31,7 @@ export function AhoLogo({
 
   return (
     <img
-      src={logoUrl}
+      src={logoAsset.url}
       alt="AHO - All Home Orders"
       style={{ height, width: "auto", maxHeight: "100%", maxWidth: "100%" }}
       className={[

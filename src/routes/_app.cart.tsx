@@ -1,6 +1,8 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
+import { Button } from "@/components/ui/button";
+import { AhoLogo } from "@/components/AhoLogo";
 import { PrescriptionScan } from "@/components/PrescriptionScan";
 import type { Address, Store } from "@/lib/types";
 import { useMe } from "@/lib/auth";
@@ -135,33 +137,36 @@ function CartPage() {
 
   if (cart.items.length === 0 && !cart.prescription) {
     return (
-      <div className="min-h-[70vh] flex flex-col items-center justify-center px-8 text-center">
-        <div className="h-24 w-24 rounded-full bg-[var(--brand)]/10 flex items-center justify-center mb-4">
-          <ShoppingCart className="h-10 w-10 text-[var(--brand)]" />
+      <div className="min-h-[70vh] bg-brand/5 flex flex-col items-center justify-center px-8 text-center">
+        <AhoLogo size={64} fluid={false} className="mb-5 rounded-lg" />
+        <div className="h-24 w-24 rounded-full bg-brand flex items-center justify-center mb-4">
+          <ShoppingCart className="h-10 w-10 text-brand-accent" />
         </div>
         <h2 className="text-lg font-bold">سلتك فارغة</h2>
         <p className="text-sm text-muted-foreground mt-2">
           اكتشف المتاجر وأضف أصنافك المفضلة إلى السلة.
         </p>
-        <Link
+        <Button asChild variant="brandAccent"><Link
           to="/home"
-          className="mt-6 h-11 px-6 rounded-xl bg-[var(--brand)] text-white font-bold shadow-brand flex items-center"
+          className="mt-6 h-12 px-6 rounded-lg font-bold flex items-center"
         >
           تصفح المتاجر
-        </Link>
+        </Link></Button>
       </div>
     );
   }
 
   return (
-    <div className="pb-4">
-      <header className="bg-brand-gradient text-white px-5 pt-6 pb-6 rounded-b-3xl">
-        <h1 className="text-lg font-bold">السلة</h1>
+    <div className="pb-6 bg-brand/5 min-h-[70vh]">
+      <header className="bg-brand text-brand-foreground px-5 py-5 border-b-4 border-brand-accent flex items-center gap-4">
+        <AhoLogo size={56} fluid={false} className="rounded-lg" />
+        <div className="min-w-0 flex-1"><h1 className="text-xl font-extrabold">سلتك</h1>
         {storeQ.data && (
-          <p className="text-sm text-white/85 mt-1">
+          <p className="text-sm text-brand-accent mt-1">
             من {storeQ.data.store.name} · {cartCount(cart.items)} صنف
           </p>
-        )}
+        )}</div>
+        <ShoppingCart className="size-7 text-brand-accent shrink-0" />
       </header>
 
       {store?.type === "pharmacy" && cart.storeId && <div className="px-5 mt-4"><PrescriptionScan storeId={cart.storeId} /></div>}
@@ -173,9 +178,9 @@ function CartPage() {
             <div
               key={i}
               ref={isNew ? highlightRef : undefined}
-              className={`flex gap-3 bg-card rounded-2xl border p-3 transition-all duration-500 ${
+              className={`flex gap-3 bg-card rounded-lg border p-3 transition-all duration-500 ${
                 isNew
-                  ? "border-[var(--brand-accent)] ring-2 ring-[var(--brand-accent)]/40 bg-[var(--brand-accent)]/5"
+                  ? "border-brand-accent ring-2 ring-brand-accent/40 bg-brand-accent/5"
                   : "border-border"
               }`}
             >
@@ -187,17 +192,17 @@ function CartPage() {
                   <h3 className="font-bold text-sm">
                     {item.name}
                     {isNew && (
-                      <span className="ms-2 align-middle text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--brand-accent)] text-white">
+                      <span className="ms-2 align-middle text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-accent text-brand-accent-foreground">
                         تمت الإضافة الآن
                       </span>
                     )}
                   </h3>
-                  <button
+                  <Button variant="ghost"
                     onClick={() => cartActions.updateQty(i, 0)}
                     className="text-muted-foreground hover:text-destructive"
                   >
                     <Trash2 className="h-4 w-4" />
-                  </button>
+                  </Button>
                 </div>
                 {item.selectedOptions.length > 0 && (
                   <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">
@@ -205,22 +210,22 @@ function CartPage() {
                   </p>
                 )}
                 <div className="mt-2 flex items-center justify-between">
-                  <div className="flex items-center gap-1 bg-muted rounded-full">
-                    <button
+                  <div className="flex items-center gap-1 bg-brand-accent/25 text-brand rounded-lg">
+                    <Button variant="ghost"
                       onClick={() => cartActions.updateQty(i, item.quantity - 1)}
                       className="h-7 w-7 flex items-center justify-center"
                     >
                       <Minus className="h-3 w-3" />
-                    </button>
+                    </Button>
                     <span className="w-6 text-center text-sm font-bold">{item.quantity}</span>
-                    <button
+                    <Button variant="ghost"
                       onClick={() => cartActions.updateQty(i, item.quantity + 1)}
                       className="h-7 w-7 flex items-center justify-center"
                     >
                       <Plus className="h-3 w-3" />
-                    </button>
+                    </Button>
                   </div>
-                  <span className="font-bold text-sm text-[var(--brand)]">
+                  <span className="font-bold text-sm text-brand">
                     {formatEGP((item.price + item.extraPrice) * item.quantity)}
                   </span>
                 </div>
@@ -234,27 +239,27 @@ function CartPage() {
       <section className="px-5 mt-5">
         <div className="flex items-center justify-between mb-2">
           <h2 className="text-sm font-bold flex items-center gap-1.5">
-            <MapPin className="h-4 w-4 text-[var(--brand-accent)]" />
+            <MapPin className="h-4 w-4 text-brand-accent" />
             التوصيل إلى
           </h2>
           {editing === undefined && (
-            <button
+            <Button variant="ghost"
               onClick={() => setEditing(null)}
-              className="text-xs text-[var(--brand)] font-bold flex items-center gap-1"
+              className="text-xs text-brand font-bold flex items-center gap-1"
             >
               <Plus className="h-3.5 w-3.5" />
               عنوان جديد
-            </button>
+            </Button>
           )}
         </div>
 
         {addresses.length === 0 && editing === undefined && (
-          <button
+          <Button variant="ghost"
             onClick={() => setEditing(null)}
             className="w-full p-4 rounded-2xl border-2 border-dashed border-border text-sm text-muted-foreground"
           >
             أضف عنوان التوصيل لحساب الشحن والوقت
-          </button>
+          </Button>
         )}
 
         {addresses.length > 0 && (
@@ -267,11 +272,11 @@ function CartPage() {
                   key={a._id}
                   className={`flex items-center gap-2 rounded-xl border p-3 transition ${
                     active
-                      ? "border-[var(--brand)] bg-[var(--brand)]/5 ring-2 ring-[var(--brand)]/20"
+                      ? "border-brand bg-brand/5 ring-2 ring-brand/20"
                       : "border-border bg-card"
                   }`}
                 >
-                  <button
+                  <Button variant="ghost"
                     onClick={() => addressSelection.set(a._id)}
                     className="flex-1 min-w-0 text-right"
                   >
@@ -282,14 +287,14 @@ function CartPage() {
                       )}
                     </div>
                     <div className="text-xs text-muted-foreground truncate">{a.line1}</div>
-                  </button>
-                  <button
+                  </Button>
+                  <Button variant="ghost"
                     onClick={() => setEditing(a)}
                     aria-label="تعديل العنوان"
-                    className="h-8 w-8 shrink-0 rounded-lg bg-muted flex items-center justify-center text-[var(--brand)]"
+                    className="h-8 w-8 shrink-0 rounded-lg bg-muted flex items-center justify-center text-brand"
                   >
                     <Pencil className="h-3.5 w-3.5" />
-                  </button>
+                  </Button>
                 </div>
               );
             })}
@@ -308,13 +313,13 @@ function CartPage() {
         )}
 
         {/* Dynamic estimate */}
-        <div className="mt-3 rounded-2xl border border-[var(--brand)]/25 bg-[var(--brand)]/5 p-3">
+        <div className="mt-3 rounded-2xl border border-brand/25 bg-brand/5 p-3">
           <div className="flex items-center justify-between gap-3 text-sm">
             <span className="flex items-center gap-1.5 font-bold">
-              <Clock className="h-4 w-4 text-[var(--brand)]" />
+              <Clock className="h-4 w-4 text-brand" />
               {storeQ.isLoading ? "جاري الحساب..." : formatEta(est)}
             </span>
-            <span className="flex items-center gap-1.5 font-bold text-[var(--brand)]">
+            <span className="flex items-center gap-1.5 font-bold text-brand">
               <Bike className="h-4 w-4" />
               {formatEGP(deliveryFee)}
             </span>
@@ -330,8 +335,8 @@ function CartPage() {
           to="/group-order"
           className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4"
         >
-          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--brand-accent)]/15">
-            <Users className="h-5 w-5 text-[var(--brand-accent)]" />
+          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-brand-accent/15">
+            <Users className="h-5 w-5 text-brand-accent" />
           </span>
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-extrabold">الطلب الجماعي</span>
@@ -347,7 +352,7 @@ function CartPage() {
 
       <section className="px-5 mt-5">
         <h2 className="text-sm font-bold mb-2 flex items-center gap-1.5">
-          <TicketPercent className="h-4 w-4 text-[var(--brand-accent)]" />
+          <TicketPercent className="h-4 w-4 text-brand-accent" />
           كود الخصم
         </h2>
         {promo ? (
@@ -362,7 +367,7 @@ function CartPage() {
               </div>
               <div className="flex items-center gap-2 shrink-0">
                 <span className="text-sm font-bold text-emerald-600">- {formatEGP(savings)}</span>
-                <button
+                <Button variant="ghost"
                   onClick={() => {
                     promoActions.remove();
                     setPromoSuccess(null);
@@ -371,7 +376,7 @@ function CartPage() {
                   aria-label="إزالة الكود"
                 >
                   <X className="h-3.5 w-3.5" />
-                </button>
+                </Button>
               </div>
             </div>
             <div className="mt-2 pt-2 border-t border-emerald-500/20 space-y-1 text-[11px] text-muted-foreground">
@@ -403,17 +408,17 @@ function CartPage() {
                 className={`flex-1 h-11 bg-card border rounded-xl px-3 text-sm tracking-wider uppercase focus:outline-none focus:ring-2 disabled:opacity-60 ${
                   promoError
                     ? "border-destructive focus:ring-destructive/30"
-                    : "border-border focus:ring-[var(--brand)]/40"
+                    : "border-border focus:ring-brand/40"
                 }`}
               />
-              <button
+              <Button variant="ghost"
                 onClick={applyPromo}
                 disabled={promoLoading || !code.trim()}
-                className="h-11 px-5 rounded-xl bg-[var(--brand)] text-white text-sm font-bold shadow-brand disabled:opacity-60 flex items-center gap-1.5"
+                className="h-11 px-5 rounded-xl bg-brand text-brand-foreground text-sm font-bold shadow-brand disabled:opacity-60 flex items-center gap-1.5"
               >
                 {promoLoading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                 {promoLoading ? "جارٍ التحقق..." : "تطبيق"}
-              </button>
+              </Button>
             </div>
             {promoError && (
               <p role="alert" className="mt-2 flex items-center gap-1.5 text-xs text-destructive">
@@ -439,7 +444,7 @@ function CartPage() {
 
       {/* Summary */}
       <section className="px-5 mt-5">
-        <div className="bg-card rounded-2xl border border-border p-4 space-y-2 text-sm">
+        <div className="bg-card rounded-lg border border-brand/20 border-t-4 border-t-brand-accent p-4 space-y-3 text-sm">
           <div className="flex justify-between text-muted-foreground">
             <span>الإجمالي الفرعي</span>
             <span>{formatEGP(subtotal)}</span>
@@ -483,7 +488,7 @@ function CartPage() {
             </div>
           )}
           {est.plusRemaining > 0 && (
-            <p className="text-[11px] text-[var(--brand)]">
+            <p className="text-[11px] text-brand">
               كمّل {formatEGP(est.plusRemaining)} وخلي التوصيل مجاني مع AHO Plus
             </p>
           )}
@@ -506,7 +511,7 @@ function CartPage() {
 
           <div className="flex justify-between font-bold text-base">
             <span>الإجمالي</span>
-            <span className="text-[var(--brand)]">{cart.prescription && !cart.items.length ? "بعد مراجعة الصيدلي" : formatEGP(total)}</span>
+            <span className="text-brand">{cart.prescription && !cart.items.length ? "بعد مراجعة الصيدلي" : formatEGP(total)}</span>
           </div>
           {savings > 0 && (
             <p className="text-xs font-bold text-emerald-600">
@@ -516,18 +521,18 @@ function CartPage() {
         </div>
       </section>
 
-      <div className="px-5 mt-5">
+      <div className="px-5 py-5 mt-5 bg-brand text-brand-foreground border-t-4 border-brand-accent">
         {!activeAddress && (
-          <p className="mb-2 text-xs text-muted-foreground text-center">
+          <p className="mb-3 text-xs text-brand-foreground/80 text-center">
             أضف عنوان التوصيل لعرض الرسوم والوقت النهائي
           </p>
         )}
-        <button
+        <Button variant="brandAccent"
           onClick={() => nav({ to: "/checkout" })}
-          className="w-full h-12 rounded-xl bg-[var(--brand)] text-white font-bold shadow-brand"
+          className="w-full min-h-12 h-auto py-3 rounded-lg whitespace-normal font-bold"
         >
           {cart.prescription && !cart.items.length ? "متابعة طلب الروشتة" : `متابعة لإتمام الطلب · ${formatEGP(total)}`}
-        </button>
+        </Button>
       </div>
     </div>
   );

@@ -42,10 +42,10 @@
 :root {
   --radius: 0.875rem;
 
-  /* AHO Brand: primary blue #1D4ED8, accent orange #F59E0B */
-  --brand: oklch(0.48 0.22 264); /* #1D4ED8 */
+  /* AHO: blue house and yellow parcel identity. */
+  --brand: oklch(0.42 0.18 260);
   --brand-foreground: oklch(0.99 0 0);
-  --brand-accent: oklch(0.78 0.16 70); /* #F59E0B */
+  --brand-accent: oklch(0.86 0.17 90);
   --brand-accent-foreground: oklch(0.2 0.03 264);
 
   --background: oklch(0.99 0.005 250);

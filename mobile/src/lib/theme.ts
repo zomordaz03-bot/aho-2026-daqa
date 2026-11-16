@@ -1,7 +1,9 @@
 import { configureFonts, MD3DarkTheme, MD3LightTheme, type MD3Theme } from "react-native-paper";
 
-export const BRAND = "#1D4ED8";
-export const ACCENT = "#F59E0B";
+export const BRAND = "#0643A5";
+export const ACCENT = "#FFD43B";
+export const BRAND_ON = "#FFFFFF";
+export const ACCENT_ON = "#082B64";
 
 /** Destructive actions (cancel, delete) use one red everywhere — never the theme default. */
 export const DANGER = "#DC2626";
@@ -62,7 +64,7 @@ export const lightTheme: MD3Theme = {
     primaryContainer: "#DBEAFE",
     onPrimaryContainer: "#0B2A73",
     secondary: ACCENT,
-    onSecondary: "#3B2400",
+    onSecondary: ACCENT_ON,
     secondaryContainer: "#FEF3C7",
     onSecondaryContainer: "#5A3B00",
     tertiary: "#0F766E",
@@ -91,7 +93,7 @@ export const darkTheme: MD3Theme = {
     primaryContainer: "#123067",
     onPrimaryContainer: "#DBEAFE",
     secondary: ACCENT,
-    onSecondary: "#3B2400",
+    onSecondary: ACCENT_ON,
     secondaryContainer: "#5A3B00",
     onSecondaryContainer: "#FEF3C7",
     tertiary: "#5EEAD4",

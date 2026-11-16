@@ -10,13 +10,13 @@ export function EmptyBasket() {
   const router = useRouter();
   return (
     <View style={styles.content}>
-      <View style={[styles.art, { backgroundColor: colors.primaryContainer }]}>
-        <MaterialCommunityIcons name="shopping-outline" size={76} color={colors.primary} />
-        <View style={[styles.plus, { backgroundColor: colors.secondaryContainer }]}><MaterialCommunityIcons name="plus" size={24} color={colors.onSecondaryContainer} /></View>
+      <View style={[styles.art, { backgroundColor: colors.primary }]}>
+        <MaterialCommunityIcons name="shopping-outline" size={76} color={colors.secondary} />
+        <View style={[styles.plus, { backgroundColor: colors.secondary }]}><MaterialCommunityIcons name="plus" size={24} color={colors.onSecondary} /></View>
       </View>
       <Text variant="headlineSmall" style={styles.center}>{t("نبدأ بأول حاجة؟", "What’s first in your basket?")}</Text>
       <Text variant="bodyMedium" style={[styles.center, { color: colors.onSurfaceVariant }]}>{t("اختار حاجة تحبها من المتاجر القريبة منك.", "Pick something you love from nearby stores.")}</Text>
-      <Button mode="contained" icon={({ size, color }) => <MaterialCommunityIcons name="storefront-outline" size={size} color={color} />} onPress={() => router.replace("/(tabs)/home")} contentStyle={{ minHeight: 50 }} style={styles.button}>{t("تصفح المتاجر", "Browse stores")}</Button>
+      <Button mode="contained" buttonColor={colors.secondary} textColor={colors.onSecondary} icon={({ size, color }) => <MaterialCommunityIcons name="storefront-outline" size={size} color={color} />} onPress={() => router.replace("/(tabs)/home")} contentStyle={{ minHeight: 50 }} style={styles.button}>{t("تصفح المتاجر", "Browse stores")}</Button>
       <View style={[styles.categories, { borderTopColor: colors.outlineVariant }]}>
         {([
           ["silverware-fork-knife", "مطاعم", "Restaurants", "restaurant"],
