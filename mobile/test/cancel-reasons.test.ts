@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { CANCEL_REASONS } from "../src/lib/cancel-reasons";
-import { tr } from "../src/lib/translate";
+import { tr } from "../src/lib/translate-core";
 
 test("cancel reasons stay four distinct options, each translated in English mode", () => {
   const labels = CANCEL_REASONS.map((r) => r.label);

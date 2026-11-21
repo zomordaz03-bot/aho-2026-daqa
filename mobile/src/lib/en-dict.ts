@@ -1078,7 +1078,7 @@ export const EN: Record<string, string> = {
  "يُرسل فورًا · كاش عند الاستلام": "Sent immediately · Cash on delivery",
  "٠١٢٣٤٥٦٧٨٩": "0123456789",
  "— موقع محدد على الخريطة": "— Pinned location on map",
- "🇪🇬 كل محافظات مصر": "🇪🇬 All Egyptian governorates"
+ "🇪🇬 كل محافظات مصر": "🇪🇬 All Egyptian governorates",
  "الأخضر: التوصيل متاح · الأحمر: خارج مناطق التوصيل": "Green: delivery available · Red: outside delivery areas",
  "متأكد إنك عايز تحذف «": "Are you sure you want to delete \"",
  "»؟": "\"?",

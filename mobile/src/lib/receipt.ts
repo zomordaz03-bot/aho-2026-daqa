@@ -3,7 +3,7 @@ import * as Sharing from "expo-sharing";
 import { ORDER_STATUS_AR, formatEGP } from "./format";
 import { receiptDetails } from "./receipt-details";
 import type { Order } from "./types";
-import { trHtml } from "./translate";
+import { trHtml } from "./translate-core";
 
 /** Professional RTL invoice used for the PDF export. */
 export function receiptHtml(order: Order, storeName: string) {
