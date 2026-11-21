@@ -14,7 +14,6 @@ import { AppImage } from "@/components/AppImage";
 import { PromoPosters } from "@/components/PromoPosters";
 import { FlashSale } from "@/components/FlashSale";
 import { EmptyState, ErrorState, StoreCardSkeleton } from "@/components/States";
-import { totalCount, useAllBaskets } from "@/lib/cart";
 import { ACCENT, BRAND, shadow } from "@/lib/theme";
 import type { Store, Zone } from "@/lib/types";
 import { BackButton } from "@/components/BackButton";
@@ -50,7 +49,6 @@ export default function Home() {
   const router = useRouter();
   const { width: winWidth } = useWindowDimensions();
   const storeColumns = winWidth >= 900 ? 3 : winWidth >= 600 ? 2 : 1;
-  const count = totalCount(useAllBaskets());
   const [type, setType] = useState("all");
   const [category, setCategory] = useState("");
   const [openOnly, setOpenOnly] = useState(false);
@@ -155,8 +153,6 @@ export default function Home() {
           </View>
         </View>
         <View style={styles.row}>
-          <SquareButton icon="wallet-outline" label="المحفظة" onPress={() => router.push("/(tabs)/wallet")} />
-          <SquareButton icon="shopping-outline" label="السلة" onPress={() => router.push("/cart")} badge={count} />
           <SquareButton icon="bell-outline" label="الإشعارات" onPress={() => router.push("/notifications")} />
         </View>
       </View>
