@@ -289,7 +289,7 @@ export async function api<T = unknown>(path: string, opts: ApiOptions = {}): Pro
     // 401 → refresh once, then replay the same request.
     // Sign-in/sign-up/password endpoints answer 401 for a wrong password —
     // that must never touch (or rotate) the stored session.
-    if (res && res.status === 401 && !NO_REFRESH_PATHS.some((p) => path.startsWith(p))) {
+    if (res && (res.status === 401 || res.status === 403) && !NO_REFRESH_PATHS.some((p) => path.startsWith(p))) {
       const current = auth.get()?.accessToken;
       // Another request already renewed the token while this one was in flight:
       // just replay with the new token instead of rotating the session again.

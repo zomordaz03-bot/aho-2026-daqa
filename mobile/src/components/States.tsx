@@ -48,7 +48,7 @@ export function ErrorState({
   const theme = useTheme();
   const friendly = describeError(error);
   const router = useRouter();
-  const isAuth = error instanceof ApiError && error.isAuth;
+  const isAuth = error instanceof ApiError && error.status === 401;
   const body = message ?? friendly.message;
 
   return (
