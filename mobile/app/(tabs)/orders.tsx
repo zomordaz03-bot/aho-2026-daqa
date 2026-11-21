@@ -13,7 +13,8 @@ import { useAuthed } from "@/lib/api";
 import { orderPickupCode } from "@/lib/fulfillment";
 import { BRAND } from "@/lib/theme";
 import type { Order } from "@/lib/types";
-import { BackButton } from "@/components/BackButton";
+import { BasketHeader } from "@/components/BasketHeader";
+import { EmptyBasket } from "@/components/EmptyBasket";
 
 // Same status colours as the website "طلباتي" page.
 const STATUS_COLOR: Record<string, [string, string]> = {
@@ -49,23 +50,14 @@ export default function Orders() {
   const query = useQuery({ ...ordersQuery(), enabled: authed, refetchInterval: 8000, staleTime: 0 });
   const orders = useMemo(() => query.data ?? [], [query.data]);
 
-  const header = (
-    <SafeAreaView edges={["top"]} style={styles.header}>
-      <View style={{ flexDirection: "row", alignItems: "center" }}>
-      <BackButton color={c.onPrimary} />
-      <View style={{ flex: 1, minWidth: 0 }}>
-      <Text style={styles.h1}>طلباتي</Text>
-      <Text style={styles.sub}>تتبع حالة طلباتك الحالية والسابقة</Text>
-      </View>
-      </View>
-    </SafeAreaView>
-  );
+  const header = <BasketHeader title="طلباتي" subtitle="تتبع حالة طلباتك الحالية والسابقة" />;
 
   if (!authed) {
     return (
       <View style={{ flex: 1, backgroundColor: c.background }}>
         {header}
         <EmptyState
+          icon="receipt-text-outline"
           title="سجّل الدخول عشان تشوف طلباتك"
           body="كل طلباتك السابقة والحالية هتكون هنا."
           actionLabel="تسجيل الدخول"
@@ -150,16 +142,7 @@ export default function Orders() {
                 {[0, 1, 2].map((i) => <Skeleton key={i} height={96} radius={16} />)}
               </View>
             ) : (
-              <View style={{ alignItems: "center", paddingVertical: 48 }}>
-                <View style={styles.emptyIcon}>
-                  <MaterialCommunityIcons name="package-variant" size={36} color={BRAND} />
-                </View>
-                <Text style={{ marginTop: 16, fontWeight: "700", color: c.onSurface }}>لا توجد طلبات بعد</Text>
-                <Text style={{ marginTop: 4, fontSize: 13, color: c.onSurfaceVariant }}>ابدأ طلبك الأول الآن!</Text>
-                <Pressable onPress={() => router.push("/(tabs)/home")} style={styles.primaryBtn} accessibilityRole="button">
-                  <Text style={{ color: "#fff", fontWeight: "700" }}>تصفح المتاجر</Text>
-                </Pressable>
-              </View>
+              <EmptyBasket icon="receipt-text-outline" title="لا توجد طلبات بعد" body="ابدأ طلبك الأول الآن!" />
             )
           }
         />

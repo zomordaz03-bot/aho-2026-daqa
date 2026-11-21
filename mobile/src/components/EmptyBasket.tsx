@@ -4,18 +4,18 @@ import { useRouter } from "expo-router";
 import { MaterialCommunityIcons } from "@/components/Icon";
 import { usePrefs } from "@/lib/prefs";
 
-export function EmptyBasket() {
+export function EmptyBasket({ icon = "shopping-outline", title, body }: { icon?: string; title?: string; body?: string } = {}) {
   const { colors } = useTheme();
   const { t } = usePrefs();
   const router = useRouter();
   return (
     <View style={styles.content}>
       <View style={[styles.art, { backgroundColor: colors.primary }]}>
-        <MaterialCommunityIcons name="shopping-outline" size={76} color={colors.secondary} />
+        <MaterialCommunityIcons name={icon as "shopping-outline"} size={76} color={colors.secondary} />
         <View style={[styles.plus, { backgroundColor: colors.secondary }]}><MaterialCommunityIcons name="plus" size={24} color={colors.onSecondary} /></View>
       </View>
-      <Text variant="headlineSmall" style={styles.center}>{t("نبدأ بأول حاجة؟", "What’s first in your basket?")}</Text>
-      <Text variant="bodyMedium" style={[styles.center, { color: colors.onSurfaceVariant }]}>{t("اختار حاجة تحبها من المتاجر القريبة منك.", "Pick something you love from nearby stores.")}</Text>
+      <Text variant="headlineSmall" style={styles.center}>{title ?? t("نبدأ بأول حاجة؟", "What’s first in your basket?")}</Text>
+      <Text variant="bodyMedium" style={[styles.center, { color: colors.onSurfaceVariant }]}>{body ?? t("اختار حاجة تحبها من المتاجر القريبة منك.", "Pick something you love from nearby stores.")}</Text>
       <Button mode="contained" buttonColor={colors.secondary} textColor={colors.onSecondary} icon={({ size, color }) => <MaterialCommunityIcons name="storefront-outline" size={size} color={color} />} onPress={() => router.replace("/(tabs)/home")} contentStyle={{ minHeight: 50 }} style={styles.button}>{t("تصفح المتاجر", "Browse stores")}</Button>
       <View style={[styles.categories, { borderTopColor: colors.outlineVariant }]}>
         {([

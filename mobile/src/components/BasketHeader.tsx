@@ -8,7 +8,7 @@ import { BackButton } from "@/components/BackButton";
 import { ACCENT, BRAND, BRAND_ON } from "@/lib/theme";
 import { AhoLogo } from "@/components/AhoLogo";
 
-export function BasketHeader({ count, stores }: { count: number; stores: number }) {
+export function BasketHeader({ count = 0, stores = 0, title, subtitle }: { count?: number; stores?: number; title?: string; subtitle?: string }) {
   const { colors } = useTheme();
   const router = useRouter();
   const { t } = usePrefs();
@@ -18,8 +18,8 @@ export function BasketHeader({ count, stores }: { count: number; stores: number 
         <BackButton color={BRAND_ON} />
         <AhoLogo size={48} />
         <View style={styles.title}>
-          <Text variant="titleLarge" numberOfLines={1} style={{ color: BRAND_ON, fontWeight: "800" }}>{t("سلتك", "Your basket")}</Text>
-          <Text variant="bodySmall" numberOfLines={1} style={{ color: ACCENT }}>{count ? t(`${count} قطعة · ${stores} متجر`, `${count} items · ${stores} stores`) : "AHO · All Home Orders"}</Text>
+          <Text variant="titleLarge" numberOfLines={1} style={{ color: BRAND_ON, fontWeight: "800" }}>{title ?? t("سلتك", "Your basket")}</Text>
+          <Text variant="bodySmall" numberOfLines={1} style={{ color: ACCENT }}>{subtitle ?? (count ? t(`${count} قطعة · ${stores} متجر`, `${count} items · ${stores} stores`) : "AHO · All Home Orders")}</Text>
         </View>
         <IconButton icon={({ size, color }) => <MaterialCommunityIcons name="bell-outline" size={size} color={color} />} iconColor="#fff" accessibilityLabel={t("الإشعارات", "Notifications")} onPress={() => router.push("/notifications")} />
       </View>
