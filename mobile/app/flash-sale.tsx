@@ -28,7 +28,7 @@ export default function FlashSaleScreen() {
     <SafeAreaView style={styles.page} edges={["top", "bottom"]}>
       <View style={styles.header}>
         <BackButton />
-        <Text style={styles.title}>Flash Sale</Text>
+        <Text style={styles.title}>عروض سريعة</Text>
         <MaterialCommunityIcons name="lightning-bolt" size={24} color={ACCENT} />
       </View>
       <ScrollView contentContainerStyle={styles.grid}>

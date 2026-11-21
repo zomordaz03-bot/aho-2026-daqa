@@ -3,6 +3,7 @@ import * as Sharing from "expo-sharing";
 import { ORDER_STATUS_AR, formatEGP } from "./format";
 import { receiptDetails } from "./receipt-details";
 import type { Order } from "./types";
+import { trHtml } from "./translate";
 
 /** Professional RTL invoice used for the PDF export. */
 export function receiptHtml(order: Order, storeName: string) {
@@ -85,7 +86,7 @@ export function receiptHtml(order: Order, storeName: string) {
 
 /** Renders the invoice to a PDF file and opens the native share sheet. */
 export async function shareReceiptPdf(html: string) {
-  const { uri } = await Print.printToFileAsync({ html });
+  const { uri } = await Print.printToFileAsync({ html: trHtml(html) });
   if (await Sharing.isAvailableAsync()) {
     await Sharing.shareAsync(uri, { mimeType: "application/pdf", UTI: "com.adobe.pdf" });
   } else {

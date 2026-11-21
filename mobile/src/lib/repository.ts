@@ -1,6 +1,7 @@
 import { api } from "./api";
 import { cached } from "./cache";
 import { flattenZones } from "./zones";
+import { registerNames } from "./names";
 import { APP_CATEGORIES } from "./categories";
 import type {
   Category,
@@ -50,6 +51,8 @@ export type StoreFilters = {
   category?: string;
   zoneId?: string;
 };
+
+registerNames(APP_CATEGORIES.map((c) => [c.name, c.nameEn]));
 
 export const PAGE_SIZE = 12;
 
@@ -119,6 +122,7 @@ export const categoriesRepo = {
     try {
       const data = await api<ListEnvelope<Category>>("/customer/categories");
       const { items } = toList(data);
+      registerNames(items.map((c) => [c.name, c.nameEn]));
       if (items.length) return items;
     } catch {
       /* fall through to the built-in catalogue */
@@ -334,6 +338,8 @@ export const zonesRepo = {
     // older builds treated the groups as areas, so no area had an id and saving
     // an address always failed. Flatten to one list of real areas.
     // Availability cannot fall back to yesterday's open zones when the dashboard closes them.
-    return flattenZones(toList(await api<ListEnvelope<unknown>>("/customer/zones")).items);
+    const zones = flattenZones(toList(await api<ListEnvelope<unknown>>("/customer/zones")).items);
+    registerNames(zones.map((z) => [z.nameAr, z.nameEn]));
+    return zones;
   },
 };
