@@ -30,7 +30,7 @@ export default function About() {
         <Text style={[styles.name, { color: BRAND }]}>AHO</Text>
         <Text style={[styles.fullName, { color: ACCENT }]}>All Home Orders</Text>
         <Text style={[styles.slogan, { color: theme.colors.onSurfaceVariant }]}>
-          Always Here, On-demand
+          {t("دايما جمبك.. دايما في خدمتك", "Always by your side, always at your service")}
         </Text>
       </View>
 

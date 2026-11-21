@@ -1,5 +1,6 @@
 // English translations of the app's Arabic UI strings (regenerate with the translation script).
 export const EN: Record<string, string> = {
+ "دايما جمبك.. دايما في خدمتك": "Always by your side, always at your service",
  "محفظتك ورصيدك": "Your wallet and balance",
  "\"\"} حالياً.": "\"\"} currently.",
  "(تجربة مجانية)": "(Free trial)",
