@@ -94,3 +94,7 @@
 
 - [x] Nov 5 tester feedback: no false "session ended" on notifications/addresses, clearer AHO Plus, sample coupons removed, legal pages in-app, sections renamed (مطاعم/ماركت/صيدليات/كافيهات/أخرى) with HD square art, basket inside tabs with brand colours, Market/Pharmacy shortcuts filtered, full-square logo, profile name smaller, language picker simplified, full English dictionary rebuilt, dashboard (/admin) for home posters, launch ads, featured stores and flash deals. Needs new APK/AAB; native visuals unverified.
 - [ ] First dashboard admin account — blocked: needs the staff email to grant the admin role.
+
+## مهام جديدة (21 نوفمبر 2026)
+- [ ] ربط Resend من جديد بعد نقل المشروع لمساحة عمل جديدة
+- [ ] تجهيز روابط المتاجر والمنتجات لمبرمج الباك إند
