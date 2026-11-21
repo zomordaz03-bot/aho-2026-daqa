@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { BrandAppbar } from "@/components/BrandAppbar";
 import { ScrollView, Share, StyleSheet, View } from "react-native";
 import {
   Appbar,
@@ -52,11 +53,11 @@ export default function GroupBasket() {
 
   if (q.isLoading && !group) {
     return (
-      <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
-        <Appbar.Header mode="small" statusBarHeight={0}>
+      <SafeAreaView style={{ flex: 1 }} edges={[]}>
+        <BrandAppbar>
           <BackButton />
           <Appbar.Content title={t("الطلب الجماعي", "Group order")} />
-        </Appbar.Header>
+        </BrandAppbar>
         <View style={{ padding: 16, gap: 12 }}>
           <Skeleton height={120} radius={18} />
           <Skeleton height={160} radius={18} />
@@ -67,11 +68,11 @@ export default function GroupBasket() {
 
   if (!group) {
     return (
-      <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
-        <Appbar.Header mode="small" statusBarHeight={0}>
+      <SafeAreaView style={{ flex: 1 }} edges={[]}>
+        <BrandAppbar>
           <Appbar.Action icon="arrow-right" accessibilityLabel="رجوع" onPress={() => router.replace("/group-order")} />
           <Appbar.Content title={t("الطلب الجماعي", "Group order")} />
-        </Appbar.Header>
+        </BrandAppbar>
         <EmptyState
           title={t("الطلب ده مش موجود أو انتهى", "This group order no longer exists")}
           actionLabel={t("ابدأ طلب جديد", "Start a new one")}
@@ -162,8 +163,8 @@ export default function GroupBasket() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
-      <Appbar.Header mode="small" statusBarHeight={0}>
+    <SafeAreaView style={{ flex: 1 }} edges={[]}>
+      <BrandAppbar>
         <Appbar.Action icon="arrow-right" accessibilityLabel="رجوع"
           onPress={() => (router.canGoBack() ? router.back() : router.replace("/group-order"))}
         />
@@ -172,7 +173,7 @@ export default function GroupBasket() {
           subtitle={group.storeName ?? undefined}
         />
         <Appbar.Action icon="share-variant" onPress={share} />
-      </Appbar.Header>
+      </BrandAppbar>
 
       <ScrollView contentContainerStyle={styles.content}>
         <Card mode="outlined" style={styles.card}>

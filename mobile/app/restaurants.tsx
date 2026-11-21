@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { BrandAppbar } from "@/components/BrandAppbar";
 import { FlatList, RefreshControl, StyleSheet, View, useWindowDimensions } from "react-native";
 import { ActivityIndicator, Appbar, Chip, Searchbar, Text, useTheme } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -50,13 +51,13 @@ export default function Restaurants() {
   ];
 
   return (
-    <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
-      <Appbar.Header mode="small" statusBarHeight={0}>
+    <SafeAreaView style={{ flex: 1 }} edges={[]}>
+      <BrandAppbar>
         <Appbar.Action icon="arrow-right" accessibilityLabel="رجوع"
           onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/home"))}
         />
         <Appbar.Content title={params.title || t("المطاعم", "Restaurants")} />
-      </Appbar.Header>
+      </BrandAppbar>
 
       <View style={styles.filters}>
         <Searchbar

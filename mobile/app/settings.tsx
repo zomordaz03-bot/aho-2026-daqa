@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { BrandAppbar } from "@/components/BrandAppbar";
 import { Linking, ScrollView, StyleSheet, View } from "react-native";
 import {
   Appbar,
@@ -57,13 +58,13 @@ export default function Settings() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
-      <Appbar.Header mode="small" statusBarHeight={0}>
+    <SafeAreaView style={{ flex: 1 }} edges={[]}>
+      <BrandAppbar>
         <Appbar.Action icon="arrow-right" accessibilityLabel="رجوع"
           onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/profile"))}
         />
         <Appbar.Content title={t("الإعدادات", "Settings")} />
-      </Appbar.Header>
+      </BrandAppbar>
 
       <ScrollView contentContainerStyle={styles.content}>
         <Card mode="outlined" style={styles.card}>

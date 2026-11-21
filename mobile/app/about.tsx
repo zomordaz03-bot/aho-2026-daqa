@@ -1,4 +1,5 @@
 import { Image, StyleSheet, View } from "react-native";
+import { BrandAppbar } from "@/components/BrandAppbar";
 import { Appbar, Text, useTheme } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
@@ -13,13 +14,13 @@ export default function About() {
   const { t } = usePrefs();
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.background }} edges={["top"]}>
-      <Appbar.Header mode="small" statusBarHeight={0}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.background }} edges={[]}>
+      <BrandAppbar>
         <Appbar.Action icon="arrow-right" accessibilityLabel="رجوع"
           onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/profile"))}
         />
         <Appbar.Content title={t("عن التطبيق", "About AHO")} />
-      </Appbar.Header>
+      </BrandAppbar>
 
       <View style={styles.body}>
         <View style={[styles.logoBox, { backgroundColor: theme.colors.surface }]}>

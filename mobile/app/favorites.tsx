@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { BrandAppbar } from "@/components/BrandAppbar";
 import { FlatList, StyleSheet, View, useWindowDimensions } from "react-native";
 import { Appbar, Button, SegmentedButtons, Text, useTheme } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -27,8 +28,8 @@ export default function Favorites() {
   );
 
   return (
-    <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
-      <Appbar.Header mode="small" statusBarHeight={0}>
+    <SafeAreaView style={{ flex: 1 }} edges={[]}>
+      <BrandAppbar>
         <Appbar.Action icon="arrow-right" accessibilityLabel="رجوع"
           onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/home"))}
         />
@@ -42,7 +43,7 @@ export default function Favorites() {
             }}
           />
         )}
-      </Appbar.Header>
+      </BrandAppbar>
 
       <View style={{ padding: 16, paddingBottom: 4 }}>
         <SegmentedButtons

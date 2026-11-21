@@ -1,4 +1,5 @@
 import { Linking, ScrollView, StyleSheet, View } from "react-native";
+import { BrandAppbar } from "@/components/BrandAppbar";
 import { Appbar, Button, Card, Divider, List, Text, useTheme } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
@@ -56,13 +57,13 @@ export default function Support() {
   const open = (url: string) => Linking.openURL(url).catch(() => {});
 
   return (
-    <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
-      <Appbar.Header mode="small" statusBarHeight={0}>
+    <SafeAreaView style={{ flex: 1 }} edges={[]}>
+      <BrandAppbar>
         <Appbar.Action icon="arrow-right" accessibilityLabel="رجوع"
           onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/profile"))}
         />
         <Appbar.Content title={t("المساعدة والدعم", "Help & support")} />
-      </Appbar.Header>
+      </BrandAppbar>
 
       <ScrollView contentContainerStyle={styles.content}>
         <Card

@@ -1,4 +1,5 @@
 import { Linking, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { BrandAppbar } from "@/components/BrandAppbar";
 import { Appbar, Card, Divider, Text, useTheme } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
@@ -28,11 +29,11 @@ export function LegalScreen({
   const { t, language } = usePrefs();
 
   return (
-    <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
-      <Appbar.Header mode="small" statusBarHeight={0}>
+    <SafeAreaView style={{ flex: 1 }} edges={[]}>
+      <BrandAppbar>
         <BackButton />
         <Appbar.Content title={title} />
-      </Appbar.Header>
+      </BrandAppbar>
 
       <ScrollView contentContainerStyle={styles.content}>
         <View style={{ gap: 4 }}>

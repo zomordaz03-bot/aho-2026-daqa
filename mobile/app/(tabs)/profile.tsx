@@ -11,7 +11,7 @@ import { cart } from "@/lib/cart";
 import { formatEGP } from "@/lib/format";
 import { MAPS_PROXY_URL } from "@/lib/maps";
 import { Skeleton } from "@/components/States";
-import { ACCENT, BRAND } from "@/lib/theme";
+import { ACCENT, BRAND, BRAND_ON } from "@/lib/theme";
 import { BackButton } from "@/components/BackButton";
 import { DELETE_ACCOUNT_URL } from "@/lib/legal";
 
@@ -80,17 +80,17 @@ export default function Profile() {
     <View style={{ flex: 1, backgroundColor: c.background }}>
       <ScrollView contentContainerStyle={{ paddingBottom: 120 }}>
         {/* Header — like the website */}
-        <SafeAreaView edges={["top"]} style={{ backgroundColor: c.surface }}>
-          <View style={styles.header}>
-            <BackButton />
+        <SafeAreaView edges={["top"]} style={{ backgroundColor: BRAND }}>
+          <View style={[styles.header, { borderBottomWidth: 3, borderBottomColor: ACCENT }]}>
+            <BackButton color={BRAND_ON} />
             <Pressable onPress={() => setEditName(true)} style={styles.iconBtn} accessibilityRole="button" accessibilityLabel="تعديل الحساب">
-              <MaterialCommunityIcons name="pencil-outline" size={22} color={c.onSurfaceVariant} />
+              <MaterialCommunityIcons name="pencil-outline" size={22} color={BRAND_ON} />
             </Pressable>
             <View style={{ flex: 1, alignItems: "center" }}>
               {me.isLoading ? (
                 <Skeleton height={20} width={140} />
               ) : (
-                <Text numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.75} style={{ fontSize: 16, fontWeight: "800", color: c.onSurface, textAlign: "center" }}>{user?.name || "أهلاً بيك"}</Text>
+                <Text numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.75} style={{ fontSize: 16, fontWeight: "800", color: BRAND_ON, textAlign: "center" }}>{user?.name || "أهلاً بيك"}</Text>
               )}
             </View>
             <View style={styles.avatar}>

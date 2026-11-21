@@ -1,4 +1,5 @@
 import { ScrollView, StyleSheet, View } from "react-native";
+import { BrandAppbar } from "@/components/BrandAppbar";
 import { Appbar, Button, Card, Divider, List, Switch, Text, useTheme } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { MaterialCommunityIcons } from "@/components/Icon";
@@ -39,13 +40,13 @@ export default function NotificationSettings() {
       );
 
   return (
-    <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
-      <Appbar.Header mode="small" statusBarHeight={0}>
+    <SafeAreaView style={{ flex: 1 }} edges={[]}>
+      <BrandAppbar>
         <Appbar.Action icon="arrow-right" accessibilityLabel="رجوع"
           onPress={() => (router.canGoBack() ? router.back() : router.replace("/settings"))}
         />
         <Appbar.Content title={t("الإشعارات", "Notifications")} />
-      </Appbar.Header>
+      </BrandAppbar>
 
       <ScrollView contentContainerStyle={styles.content}>
         <Card mode="contained" style={styles.card}>

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { BrandAppbar } from "@/components/BrandAppbar";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { Appbar, Button, Card, Snackbar, Text, TextInput, useTheme } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -65,13 +66,13 @@ export default function GroupOrderIntro() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
-      <Appbar.Header mode="small" statusBarHeight={0}>
+    <SafeAreaView style={{ flex: 1 }} edges={[]}>
+      <BrandAppbar>
         <Appbar.Action icon="arrow-right" accessibilityLabel="رجوع"
           onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/home"))}
         />
         <Appbar.Content title={t("الطلب الجماعي", "Group order")} />
-      </Appbar.Header>
+      </BrandAppbar>
 
       <ScrollView contentContainerStyle={styles.content}>
         <Card mode="outlined" style={styles.card}>

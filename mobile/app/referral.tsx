@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { BrandAppbar } from "@/components/BrandAppbar";
 import { Share, StyleSheet, View } from "react-native";
 import {
   Appbar,
@@ -65,13 +66,13 @@ export default function Referral() {
     }).catch(() => {});
 
   return (
-    <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
-      <Appbar.Header mode="small" statusBarHeight={0}>
+    <SafeAreaView style={{ flex: 1 }} edges={[]}>
+      <BrandAppbar>
         <Appbar.Action icon="arrow-right" accessibilityLabel="رجوع"
           onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/profile"))}
         />
         <Appbar.Content title={t("ادعُ أصدقاءك", "Invite friends")} />
-      </Appbar.Header>
+      </BrandAppbar>
 
       <View style={styles.content}>
         <Card mode="contained" style={[styles.hero, { backgroundColor: theme.colors.primary }]}>

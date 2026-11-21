@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { BrandAppbar } from "@/components/BrandAppbar";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Appbar, Button, HelperText, TextInput, useTheme } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -104,11 +105,11 @@ export default function Partner() {
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.background }} edges={["top", "bottom"]}>
-      <Appbar.Header mode="small" statusBarHeight={0}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: c.background }} edges={["bottom"]}>
+      <BrandAppbar>
         <Appbar.Action icon="arrow-right" accessibilityLabel="رجوع" onPress={back} />
         <Appbar.Content title="انضم كشريك" />
-      </Appbar.Header>
+      </BrandAppbar>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
           <View style={styles.hero}>

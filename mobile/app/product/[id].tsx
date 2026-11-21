@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { BrandAppbar } from "@/components/BrandAppbar";
 import { ScrollView, StyleSheet, View } from "react-native";
 import {
   Appbar,
@@ -80,8 +81,8 @@ export default function ProductDetails() {
   const isFav = product ? favs.products.includes(product._id) : false;
 
   return (
-    <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
-      <Appbar.Header mode="small" statusBarHeight={0}>
+    <SafeAreaView style={{ flex: 1 }} edges={[]}>
+      <BrandAppbar>
         <BackButton />
         <Appbar.Content title={product?.name ?? t("تفاصيل الصنف", "Product details")} />
         {product && (
@@ -91,7 +92,7 @@ export default function ProductDetails() {
             onPress={() => favorites.toggleProduct(product._id)}
           />
         )}
-      </Appbar.Header>
+      </BrandAppbar>
 
       {query.isLoading ? (
         <View style={{ padding: 16, gap: 12 }}>

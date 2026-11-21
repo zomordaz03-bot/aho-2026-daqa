@@ -1,5 +1,6 @@
 // English translations of the app's Arabic UI strings (regenerate with the translation script).
 export const EN: Record<string, string> = {
+ "محفظتك ورصيدك": "Your wallet and balance",
  "\"\"} حالياً.": "\"\"} currently.",
  "(تجربة مجانية)": "(Free trial)",
  ") && etaMinutes ? ` الوصول خلال ~${etaMinutes} دقيقة.` :": " Arrival in ~${etaMinutes} min.",

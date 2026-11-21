@@ -1,4 +1,5 @@
 import { useCallback } from "react";
+import { BrandAppbar } from "@/components/BrandAppbar";
 import { FlatList, StyleSheet, View } from "react-native";
 import { Appbar, Badge, Card, Text, useTheme } from "react-native-paper";
 import { MaterialCommunityIcons } from "@/components/Icon";
@@ -88,11 +89,11 @@ export default function NotificationsScreen() {
 
   if (!authed) {
     return (
-      <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
-        <Appbar.Header mode="small" statusBarHeight={0}>
+      <SafeAreaView style={{ flex: 1 }} edges={[]}>
+        <BrandAppbar>
           <BackButton />
           <Appbar.Content title={t("الإشعارات", "Notifications")} />
-        </Appbar.Header>
+        </BrandAppbar>
         <EmptyState
           title={t("سجّل الدخول لمتابعة إشعاراتك", "Sign in to see your notifications")}
           body={t("هنبلغك بكل تحديث في طلبك ومحفظتك.", "We'll alert you about every order and wallet update.")}
@@ -104,8 +105,8 @@ export default function NotificationsScreen() {
   }
 
   return (
-    <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
-      <Appbar.Header mode="small" statusBarHeight={0}>
+    <SafeAreaView style={{ flex: 1 }} edges={[]}>
+      <BrandAppbar>
         <BackButton />
         <Appbar.Content
           title={t("الإشعارات", "Notifications")}
@@ -118,7 +119,7 @@ export default function NotificationsScreen() {
             onPress={() => markAll.mutate()}
           />
         )}
-      </Appbar.Header>
+      </BrandAppbar>
 
       {query.isError ? (
         <ErrorState error={query.error} onRetry={() => query.refetch()} />

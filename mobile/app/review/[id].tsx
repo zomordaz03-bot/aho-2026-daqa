@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { BrandAppbar } from "@/components/BrandAppbar";
 import { StyleSheet, View } from "react-native";
 import {
   Appbar,
@@ -65,11 +66,11 @@ export default function OrderReview() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
-      <Appbar.Header mode="small" statusBarHeight={0}>
+    <SafeAreaView style={{ flex: 1 }} edges={[]}>
+      <BrandAppbar>
         <BackButton />
         <Appbar.Content title={t("تقييم الطلب", "Rate your order")} />
-      </Appbar.Header>
+      </BrandAppbar>
 
       <View style={styles.content}>
         <Card mode="outlined" style={styles.card}>

@@ -1,4 +1,5 @@
 import { ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
+import { BrandAppbar } from "@/components/BrandAppbar";
 import { Appbar, Card, Text, useTheme } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
@@ -17,14 +18,14 @@ export default function Categories() {
   const cardWidth = (Math.min(width, 1100) - 32 - gap * (columns - 1)) / columns;
 
   return (
-    <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
-      <Appbar.Header mode="small" statusBarHeight={0}>
+    <SafeAreaView style={{ flex: 1 }} edges={[]}>
+      <BrandAppbar>
         <Appbar.Action icon="arrow-right" accessibilityLabel="رجوع"
           onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/home"))}
         />
         <Appbar.Content title={t("الأقسام", "Categories")} />
         <Appbar.Action icon="magnify" onPress={() => router.push("/(tabs)/search")} />
-      </Appbar.Header>
+      </BrandAppbar>
 
       <ScrollView contentContainerStyle={styles.content}>
         <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>

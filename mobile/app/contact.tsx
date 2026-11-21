@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { BrandAppbar } from "@/components/BrandAppbar";
 import {
   KeyboardAvoidingView,
   Linking,
@@ -69,13 +70,13 @@ export default function Contact() {
   });
 
   return (
-    <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
-      <Appbar.Header mode="small" statusBarHeight={0}>
+    <SafeAreaView style={{ flex: 1 }} edges={[]}>
+      <BrandAppbar>
         <Appbar.Action icon="arrow-right" accessibilityLabel="رجوع"
           onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/profile"))}
         />
         <Appbar.Content title={t("اتصل بنا", "Contact us")} />
-      </Appbar.Header>
+      </BrandAppbar>
 
       <KeyboardAvoidingView
         style={{ flex: 1 }}

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { BrandAppbar } from "@/components/BrandAppbar";
 import { ActivityIndicator, View } from "react-native";
 import { Appbar } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -15,11 +16,11 @@ export default function InAppWeb() {
   // Only official AHO pages may open here.
   const safe = typeof url === "string" && url.startsWith(OFFICIAL_SITE) ? url : OFFICIAL_SITE;
   return (
-    <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
-      <Appbar.Header mode="small" statusBarHeight={0}>
+    <SafeAreaView style={{ flex: 1 }} edges={[]}>
+      <BrandAppbar>
         <Appbar.Action icon="arrow-right" accessibilityLabel="رجوع" onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/profile"))} />
         <Appbar.Content title={title || "AHO"} />
-      </Appbar.Header>
+      </BrandAppbar>
       <View style={{ flex: 1 }}>
         <WebView source={{ uri: safe }} onLoadEnd={() => setLoading(false)} setSupportMultipleWindows={false} />
         {loading && (

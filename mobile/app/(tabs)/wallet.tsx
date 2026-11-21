@@ -13,6 +13,7 @@ import { newPaymentRef } from "@/lib/checkout-total";
 import { ACCENT, BRAND } from "@/lib/theme";
 import type { WalletTransaction } from "@/lib/types";
 import { BackButton } from "@/components/BackButton";
+import { BasketHeader } from "@/components/BasketHeader";
 
 const QUICK = [50, 100, 200, 500];
 const GREEN = "#059669";
@@ -53,15 +54,7 @@ export default function Wallet() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
-      <SafeAreaView edges={["top"]} style={{ backgroundColor: c.background }}>
-        <View style={styles.header}>
-          <BackButton />
-          <Text style={{ flex: 1, textAlign: "center", fontSize: 18, fontWeight: "900", color: c.onSurface }}>AHO Pay</Text>
-          <Pressable onPress={() => router.push("/notifications")} style={[styles.hBtn, { backgroundColor: c.surface, borderColor: c.outlineVariant }]} accessibilityLabel="الإشعارات">
-            <MaterialCommunityIcons name="bell-outline" size={20} color={c.onSurfaceVariant} />
-          </Pressable>
-        </View>
-      </SafeAreaView>
+      <BasketHeader title="AHO Pay" subtitle="محفظتك ورصيدك" />
 
       <ScrollView ref={scroll} contentContainerStyle={{ paddingBottom: 120 }} refreshControl={<RefreshControl refreshing={wallet.isRefetching || txs.isRefetching} onRefresh={refresh} />}>
         {/* Balance */}
