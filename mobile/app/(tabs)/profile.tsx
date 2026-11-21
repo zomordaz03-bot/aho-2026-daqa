@@ -84,7 +84,7 @@ export default function Profile() {
           <View style={styles.header}>
             <BackButton />
             <Pressable onPress={() => setEditName(true)} style={styles.iconBtn} accessibilityRole="button" accessibilityLabel="تعديل الحساب">
-              <MaterialCommunityIcons name="cog-outline" size={22} color={c.onSurfaceVariant} />
+              <MaterialCommunityIcons name="pencil-outline" size={22} color={c.onSurfaceVariant} />
             </Pressable>
             <View style={{ flex: 1, alignItems: "center" }}>
               {me.isLoading ? (
