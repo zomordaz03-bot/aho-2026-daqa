@@ -1,3 +1,4 @@
+import { errorText } from "./api";
 // AHO Plus — same /api/plus endpoint as the website, called natively from the app.
 import { auth } from "./api";
 import { MAPS_PROXY_URL } from "./maps";
@@ -34,7 +35,7 @@ async function call(init: RequestInit): Promise<PlusSubscription | null> {
     },
   });
   const body = (await res.json().catch(() => null)) as { ok?: boolean; data?: PlusSubscription | null; error?: string } | null;
-  if (!res.ok || !body?.ok) throw new Error(body?.error || "تعذر إتمام العملية");
+  if (!res.ok || !body?.ok) throw new Error(errorText(body, "تعذر إتمام العملية"));
   return body.data ?? null;
 }
 

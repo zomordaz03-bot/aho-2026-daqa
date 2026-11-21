@@ -1,3 +1,4 @@
+import { errorText } from "./api";
 import { auth } from "./api";
 import { MAPS_PROXY_URL } from "./maps";
 
@@ -20,7 +21,7 @@ async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
     },
   });
   const body = (await res.json().catch(() => null)) as { ok?: boolean; data?: T; error?: string } | null;
-  if (!res.ok || !body?.ok) throw new Error(body?.error || "تعذر إتمام عملية الدفع");
+  if (!res.ok || !body?.ok) throw new Error(errorText(body, "تعذر إتمام عملية الدفع"));
   return body.data as T;
 }
 

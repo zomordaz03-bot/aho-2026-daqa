@@ -26,7 +26,20 @@ const TIMEOUT_MS = 15_000;
 const MAX_ATTEMPTS = 3;
 
 export type AuthTokens = { accessToken?: string; refreshToken?: string };
-export type Envelope<T> = { ok?: boolean; data?: T; message?: string; error?: string };
+export type Envelope<T> = { ok?: boolean; data?: T; message?: unknown; error?: unknown };
+
+/** Turns any server error shape (string, {message}, {code}) into readable Arabic text. */
+export function errorText(body: unknown, fallback: string): string {
+  const pick = (v: unknown): string | null => {
+    if (typeof v === "string" && v.trim() && v !== "[object Object]") return v.trim();
+    if (v && typeof v === "object") {
+      const o = v as Record<string, unknown>;
+      return pick(o["message"]) ?? pick(o["error"]) ?? pick(o["msg"]) ?? null;
+    }
+    return null;
+  };
+  return pick(body) ?? fallback;
+}
 
 export class ApiError extends Error {
   status: number;
@@ -334,7 +347,7 @@ export async function api<T = unknown>(path: string, opts: ApiOptions = {}): Pro
 
   if (!res.ok || body?.ok === false) {
     const error = new ApiError(
-      body?.message || body?.error || `فشل الطلب (${res.status})`,
+      errorText(body, res.status === 401 ? "البريد أو كلمة المرور غير صحيحة" : `فشل الطلب (${res.status})`),
       res.status,
     );
     logger.warn(`${method} ${path} failed`, { status: res.status, ms: Date.now() - started });
