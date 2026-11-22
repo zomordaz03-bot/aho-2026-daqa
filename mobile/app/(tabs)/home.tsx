@@ -11,6 +11,7 @@ import { addressesQuery, useSelectedAddress } from "@/lib/addresses";
 import { useDetectedLocation } from "@/lib/geo";
 import { StoreCard, StoreCardCompact } from "@/components/StoreCard";
 import { AppImage } from "@/components/AppImage";
+import { storePhoto } from "@/lib/pharmacy-images";
 import { PromoPosters } from "@/components/PromoPosters";
 import { FlashSale } from "@/components/FlashSale";
 import { EmptyState, ErrorState, StoreCardSkeleton } from "@/components/States";
@@ -371,10 +372,10 @@ function HeroCarousel({ stores, onOpenStore }: { stores: Store[]; onOpenStore: (
                 </View>
               ) : (
                 <Pressable style={StyleSheet.absoluteFill} onPress={() => onOpenStore(s.store)} accessibilityRole="button" accessibilityLabel={s.store.name}>
-                  <AppImage uri={s.store.cover || s.store.logo} fallback={STORE_FALLBACK} style={StyleSheet.absoluteFill} priority="high" decorative />
+                  <AppImage {...storePhoto(s.store)} fallback={STORE_FALLBACK} style={StyleSheet.absoluteFill} priority="high" decorative />
                   <View style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.4)" }]} />
                   <View style={styles.heroStore}>
-                    <AppImage uri={s.store.logo || s.store.cover} fallback={STORE_FALLBACK} style={styles.heroLogo} decorative />
+                    <AppImage {...storePhoto(s.store, true)} fallback={STORE_FALLBACK} style={styles.heroLogo} decorative />
                     <View style={{ flex: 1, minWidth: 0, alignItems: "flex-start" }}>
                       <Text style={styles.heroSub}>متجر مميز</Text>
                       <Text numberOfLines={1} style={[styles.heroTitle, { fontSize: 18 }]}>{s.store.name}</Text>

@@ -7,6 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import { MaterialCommunityIcons } from "@/components/Icon";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { AppImage } from "@/components/AppImage";
+import { storePhoto, productPhoto } from "@/lib/pharmacy-images";
 import { storeQuery, storeRatingQuery } from "@/lib/queries";
 import { formatEGP } from "@/lib/format";
 import { ErrorState } from "@/components/States";
@@ -109,7 +110,7 @@ export default function StoreScreen() {
     <View>
       {/* Cover */}
       <View style={styles.cover}>
-        <AppImage uri={store.cover || store.logo} style={StyleSheet.absoluteFill} priority="high" recyclingKey={store._id} decorative />
+        <AppImage {...storePhoto(store)} style={StyleSheet.absoluteFill} priority="high" recyclingKey={store._id} decorative />
         <View style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.35)" }]} />
         <SafeAreaView edges={["top"]} style={styles.coverBar}>
           <View style={{ backgroundColor: c.surface, borderRadius: 24 }}><BackButton /></View>
@@ -136,7 +137,7 @@ export default function StoreScreen() {
         <View style={[styles.infoCard, { backgroundColor: c.surface, borderColor: c.outlineVariant }]}>
           <View style={{ flexDirection: "row", gap: 12 }}>
             <View style={[styles.logo, { borderColor: c.surface, backgroundColor: c.surfaceVariant }]}>
-              <AppImage uri={store.logo || store.cover} style={StyleSheet.absoluteFill} decorative />
+              <AppImage {...storePhoto(store, true)} style={StyleSheet.absoluteFill} decorative />
             </View>
             <View style={{ flex: 1, minWidth: 0, alignItems: "flex-start" }}>
               <View style={{ flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
@@ -246,7 +247,7 @@ export default function StoreScreen() {
         contentContainerStyle={{ paddingBottom: 120 }}
         renderItem={({ item, index }) => (
           <Animated.View entering={FadeInDown.delay(Math.min(index, 6) * 40)} style={{ paddingHorizontal: 16, marginTop: 16 }}>
-            <ProductCard product={item} onOpen={() => item.isAvailable !== false && setSelected(item)} onAdd={() => quickAdd(item)} />
+            <ProductCard product={item} store={store} onOpen={() => item.isAvailable !== false && setSelected(item)} onAdd={() => quickAdd(item)} />
           </Animated.View>
         )}
         ListEmptyComponent={
@@ -326,7 +327,7 @@ function Pill({ label, active, onPress }: { label: string; active: boolean; onPr
   );
 }
 
-function ProductCard({ product: p, onOpen, onAdd }: { product: Product; onOpen: () => void; onAdd: () => void }) {
+function ProductCard({ product: p, store, onOpen, onAdd }: { product: Product; store: Store; onOpen: () => void; onAdd: () => void }) {
   const c = useTheme().colors;
   const unavailable = p.isAvailable === false;
   return (
@@ -338,7 +339,7 @@ function ProductCard({ product: p, onOpen, onAdd }: { product: Product; onOpen: 
       style={[styles.card, { backgroundColor: c.surface, borderColor: c.outlineVariant, opacity: unavailable ? 0.6 : 1 }]}
     >
       <View style={{ height: 144, backgroundColor: c.surfaceVariant }}>
-        <AppImage uri={p.image} style={StyleSheet.absoluteFill} recyclingKey={p._id} decorative />
+        <AppImage {...productPhoto(p, store)} style={StyleSheet.absoluteFill} recyclingKey={p._id} decorative />
         {unavailable && (
           <View style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.45)", alignItems: "center", justifyContent: "center" }]}>
             <View style={{ backgroundColor: "#DC2626", borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4 }}>
@@ -408,7 +409,7 @@ function ProductSheet({
       <View style={[styles.sheet, { backgroundColor: c.surface }]}>
         <ScrollView contentContainerStyle={{ paddingBottom: 16 }}>
           <View style={{ height: 220, backgroundColor: c.surfaceVariant }}>
-            <AppImage uri={product.image} style={StyleSheet.absoluteFill} priority="high" decorative />
+            <AppImage {...productPhoto(product, store)} style={StyleSheet.absoluteFill} priority="high" decorative />
             <Pressable onPress={onClose} style={[styles.roundBtn, { position: "absolute", top: 16, end: 16 }]} accessibilityLabel="إغلاق">
               <MaterialCommunityIcons name="close" size={18} color="#0F172A" />
             </Pressable>

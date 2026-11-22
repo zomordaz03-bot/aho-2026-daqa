@@ -17,6 +17,7 @@ import {
 } from "react-native-paper";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppImage } from "@/components/AppImage";
+import { productPhoto } from "@/lib/pharmacy-images";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
 import Animated, { FadeInDown } from "react-native-reanimated";
@@ -112,7 +113,7 @@ export default function ProductDetails() {
           <ScrollView contentContainerStyle={styles.content}>
             <Animated.View entering={FadeInDown.duration(260)}>
               <AppImage
-                uri={product.image}
+                {...productPhoto(product, store)}
                 fallback={FALLBACK}
                 style={styles.hero}
                 priority="high"

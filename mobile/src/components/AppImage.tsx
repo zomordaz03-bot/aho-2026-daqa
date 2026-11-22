@@ -41,7 +41,7 @@ function AppImageBase({
 }: AppImageProps) {
   // A broken link (404, blocked host) switches to the fallback instead of a blank box.
   const [failed, setFailed] = useState<string | null>(null);
-  const source = uri && failed !== uri ? uri : fallback;
+  const source = uri && failed !== uri ? uri : bundledFallback ? undefined : fallback;
   return (
     <Image
       source={source ? { uri: clearImageUrl(source) } : bundledFallback}

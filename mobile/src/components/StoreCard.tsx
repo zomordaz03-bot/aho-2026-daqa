@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "react-native-paper";
 import { MaterialCommunityIcons } from "@/components/Icon";
 import { AppImage } from "./AppImage";
+import { storePhoto } from "@/lib/pharmacy-images";
 import { formatEGP } from "@/lib/format";
 import { favorites, useFavorites } from "@/lib/favorites";
 import { ACCENT, shadow } from "@/lib/theme";
@@ -30,7 +31,7 @@ function StoreCardBase({ store, onPress }: { store: Store; onPress: () => void }
       ]}
     >
       <View style={styles.coverWrap}>
-        <AppImage uri={store.cover || store.logo} fallback={FALLBACK} style={styles.cover} recyclingKey={store._id} decorative />
+        <AppImage {...storePhoto(store)} fallback={FALLBACK} style={styles.cover} recyclingKey={store._id} decorative />
         <View style={styles.scrim} pointerEvents="none" />
         <Pressable
           onPress={() => favorites.toggleStore(store._id)}
@@ -51,7 +52,7 @@ function StoreCardBase({ store, onPress }: { store: Store; onPress: () => void }
             <Text style={styles.freeText}>توصيل مجاني</Text>
           </View>
         )}
-        <AppImage uri={store.logo || store.cover} fallback={FALLBACK} style={[styles.logo, { borderColor: c.surface, backgroundColor: c.surface }]} decorative />
+        <AppImage {...storePhoto(store, true)} fallback={FALLBACK} style={[styles.logo, { borderColor: c.surface, backgroundColor: c.surface }]} decorative />
       </View>
       <View style={styles.body}>
         <View style={styles.titleRow}>
@@ -109,9 +110,9 @@ export function StoreCardCompact({ store, onPress }: { store: Store; onPress: ()
       ]}
     >
       <View style={{ height: 112 }}>
-        <AppImage uri={store.cover || store.logo} fallback={FALLBACK} style={StyleSheet.absoluteFill} recyclingKey={store._id} decorative />
+        <AppImage {...storePhoto(store)} fallback={FALLBACK} style={StyleSheet.absoluteFill} recyclingKey={store._id} decorative />
         <View style={styles.scrim} pointerEvents="none" />
-        <AppImage uri={store.logo || store.cover} fallback={FALLBACK} style={[styles.logoSm, { borderColor: c.surface, backgroundColor: c.surface }]} decorative />
+        <AppImage {...storePhoto(store, true)} fallback={FALLBACK} style={[styles.logoSm, { borderColor: c.surface, backgroundColor: c.surface }]} decorative />
       </View>
       <View style={{ padding: 12 }}>
         <View style={styles.titleRow}>

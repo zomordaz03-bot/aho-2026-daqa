@@ -1,0 +1,2 @@
+## Pharmacy images
+- Use pharmacy-images for native pharmacy covers and medicine pictures; bundled category photos replace only known demo artwork, missing links or failed requests, so original signed backend photos retain priority and pharmacy screens do not fall back to food.
