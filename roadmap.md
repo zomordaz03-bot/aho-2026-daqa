@@ -1,4 +1,5 @@
 # AHO mobile — match website
+- [x] Latest source parity review: mirrored pharmacy demo-photo replacement and direct delivery-address access in web preview; checkout notes already match. APK profile explicitly produces APK, production explicitly produces AAB from mobile source. Existing downloadable binaries remain unchanged; new binaries/native verification not performed in this request.
 - [x] Replaced the food-specific checkout notes example with neutral order/delivery notes on mobile and web, including English translation; no order requirements changed.
 - [x] Pharmacy home/card/detail and medicine list/detail now replace known demo drawings or missing/broken links with bundled high-resolution medicine, vitamin and mask photos; genuine backend photos remain authoritative. Native visual verification requires a fresh APK.
 - [x] Prescription-only checkout now shows the delivery address section instead of hiding it; direct add-address buttons are available with existing addresses and beside the missing-address blocker. Address save already selects the saved address and returns to checkout. Native-device verification needs a fresh APK.

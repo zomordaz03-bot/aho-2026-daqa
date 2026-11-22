@@ -37,7 +37,7 @@ const PRODUCTS = [
 ];
 
 // Demo/placeholder hosts the backend sometimes sends; treat as "no image".
-const PLACEHOLDER_HOSTS = /res\.cloudinary\.com\/demo|placehold|via\.placeholder|dummyimage|loremflickr|picsum/i;
+const PLACEHOLDER_HOSTS = /res\.cloudinary\.com\/demo|placehold|via\.placeholder|dummyimage|loremflickr|picsum|\/aho\/test-pharmacy\/(?:medicine|mask)\.png(?:\?|$)/i;
 
 function isRealImage(url?: string) {
   return !!url && !PLACEHOLDER_HOSTS.test(url);

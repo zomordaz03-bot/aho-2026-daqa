@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, getAccessToken } from "@/lib/api";
 import { PrescriptionScan } from "@/components/PrescriptionScan";
+import { Button } from "@/components/ui/button";
 import { prescriptionRequestOnly, prescriptionOrderFields } from "@/lib/prescription-attachment";
 import type { Store, Zone } from "@/lib/types";
 import { useMe } from "@/lib/auth";
@@ -525,10 +526,10 @@ function CheckoutPage() {
           </h2>
           {!me?.addresses || me.addresses.length === 0 ? (
             <Link
-              to="/profile"
+              to="/addresses"
               className="block p-4 rounded-2xl border-2 border-dashed border-border text-center text-sm text-muted-foreground"
             >
-              أضف عنوان توصيل من الملف الشخصي
+              أضف عنوان توصيل
             </Link>
           ) : (
             <div className="space-y-2">
@@ -558,6 +559,12 @@ function CheckoutPage() {
             </div>
           )}
         </section>
+        )}
+
+        {!isPickup && addresses.length > 0 && (
+          <div className="px-5 mt-3">
+            <Button asChild variant="outline"><Link to="/addresses"><MapPin /> أضف عنوان توصيل</Link></Button>
+          </div>
         )}
 
         {store?.type === "pharmacy" && cart.storeId && <div className="px-5 mt-5"><PrescriptionScan storeId={cart.storeId} disabled={place.isPending} /></div>}
@@ -805,6 +812,11 @@ function CheckoutPage() {
 
         {blockReason && !place.isError && (
           <p className="mx-5 mt-3 text-sm text-destructive">{blockReason}</p>
+        )}
+        {!isPickup && !activeAddrId && (
+          <div className="px-5 mt-3">
+            <Button asChild variant="outline"><Link to="/addresses"><MapPin /> أضف عنوان توصيل</Link></Button>
+          </div>
         )}
 
         <div className="px-5 mt-5">
