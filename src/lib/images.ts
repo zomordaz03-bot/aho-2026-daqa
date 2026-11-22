@@ -36,6 +36,13 @@ const PRODUCTS = [
   "1504674900247-0877df9cc836",
 ];
 
+// Demo/placeholder hosts the backend sometimes sends; treat as "no image".
+const PLACEHOLDER_HOSTS = /res\.cloudinary\.com\/demo|placehold|via\.placeholder|dummyimage|loremflickr|picsum/i;
+
+function isRealImage(url?: string) {
+  return !!url && !PLACEHOLDER_HOSTS.test(url);
+}
+
 function hash(id: string) {
   let h = 0;
   for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
@@ -51,7 +58,7 @@ export function storeCoverUrl(
   w = 1200,
   h = 500,
 ) {
-  if (store.cover) return store.cover;
+  if (isRealImage(store.cover)) return store.cover!;
   const list = COVERS[storeCategory(store)] || COVERS.other;
   return U(pick(list, store._id), w, h);
 }
@@ -60,13 +67,13 @@ export function storeLogoUrl(
   store: { _id: string; logo?: string; type?: string; name?: string },
   size = 160,
 ) {
-  if (store.logo) return store.logo;
+  if (isRealImage(store.logo)) return store.logo!;
   const list = COVERS[storeCategory(store)] || COVERS.other;
   return U(pick(list, store._id + "logo"), size, size);
 }
 
 export function productImageUrl(product: { _id: string; image?: string }, w = 600, h = 600) {
-  if (product.image) return product.image;
+  if (isRealImage(product.image)) return product.image!;
   return U(pick(PRODUCTS, product._id), w, h);
 }
 
@@ -106,6 +113,9 @@ import imgCare from "@/assets/prod-care.jpg";
 import imgSnacks from "@/assets/prod-snacks.jpg";
 import imgDairy from "@/assets/prod-dairy.jpg";
 import imgCanned from "@/assets/prod-canned.jpg";
+import imgParacetamol from "@/assets/prod-paracetamol.jpg";
+import imgVitaminC from "@/assets/prod-vitaminc.jpg";
+import imgMasks from "@/assets/prod-masks.jpg";
 
 // Product photo sets per store category, so a pharmacy never shows a burger.
 const PRODUCTS_BY_CAT: Record<string, string[]> = {
@@ -125,11 +135,11 @@ const PRODUCTS_BY_CAT: Record<string, string[]> = {
     imgSnacks,
   ],
   pharmacy: [
+    imgParacetamol,
+    imgVitaminC,
+    imgMasks,
     imgCare,
     imgTissue,
-    U("1584308666744-24d5c474f2ae", 800, 800),
-    U("1471864190281-a93a3070b6de", 800, 800),
-    U("1550572017-edd951b55104", 800, 800),
   ],
   bakery: [
     U("1509440159596-0249088772ff", 800, 800),
@@ -161,6 +171,12 @@ const PRODUCTS_BY_CAT: Record<string, string[]> = {
 
 // Name → exact image. Ordered: the most specific keywords come first.
 const PRODUCT_NAME_HINTS: Array<[RegExp, string]> = [
+  // pharmacy / medicine
+  [/باراسيتامول|بنادول|سيتال|بيراميدول|paracetamol|panadol/i, imgParacetamol],
+  [/فيتامين|مكمل|vitamin|supplement/i, imgVitaminC],
+  [/كمامة|كمامات|ماسك|mask/i, imgMasks],
+  [/غسول|مطهر|معقم|sanitiz|antiseptic|hand ?wash/i, imgCare],
+  [/دواء|أقراص|اقراص|قرص|كبسول|شراب|مضاد حيوي|مسكن|خافض|pills?|tablet|capsule|syrup|antibiotic|medicine/i, imgParacetamol],
   // grocery staples
   [/أرز|ارز|رز\b|rice/i, imgRice],
   [/زيت|oil/i, imgOil],
@@ -205,7 +221,7 @@ export function smartProductImage(
   _w = 600,
   _h = 600,
 ) {
-  if (product.image) return product.image;
+  if (isRealImage(product.image)) return product.image!;
   const hinted = hintFor(product.name);
   if (hinted) return hinted;
   const cat = store ? storeCategory(store) : "other";
@@ -220,8 +236,8 @@ export function productGallery(
   count = 4,
 ): string[] {
   const out: string[] = [];
-  if (Array.isArray(product.images)) out.push(...product.images.filter(Boolean));
-  if (product.image && !out.includes(product.image)) out.unshift(product.image);
+  if (Array.isArray(product.images)) out.push(...product.images.filter(isRealImage));
+  if (isRealImage(product.image) && !out.includes(product.image!)) out.unshift(product.image!);
   if (out.length) return out.slice(0, count);
 
   const primary = smartProductImage(product, store);
