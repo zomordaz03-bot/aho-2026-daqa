@@ -957,7 +957,7 @@ export const EN: Record<string, string> = {
  "متوقفة من إعدادات النظام": "Disabled in system settings",
  "مثال: AH7K2P": "Example: AH7K2P",
  "مثال: AHO10": "e.g., AHO10",
- "مثال: بدون بصل، دوّر على البواب...": "e.g. No onions, call the doorman...",
+ "اكتب ملاحظاتك عن الطلب أو التوصيل...": "Add your order or delivery notes...",
  "مجاناً": "Free",
  "مجاناً (وفّرت": "Free (you saved",
  "مجانًا (استلام بنفسك": "Free (Self-pickup",

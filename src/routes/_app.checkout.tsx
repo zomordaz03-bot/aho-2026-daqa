@@ -652,7 +652,7 @@ function CheckoutPage() {
           <textarea
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            placeholder="مثال: بدون بصل، دوّر على البواب..."
+            placeholder="اكتب ملاحظاتك عن الطلب أو التوصيل..."
             className="w-full bg-card border border-border rounded-xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand)]/40 min-h-[70px]"
           />
         </section>

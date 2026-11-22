@@ -384,7 +384,7 @@ export default function Checkout() {
           <TextInput
             value={notes}
             onChangeText={setNotes}
-            placeholder="مثال: بدون بصل، دوّر على البواب..."
+            placeholder="اكتب ملاحظاتك عن الطلب أو التوصيل..."
             placeholderTextColor={c.onSurfaceVariant}
             multiline
             style={[styles.textarea, { backgroundColor: c.surface, borderColor: c.outlineVariant, color: c.onSurface }]}
