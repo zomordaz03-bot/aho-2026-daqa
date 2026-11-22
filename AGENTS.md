@@ -38,7 +38,7 @@
 
 ## Legal documents
 - Customer web API bridges share the upstream constant in `src/lib/backend-config.ts`; one destination prevents partial migrations from breaking authenticated services.
-- The finite-payload customer proxy buffers upstream bodies inside its error boundary with a deadline and no-store responses; interrupted streams must not escape as unhandled 500s or cache account data.
+- Raw /api/proxy/* requests enter the shared proxy handler before framework body parsing; buffer finite upstream bodies with a deadline and no-store to prevent cancelled GET streams becoming unhandled 500s.
 - Outer server and middleware error boundaries use the shared API JSON response helper; framework-level connection cancellations must not become HTML error pages or authentication failures.
 - Web email password recovery uses the official backend's forgot-password/reset-password code contract through the same-origin proxy, without saved-session headers; the external backend owns OTP issuance, expiry, mail delivery and password mutation.
 - Project-local transactional email uses the linked Resend connector gateway with server-only credentials and a verified-domain sender; the customer app's official external backend owns its own OTP verification and mail setup, so never replace that authentication with local email_otps.
