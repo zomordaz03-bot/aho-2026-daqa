@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
-import { Snackbar, useTheme } from "react-native-paper";
+import { Button, Snackbar, useTheme } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -16,7 +16,7 @@ import { prescriptionRequestOnly, prescriptionOrderFields } from "@/lib/prescrip
 import { ordersRepo } from "@/lib/repository";
 import { formatEGP } from "@/lib/format";
 import { checkoutTotal, newPaymentRef } from "@/lib/checkout-total";
-import { orderPickupCode, pickupReadyMinutes, type Fulfillment } from "@/lib/fulfillment";
+import { needsDeliveryAddress, orderPickupCode, pickupReadyMinutes, type Fulfillment } from "@/lib/fulfillment";
 import { storeQuery } from "@/lib/queries";
 import { Skeleton } from "@/components/States";
 import { BigTitle, FeesSheet, PageHeader, SavedStrip } from "@/components/CheckoutUI";
@@ -46,6 +46,7 @@ export default function Checkout() {
   // The server only accepts pickup from branches that switched it on.
   const pickupAllowed = store?.pickupEnabled !== false;
   const isPickup = mode === "pickup" && pickupAllowed;
+  const needsAddress = needsDeliveryAddress(isPickup);
   const [method, setMethod] = useState<PaymentMethod>("cash");
   const [notes, setNotes] = useState("");
   const [toast, setToast] = useState<string | null>(null);
@@ -148,7 +149,7 @@ export default function Checkout() {
   });
 
   // A clear reason why the order can't be placed yet, shown above the button.
-  const blockReason = !isPickup && !address
+  const blockReason = needsAddress && !address
     ? "اختار عنوان التوصيل الأول"
     : requestOnly && method !== "cash"
       ? "طلب الروشتة يتسعر بعد مراجعة الصيدلي، اختار كاش"
@@ -276,7 +277,7 @@ export default function Checkout() {
         )}
 
         {/* Address */}
-        {!isPickup && !requestOnly && (
+        {needsAddress && (
         <View style={styles.section}>
           <SectionTitle icon="map-marker" iconColor={ACCENT} title="عنوان التوصيل" action="إدارة" onAction={() => router.push("/addresses")} />
           {addresses.isLoading && !addresses.data ? (
@@ -309,6 +310,11 @@ export default function Checkout() {
                 );
               })}
             </View>
+          )}
+          {list.length > 0 && (
+            <Button icon="map-marker-plus" mode="outlined" onPress={() => router.push("/address-form")} style={{ marginTop: 12 }}>
+              أضف عنوان توصيل
+            </Button>
           )}
         </View>
         )}
@@ -460,6 +466,11 @@ export default function Checkout() {
             <MaterialCommunityIcons name="information-outline" size={14} color={c.onSurfaceVariant} />
             <Text style={{ fontSize: 12, color: c.onSurfaceVariant }}>{blockReason}</Text>
           </View>
+        )}
+        {needsAddress && !address && (
+          <Button icon="map-marker-plus" mode="outlined" onPress={() => router.push("/address-form")} style={{ marginHorizontal: 12, marginTop: 8 }}>
+            أضف عنوان توصيل
+          </Button>
         )}
         <View style={{ padding: 12 }}>
           <Pressable

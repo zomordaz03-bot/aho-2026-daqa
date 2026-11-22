@@ -1,6 +1,11 @@
 /** "استلم بنفسك" helpers — identical rules to the website. */
 export type Fulfillment = "delivery" | "pickup";
 
+/** Every delivery needs its address selector, including prescription-only orders. */
+export function needsDeliveryAddress(isPickup: boolean): boolean {
+  return !isPickup;
+}
+
 /** Pickup is ready in about half the delivery time, never under 10 minutes. */
 export function pickupReadyMinutes(etaMinutes?: number): number {
   return Math.max(10, Math.round((etaMinutes ?? 30) * 0.5));
