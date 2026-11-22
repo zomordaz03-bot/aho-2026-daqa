@@ -11,8 +11,8 @@ import Animated, {
   cancelAnimation,
 } from "react-native-reanimated";
 import { useRouter } from "expo-router";
-import { describeError } from "@/lib/errors";
-import { ApiError } from "@/lib/api";
+import { describeError, requiresLogin } from "@/lib/errors";
+import { useAuthed } from "@/lib/api";
 import { radius, spacing } from "@/lib/theme";
 
 export function LoadingState({ label = "بنحمّل..." }: { label?: string }) {
@@ -48,7 +48,8 @@ export function ErrorState({
   const theme = useTheme();
   const friendly = describeError(error);
   const router = useRouter();
-  const isAuth = error instanceof ApiError && error.status === 401;
+  const authed = useAuthed();
+  const isAuth = requiresLogin(error, authed);
   const body = message ?? friendly.message;
 
   return (

@@ -75,3 +75,29 @@ test("concurrent renewal uses one server refresh", async () => {
   await Promise.all([renewSavedSession(), renewSavedSession()]);
   expect(calls).toBe(1);
 });
+
+test("late refresh cannot overwrite renewed access when backend reuses refresh tokens", async () => {
+  mockFetch(async () => {
+    auth.set({ accessToken: "newer-access", refreshToken: "saved-refresh" });
+    return response(200, { data: { accessToken: "late-access" } });
+  });
+  expect(await renewSavedSession()).toBe("offline");
+  expect(auth.get()?.accessToken).toBe("newer-access");
+});
+
+test("late refresh rejection never revokes a newly signed-in session", async () => {
+  let expired = 0;
+  let calls = 0;
+  const stop = onSessionExpired(() => expired++);
+  mockFetch(async () => {
+    calls++;
+    auth.set({ accessToken: "newer-access", refreshToken: "saved-refresh" });
+    return response(401);
+  });
+  try {
+    expect(await renewSavedSession()).toBe("offline");
+    expect(auth.get()?.accessToken).toBe("newer-access");
+    expect(calls).toBe(1);
+    expect(expired).toBe(0);
+  } finally { stop(); }
+});

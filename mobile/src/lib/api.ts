@@ -123,7 +123,8 @@ let refreshing: Promise<RefreshResult> | null = null;
 function refresh(): Promise<RefreshResult> {
   if (refreshing) return refreshing;
   refreshing = (async (): Promise<RefreshResult> => {
-    const refreshToken = auth.get()?.refreshToken;
+    const originalSession = auth.get();
+    const refreshToken = originalSession?.refreshToken;
     if (!refreshToken) return auth.get()?.accessToken ? "offline" : "rejected";
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
@@ -144,7 +145,7 @@ function refresh(): Promise<RefreshResult> {
         }
         // Another refresh may have already rotated the token while this one
         // was in flight — then the session is fine, just retry with it.
-        if (auth.get()?.refreshToken !== refreshToken) return "ok";
+        if (auth.get()?.refreshToken !== refreshToken || auth.get()?.accessToken !== originalSession?.accessToken) return "offline";
         // Don't wipe the session here — the caller confirms with /auth/me first.
         logger.warn("refresh rejected", { status: res.status });
         return "rejected";
@@ -155,7 +156,7 @@ function refresh(): Promise<RefreshResult> {
       const nextRefresh = data?.refreshToken ?? data?.tokens?.refreshToken;
       // A late response must not revive an explicitly signed-out session or
       // overwrite a different customer's newer login.
-      if (auth.get()?.refreshToken !== refreshToken) return "offline";
+      if (auth.get()?.refreshToken !== refreshToken || auth.get()?.accessToken !== originalSession?.accessToken) return "offline";
       if (accessToken) {
         auth.set({ ...auth.get(), accessToken, ...(nextRefresh ? { refreshToken: nextRefresh } : {}) });
         return "ok";
@@ -290,6 +291,7 @@ export async function api<T = unknown>(path: string, opts: ApiOptions = {}): Pro
     // Sign-in/sign-up/password endpoints answer 401 for a wrong password —
     // that must never touch (or rotate) the stored session.
     if (res && (res.status === 401 || res.status === 403) && !NO_REFRESH_PATHS.some((p) => path.startsWith(p))) {
+      const rejectedSession = auth.get();
       const current = auth.get()?.accessToken;
       // Another request already renewed the token while this one was in flight:
       // just replay with the new token instead of rotating the session again.
@@ -305,7 +307,6 @@ export async function api<T = unknown>(path: string, opts: ApiOptions = {}): Pro
         // Only sign out when the server confirms the session itself is dead —
         // a single endpoint answering 401 must never throw the customer out
         // right after login.
-        const rejectedSession = auth.get();
         if (await sessionIsDead() && auth.get()?.accessToken === rejectedSession?.accessToken && auth.get()?.refreshToken === rejectedSession?.refreshToken) {
           auth.clear();
           if (!path.startsWith("/auth/")) emitSessionExpired();

@@ -9,6 +9,11 @@ export type FriendlyError = {
   retryable: boolean;
 };
 
+/** A failed screen request is not a logout while credentials remain saved. */
+export function requiresLogin(error: unknown, authenticated = auth.isAuthenticated): boolean {
+  return error instanceof ApiError && error.status === 401 && !authenticated;
+}
+
 /**
  * Turns any thrown value into a message a customer can act on.
  *
