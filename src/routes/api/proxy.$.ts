@@ -23,7 +23,17 @@ async function handle({ request, params }: { request: Request; params: { _splat?
     init.body = await request.arrayBuffer();
   }
 
-  const upstream = await fetch(target, init);
+  let upstream: Response;
+  try {
+    upstream = await fetch(target, init);
+  } catch (err) {
+    // Upstream unreachable (DNS/TLS/timeout): return a clean JSON error
+    // instead of an unhandled 500 that blanks the app.
+    return Response.json(
+      { ok: false, error: "upstream_unreachable", message: "السيرفر مش متاح دلوقتي، حاول تاني" },
+      { status: 502 },
+    );
+  }
 
   const outHeaders = new Headers();
   upstream.headers.forEach((value, key) => {
