@@ -43,6 +43,13 @@
       "when": 1793918950565,
       "tag": "0005_app_content_dashboard",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795315027563,
+      "tag": "0006_restrict_app_content_image_reads",
+      "breakpoints": true
     }
   ]
 }
