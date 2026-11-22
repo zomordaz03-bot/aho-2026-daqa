@@ -1,17 +1,16 @@
 import { Image, type ImageContentFit, type ImageStyle } from "expo-image";
 import { memo, useState } from "react";
 import type { StyleProp } from "react-native";
+import { clearImageUrl } from "@/lib/image-quality";
 
 /**
  * One image primitive for the whole app.
  *
  * - memory + disk cache so revisiting a screen never re-downloads a cover
  * - `recyclingKey` prevents the wrong picture flashing while lists recycle rows
- * - low-cost blur placeholder instead of an empty grey hole
+ * - full-detail decoding without an intentionally blurred loading image
  * - a single fallback URL so a broken store logo never renders a blank card
  */
-
-const BLURHASH = "|rF?hV%2WCj[ayj[a|j[az_NaeWBj@ayfQay";
 
 export type AppImageProps = {
   uri?: string | null;
@@ -45,12 +44,12 @@ function AppImageBase({
   const source = uri && failed !== uri ? uri : fallback;
   return (
     <Image
-      source={source ? { uri: source } : bundledFallback}
+      source={source ? { uri: clearImageUrl(source) } : bundledFallback}
       onError={() => {
         if (uri && source === uri && (fallback || bundledFallback)) setFailed(uri);
       }}
-      placeholder={{ blurhash: BLURHASH }}
-      placeholderContentFit="cover"
+      allowDownscaling={false}
+      decodeFormat="argb"
       style={style}
       contentFit={contentFit}
       transition={transition}

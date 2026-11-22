@@ -2,6 +2,7 @@ import { BRAND } from "@/lib/theme";
 import { useEffect, useState } from "react";
 import { Modal, Pressable, StyleSheet, View } from "react-native";
 import { Image } from "expo-image";
+import { clearImageUrl } from "@/lib/image-quality";
 import { useRouter } from "expo-router";
 import { MaterialCommunityIcons } from "@/components/Icon";
 import { useAppContent } from "@/lib/app-content";
@@ -39,7 +40,7 @@ export function LaunchAds({ videoDone }: { videoDone: boolean }) {
           accessibilityRole="button"
           accessibilityLabel={ad.title || "إعلان"}
         >
-          <Image source={{ uri: ad.image as string }} style={StyleSheet.absoluteFill} contentFit="contain" transition={150} onError={next} />
+          <Image source={{ uri: clearImageUrl(ad.image as string) }} style={StyleSheet.absoluteFill} contentFit="contain" allowDownscaling={false} decodeFormat="argb" transition={150} onError={next} />
         </Pressable>
         <Pressable onPress={next} style={styles.close} hitSlop={12} accessibilityRole="button" accessibilityLabel="إغلاق">
           <MaterialCommunityIcons name="close" size={22} color="#111827" />

@@ -10,7 +10,7 @@
     "userInterfaceStyle": "light",
     "newArchEnabled": false,
     "splash": {
-      "image": "./assets/launch-poster.png",
+      "image": "./assets/logo-tight.png",
       "resizeMode": "contain",
       "backgroundColor": "#FFFFFF"
     },
@@ -100,9 +100,9 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/launch-poster.png",
+          "image": "./assets/logo-tight.png",
           "backgroundColor": "#FFFFFF",
-          "imageWidth": 360
+          "imageWidth": 260
         }
       ],
       [

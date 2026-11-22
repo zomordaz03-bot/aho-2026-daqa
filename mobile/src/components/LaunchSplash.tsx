@@ -1,11 +1,12 @@
 import { Component, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
-import { AccessibilityInfo, Animated, AppState, Image, StyleSheet, View } from "react-native";
+import { AccessibilityInfo, Animated, AppState, StyleSheet, View } from "react-native";
+import { Image } from "expo-image";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
 import { lightTheme } from "@/lib/theme";
 
-const POSTER = require("../../assets/launch-poster.png");
+const POSTER = require("../../assets/logo-tight.png");
 const VIDEO = require("../../assets/launch.mp4");
 
 /** A bundled cold-launch cover, independent of the router or connectivity. */
@@ -55,7 +56,9 @@ export function LaunchSplash({ onFinished }: { onFinished: () => void }) {
       accessibilityLabel="AHO"
     >
       <StatusBar hidden />
-      <Image source={POSTER} resizeMode="contain" style={styles.media} />
+      <View style={styles.poster}>
+        <Image source={POSTER} contentFit="contain" allowDownscaling={false} transition={0} style={styles.logo} />
+      </View>
       {reduceMotion === false && (
         <VideoGuard onError={finish}>
           <LaunchVideo onFinished={finish} />
@@ -133,4 +136,6 @@ function LaunchVideo({ onFinished }: { onFinished: () => void }) {
 const styles = StyleSheet.create({
   cover: { ...StyleSheet.absoluteFillObject, backgroundColor: lightTheme.colors.surface, zIndex: 1000, elevation: 1000 },
   media: { ...StyleSheet.absoluteFillObject, backgroundColor: lightTheme.colors.surface },
+  poster: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center", backgroundColor: lightTheme.colors.surface },
+  logo: { width: 260, height: 260, maxWidth: "80%" },
 });
