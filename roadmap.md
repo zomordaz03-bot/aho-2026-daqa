@@ -103,4 +103,5 @@
 - [x] فصل العربي عن الإنجليزي بالكامل في تطبيق الموبايل (محتاج APK جديدة)
 
 ## Proxy request errors (22 November 2026)
+- [x] Framework-level cancellations handled at both outer boundaries with JSON/no-store responses; 22 regression tests pass, browser probes return normal 401 JSON, onboarding renders and preview build OK. Signed-in retrieval remains unverified.
 - [x] Protect both proxy paths against request/response interruptions and timeouts: 17 proxy/migration tests pass; browser probes return normal signed-out 401 JSON with no-store, preview build OK. Authenticated account retrieval was not tested; official backend credentials are unavailable for this request.
