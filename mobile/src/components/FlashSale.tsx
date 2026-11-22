@@ -9,7 +9,7 @@ import { fetchFlashDeals, nextDeadline, type FlashDeal } from "@/lib/flash";
 import { formatEGP } from "@/lib/format";
 import { cart, useAllBaskets } from "@/lib/cart";
 import type { Product } from "@/lib/types";
-import { ACCENT, BRAND } from "@/lib/theme";
+import { ACCENT, ACCENT_CONTAINER, ACCENT_ON, BRAND } from "@/lib/theme";
 import { useAppContent } from "@/lib/app-content";
 import { contentFlashDeals } from "@/lib/app-content-contract";
 
@@ -115,13 +115,13 @@ export function DealCard({ deal }: { deal: FlashDeal }) {
 }
 
 const styles = StyleSheet.create({
-  wrap: { marginTop: 8, backgroundColor: "#FFF4DD", paddingVertical: 16 },
+  wrap: { marginTop: 8, backgroundColor: ACCENT_CONTAINER, paddingVertical: 16 },
   head: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 16 },
   row: { flexDirection: "row", alignItems: "center" },
   zap: { width: 48, height: 48, borderRadius: 12, backgroundColor: BRAND, alignItems: "center", justifyContent: "center" },
   title: { color: "#0F172A", fontSize: 24, fontWeight: "900" },
   sub: { color: "#334155", fontSize: 13, textAlign: "left" },
-  hl: { backgroundColor: "#FDE68A", fontWeight: "800", color: "#0F172A" },
+  hl: { backgroundColor: ACCENT_CONTAINER, fontWeight: "800", color: ACCENT_ON },
   arrow: { width: 46, height: 46, borderRadius: 23, backgroundColor: "#fff", alignItems: "center", justifyContent: "center" },
   list: { gap: 12, paddingHorizontal: 16, paddingTop: 14 },
   card: { width: 150 },

@@ -21,7 +21,7 @@ import { storeQuery } from "@/lib/queries";
 import { Skeleton } from "@/components/States";
 import { BigTitle, FeesSheet, PageHeader, SavedStrip } from "@/components/CheckoutUI";
 import { TERMS_URL } from "@/lib/legal";
-import { ACCENT, BRAND, shadow } from "@/lib/theme";
+import { ACCENT, BRAND, shadow, brandTint } from "@/lib/theme";
 import type { Order } from "@/lib/types";
 
 // Same sections and order as the website checkout: brand header, address,
@@ -233,7 +233,7 @@ export default function Checkout() {
         {isPickup && (
           <View style={styles.section}>
             <SectionTitle icon="storefront-outline" iconColor={ACCENT} title="مكان الاستلام" />
-            <View style={[styles.box, { borderColor: "rgba(29,78,216,0.3)", backgroundColor: "rgba(29,78,216,0.05)", padding: 16 }]}>
+            <View style={[styles.box, { borderColor: brandTint(0.3), backgroundColor: brandTint(0.05), padding: 16 }]}>
               <View style={{ flexDirection: "row", gap: 12, alignItems: "flex-start" }}>
                 <View style={styles.pickupIcon}>
                   <MaterialCommunityIcons name="package-variant-closed-check" size={20} color={BRAND} />
@@ -628,14 +628,14 @@ const styles = StyleSheet.create({
   empty: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 32 },
   header: { backgroundColor: BRAND, paddingHorizontal: 20, paddingTop: 16, paddingBottom: 24, borderBottomLeftRadius: 24, borderBottomRightRadius: 24 },
   section: { paddingHorizontal: 20, marginTop: 24 },
-  secure: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 10, padding: 12, borderRadius: 12, backgroundColor: "rgba(29,78,216,0.06)" },
+  secure: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 10, padding: 12, borderRadius: 12, backgroundColor: brandTint(0.06) },
   bottomBar: { borderTopWidth: 1 },
   ctaBtn: { height: 58, borderRadius: 16, backgroundColor: BRAND, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 20 },
   ctaText: { color: "#fff", fontSize: 16, fontWeight: "900" },
   rowGap: { flexDirection: "row", alignItems: "center", gap: 6 },
   dashed: { padding: 16, borderRadius: 16, borderWidth: 2, borderStyle: "dashed" },
   option: { flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 12, borderWidth: 1, padding: 12 },
-  optionActive: { borderColor: BRAND, borderWidth: 2, backgroundColor: "rgba(29,78,216,0.05)" },
+  optionActive: { borderColor: BRAND, borderWidth: 2, backgroundColor: brandTint(0.05) },
   box: { borderRadius: 16, borderWidth: 1 },
   recapRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, padding: 12 },
   textarea: { minHeight: 70, borderRadius: 12, borderWidth: 1, padding: 12, fontSize: 14, textAlignVertical: "top", textAlign: "right" },
@@ -643,7 +643,7 @@ const styles = StyleSheet.create({
   switch: { flexDirection: "row", gap: 6, borderRadius: 16, borderWidth: 1, padding: 6 },
   switchBtn: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, borderRadius: 12, paddingVertical: 12 },
   freeBadge: { position: "absolute", top: -8, start: 6, backgroundColor: "#10B981", color: "#fff", fontSize: 10, fontWeight: "900", paddingHorizontal: 6, paddingVertical: 2, borderRadius: 99, overflow: "hidden" },
-  pickupIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: "rgba(29,78,216,0.1)", alignItems: "center", justifyContent: "center" },
+  pickupIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: brandTint(0.1), alignItems: "center", justifyContent: "center" },
   smallBtn: { flex: 1, height: 40, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, borderRadius: 12, borderWidth: 1 },
   groupIcon: { width: 40, height: 40, borderRadius: 16, backgroundColor: "rgba(245,158,11,0.15)", alignItems: "center", justifyContent: "center" },
   pill: { borderRadius: 999, borderWidth: 1, paddingHorizontal: 14, paddingVertical: 8 },

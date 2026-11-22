@@ -26,7 +26,7 @@ import { estimateEta, useOrderStageAlerts } from "@/lib/live-order";
 import { ORDER_STATUS_AR, formatDate, formatEGP } from "@/lib/format";
 import { ErrorState, LoadingState } from "@/components/States";
 import type { Address, OrderStatus } from "@/lib/types";
-import { ACCENT, BRAND, DANGER, shadow } from "@/lib/theme";
+import { ACCENT, BRAND, DANGER, shadow, ACCENT_CONTAINER, ACCENT_CONTAINER_ON, BRAND_CONTAINER, BRAND_CONTAINER_ON, brandTint } from "@/lib/theme";
 import { fetchDirections } from "@/lib/maps";
 import { distanceKm, type LatLng } from "@/lib/tile-math";
 import { TileMap, type MapMarker } from "@/components/TileMap";
@@ -277,7 +277,7 @@ export default function OrderDetails() {
 
         <View style={styles.content}>
           {order.fulfillment === "pickup" && !cancelled && order.status !== "delivered" && (
-            <Card mode="outlined" style={[styles.card, { borderColor: "rgba(29,78,216,0.35)" }]}>
+            <Card mode="outlined" style={[styles.card, { borderColor: brandTint(0.35) }]}>
               <Card.Content style={{ alignItems: "center", gap: 4 }}>
                 <Text style={{ fontWeight: "700" }}>استلم بنفسك من الفرع</Text>
                 <Text style={{ fontSize: 12, opacity: 0.7 }}>قول الكود ده للكاشير علشان تاخد طلبك</Text>
@@ -289,7 +289,7 @@ export default function OrderDetails() {
           {!!order.rider?.name && (
             <View style={styles.riderRow}>
               <View style={styles.riderIcon}>
-                <MaterialCommunityIcons name="moped" size={26} color="#fff" />
+                <MaterialCommunityIcons name="moped" size={26} color={BRAND} />
               </View>
               <View style={{ flex: 1 }}>
                 <RNText numberOfLines={1} style={{ fontSize: 20, fontWeight: "900", color: theme.colors.onSurface, textAlign: "left" }}>{order.rider.name}</RNText>
@@ -312,8 +312,8 @@ export default function OrderDetails() {
 
           <Pressable onPress={() => router.push("/aho-plus")} style={styles.plusCard} accessibilityRole="button">
             <View style={{ flex: 1, gap: 6 }}>
-              <RNText style={{ fontSize: 19, fontWeight: "900", color: "#0B2A73", textAlign: "left" }}>وفّر أكتر مع AHO Plus</RNText>
-              <RNText style={{ fontSize: 14, color: "#1E3A8A", textAlign: "left", lineHeight: 22 }}>توصيل مجاني وعروض حصرية على طلباتك الجاية</RNText>
+              <RNText style={{ fontSize: 19, fontWeight: "900", color: BRAND_CONTAINER_ON, textAlign: "left" }}>وفّر أكتر مع AHO Plus</RNText>
+              <RNText style={{ fontSize: 14, color: BRAND_CONTAINER_ON, textAlign: "left", lineHeight: 22 }}>توصيل مجاني وعروض حصرية على طلباتك الجاية</RNText>
               <RNText style={{ fontSize: 14, fontWeight: "800", color: BRAND, textDecorationLine: "underline", textAlign: "left" }}>اشترك دلوقتي!</RNText>
             </View>
             <View style={styles.plusBadge}>
@@ -364,7 +364,7 @@ export default function OrderDetails() {
           {!!order.discount && (
             <View style={styles.saved}>
               <MaterialCommunityIcons name="piggy-bank-outline" size={22} color={ACCENT} />
-              <RNText style={{ fontWeight: "800", color: "#5A3B00" }}>لقد وفّرت {formatEGP(order.discount)} في الطلب ده</RNText>
+              <RNText style={{ fontWeight: "800", color: ACCENT_CONTAINER_ON }}>لقد وفّرت {formatEGP(order.discount)} في الطلب ده</RNText>
             </View>
           )}
 
@@ -447,7 +447,7 @@ export default function OrderDetails() {
                     <View
                       style={[
                         styles.reasonIcon,
-                        { backgroundColor: active ? "rgba(29,78,216,0.12)" : theme.colors.surfaceVariant },
+                        { backgroundColor: active ? brandTint(0.12) : theme.colors.surfaceVariant },
                       ]}
                     >
                       <MaterialCommunityIcons
@@ -782,7 +782,7 @@ function useGlide(target: LatLng | null): LatLng | null {
 function PayRow({ label, value, bold, highlight }: { label: string; value: string; bold?: boolean; highlight?: boolean }) {
   const c = useTheme().colors;
   const t = { fontSize: bold ? 18 : 15, fontWeight: bold ? ("900" as const) : ("500" as const), color: c.onSurface };
-  const hl = highlight ? { backgroundColor: "#FEF3C7", paddingHorizontal: 4, borderRadius: 4 } : null;
+  const hl = highlight ? { backgroundColor: ACCENT_CONTAINER, paddingHorizontal: 4, borderRadius: 4 } : null;
   return (
     <View style={styles.row}>
       <RNText style={[t, hl, { textAlign: "left" }]}>{label}</RNText>
@@ -807,18 +807,18 @@ const styles = StyleSheet.create({
   liveDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: "#22C55E" },
   expandBtn: { position: "absolute", bottom: 10, right: 10, width: 40, height: 40, borderRadius: 20, backgroundColor: "#fff", alignItems: "center", justifyContent: "center", elevation: 3 },
   fullSheet: { position: "absolute", left: 0, right: 0, bottom: 0, padding: 20, paddingBottom: 32, borderTopLeftRadius: 24, borderTopRightRadius: 24, elevation: 8 },
-  callBtn: { marginTop: 14, flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center", backgroundColor: "#1D4ED8", borderRadius: 14, height: 48 },
+  callBtn: { marginTop: 14, flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center", backgroundColor: BRAND, borderRadius: 14, height: 48 },
   closeAbs: { position: "absolute", top: 8, start: 8, backgroundColor: "#fff", borderRadius: 24 },
   heroDeco: { ...StyleSheet.absoluteFillObject, overflow: "hidden" },
   riderRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 6 },
   roundBtn: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, alignItems: "center", justifyContent: "center" },
-  plusCard: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#DBEAFE", borderRadius: 18, padding: 18 },
+  plusCard: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: BRAND_CONTAINER, borderRadius: 18, padding: 18 },
   plusBadge: { width: 84, height: 84, borderRadius: 42, backgroundColor: BRAND, alignItems: "center", justifyContent: "center" },
   storeRow: { flexDirection: "row", alignItems: "center", gap: 12 },
-  storeLogo: { width: 60, height: 60, borderRadius: 14, overflow: "hidden", backgroundColor: "rgba(29,78,216,0.08)", alignItems: "center", justifyContent: "center" },
+  storeLogo: { width: 60, height: 60, borderRadius: 14, overflow: "hidden", backgroundColor: brandTint(0.08), alignItems: "center", justifyContent: "center" },
   itemRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   qty: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center" },
-  saved: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: "#FEF3C7", borderRadius: 14, padding: 14 },
+  saved: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: ACCENT_CONTAINER, borderRadius: 14, padding: 14 },
   linkRow: { flexDirection: "row", alignItems: "center", paddingVertical: 14, borderBottomWidth: 1 },
   brandHeader: { backgroundColor: BRAND, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 20, borderBottomLeftRadius: 24, borderBottomRightRadius: 24 },
   hero: { backgroundColor: BRAND, height: 210, paddingHorizontal: 8, paddingTop: 8, borderBottomLeftRadius: 28, borderBottomRightRadius: 28, overflow: "hidden" },
@@ -826,7 +826,7 @@ const styles = StyleSheet.create({
   heroTime: { color: "#fff", fontSize: 40, fontWeight: "900", writingDirection: "ltr" },
   heroSmall: { color: "rgba(255,255,255,0.9)", fontSize: 11, textAlign: "left" },
   riderCard: { flexDirection: "row", alignItems: "center", gap: 10, borderRadius: 14, borderWidth: 1, padding: 10 },
-  riderIcon: { width: 36, height: 36, borderRadius: 18, backgroundColor: "rgba(29,78,216,0.1)", alignItems: "center", justifyContent: "center" },
+  riderIcon: { width: 36, height: 36, borderRadius: 18, backgroundColor: brandTint(0.1), alignItems: "center", justifyContent: "center" },
   content: { padding: 16, gap: 14 },
   card: { borderRadius: 16 },
   map: { width: "100%", height: 210 },
@@ -883,7 +883,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 10,
   },
-  reasonRowActive: { borderColor: BRAND, backgroundColor: "rgba(29,78,216,0.06)" },
+  reasonRowActive: { borderColor: BRAND, backgroundColor: brandTint(0.06) },
   reasonIcon: { width: 34, height: 34, borderRadius: 11, alignItems: "center", justifyContent: "center" },
   dialogActions: {
     flexDirection: "column",

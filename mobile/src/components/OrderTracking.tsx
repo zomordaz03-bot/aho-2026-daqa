@@ -2,7 +2,7 @@ import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "react-native-paper";
 import { MaterialCommunityIcons } from "@/components/Icon";
 import { AppImage } from "@/components/AppImage";
-import { ACCENT, BRAND, shadow } from "@/lib/theme";
+import { ACCENT, BRAND, shadow, brandTint } from "@/lib/theme";
 import type { OrderStatus } from "@/lib/types";
 
 /** Four-stop journey: received → store → on the road → delivered. */
@@ -173,7 +173,7 @@ const s = StyleSheet.create({
   checkDot: { width: 22, height: 22, borderRadius: 11, alignItems: "center", justifyContent: "center" },
   card: { borderRadius: 22, padding: 16 },
   cardTop: { flexDirection: "row", alignItems: "center", gap: 10 },
-  logoBox: { width: 46, height: 46, borderRadius: 12, backgroundColor: "rgba(29,78,216,0.08)", alignItems: "center", justifyContent: "center", overflow: "hidden" },
+  logoBox: { width: 46, height: 46, borderRadius: 12, backgroundColor: brandTint(0.08), alignItems: "center", justifyContent: "center", overflow: "hidden" },
   logo: { width: 46, height: 46 },
   eta: { flex: 1, fontSize: 20, fontWeight: "900", textAlign: "left", lineHeight: 28 },
   onTime: { backgroundColor: "#DCFCE7", borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 },

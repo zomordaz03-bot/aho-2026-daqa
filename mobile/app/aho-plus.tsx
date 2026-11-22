@@ -8,7 +8,7 @@ import { MaterialCommunityIcons } from "@/components/Icon";
 import { BackButton } from "@/components/BackButton";
 import { useAuthed } from "@/lib/api";
 import { formatEGP } from "@/lib/format";
-import { ACCENT, BRAND } from "@/lib/theme";
+import { ACCENT, BRAND, BRAND_CONTAINER } from "@/lib/theme";
 import { PLUS_PRICES, PLUS_TRIAL_DAYS, isPlusActive, plusApi, plusDate, type PlusCycle, type PlusPlan } from "@/lib/plus";
 
 const BENEFITS: Record<PlusPlan, { icon: string; title: string; body: string }[]> = {
@@ -167,14 +167,14 @@ const styles = StyleSheet.create({
   headerTitle: { color: "#fff", fontSize: 18, fontWeight: "800" },
   hero: { alignItems: "center", paddingBottom: 28, paddingHorizontal: 20, borderBottomLeftRadius: 24, borderBottomRightRadius: 24 },
   heroTitle: { color: "#fff", fontSize: 22, fontWeight: "900", marginTop: 8, textAlign: "center" },
-  heroSub: { color: "#DBEAFE", fontSize: 14, marginTop: 6, textAlign: "center" },
+  heroSub: { color: BRAND_CONTAINER, fontSize: 14, marginTop: 6, textAlign: "center" },
   card: { marginHorizontal: 16, marginTop: 14, borderRadius: 16, padding: 16, elevation: 1 },
   cardTitle: { fontSize: 16, fontWeight: "900", textAlign: "right" },
   segment: { flexDirection: "row", marginHorizontal: 16, marginTop: 14, borderRadius: 12, padding: 4 },
   segItem: { flex: 1, alignItems: "center", paddingVertical: 10, borderRadius: 10 },
   price: { fontSize: 28, fontWeight: "900", textAlign: "right" },
   benefit: { flexDirection: "row", gap: 12, alignItems: "center", paddingVertical: 10 },
-  benefitIcon: { width: 42, height: 42, borderRadius: 21, backgroundColor: "#DBEAFE", alignItems: "center", justifyContent: "center" },
+  benefitIcon: { width: 42, height: 42, borderRadius: 21, backgroundColor: BRAND_CONTAINER, alignItems: "center", justifyContent: "center" },
   outlineBtn: { marginTop: 16, borderWidth: 1.5, borderRadius: 12, paddingVertical: 12, alignItems: "center" },
   footer: { position: "absolute", left: 0, right: 0, bottom: 0, padding: 16, borderTopWidth: StyleSheet.hairlineWidth },
   cta: { backgroundColor: ACCENT, borderRadius: 14, paddingVertical: 15, alignItems: "center" },

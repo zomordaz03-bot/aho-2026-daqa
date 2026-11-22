@@ -8,7 +8,7 @@ import { MaterialCommunityIcons } from "@/components/Icon";
 import { claimPayment, createOrderPayment, fetchPaymentStatus, type EasyKashMethod } from "@/lib/easykash";
 import { newPaymentRef } from "@/lib/checkout-total";
 import { formatEGP } from "@/lib/format";
-import { BRAND } from "@/lib/theme";
+import { BRAND, brandTint } from "@/lib/theme";
 import { BigTitle, PageHeader } from "@/components/CheckoutUI";
 
 type Stage = "choose" | "opening" | "waiting" | "failed";
@@ -155,7 +155,7 @@ export default function Payment() {
         </View>
 
         {stage === "waiting" && (
-          <View style={[styles.note, { borderColor: BRAND, backgroundColor: "rgba(29,78,216,0.05)" }]}>
+          <View style={[styles.note, { borderColor: BRAND, backgroundColor: brandTint(0.05) }]}>
             <ActivityIndicator size="small" color={BRAND} />
             <Text style={{ flex: 1, fontSize: 12, color: c.onSurface, textAlign: "left" }}>
               مستنيين تأكيد الدفع من البوابة…
@@ -203,7 +203,7 @@ const styles = StyleSheet.create({
   stepItem: { alignItems: "center", gap: 6, flex: 1 },
   stepDot: { width: 28, height: 28, borderRadius: 14, alignItems: "center", justifyContent: "center" },
   option: { flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 16, borderWidth: 1, padding: 12 },
-  optionActive: { borderColor: BRAND, borderWidth: 2, backgroundColor: "rgba(29,78,216,0.05)" },
+  optionActive: { borderColor: BRAND, borderWidth: 2, backgroundColor: brandTint(0.05) },
   note: { flexDirection: "row", alignItems: "center", gap: 8, borderRadius: 14, borderWidth: 1, padding: 12 },
   primary: { height: 56, borderRadius: 16, backgroundColor: BRAND, alignItems: "center", justifyContent: "center", marginTop: 6 },
   primaryText: { color: "#fff", fontSize: 15, fontWeight: "800" },

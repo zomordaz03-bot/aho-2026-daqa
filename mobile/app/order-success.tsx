@@ -9,7 +9,7 @@ import { formatEGP } from "@/lib/format";
 import { pickupCode } from "@/lib/fulfillment";
 import { useCart } from "@/lib/cart";
 import { usePrefs } from "@/lib/prefs";
-import { ACCENT, BRAND, shadow } from "@/lib/theme";
+import { ACCENT, BRAND, shadow, brandTint } from "@/lib/theme";
 import { BackButton } from "@/components/BackButton";
 import { JourneyBar } from "@/components/OrderTracking";
 
@@ -117,7 +117,7 @@ const styles = StyleSheet.create({
   title: { fontSize: 22, fontWeight: "900", textAlign: "center" },
   sub: { fontSize: 14, textAlign: "center", marginTop: 6, lineHeight: 22 },
   row: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8 },
-  code: { alignItems: "center", gap: 4, borderRadius: 14, padding: 12, backgroundColor: "rgba(29,78,216,0.06)" },
+  code: { alignItems: "center", gap: 4, borderRadius: 14, padding: 12, backgroundColor: brandTint(0.06) },
   btn: { height: 56, borderRadius: 16, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
   btnText: { color: "#fff", fontSize: 16, fontWeight: "900" },
   outline: { backgroundColor: "transparent", borderWidth: 1 },

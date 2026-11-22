@@ -1,9 +1,7 @@
 import { configureFonts, MD3DarkTheme, MD3LightTheme, type MD3Theme } from "react-native-paper";
 
-export const BRAND = "#0643A5";
-export const ACCENT = "#FFD43B";
-export const BRAND_ON = "#FFFFFF";
-export const ACCENT_ON = "#082B64";
+import { BRAND, ACCENT, BRAND_ON, ACCENT_ON, BRAND_CONTAINER, BRAND_CONTAINER_ON, ACCENT_CONTAINER, ACCENT_CONTAINER_ON } from "./brand-colors";
+export { BRAND, ACCENT, BRAND_ON, ACCENT_ON, BRAND_CONTAINER, BRAND_CONTAINER_ON, ACCENT_CONTAINER, ACCENT_CONTAINER_ON, brandTint } from "./brand-colors";
 
 /** Destructive actions (cancel, delete) use one red everywhere — never the theme default. */
 export const DANGER = "#DC2626";
@@ -60,14 +58,17 @@ export const lightTheme: MD3Theme = {
   colors: {
     ...MD3LightTheme.colors,
     primary: BRAND,
-    onPrimary: "#FFFFFF",
-    primaryContainer: "#DBEAFE",
-    onPrimaryContainer: "#0B2A73",
+    onPrimary: BRAND_ON,
+    primaryContainer: BRAND_CONTAINER,
+    onPrimaryContainer: BRAND_CONTAINER_ON,
     secondary: ACCENT,
     onSecondary: ACCENT_ON,
-    secondaryContainer: "#FEF3C7",
-    onSecondaryContainer: "#5A3B00",
-    tertiary: "#0F766E",
+    secondaryContainer: ACCENT_CONTAINER,
+    onSecondaryContainer: ACCENT_CONTAINER_ON,
+    tertiary: BRAND,
+    onTertiary: BRAND_ON,
+    tertiaryContainer: BRAND_CONTAINER,
+    onTertiaryContainer: BRAND_CONTAINER_ON,
     background: "#F8FAFC",
     surface: "#FFFFFF",
     surfaceVariant: "#EEF2F7",
@@ -90,13 +91,16 @@ export const darkTheme: MD3Theme = {
     ...MD3DarkTheme.colors,
     primary: "#7CA0FF",
     onPrimary: "#06142F",
-    primaryContainer: "#123067",
-    onPrimaryContainer: "#DBEAFE",
+    primaryContainer: "#002579",
+    onPrimaryContainer: BRAND_CONTAINER,
     secondary: ACCENT,
     onSecondary: ACCENT_ON,
-    secondaryContainer: "#5A3B00",
-    onSecondaryContainer: "#FEF3C7",
-    tertiary: "#5EEAD4",
+    secondaryContainer: ACCENT_CONTAINER_ON,
+    onSecondaryContainer: ACCENT_CONTAINER,
+    tertiary: "#7CA0FF",
+    onTertiary: "#06142F",
+    tertiaryContainer: "#002579",
+    onTertiaryContainer: BRAND_CONTAINER,
     background: "#0B1220",
     surface: "#111A2B",
     surfaceVariant: "#1B2740",

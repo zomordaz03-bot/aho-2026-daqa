@@ -13,7 +13,7 @@ import { ErrorState } from "@/components/States";
 import { cart, cartCount, cartSubtotal, useCart } from "@/lib/cart";
 import { favorites, useFavorites } from "@/lib/favorites";
 import type { Product, ProductOption, Store } from "@/lib/types";
-import { ACCENT, BRAND, shadow } from "@/lib/theme";
+import { ACCENT, BRAND, shadow, ACCENT_CONTAINER, ACCENT_CONTAINER_ON, brandTint } from "@/lib/theme";
 import { PrescriptionScan } from "@/components/PrescriptionScan";
 import { MarketCatalogue } from "@/components/MarketCatalogue";
 import { BackButton } from "@/components/BackButton";
@@ -209,7 +209,7 @@ export default function StoreScreen() {
           onPress={() => setAvailable((v) => !v)}
           style={[
             styles.outlineBtn,
-            available ? { borderColor: BRAND, backgroundColor: "rgba(29,78,216,0.1)" } : { backgroundColor: c.surface, borderColor: c.outlineVariant },
+            available ? { borderColor: BRAND, backgroundColor: brandTint(0.1) } : { backgroundColor: c.surface, borderColor: c.outlineVariant },
           ]}
           accessibilityRole="button"
           accessibilityState={{ selected: available }}
@@ -423,8 +423,8 @@ function ProductSheet({
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                   <Text style={{ fontWeight: "700", color: c.onSurface }}>{opt.title}</Text>
                   {opt.required && (
-                    <View style={{ backgroundColor: "rgba(245,158,11,0.15)", borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 }}>
-                      <Text style={{ fontSize: 10, fontWeight: "700", color: "#B45309" }}>مطلوب</Text>
+                    <View style={{ backgroundColor: ACCENT_CONTAINER, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 }}>
+                      <Text style={{ fontSize: 10, fontWeight: "700", color: ACCENT_CONTAINER_ON }}>مطلوب</Text>
                     </View>
                   )}
                 </View>
@@ -434,7 +434,7 @@ function ProductSheet({
                     <Pressable
                       key={ch.label}
                       onPress={() => toggle(opt, ch.label)}
-                      style={[styles.choice, { borderColor: on ? BRAND : c.outlineVariant, backgroundColor: on ? "rgba(29,78,216,0.06)" : c.surface }]}
+                      style={[styles.choice, { borderColor: on ? BRAND : c.outlineVariant, backgroundColor: on ? brandTint(0.06) : c.surface }]}
                       accessibilityRole="checkbox"
                       accessibilityState={{ checked: on }}
                     >
@@ -494,7 +494,7 @@ const styles = StyleSheet.create({
   addBtn: { flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: BRAND, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
   cartBarWrap: { position: "absolute", bottom: 24, start: 16, end: 16, flexDirection: "row", gap: 10 },
   quickBar: { flex: 1.4, flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: BRAND, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 12 },
-  cartBar: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, backgroundColor: "#0F172A", borderRadius: 18, paddingHorizontal: 12, paddingVertical: 12 },
+  cartBar: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, backgroundColor: BRAND, borderRadius: 18, paddingHorizontal: 12, paddingVertical: 12 },
   backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.5)" },
   sheet: { maxHeight: "88%", borderTopLeftRadius: 28, borderTopRightRadius: 28, overflow: "hidden" },
   choice: { flexDirection: "row", alignItems: "center", gap: 10, borderWidth: 1, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12 },

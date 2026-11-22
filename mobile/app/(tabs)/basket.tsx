@@ -13,7 +13,7 @@ import { PrescriptionScan } from "@/components/PrescriptionScan";
 import { storeQuery } from "@/lib/queries";
 import { formatEGP } from "@/lib/format";
 import { addressesQuery, useSelectedAddress } from "@/lib/addresses";
-import { ACCENT, ACCENT_ON, BRAND, BRAND_ON } from "@/lib/theme";
+import { ACCENT, ACCENT_ON, BRAND, BRAND_ON, brandTint } from "@/lib/theme";
 import type { Address } from "@/lib/types";
 
 // Mirrors the website cart: brand header, item cards, delivery address,
@@ -333,7 +333,7 @@ const styles = StyleSheet.create({
   multiInfo: { flexDirection: "row", gap: 10, alignItems: "flex-start", padding: 12, borderRadius: 14, borderWidth: 1, backgroundColor: "rgba(245,158,11,0.08)" },
   basketTab: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 14, borderWidth: 1, alignItems: "flex-start" },
   empty: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 32 },
-  emptyIcon: { width: 96, height: 96, borderRadius: 48, backgroundColor: "rgba(29,78,216,0.1)", alignItems: "center", justifyContent: "center", marginBottom: 16 },
+  emptyIcon: { width: 96, height: 96, borderRadius: 48, backgroundColor: brandTint(0.1), alignItems: "center", justifyContent: "center", marginBottom: 16 },
   emptyTitle: { fontSize: 18, fontWeight: "700" },
   header: { backgroundColor: BRAND, paddingHorizontal: 20, paddingTop: 16, paddingBottom: 24, borderBottomLeftRadius: 24, borderBottomRightRadius: 24 },
   item: { flexDirection: "row", gap: 12, borderRadius: 8, borderWidth: 1, padding: 12 },
@@ -347,7 +347,7 @@ const styles = StyleSheet.create({
   dashed: { padding: 16, borderRadius: 16, borderWidth: 2, borderStyle: "dashed" },
   addr: { flexDirection: "row", alignItems: "center", gap: 8, borderRadius: 12, borderWidth: 1, padding: 12 },
   editBtn: { width: 32, height: 32, borderRadius: 8, alignItems: "center", justifyContent: "center" },
-  estimate: { marginTop: 12, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderRadius: 16, borderWidth: 1, borderColor: "rgba(29,78,216,0.25)", backgroundColor: "rgba(29,78,216,0.05)", padding: 12 },
+  estimate: { marginTop: 12, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderRadius: 16, borderWidth: 1, borderColor: brandTint(0.25), backgroundColor: brandTint(0.05), padding: 12 },
   groupCard: { flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 16, borderWidth: 1, padding: 16 },
   groupIcon: { width: 40, height: 40, borderRadius: 16, backgroundColor: "rgba(245,158,11,0.15)", alignItems: "center", justifyContent: "center" },
   promoOk: { flexDirection: "row", alignItems: "center", gap: 8, borderRadius: 16, borderWidth: 1, borderColor: "rgba(16,185,129,0.4)", backgroundColor: "rgba(16,185,129,0.1)", padding: 12 },

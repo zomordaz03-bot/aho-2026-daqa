@@ -4,7 +4,7 @@ import { useTheme } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { MaterialCommunityIcons } from "@/components/Icon";
 import { BackButton } from "@/components/BackButton";
-import { ACCENT, BRAND } from "@/lib/theme";
+import { ACCENT, BRAND, ACCENT_CONTAINER } from "@/lib/theme";
 
 /** White page header: round back button, bold title, small subtitle. */
 export function PageHeader({ title, subtitle, onBack }: { title: string; subtitle?: string; onBack?: () => void }) {
@@ -142,10 +142,10 @@ const s = StyleSheet.create({
   hSub: { fontSize: 13, textAlign: "left" },
   bigRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 10 },
   big: { fontSize: 22, fontWeight: "900", textAlign: "left" },
-  saved: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: "#FEF3C7", paddingHorizontal: 16, paddingVertical: 10 },
+  saved: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: ACCENT_CONTAINER, paddingHorizontal: 16, paddingVertical: 10 },
   savedIcon: { width: 36, height: 36, borderRadius: 18, backgroundColor: ACCENT, alignItems: "center", justifyContent: "center" },
   savedText: { flex: 1, fontSize: 15, fontWeight: "800", color: "#3B2400", textAlign: "left" },
-  hl: { backgroundColor: "#FDE68A" },
+  hl: { backgroundColor: ACCENT_CONTAINER },
   backdrop: { flex: 1, backgroundColor: "rgba(15,23,42,0.45)" },
   sheet: { borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 20, paddingBottom: 32 },
   grab: { alignSelf: "center", width: 48, height: 5, borderRadius: 99, marginBottom: 8 },

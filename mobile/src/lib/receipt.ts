@@ -4,6 +4,7 @@ import { ORDER_STATUS_AR, formatEGP } from "./format";
 import { receiptDetails } from "./receipt-details";
 import type { Order } from "./types";
 import { trHtml } from "./translate-core";
+import { BRAND, BRAND_ON, ACCENT, ACCENT_CONTAINER, ACCENT_CONTAINER_ON } from "./brand-colors";
 
 /** Professional RTL invoice used for the PDF export. */
 export function receiptHtml(order: Order, storeName: string) {
@@ -30,7 +31,7 @@ export function receiptHtml(order: Order, storeName: string) {
   <style>
     * { box-sizing: border-box; }
     body { font-family: -apple-system, "Helvetica Neue", sans-serif; margin: 0; padding: 24px; color: #111827; background: #fff; }
-    .head { background: #1D4ED8; color: #fff; border-radius: 18px; padding: 20px 22px; display: flex; justify-content: space-between; align-items: center; }
+    .head { background: ${BRAND}; color: ${BRAND_ON}; border-bottom: 3px solid ${ACCENT}; border-radius: 18px; padding: 20px 22px; display: flex; justify-content: space-between; align-items: center; }
     .head h1 { margin: 0; font-size: 30px; letter-spacing: 1px; }
     .head .s { font-size: 12px; opacity: .85; }
     .head .inv { text-align: left; font-size: 12px; }
@@ -41,16 +42,16 @@ export function receiptHtml(order: Order, storeName: string) {
     .k { color: #6B7280; font-size: 11px; margin-bottom: 3px; }
     .v { font-weight: 700; font-size: 13px; }
     .full { grid-column: 1 / -1; }
-    h2 { font-size: 15px; margin: 22px 0 6px; color: #1D4ED8; }
+    h2 { font-size: 15px; margin: 22px 0 6px; color: ${BRAND}; }
     table { width: 100%; border-collapse: collapse; }
     td { padding: 9px 0; border-bottom: 1px dashed #E5E7EB; font-size: 13px; vertical-align: top; }
-    .q { width: 34px; font-weight: 800; color: #1D4ED8; }
+    .q { width: 34px; font-weight: 800; color: ${BRAND}; }
     .num { text-align: left; white-space: nowrap; font-weight: 700; }
     .muted { color: #6B7280; font-size: 11px; margin-top: 2px; }
     .line { display: flex; justify-content: space-between; padding: 6px 0; font-size: 13px; }
     .neg span:last-child { color: #047857; font-weight: 700; }
-    .total { font-weight: 900; font-size: 18px; border-top: 2px solid #1D4ED8; margin-top: 8px; padding-top: 12px; }
-    .saved { background: #FEF3C7; color: #5A3B00; border-radius: 12px; padding: 10px; text-align: center; font-weight: 700; margin-top: 12px; font-size: 13px; }
+    .total { font-weight: 900; font-size: 18px; border-top: 2px solid ${BRAND}; margin-top: 8px; padding-top: 12px; }
+    .saved { background: ${ACCENT_CONTAINER}; color: ${ACCENT_CONTAINER_ON}; border-radius: 12px; padding: 10px; text-align: center; font-weight: 700; margin-top: 12px; font-size: 13px; }
     .foot { margin-top: 26px; text-align: center; color: #6B7280; font-size: 11px; border-top: 1px solid #E5E7EB; padding-top: 14px; }
   </style></head><body>
     <div class="head">

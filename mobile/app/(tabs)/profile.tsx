@@ -11,7 +11,7 @@ import { cart } from "@/lib/cart";
 import { formatEGP } from "@/lib/format";
 import { MAPS_PROXY_URL } from "@/lib/maps";
 import { Skeleton } from "@/components/States";
-import { ACCENT, BRAND, BRAND_ON } from "@/lib/theme";
+import { ACCENT, BRAND, BRAND_ON, brandTint } from "@/lib/theme";
 import { BackButton } from "@/components/BackButton";
 import { DELETE_ACCOUNT_URL } from "@/lib/legal";
 
@@ -270,7 +270,7 @@ const styles = StyleSheet.create({
   center: { flex: 1, alignItems: "center", justifyContent: "center", padding: 32 },
   header: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 20, paddingTop: 16, paddingBottom: 20 },
   iconBtn: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
-  avatar: { width: 56, height: 56, borderRadius: 28, backgroundColor: "rgba(29,78,216,0.1)", alignItems: "center", justifyContent: "center" },
+  avatar: { width: 56, height: 56, borderRadius: 28, backgroundColor: brandTint(0.1), alignItems: "center", justifyContent: "center" },
   card: { marginHorizontal: 16, marginTop: 12, borderRadius: 16, borderWidth: 1, padding: 16, gap: 12 },
   cardTitle: { fontSize: 14, fontWeight: "800", textAlign: "left" },
   info: { flexDirection: "row", alignItems: "center", gap: 8 },

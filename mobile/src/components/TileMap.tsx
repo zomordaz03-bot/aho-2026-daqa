@@ -5,7 +5,7 @@ import { tileUrlTemplate } from "@/lib/maps";
 import Svg, { Path, Circle, Rect } from "react-native-svg";
 import type { Zone } from "@/lib/types";
 import { isOpenZone } from "@/lib/service-coverage";
-import { SERVICE_OPEN, SERVICE_CLOSED } from "@/lib/theme";
+import { SERVICE_OPEN, SERVICE_CLOSED, BRAND } from "@/lib/theme";
 import {
   MAX_ZOOM,
   MIN_ZOOM,
@@ -231,7 +231,7 @@ function TileMapBase({
               width: s.len,
               height: 4,
               borderRadius: 2,
-              backgroundColor: "#1D4ED8",
+              backgroundColor: BRAND,
               opacity: dashed && i % 2 === 1 ? 0.25 : 0.9,
               transform: [{ rotate: `${s.angle}rad` }],
             }}

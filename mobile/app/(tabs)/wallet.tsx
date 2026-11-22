@@ -10,7 +10,7 @@ import { formatEGP } from "@/lib/format";
 import { Skeleton } from "@/components/States";
 import { createWalletTopup, fetchPaymentStatus, claimPayment, type EasyKashMethod } from "@/lib/easykash";
 import { newPaymentRef } from "@/lib/checkout-total";
-import { ACCENT, BRAND } from "@/lib/theme";
+import { ACCENT, BRAND, brandTint } from "@/lib/theme";
 import type { WalletTransaction } from "@/lib/types";
 import { BackButton } from "@/components/BackButton";
 import { BasketHeader } from "@/components/BasketHeader";
@@ -305,7 +305,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 6 },
   refresh: { flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: "rgba(255,255,255,0.15)", borderRadius: 99, paddingHorizontal: 8, paddingVertical: 2 },
   action: { flex: 1, alignItems: "center", gap: 8, borderRadius: 16, borderWidth: 1, padding: 12 },
-  methodIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: "rgba(29,78,216,0.1)", alignItems: "center", justifyContent: "center" },
+  methodIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: brandTint(0.1), alignItems: "center", justifyContent: "center" },
   h2: { fontSize: 16, fontWeight: "900", marginBottom: 12, textAlign: "left" },
   box: { borderRadius: 16, borderWidth: 1, padding: 14 },
   wrap: { flexDirection: "row", flexWrap: "wrap", gap: 8 },

@@ -4,7 +4,7 @@ import { Text, TextInput, useTheme } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { MaterialCommunityIcons } from "@/components/Icon";
 import { serviceGovernorates, normAr, sameGovernorate, type Governorate } from "@/lib/egypt-governorates";
-import { ACCENT, BRAND } from "@/lib/theme";
+import { ACCENT, BRAND, brandTint } from "@/lib/theme";
 import type { Zone } from "@/lib/types";
 
 type Props = {
@@ -130,11 +130,11 @@ export default function AreaPicker({ zones, governorate, zoneId, onGovernorate, 
                       setQ("");
                       setOpen("zone");
                     }}
-                    style={[styles.row, { borderColor: active ? BRAND : c.outlineVariant, backgroundColor: active ? "rgba(29,78,216,0.08)" : c.surface }]}
+                    style={[styles.row, { borderColor: active ? BRAND : c.outlineVariant, backgroundColor: active ? brandTint(0.08) : c.surface }]}
                   >
                     <MaterialCommunityIcons name="check-decagram" size={20} color={BRAND} />
                     <Text style={{ flex: 1, fontSize: 15, fontWeight: active ? "800" : "600" }}>{g.nameAr}</Text>
-                    <View style={[styles.badge, { backgroundColor: "rgba(29,78,216,0.1)" }]}>
+                    <View style={[styles.badge, { backgroundColor: brandTint(0.1) }]}>
                       <Text style={{ fontSize: 11, fontWeight: "700", color: BRAND }}>متاح</Text>
                     </View>
                   </Pressable>

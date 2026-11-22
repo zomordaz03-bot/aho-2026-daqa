@@ -42,10 +42,10 @@
 :root {
   --radius: 0.875rem;
 
-  /* AHO: blue house and yellow parcel identity. */
-  --brand: oklch(0.42 0.18 260);
+  /* AHO: uploaded royal-blue house and orange-gold parcel identity. */
+  --brand: #003CDD;
   --brand-foreground: oklch(0.99 0 0);
-  --brand-accent: oklch(0.86 0.17 90);
+  --brand-accent: #FF9500;
   --brand-accent-foreground: oklch(0.2 0.03 264);
 
   --background: oklch(0.99 0.005 250);
@@ -61,7 +61,7 @@
   --secondary-foreground: oklch(0.2 0.03 264);
   --muted: oklch(0.96 0.01 250);
   --muted-foreground: oklch(0.5 0.02 260);
-  --accent: oklch(0.94 0.05 260);
+  --accent: #E6EDFF;
   --accent-foreground: var(--brand);
   --destructive: oklch(0.6 0.24 25);
   --destructive-foreground: oklch(0.99 0 0);
@@ -71,7 +71,7 @@
 
   --shadow-brand: 0 12px 30px -12px color-mix(in oklab, var(--brand) 45%, transparent);
   --shadow-warm: 0 12px 30px -12px color-mix(in oklab, var(--brand-accent) 55%, transparent);
-  --gradient-brand: linear-gradient(135deg, var(--brand), oklch(0.55 0.22 260));
+  --gradient-brand: linear-gradient(135deg, var(--brand), color-mix(in srgb, var(--brand) 80%, var(--brand-foreground)));
 }
 
 .dark {

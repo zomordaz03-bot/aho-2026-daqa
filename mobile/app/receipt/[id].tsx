@@ -18,7 +18,7 @@ import { ORDER_STATUS_AR, formatDate, formatEGP } from "@/lib/format";
 import { ErrorState, LoadingState } from "@/components/States";
 import { receiptHtml, shareReceiptPdf } from "@/lib/receipt";
 import { receiptDetails } from "@/lib/receipt-details";
-import { ACCENT } from "@/lib/theme";
+import { ACCENT, ACCENT_CONTAINER, ACCENT_CONTAINER_ON, ACCENT_ON, BRAND } from "@/lib/theme";
 import { BackButton } from "@/components/BackButton";
 import { Dashed, PageHeader } from "@/components/CheckoutUI";
 import { AhoLogo } from "@/components/AhoLogo";
@@ -100,7 +100,7 @@ export default function Receipt() {
           <Dashed />
           <Line label="الإجمالي المدفوع" value={formatEGP(order.total)} bold />
           {!!d.saved && (
-            <View style={styles.saved}><RNText style={{ fontWeight: "800", color: "#5A3B00" }}>لقد وفّرت {formatEGP(d.saved)} 🎉</RNText></View>
+            <View style={styles.saved}><RNText style={{ fontWeight: "800", color: ACCENT_CONTAINER_ON }}>لقد وفّرت {formatEGP(d.saved)} 🎉</RNText></View>
           )}
           {!!order.address && order.fulfillment !== "pickup" && (
             <>
@@ -119,7 +119,7 @@ export default function Receipt() {
           mode="contained"
           icon="file-pdf-box"
           buttonColor={ACCENT}
-          textColor="#1F1300"
+          textColor={ACCENT_ON}
           loading={busy}
           disabled={busy}
           onPress={download}
@@ -157,11 +157,11 @@ const styles = StyleSheet.create({
   content: { padding: 16, paddingBottom: 120, gap: 12 },
   ticket: { borderRadius: 22, padding: 18 },
   brandRow: { flexDirection: "row", alignItems: "center", gap: 12 },
-  logo: { width: 48, height: 48, borderRadius: 14, backgroundColor: "#1D4ED8", alignItems: "center", justifyContent: "center" },
+  logo: { width: 48, height: 48, borderRadius: 14, backgroundColor: BRAND, alignItems: "center", justifyContent: "center" },
   status: { backgroundColor: "#DCFCE7", borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4 },
   h: { fontSize: 18, fontWeight: "900", textAlign: "left", marginBottom: 10 },
   qty: { width: 30, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center" },
-  saved: { marginTop: 10, backgroundColor: "#FEF3C7", borderRadius: 12, padding: 10, alignItems: "center" },
+  saved: { marginTop: 10, backgroundColor: ACCENT_CONTAINER, borderRadius: 12, padding: 10, alignItems: "center" },
   row: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 6 },
   bar: {
     position: "absolute",

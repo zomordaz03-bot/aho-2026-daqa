@@ -5,7 +5,7 @@ import { Appbar, Button, HelperText, TextInput, useTheme } from "react-native-pa
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { MaterialCommunityIcons } from "@/components/Icon";
-import { ACCENT, BRAND } from "@/lib/theme";
+import { ACCENT, BRAND, BRAND_CONTAINER } from "@/lib/theme";
 
 // Native partner sign-up form. Sent to the website server, which stores it and
 // emails support — the customer never sees a web page or link.
@@ -174,7 +174,7 @@ const styles = StyleSheet.create({
   body: { padding: 16, paddingBottom: 32 },
   hero: { backgroundColor: BRAND, borderRadius: 20, padding: 20, gap: 6, marginBottom: 18 },
   heroTitle: { color: "#fff", fontSize: 20, fontWeight: "800" },
-  heroText: { color: "#DBEAFE", fontSize: 14, lineHeight: 21 },
+  heroText: { color: BRAND_CONTAINER, fontSize: 14, lineHeight: 21 },
   label: { fontSize: 15, fontWeight: "800", marginBottom: 10 },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
   type: { width: "31%", flexGrow: 1, borderWidth: 1.5, borderRadius: 14, paddingVertical: 14, alignItems: "center", gap: 6 },

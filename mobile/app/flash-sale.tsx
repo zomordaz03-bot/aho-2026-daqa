@@ -7,7 +7,7 @@ import { BackButton } from "@/components/BackButton";
 import { DealCard } from "@/components/FlashSale";
 import { Skeleton } from "@/components/States";
 import { fetchFlashDeals } from "@/lib/flash";
-import { ACCENT } from "@/lib/theme";
+import { ACCENT, ACCENT_CONTAINER } from "@/lib/theme";
 import { useAppContent } from "@/lib/app-content";
 import { contentFlashDeals } from "@/lib/app-content-contract";
 
@@ -42,7 +42,7 @@ export default function FlashSaleScreen() {
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: "#FFF7E6" },
+  page: { flex: 1, backgroundColor: ACCENT_CONTAINER },
   header: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 16, paddingVertical: 10 },
   title: { fontSize: 24, fontWeight: "900", color: "#0F172A" },
   grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 12, padding: 12, paddingBottom: 32 },

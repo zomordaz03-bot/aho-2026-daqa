@@ -4,7 +4,7 @@ import { useTheme } from "react-native-paper";
 import { AppImage } from "@/components/AppImage";
 import { MaterialCommunityIcons } from "@/components/Icon";
 import { POSTERS as BUILT_IN } from "@/lib/promo";
-import { BRAND } from "@/lib/theme";
+import { BRAND, brandTint } from "@/lib/theme";
 import { useAppContent } from "@/lib/app-content";
 import { useRouter } from "expo-router";
 
@@ -51,7 +51,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     overflow: "hidden",
     borderWidth: 2,
-    borderColor: "rgba(29,78,216,0.2)",
+    borderColor: brandTint(0.2),
     backgroundColor: BRAND,
     elevation: 3,
   },

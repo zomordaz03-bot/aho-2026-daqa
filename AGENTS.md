@@ -11,7 +11,7 @@
 
 ## Mobile app (mobile/) rules
 - Android store bundles use a clean temporary staging build with Play-compatible native dependencies, MMKV 16KB linking, explicit local versionCode and the original upload key; verify bundletool, signature and every 64-bit ELF before delivery so test APK settings cannot silently become store releases.
-- Customer brand artwork is rendered through platform-specific AhoLogo components and offline local native icon assets; semantic web/Paper theme tokens control blue/yellow treatments so branding changes do not affect cart logic.
+- Customer brand artwork uses platform-specific AhoLogo components and local native icon assets; mobile palette values live in a native-independent brand-colors module re-exported by the Paper theme, and web styling uses semantic CSS tokens, so screens, receipts and notifications share the identity without coupling to cart logic or native UI imports.
 - Cold-launch media is bundled locally and rendered as a root cover rather than a navigation destination, so offline startup and incoming deep links retain their normal flow; adding a native media module requires a fresh native binary, never APK bundle repackaging.
 - Mobile back controls use the shared BackButton and back-navigation policy; visible and Android back share safe in-app fallbacks so deep links never strand customers.
 - Maps use the built-in `TileMap` (raster tiles via the web maps proxy), never `react-native-maps` — the native SDK crashes Android without a Google Maps key.

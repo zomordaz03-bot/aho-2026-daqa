@@ -11,7 +11,7 @@ import { ORDER_STATUS_AR, formatEGP } from "@/lib/format";
 import { EmptyState, ErrorState, Skeleton } from "@/components/States";
 import { useAuthed } from "@/lib/api";
 import { orderPickupCode } from "@/lib/fulfillment";
-import { BRAND } from "@/lib/theme";
+import { BRAND, ACCENT_CONTAINER, BRAND_CONTAINER, BRAND_CONTAINER_ON, brandTint } from "@/lib/theme";
 import type { Order } from "@/lib/types";
 import { BasketHeader } from "@/components/BasketHeader";
 import { EmptyBasket } from "@/components/EmptyBasket";
@@ -19,8 +19,8 @@ import { EmptyBasket } from "@/components/EmptyBasket";
 // Same status colours as the website "طلباتي" page.
 const STATUS_COLOR: Record<string, [string, string]> = {
   pending: ["#FEF9C3", "#854D0E"],
-  accepted: ["#DBEAFE", "#1E40AF"],
-  preparing: ["#DBEAFE", "#1E40AF"],
+  accepted: [BRAND_CONTAINER, BRAND_CONTAINER_ON],
+  preparing: [BRAND_CONTAINER, BRAND_CONTAINER_ON],
   ready: ["#F3E8FF", "#6B21A8"],
   assigned: ["#E0E7FF", "#3730A3"],
   picked_up: ["#E0E7FF", "#3730A3"],
@@ -113,7 +113,7 @@ export default function Orders() {
                   )}
 
                   {!!expected && (
-                    <View style={[styles.eta, { backgroundColor: done ? c.surfaceVariant : "rgba(29,78,216,0.08)" }]}>
+                    <View style={[styles.eta, { backgroundColor: done ? c.surfaceVariant : brandTint(0.08) }]}>
                       <MaterialCommunityIcons name={done ? "check-circle-outline" : "clock-outline"} size={14} color={done ? c.onSurfaceVariant : BRAND} />
                       <Text style={{ fontSize: 12, fontWeight: "700", color: done ? c.onSurfaceVariant : BRAND }}>{expected}</Text>
                     </View>
@@ -152,7 +152,7 @@ export default function Orders() {
 }
 
 const styles = StyleSheet.create({
-  pickupRow: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6, marginTop: 10, backgroundColor: "rgba(29,78,216,0.08)", borderWidth: 1, borderColor: "rgba(29,78,216,0.25)" },
+  pickupRow: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6, marginTop: 10, backgroundColor: brandTint(0.08), borderWidth: 1, borderColor: brandTint(0.25) },
   header: { backgroundColor: BRAND, paddingHorizontal: 20, paddingTop: 16, paddingBottom: 24, borderBottomLeftRadius: 24, borderBottomRightRadius: 24 },
   h1: { color: "#fff", fontSize: 18, fontWeight: "700", textAlign: "left" },
   sub: { color: "rgba(255,255,255,0.85)", fontSize: 14, marginTop: 4, textAlign: "left" },
@@ -162,8 +162,8 @@ const styles = StyleSheet.create({
   status: { fontSize: 12, fontWeight: "700", paddingHorizontal: 10, paddingVertical: 4, borderRadius: 99, overflow: "hidden" },
   eta: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6, marginTop: 10 },
   rowBottom: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 12, paddingTop: 12, borderTopWidth: 1 },
-  rateBtn: { flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: "#FEF3C7", borderRadius: 99, paddingHorizontal: 10, paddingVertical: 4 },
+  rateBtn: { flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: ACCENT_CONTAINER, borderRadius: 99, paddingHorizontal: 10, paddingVertical: 4 },
   link: { flexDirection: "row", alignItems: "center", gap: 2 },
-  emptyIcon: { width: 80, height: 80, borderRadius: 40, backgroundColor: "rgba(29,78,216,0.1)", alignItems: "center", justifyContent: "center" },
+  emptyIcon: { width: 80, height: 80, borderRadius: 40, backgroundColor: brandTint(0.1), alignItems: "center", justifyContent: "center" },
   primaryBtn: { marginTop: 20, height: 44, paddingHorizontal: 24, borderRadius: 12, backgroundColor: BRAND, alignItems: "center", justifyContent: "center" },
 });

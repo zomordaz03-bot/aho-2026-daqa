@@ -1,3 +1,4 @@
+import { BRAND } from "@/lib/theme";
 import { useEffect, useState } from "react";
 import { Modal, Pressable, StyleSheet, View } from "react-native";
 import { Image } from "expo-image";
@@ -55,7 +56,7 @@ export function LaunchAds({ videoDone }: { videoDone: boolean }) {
 
 const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: "rgba(15,23,42,0.85)", alignItems: "center", justifyContent: "center", padding: 24 },
-  card: { width: "100%", maxWidth: 420, aspectRatio: 9 / 16, borderRadius: 24, overflow: "hidden", backgroundColor: "#1D4ED8" },
+  card: { width: "100%", maxWidth: 420, aspectRatio: 9 / 16, borderRadius: 24, overflow: "hidden", backgroundColor: BRAND },
   close: { position: "absolute", top: 48, end: 24, backgroundColor: "#fff", borderRadius: 999, padding: 8 },
   dots: { position: "absolute", bottom: 32, flexDirection: "row", gap: 6 },
   dot: { height: 6, borderRadius: 3, backgroundColor: "#fff" },

@@ -52,7 +52,7 @@ export default function TabsLayout() {
         options={{
           title: t("السلة", "Cart"),
           tabBarBadge: count > 0 ? count : undefined,
-          tabBarBadgeStyle: { backgroundColor: theme.colors.secondary },
+          tabBarBadgeStyle: { backgroundColor: theme.colors.secondary, color: theme.colors.onSecondary },
           tabBarIcon: ({ color, size }) => (
             <MaterialCommunityIcons name="shopping-outline" color={color} size={size} />
           ),

@@ -4,6 +4,7 @@ import { Platform } from "react-native";
 import { KEYS, storage } from "./storage";
 import { api } from "./api";
 import { shouldNotify } from "./notify-prefs";
+import { BRAND, ACCENT } from "./brand-colors";
 
 Notifications.setNotificationHandler({
   // Order pushes carry `{ type: "order", status }` — stages the user muted are
@@ -42,12 +43,12 @@ export async function registerForPush(): Promise<string | null> {
       name: "الطلبات",
       importance: Notifications.AndroidImportance.HIGH,
       vibrationPattern: [0, 250, 250, 250],
-      lightColor: "#1D4ED8",
+      lightColor: BRAND,
     });
     await Notifications.setNotificationChannelAsync("general", {
       name: "تنبيهات عامة",
       importance: Notifications.AndroidImportance.DEFAULT,
-      lightColor: "#F59E0B",
+      lightColor: ACCENT,
     });
   }
 
