@@ -9,17 +9,18 @@ import { handleProxy } from "./proxy-handler";
  */
 export function devProxyMiddleware() {
   return async (req: IncomingMessage, res: ServerResponse, next: () => void) => {
-    const url = req.originalUrl ?? req.url ?? "";
+    const url = (req as IncomingMessage & { originalUrl?: string }).originalUrl ?? req.url ?? "";
     if (!url.startsWith("/api/proxy/")) return next();
     const controller = new AbortController();
     res.on("close", () => { if (!res.writableEnded) controller.abort(); });
     try {
       const method = req.method ?? "GET";
-      let body: Uint8Array | undefined;
+      let body: ArrayBuffer | undefined;
       if (method !== "GET" && method !== "HEAD") {
         const chunks: Buffer[] = [];
         for await (const c of req) chunks.push(c as Buffer);
-        body = new Uint8Array(Buffer.concat(chunks));
+        const joined = Buffer.concat(chunks);
+        body = joined.buffer.slice(joined.byteOffset, joined.byteOffset + joined.byteLength) as ArrayBuffer;
       }
       const headers = new Headers();
       for (const [k, v] of Object.entries(req.headers)) {
