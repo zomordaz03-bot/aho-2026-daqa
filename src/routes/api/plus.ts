@@ -26,7 +26,7 @@ type Row = {
 };
 
 const SELECT =
-  "plan, cycle, status, auto_renew, price_piasters, renewal_price_piasters, trial_ends_at, current_period_end, cancelled_at, last_event";
+  "plan, cycle, status, auto_renew, price_piasters, renewal_price_piasters, trial_ends_at, current_period_end, cancelled_at, last_event, provider_reference";
 
 const shape = (r: Row | null) =>
   r
@@ -60,6 +60,14 @@ export const Route = createFileRoute("/api/plus")({
           .maybeSingle();
 
         if (error) return json({ ok: false, error: "تعذر تحميل حالة الاشتراك" }, 500);
+        if (data && ["active", "trialing"].includes(data.status)) {
+          const { data: paid, error: paymentError } = await supabaseAdmin.from("payment_intents")
+            .select("reference").eq("reference", data.provider_reference ?? "")
+            .eq("external_user_id", userId).eq("purpose", "plus_subscription")
+            .in("status", ["paid", "claimed"]).maybeSingle();
+          if (paymentError) return json({ ok: false, error: "تعذر التحقق من الاشتراك" }, 503);
+          if (!paid) return json({ ok: true, data: null });
+        }
         return json({ ok: true, data: shape(data as Row | null) });
       },
 

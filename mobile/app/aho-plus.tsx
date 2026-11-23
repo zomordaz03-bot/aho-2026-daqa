@@ -28,8 +28,8 @@ const BENEFITS: Record<PlusPlan, { icon: string; title: string; body: string }[]
 };
 
 const HOW = [
-  { icon: "gift-open-outline", text: `أول ${PLUS_TRIAL_DAYS} أيام مجانًا بالكامل — مش هيتخصم منك أي حاجة.` },
-  { icon: "calendar-sync-outline", text: "بعد التجربة الاشتراك بيتجدد تلقائيًا بالسعر المكتوب فوق." },
+  { icon: "gift-open-outline", text: `${PLUS_TRIAL_DAYS} أيام إضافية مع الاشتراك بعد تأكيد الدفع.` },
+  { icon: "calendar-sync-outline", text: "الاشتراك بيتفعل بعد تأكيد الدفع من البوابة، والتجديد يحتاج دفع جديد." },
   { icon: "close-circle-outline", text: "تقدر تلغي في أي وقت من نفس الصفحة دي، والمزايا بتفضل لحد آخر المدة." },
   { icon: "check-decagram-outline", text: "الخصم والتوصيل المجاني بيتطبقوا لوحدهم في صفحة الدفع." },
 ];
@@ -47,7 +47,6 @@ export default function AhoPlus() {
     qc.setQueryData(["plus"], data);
     setToast(msg);
   };
-  const subscribe = useMutation({ mutationFn: () => plusApi.subscribe(plan, cycle), onSuccess: done("اشتراكك اتفعّل — استمتع بالتجربة المجانية"), onError: (e: Error) => setToast(e.message) });
   const cancel = useMutation({ mutationFn: plusApi.cancel, onSuccess: done("تم إلغاء الاشتراك"), onError: (e: Error) => setToast(e.message) });
 
   const current = sub.data;
@@ -66,7 +65,7 @@ export default function AhoPlus() {
         <View style={[styles.hero, { backgroundColor: BRAND }]}>
           <MaterialCommunityIcons name="crown" size={44} color={ACCENT} />
           <Text style={styles.heroTitle}>توصيل مجاني وخصومات حصرية</Text>
-          <Text style={styles.heroSub}>جرّب AHO Plus مجانًا لمدة {PLUS_TRIAL_DAYS} أيام</Text>
+          <Text style={styles.heroSub}>اشترك في AHO Plus مع {PLUS_TRIAL_DAYS} أيام إضافية</Text>
         </View>
 
         {sub.isLoading ? (
@@ -104,7 +103,7 @@ export default function AhoPlus() {
             <View style={[styles.card, { backgroundColor: c.surface }]}>
               <Text style={[styles.price, { color: c.onSurface }]}>{price.intro} ج.م <Text style={{ fontSize: 14 }}>{unit}</Text></Text>
               <Text style={{ color: c.onSurfaceVariant, textAlign: "right", marginTop: 4 }}>
-                بعد {PLUS_TRIAL_DAYS} أيام مجانًا، وبعدها {price.then} ج.م {unit}
+                يشمل {PLUS_TRIAL_DAYS} أيام إضافية، والتجديد بـ {price.then} ج.م {unit}
               </Text>
             </View>
           </>
@@ -138,12 +137,11 @@ export default function AhoPlus() {
       {!active && !sub.isLoading && (
         <View style={[styles.footer, { backgroundColor: c.surface, borderTopColor: c.outline }]}>
           <Pressable
-            onPress={() => (authed ? subscribe.mutate() : router.push({ pathname: "/(auth)/login", params: { redirect: "/aho-plus" } } as never))}
-            disabled={subscribe.isPending}
-            style={[styles.cta, { opacity: subscribe.isPending ? 0.6 : 1 }]}
+            onPress={() => (authed ? router.push({ pathname: "/payment", params: { purpose: "plus_subscription", plan, cycle, amount: String(price.intro * 100) } }) : router.push({ pathname: "/(auth)/login", params: { redirect: "/aho-plus" } } as never))}
+            style={styles.cta}
           >
             <Text style={styles.ctaText}>
-              {subscribe.isPending ? "جاري التفعيل…" : authed ? `ابدأ ${PLUS_TRIAL_DAYS} أيام مجانًا` : "سجّل دخولك للاشتراك"}
+              {authed ? "متابعة للدفع" : "سجّل دخولك للاشتراك"}
             </Text>
           </Pressable>
         </View>

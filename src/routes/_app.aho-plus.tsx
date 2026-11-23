@@ -148,25 +148,6 @@ function AhoPlusPage() {
 
   const price = PRICES[selected][cycle];
 
-  const subscribe = useMutation({
-    mutationFn: (payload: { reference: string; method: string }) =>
-      plusApi.subscribe({
-        plan: selected,
-        cycle,
-        pricePiasters: price.intro * 100,
-        renewalPricePiasters: price.then * 100,
-        trialDays: TRIAL_DAYS,
-        reference: payload.reference,
-        method: payload.method,
-      }),
-    onSuccess: (data) => {
-      qc.setQueryData(PLUS_QUERY_KEY, data);
-      qc.invalidateQueries({ queryKey: PLUS_QUERY_KEY });
-      setConfirmation(true);
-    },
-    onError: (e: Error) => toast.error(e.message),
-  });
-
   const autoRenew = useMutation({
     mutationFn: (value: boolean) => plusApi.setAutoRenew(value),
     onSuccess: (data, value) => {
@@ -242,7 +223,7 @@ function AhoPlusPage() {
               </div>
               <button
                 type="button"
-                disabled={autoRenew.isPending}
+                disabled={autoRenew.isPending || !current?.autoRenew}
                 onClick={() =>
                   current?.autoRenew ? setConfirmCancel("auto") : autoRenew.mutate(true)
                 }
@@ -320,7 +301,7 @@ function AhoPlusPage() {
               : "توصيل مجاني وخصومات حصرية وكاش باك على محفظة AHO Pay."}
           </p>
           <div className="mt-5 flex items-center gap-2 rounded-2xl bg-background/15 px-4 py-3 text-sm font-extrabold backdrop-blur-sm">
-            <Sparkles className="h-4 w-4" />7 أيام مجانًا + خصم 30% لمدة شهر
+            <Sparkles className="h-4 w-4" />7 أيام إضافية بعد تأكيد الدفع
           </div>
         </div>
       </section>
@@ -346,7 +327,7 @@ function AhoPlusPage() {
       </section>
 
       <p className="mt-4 px-5 text-center text-[11px] font-semibold text-muted-foreground">
-        7 أيام تجربة مجانية · يمكنك الإلغاء في أي وقت ·{" "}
+        7 أيام إضافية مع الاشتراك · يمكنك الإلغاء في أي وقت ·{" "}
         <a
           href={TERMS_URL}
           target="_blank"
@@ -378,13 +359,13 @@ function AhoPlusPage() {
           <DrawerHeader className="text-start">
             <DrawerTitle className="text-xl font-black">اختر باقة</DrawerTitle>
             <p className="text-xs font-semibold text-muted-foreground">
-              تتجدد تلقائيًا. يمكنك الإلغاء في أي وقت.
+              يتفعل الاشتراك بعد تأكيد الدفع. التجديد يحتاج دفع جديد.
             </p>
           </DrawerHeader>
 
           <div className="space-y-3 px-5 pb-3">
             <div className="flex items-center justify-center gap-2 rounded-2xl bg-primary px-4 py-3 text-sm font-extrabold text-primary-foreground">
-              <Gift className="h-4 w-4" />7 أيام مجانًا + خصم 30% لمدة شهر
+              <Gift className="h-4 w-4" />7 أيام إضافية بعد تأكيد الدفع
             </div>
 
             <div className="grid grid-cols-2 gap-2 rounded-full bg-muted p-1">
@@ -447,19 +428,19 @@ function AhoPlusPage() {
 
           <div className="border-t border-border px-5 pb-6 pt-3">
             <p className="mb-3 text-center text-[11px] font-semibold text-muted-foreground">
-              مجانًا لمدة {TRIAL_DAYS} أيام، وبعدها {price.intro} ج.م {price.unit} ثم {price.then}{" "}
+              الدفع الآن {price.intro} ج.م {price.unit} يشمل {TRIAL_DAYS} أيام إضافية. التجديد {price.then}{" "}
               ج.م {price.unit}
             </p>
             <button
               type="button"
-              disabled={subscribe.isPending}
+              
               onClick={() => {
                 setSheet(false);
                 setGateway(true);
               }}
               className="w-full rounded-2xl bg-accent py-4 text-base font-black text-accent-foreground shadow-brand disabled:opacity-60"
             >
-              ابدأ التجربة المجانية
+              متابعة للدفع
             </button>
             <a
               href={TERMS_URL}

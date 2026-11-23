@@ -38,7 +38,7 @@ export const Route = createFileRoute("/api/public/payments/easykash/webhook")({
 
         let payload: Record<string, unknown>;
         try {
-          payload = z.record(z.union([z.string().max(256), z.number().finite()])).parse(await request.json());
+          payload = z.record(z.string().max(64), z.union([z.string().max(256), z.number().finite()])).parse(await request.json());
         } catch {
           return json({ ok: false, error: "invalid json" }, 400);
         }

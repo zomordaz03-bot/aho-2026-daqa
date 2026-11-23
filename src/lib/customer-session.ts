@@ -6,7 +6,7 @@ export async function customerSession(request: Request): Promise<{ user: Custome
   if (!authorization || !/^Bearer [^\s]{1,8192}$/.test(authorization)) return { user: null, status: 401 };
   try {
     const res = await fetch(`${PRODUCTION_API_URL}/auth/me`, {
-      headers: { authorization, accept: "application/json" }, redirect: "manual", signal: AbortSignal.timeout(15000),
+      headers: new Headers({ authorization, accept: "application/json" }), redirect: "manual", signal: AbortSignal.timeout(15000),
     });
     if (!res.ok) return { user: null, status: res.status === 401 || res.status === 403 ? res.status : 503 };
     const box = await res.json() as Record<string, unknown>;

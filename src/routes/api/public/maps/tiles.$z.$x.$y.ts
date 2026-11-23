@@ -34,12 +34,13 @@ export const Route = createFileRoute("/api/public/maps/tiles/$z/$x/$y")({
           retina ? "@2x" : ""
         }?access_token=${encodeURIComponent(token)}`;
 
+        try {
         let res = await fetch(upstream, { signal: AbortSignal.timeout(15000), redirect: "error" });
         if (!res.ok) {
           // Token missing the styles:tiles scope (403) or Mapbox down:
           // fall back to OSM so the courier map still renders.
           res = await fetch(`https://tile.openstreetmap.org/${z}/${x}/${y}.png`, {
-            headers: { "user-agent": "AHO-Delivery/1.0 (+https://aho-server.online)" },
+            headers: { "user-agent": "AHO-Delivery/1.0 (+https://aho-server.online)" }, signal: AbortSignal.timeout(15000), redirect: "error",
           });
           if (!res.ok) return new Response("tile unavailable", { status: 502 });
         }
@@ -48,9 +49,10 @@ export const Route = createFileRoute("/api/public/maps/tiles/$z/$x/$y")({
           status: 200,
           headers: {
             "content-type": res.headers.get("content-type") ?? "image/png",
-            "cache-control": "public, max-age=86400, s-maxage=604800, immutable",
+            "cache-control": "no-store",
           },
         });
+        } catch { return Response.json({ error: "tile_unavailable" }, { status: 502 }); }
       },
     },
   },

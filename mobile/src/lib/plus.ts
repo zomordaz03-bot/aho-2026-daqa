@@ -41,25 +41,13 @@ async function call(init: RequestInit): Promise<PlusSubscription | null> {
 
 export const plusApi = {
   get: () => call({ method: "GET" }),
-  subscribe: (plan: PlusPlan, cycle: PlusCycle) => {
-    const p = PLUS_PRICES[plan][cycle];
-    return call({
-      method: "POST",
-      body: JSON.stringify({
-        plan,
-        cycle,
-        pricePiasters: p.intro * 100,
-        renewalPricePiasters: p.then * 100,
-        trialDays: PLUS_TRIAL_DAYS,
-      }),
-    });
-  },
+  subscribe: (reference: string) => call({ method: "POST", body: JSON.stringify({ reference }) }),
   setAutoRenew: (autoRenew: boolean) => call({ method: "PATCH", body: JSON.stringify({ autoRenew }) }),
   cancel: () => call({ method: "DELETE" }),
 };
 
 export function isPlusActive(s: PlusSubscription | null | undefined) {
-  return s?.status === "trialing" || s?.status === "active" || s?.status === "past_due";
+  return !!s && (s.status === "trialing" || s.status === "active") && !!s.currentPeriodEnd && Date.parse(s.currentPeriodEnd) > Date.now();
 }
 
 export function plusDate(iso: string | null | undefined) {

@@ -35,7 +35,6 @@ export function createOrderPayment(input: {
     method: "POST",
     body: JSON.stringify({
       purpose: "order",
-      amountPiasters: input.amountPiasters,
       method: input.method,
       reference: input.reference,
       metadata: { orderId: input.orderId, source: "mobile" },
@@ -65,5 +64,12 @@ export function createWalletTopup(input: { amountPiasters: number; method: EasyK
       reference: input.reference,
       metadata: { source: "mobile" },
     }),
+  });
+}
+
+export function createPlusPayment(input: { plan: "single" | "family"; cycle: "monthly" | "yearly"; method: EasyKashMethod; reference: string }) {
+  return call<{ reference: string; redirectUrl: string }>("/api/payments/easykash", {
+    method: "POST", body: JSON.stringify({ purpose: "plus_subscription", method: input.method,
+      reference: input.reference, metadata: { plan: input.plan, cycle: input.cycle } }),
   });
 }

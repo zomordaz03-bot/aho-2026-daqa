@@ -1,5 +1,16 @@
 // English translations of the app's Arabic UI strings (regenerate with the translation script).
 export const EN: Record<string, string> = {
+ "أيام إضافية مع الاشتراك بعد تأكيد الدفع.": "extra days with your subscription after payment confirmation.",
+ "الاشتراك بيتفعل بعد تأكيد الدفع من البوابة، والتجديد يحتاج دفع جديد.": "The subscription activates after payment confirmation; renewal requires a new payment.",
+ "اشترك في AHO Plus مع": "Subscribe to AHO Plus with",
+ "أيام إضافية": "extra days",
+ "يشمل": "Includes",
+ "أيام إضافية، والتجديد بـ": "extra days; renew for",
+ "متابعة للدفع": "Continue to payment",
+ "اختيار الباقة": "Choose plan",
+ "تأكيد الاشتراك": "Confirm subscription",
+ "رجوع للاشتراك": "Back to subscription",
+
  "دايما جمبك.. دايما في خدمتك": "Always by your side, always at your service",
  "محفظتك ورصيدك": "Your wallet and balance",
  "\"\"} حالياً.": "\"\"} currently.",

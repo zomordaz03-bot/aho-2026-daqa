@@ -2,7 +2,7 @@
 import { api } from "@/lib/api";
 import { claimIntent, fetchPendingIntents, type PaymentIntent } from "@/lib/easykash";
 import { topUpWallet } from "@/lib/wallet";
-import { plusApi, type PlusPlan, type PlusCycle } from "@/lib/plus";
+import { plusApi } from "@/lib/plus";
 
 export async function applyIntent(intent: PaymentIntent): Promise<string> {
   const meta = intent.metadata ?? {};
@@ -13,15 +13,8 @@ export async function applyIntent(intent: PaymentIntent): Promise<string> {
   }
 
   if (intent.purpose === "plus_subscription") {
-    await plusApi.subscribe({
-      plan: (meta["plan"] as PlusPlan) ?? "single",
-      cycle: (meta["cycle"] as PlusCycle) ?? "monthly",
-      pricePiasters: Number(meta["pricePiasters"] ?? intent.amountPiasters),
-      renewalPricePiasters: Number(meta["renewalPricePiasters"] ?? intent.amountPiasters),
-      trialDays: Number(meta["trialDays"] ?? 0),
-      reference: intent.reference,
-      method: intent.paymentMethod ?? "card",
-    });
+    const subscription = await plusApi.get();
+    if (!subscription || subscription.status !== "active") throw new Error("تأكيد الاشتراك قيد المعالجة");
     return "تم تفعيل اشتراك AHO Plus";
   }
 
@@ -36,7 +29,7 @@ export async function applyIntent(intent: PaymentIntent): Promise<string> {
       method: "POST",
       headers: { "Idempotency-Key": `pay-${orderId}` },
       body: JSON.stringify({ paymentRef: intent.reference, method }),
-    }).catch(() => null);
+    });
   }
   return "تم دفع طلبك بنجاح";
 }

@@ -57,7 +57,7 @@ export async function startEasyKashPayment(input: {
 }): Promise<never | void> {
   const data = await call<{ reference: string; redirectUrl: string }>("/api/payments/easykash", {
     method: "POST",
-    body: JSON.stringify(input),
+    body: JSON.stringify({ ...input, amountPiasters: input.purpose === "wallet_topup" ? input.amountPiasters : undefined }),
   });
   if (typeof window !== "undefined") {
     window.location.href = data.redirectUrl;

@@ -67,7 +67,7 @@ export const plusApi = {
 };
 
 export function isPlusActive(sub: PlusSubscription | null | undefined) {
-  return sub?.status === "trialing" || sub?.status === "active" || sub?.status === "past_due";
+  return !!sub && (sub.status === "trialing" || sub.status === "active") && !!sub.currentPeriodEnd && Date.parse(sub.currentPeriodEnd) > Date.now();
 }
 
 export function plusStatusLabel(sub: PlusSubscription | null | undefined) {

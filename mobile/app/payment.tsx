@@ -5,7 +5,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { MaterialCommunityIcons } from "@/components/Icon";
-import { claimPayment, createOrderPayment, fetchPaymentStatus, type EasyKashMethod } from "@/lib/easykash";
+import { claimPayment, createOrderPayment, createPlusPayment, fetchPaymentStatus, type EasyKashMethod } from "@/lib/easykash";
+import { plusApi, PLUS_PRICES } from "@/lib/plus";
 import { newPaymentRef } from "@/lib/checkout-total";
 import { formatEGP } from "@/lib/format";
 import { BRAND, brandTint } from "@/lib/theme";
@@ -28,9 +29,12 @@ export default function Payment() {
   const c = useTheme().colors;
   const router = useRouter();
   const qc = useQueryClient();
-  const params = useLocalSearchParams<{ orderId?: string; amount?: string; reference?: string; pickup?: string }>();
+  const params = useLocalSearchParams<{ orderId?: string; amount?: string; reference?: string; pickup?: string; purpose?: string; plan?: string; cycle?: string }>();
+  const isPlus = params.purpose === "plus_subscription";
+  const plan = params.plan === "family" ? "family" : "single";
+  const cycle = params.cycle === "yearly" ? "yearly" : "monthly";
   const orderId = String(params.orderId ?? "");
-  const amount = Number(params.amount ?? 0) || 0;
+  const amount = isPlus ? PLUS_PRICES[plan][cycle].intro * 100 : Number(params.amount ?? 0) || 0;
   const reference = useRef(params.reference || newPaymentRef()).current;
 
   const [method, setMethod] = useState<EasyKashMethod>("card");
@@ -42,11 +46,20 @@ export default function Payment() {
 
   const done = useCallback(async () => {
     if (finished.current) return;
+    if (isPlus) {
+      const subscription = await plusApi.get();
+      if (subscription?.status !== "active") return;
+      await qc.invalidateQueries({ queryKey: ["plus"] });
+      finished.current = true;
+      claimPayment(reference).catch(() => {});
+      router.replace("/aho-plus");
+      return;
+    }
     finished.current = true;
     claimPayment(reference).catch(() => {});
     await qc.invalidateQueries({ queryKey: ["orders"] });
     router.replace({ pathname: "/order-success", params: { orderId, amount: String(amount), method: "card", pickup: params.pickup ?? "" } });
-  }, [amount, orderId, params.pickup, qc, reference, router]);
+  }, [amount, isPlus, orderId, params.pickup, qc, reference, router]);
 
   const check = useCallback(
     async (manual = false) => {
@@ -84,11 +97,11 @@ export default function Payment() {
   }, [stage, check]);
 
   const pay = async () => {
-    if (!orderId) return setToast("رقم الطلب غير موجود");
+    if (!orderId && !isPlus) return setToast("رقم الطلب غير موجود");
     try {
       setStage("opening");
       if (!gatewayUrl.current) {
-        const res = await createOrderPayment({ orderId, amountPiasters: amount, method, reference });
+        const res = isPlus ? await createPlusPayment({ plan, cycle, method, reference }) : await createOrderPayment({ orderId, amountPiasters: amount, method, reference });
         gatewayUrl.current = res.redirectUrl;
       }
       await Linking.openURL(gatewayUrl.current);
@@ -99,17 +112,17 @@ export default function Payment() {
     }
   };
 
-  const later = () => orderId ? router.replace(`/order/${orderId}`) : router.replace("/(tabs)/orders");
+  const later = () => isPlus ? router.replace("/aho-plus") : orderId ? router.replace(`/order/${orderId}`) : router.replace("/(tabs)/orders");
   const locked = Boolean(gatewayUrl.current);
 
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
-      <PageHeader title="إتمام الدفع" subtitle={orderId ? `طلب #${orderId.slice(-6)}` : undefined} onBack={later} />
+      <PageHeader title="إتمام الدفع" subtitle={isPlus ? "AHO Plus" : orderId ? `طلب #${orderId.slice(-6)}` : undefined} onBack={later} />
       <View style={[styles.amountCard, { backgroundColor: c.surface, borderColor: c.outlineVariant }]}>
         <Text style={{ fontSize: 14, color: c.onSurfaceVariant, textAlign: "left" }}>المبلغ المطلوب</Text>
         <Text style={[styles.amount, { color: c.onSurface }]}>{formatEGP(amount)}</Text>
         <View style={styles.steps}>
-          {["تأكيد الطلب", "الدفع", "تتبّع الطلب"].map((t, i) => (
+          {(isPlus ? ["اختيار الباقة", "الدفع", "تأكيد الاشتراك"] : ["تأكيد الطلب", "الدفع", "تتبّع الطلب"]).map((t, i) => (
             <View key={t} style={styles.stepItem}>
               <View style={[styles.stepDot, { backgroundColor: i <= 1 ? BRAND : c.outlineVariant }]}>
                 <MaterialCommunityIcons name={i === 0 ? "check" : i === 1 ? "credit-card-outline" : "moped"} size={14} color="#fff" />
@@ -185,7 +198,7 @@ export default function Payment() {
         )}
 
         <Pressable onPress={later} style={{ alignItems: "center", paddingVertical: 12 }} accessibilityRole="button">
-          <Text style={{ color: c.onSurfaceVariant, fontSize: 13, fontWeight: "700" }}>ادفع لاحقًا وتابع الطلب</Text>
+          <Text style={{ color: c.onSurfaceVariant, fontSize: 13, fontWeight: "700" }}>{isPlus ? "رجوع للاشتراك" : "ادفع لاحقًا وتابع الطلب"}</Text>
         </Pressable>
       </ScrollView>
 
