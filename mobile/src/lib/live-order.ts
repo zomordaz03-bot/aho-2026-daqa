@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ordersRepo } from "./repository";
 import { useOrderRealtime, type OrderLiveUpdate } from "./realtime";
 import { notifyOrderStage } from "./notifications";
-import { auth } from "./api";
+import { useAuthed } from "./api";
 import { ORDER_STATUS_AR } from "./format";
 import type { Order, OrderStatus } from "./types";
 
@@ -113,7 +113,7 @@ export function useOrderStageAlerts(
  */
 export function useActiveOrderAlerts() {
   const qc = useQueryClient();
-  const signedIn = auth.isAuthenticated;
+  const signedIn = useAuthed();
 
   const { data } = useQuery({
     queryKey: ["orders", "active-watch"],

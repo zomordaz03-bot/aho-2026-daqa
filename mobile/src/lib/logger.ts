@@ -6,6 +6,7 @@
  * before it reaches a crash reporter or the Metro console.
  */
 
+import { privateText } from "./private-text";
 export type LogLevel = "debug" | "info" | "warn" | "error";
 
 const ORDER: Record<LogLevel, number> = { debug: 10, info: 20, warn: 30, error: 40 };
@@ -14,11 +15,12 @@ const ORDER: Record<LogLevel, number> = { debug: 10, info: 20, warn: 30, error: 
 declare const __DEV__: boolean;
 const MIN: LogLevel = typeof __DEV__ !== "undefined" && __DEV__ ? "debug" : "warn";
 
-const SECRET_KEYS = /^(authorization|accesstoken|refreshtoken|token|password|otp|code)$/i;
+const SECRET_KEYS = /^(authorization|accesstoken|refreshtoken|token|password|otp|code|email|phone|address|line1|line2|lat|lng|latitude|longitude)$/i;
 
 function redact(value: unknown, depth = 0): unknown {
-  if (value == null || depth > 3) return value;
-  if (typeof value === "string") return value.length > 300 ? `${value.slice(0, 300)}…` : value;
+  if (value == null) return value;
+  if (depth > 3) return "[redacted]";
+  if (typeof value === "string") return privateText(value).slice(0, 300);
   if (Array.isArray(value)) return value.slice(0, 20).map((v) => redact(v, depth + 1));
   if (typeof value === "object") {
     const out: Record<string, unknown> = {};
@@ -43,13 +45,14 @@ export function addLogSink(sink: Sink) {
 function emit(level: LogLevel, scope: string, message: string, data?: unknown) {
   if (ORDER[level] < ORDER[MIN]) return;
   const safe = data === undefined ? undefined : redact(data);
-  const line = `[AHO/${scope}] ${message}`;
+  const cleanMessage = privateText(message);
+  const line = `[AHO/${scope}] ${cleanMessage}`;
   if (level === "error") console.error(line, safe ?? "");
   else if (level === "warn") console.warn(line, safe ?? "");
   else console.log(line, safe ?? "");
   sinks.forEach((sink) => {
     try {
-      sink(level, scope, message, safe);
+      sink(level, scope, cleanMessage, safe);
     } catch {
       /* a broken sink must never break the app */
     }

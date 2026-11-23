@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { onlineManager, type QueryClient } from "@tanstack/react-query";
-import { api, ApiError } from "./api";
+import { api, auth, ApiError } from "./api";
 import { getJSON, setJSON, accountGeneration, accountOwner, onAccountChange } from "./storage";
 import { orderPaymentRequest } from "./native-security";
 
@@ -149,7 +149,7 @@ export async function flushQueue(client?: QueryClient): Promise<void> {
     flushing = false;
   }
 }
-function authReady() { return accountOwner() !== "guest"; }
+function authReady() { return auth.isAuthenticated && accountOwner() !== "guest"; }
 
 /** Flushes on reconnect. Call once from the root layout. */
 export function startActionQueue(client: QueryClient) {

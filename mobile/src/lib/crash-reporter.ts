@@ -1,6 +1,7 @@
 import { Platform } from "react-native";
 import Constants from "expo-constants";
 import * as Device from "expo-device";
+import { privateText } from "./private-text";
 
 // Anonymous crash reporting — no user, account or token data is sent.
 const ENDPOINT = "https://aho-server.online/api/public/crash";
@@ -23,9 +24,9 @@ export function reportCrash(err: unknown, isFatal = false) {
       buildNumber: String(Constants.expoConfig?.android?.versionCode ?? Constants.expoConfig?.ios?.buildNumber ?? ""),
       osVersion: `${Device.osName ?? ""} ${Device.osVersion ?? ""}`.trim(),
       deviceModel: `${Device.manufacturer ?? ""} ${Device.modelName ?? ""}`.trim(),
-      message: (e.message || "Unknown error").slice(0, 1000),
-      stack: e.stack?.slice(0, 8000),
-      screen: currentScreen,
+      message: privateText(e.message || "Unknown error").slice(0, 1000),
+      stack: e.stack ? privateText(e.stack).slice(0, 8000) : undefined,
+      screen: currentScreen ? privateText(currentScreen).split("?")[0] : undefined,
       isFatal,
     }),
   }).catch(() => {});

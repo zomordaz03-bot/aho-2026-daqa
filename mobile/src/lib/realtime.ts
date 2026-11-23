@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AppState } from "react-native";
 import { API_URL, auth } from "./api";
-import { createLogger } from "./logger";
+import { accountGeneration } from "./storage";
 import type { Order, OrderStatus } from "./types";
 
 export type RealtimeState = "connecting" | "live" | "offline";
@@ -16,11 +16,9 @@ export interface OrderLiveUpdate {
   [key: string]: unknown;
 }
 
-const logger = createLogger("realtime");
-
-function withToken(url: string) {
-  const token = auth.get()?.accessToken;
-  return token ? `${url}${url.includes("?") ? "&" : "?"}token=${encodeURIComponent(token)}` : url;
+/** Stream URL deliberately contains no credentials, even when the backend is unavailable. */
+export function orderStreamUrl(orderId: string): string {
+  return `${API_URL}/customer/orders/${encodeURIComponent(orderId)}/stream`;
 }
 
 /** Normalises the many shapes a backend may push into a partial order patch. */
@@ -102,7 +100,7 @@ export function normalizeLivePayload(raw: unknown): OrderLiveUpdate | null {
 }
 
 /** Minimal SSE reader built on XHR streaming (React Native has no EventSource). */
-function openSSE(
+export function openSSE(
   url: string,
   handlers: { onOpen: () => void; onMessage: (data: string) => void; onClose: () => void },
 ): () => void {
@@ -175,7 +173,7 @@ function openSSE(
 }
 
 /**
- * Live order updates: WebSocket first, Server-Sent Events second, polling last.
+ * Live order updates: authenticated SSE, then polling. No JWT in connection URLs.
  *
  * The hook reports `live` only while a stream is actually connected — the
  * caller keeps its React Query `refetchInterval` running whenever the state is
@@ -187,19 +185,20 @@ export function useOrderRealtime(
 ): { state: RealtimeState; transport: RealtimeTransport } {
   const [state, setState] = useState<RealtimeState>("connecting");
   const [transport, setTransport] = useState<RealtimeTransport>("none");
+  const token = useSyncExternalStore(auth.subscribe, () => auth.get()?.accessToken, () => undefined);
   const handler = useRef(onUpdate);
   handler.current = onUpdate;
 
   useEffect(() => {
-    if (!orderId) return;
+    if (!orderId || !token) { setState("offline"); setTransport("none"); return; }
+    const generation = accountGeneration();
     let closed = false;
     let attempts = 0;
     let retry: ReturnType<typeof setTimeout> | null = null;
     let stop: (() => void) | null = null;
-    // Alternate transports so a backend that only implements one still wins.
-    let preferSSE = true; // backend contract 2026-08-11: SSE /stream is the supported transport
 
     const emit = (raw: unknown) => {
+      if (closed || generation !== accountGeneration()) return;
       const update = normalizeLivePayload(raw);
       if (update) handler.current(update);
     };
@@ -210,14 +209,13 @@ export function useOrderRealtime(
       attempts += 1;
       setState("offline");
       setTransport("none");
-      preferSSE = !preferSSE;
       if (attempts > 6) return; // give up: polling owns the screen from here
       retry = setTimeout(connect, Math.min(20_000, 1_500 * attempts));
     };
 
     const connectSSE = () => {
       setTransport("sse");
-      stop = openSSE(withToken(`${API_URL}/customer/orders/${orderId}/stream`), {
+      stop = openSSE(orderStreamUrl(orderId), {
         onOpen: () => {
           if (closed) return;
           attempts = 0;
@@ -234,44 +232,10 @@ export function useOrderRealtime(
       });
     };
 
-    const connectWS = () => {
-      let socket: WebSocket | null = null;
-      setTransport("ws");
-      try {
-        socket = new WebSocket(
-          withToken(`${API_URL.replace(/^http/, "ws")}/customer/orders/${orderId}/stream`),
-        );
-      } catch (e) {
-        logger.debug("ws construct failed", e);
-        scheduleRetry();
-        return;
-      }
-      const drop = () => {
-        socket = null;
-        scheduleRetry();
-      };
-      socket.onopen = () => {
-        if (closed) return;
-        attempts = 0;
-        setState("live");
-      };
-      socket.onmessage = (event) => {
-        try {
-          emit(JSON.parse(String(event.data)));
-        } catch {
-          /* ignore */
-        }
-      };
-      socket.onerror = drop;
-      socket.onclose = drop;
-      stop = () => socket?.close();
-    };
-
     function connect() {
       if (closed) return;
       setState((s) => (s === "live" ? s : "connecting"));
-      if (preferSSE) connectSSE();
-      else connectWS();
+      connectSSE();
     }
 
     connect();
@@ -291,7 +255,7 @@ export function useOrderRealtime(
       stop?.();
       stop = null;
     };
-  }, [orderId]);
+  }, [orderId, token]);
 
   return { state, transport };
 }

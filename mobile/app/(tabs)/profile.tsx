@@ -14,6 +14,7 @@ import { Skeleton } from "@/components/States";
 import { ACCENT, BRAND, BRAND_ON, brandTint } from "@/lib/theme";
 import { BackButton } from "@/components/BackButton";
 import { DELETE_ACCOUNT_URL } from "@/lib/legal";
+import { deleteAccountWithPassword } from "@/lib/account-delete";
 
 type Row = { icon: string; label: string; go: () => void; badge?: string; trailing?: string };
 
@@ -227,9 +228,10 @@ function EditName({ current, onClose, onSaved }: { current: string; onClose: () 
 function DeleteAccount({ onClose, onDeleted }: { onClose: () => void; onDeleted: () => void }) {
   const c = useTheme().colors;
   const [confirm, setConfirm] = useState("");
+  const [password, setPassword] = useState("");
   const [linkError, setLinkError] = useState(false);
   const remove = useMutation({
-    mutationFn: () => api("/customer/account", { method: "DELETE" }),
+    mutationFn: () => deleteAccountWithPassword(password),
     onSuccess: onDeleted,
   });
   return (
@@ -253,8 +255,9 @@ function DeleteAccount({ onClose, onDeleted }: { onClose: () => void; onDeleted:
           {linkError && <Text style={{ fontSize: 12, color: c.error, textAlign: "center" }}>تعذّر فتح الموقع، حاول تاني.</Text>}
           <Text style={{ marginTop: 14, alignSelf: "flex-start", fontSize: 12, fontWeight: "700", color: c.onSurfaceVariant }}>اكتب كلمة «حذف» للتأكيد</Text>
           <TextInput value={confirm} onChangeText={setConfirm} placeholder="حذف" placeholderTextColor={c.onSurfaceVariant} style={[styles.input, { alignSelf: "stretch", borderColor: c.outlineVariant, color: c.onSurface }]} />
+          <TextInput value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" autoCorrect={false} placeholder="كلمة المرور" placeholderTextColor={c.onSurfaceVariant} style={[styles.input, { alignSelf: "stretch", borderColor: c.outlineVariant, color: c.onSurface }]} />
           {remove.isError && <Text style={{ marginTop: 6, fontSize: 12, color: c.error }}>{(remove.error as Error)?.message || "تعذّر حذف الحساب دلوقتي، حاول تاني بعد شوية."}</Text>}
-          <Pressable onPress={() => remove.mutate()} disabled={remove.isPending || confirm.trim() !== "حذف"} style={[styles.primaryBtn, { alignSelf: "stretch", marginTop: 14, backgroundColor: c.error, opacity: confirm.trim() !== "حذف" ? 0.5 : 1 }]}>
+          <Pressable onPress={() => remove.mutate()} disabled={remove.isPending || confirm.trim() !== "حذف" || !password} style={[styles.primaryBtn, { alignSelf: "stretch", marginTop: 14, backgroundColor: c.error, opacity: confirm.trim() !== "حذف" || !password ? 0.5 : 1 }]}>
             {remove.isPending ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryText}>تأكيد الحذف</Text>}
           </Pressable>
           <Pressable onPress={onClose} disabled={remove.isPending} style={[styles.outlineBtn, { alignSelf: "stretch", marginTop: 8, borderColor: c.outlineVariant }]}>

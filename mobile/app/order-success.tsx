@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, Vibration, View } from "react-native";
-import { useTheme } from "react-native-paper";
+import { Button, useTheme } from "react-native-paper";
+import { usePushPermission } from "@/lib/push-permission";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import Animated, { FadeIn, FadeInDown, ZoomIn } from "react-native-reanimated";
@@ -17,6 +18,7 @@ export default function OrderSuccess() {
   const c = useTheme().colors;
   const router = useRouter();
   const { t } = usePrefs();
+  const { status: pushStatus, busy: pushBusy, request: requestPush } = usePushPermission();
   const params = useLocalSearchParams<{ orderId?: string; amount?: string; method?: string; pickup?: string; code?: string; prescription?: string }>();
   const next = useCart();
   const pickup = params.pickup === "1";
@@ -90,6 +92,7 @@ export default function OrderSuccess() {
               <Text style={[styles.btnText, { color: c.onSurface }]}>{t("عرض الإيصال", "View receipt")}</Text>
             </Pressable>
           )}
+          {pushStatus !== null && pushStatus !== "granted" && <Button mode="outlined" icon="bell-ring-outline" loading={pushBusy} disabled={pushBusy} onPress={() => { void requestPush(); }}>{t("فعّل إشعارات الطلبات", "Turn on order notifications")}</Button>}
           <Pressable onPress={() => router.replace("/(tabs)/home")} style={{ alignItems: "center", padding: 12 }} accessibilityRole="button">
             <Text style={{ fontWeight: "800", color: c.onSurfaceVariant }}>{t("رجوع للرئيسية", "Back to home")}</Text>
           </Pressable>

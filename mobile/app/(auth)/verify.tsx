@@ -47,7 +47,7 @@ export default function Verify() {
         setTimeout(() => router.replace("/(auth)/login"), 1500);
         return;
       }
-      auth.set(tokens);
+      auth.set(tokens, email.trim().toLowerCase());
       const target = pending?.redirect ?? takePushRoute()?.path;
       clearPendingAuth();
       await qc.invalidateQueries();
