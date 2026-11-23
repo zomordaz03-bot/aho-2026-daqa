@@ -34,7 +34,7 @@ export default function Referral() {
 
   const data = summary.data;
   const myCode = data?.code ?? "AHO";
-  const shareUrl = data?.shareUrl ?? `https://aho-psi.vercel.app/?ref=${myCode}`;
+  const shareUrl = data?.shareUrl ?? `https://aho-eg.com/?ref=${myCode}`;
 
   const redeem = useMutation({
     mutationFn: (value: string) => referralRepo.redeem(value),

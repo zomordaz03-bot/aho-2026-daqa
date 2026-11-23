@@ -2,51 +2,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 
-import { PRODUCTION_API_URL as UPSTREAM } from "@/lib/backend-config";
+import { customerSession, ownedOrder } from "@/lib/customer-session";
+import { paymentSchema as createSchema, paymentTerms } from "@/lib/security-policy";
 
 const json = (data: unknown, status = 200) =>
   Response.json(data, { status, headers: { "cache-control": "no-store" } });
 
 type SessionUser = { id: string; name?: string | null; phone?: string | null; email?: string | null };
-
-async function resolveUser(request: Request): Promise<SessionUser | null> {
-  const auth = request.headers.get("authorization");
-  const cookie = request.headers.get("cookie");
-  if (!auth && !cookie) return null;
-
-  const headers = new Headers({ accept: "application/json" });
-  if (auth) headers.set("authorization", auth);
-  if (cookie) headers.set("cookie", cookie);
-
-  try {
-    const res = await fetch(`${UPSTREAM}/auth/me`, { headers });
-    if (!res.ok) return null;
-    const body = (await res.json()) as Record<string, unknown> | null;
-    const u = ((body?.["data"] as Record<string, unknown>) ?? body) as Record<string, unknown>;
-    const id = (u?.["_id"] ?? u?.["id"]) as string | undefined;
-    if (!id) return null;
-    return {
-      id: String(id),
-      name: (u?.["name"] as string) ?? null,
-      phone: (u?.["phone"] as string) ?? null,
-      email: (u?.["email"] as string) ?? null,
-    };
-  } catch {
-    return null;
-  }
-}
-
-const createSchema = z.object({
-  purpose: z.enum(["wallet_topup", "order", "plus_subscription"]),
-  amountPiasters: z.number().int().min(1000).max(100_000_000),
-  method: z.enum(["card", "mobile_wallet", "kiosk"]),
-  metadata: z.record(z.unknown()).optional(),
-  // Optional client-generated reference (checkout needs it before the order is created).
-  reference: z
-    .string()
-    .regex(/^aho-[a-z0-9-]{6,48}$/)
-    .optional(),
-});
 
 const claimSchema = z.object({ reference: z.string().min(8).max(64) });
 
@@ -78,8 +40,9 @@ export const Route = createFileRoute("/api/payments/easykash")({
     handlers: {
       // Status of one intent (used by the return page while it waits for the gateway).
       GET: async ({ request }) => {
-        const user = await resolveUser(request);
-        if (!user) return json({ ok: false, error: "غير مصرح" }, 401);
+        const session = await customerSession(request);
+        const user = session.user;
+        if (!user) return json({ ok: false, error: session.status === 503 ? "الخدمة غير متاحة" : "غير مصرح" }, session.status);
 
         const params = new URL(request.url).searchParams;
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -114,12 +77,19 @@ export const Route = createFileRoute("/api/payments/easykash")({
       },
 
       POST: async ({ request }) => {
-        const user = await resolveUser(request);
-        if (!user) return json({ ok: false, error: "غير مصرح" }, 401);
+        const session = await customerSession(request);
+        const user = session.user;
+        if (!user) return json({ ok: false, error: session.status === 503 ? "الخدمة غير متاحة" : "غير مصرح" }, session.status);
 
         const parsed = createSchema.safeParse(await request.json().catch(() => null));
         if (!parsed.success) return json({ ok: false, error: "بيانات الدفع غير صالحة" }, 400);
         const p = parsed.data;
+        let terms: ReturnType<typeof paymentTerms>;
+        try {
+          const order = p.purpose === "order" && p.metadata?.orderId
+            ? await ownedOrder(request, user.id, p.metadata.orderId) : null;
+          terms = paymentTerms(p, order ?? undefined);
+        } catch { return json({ ok: false, error: "تعذر التحقق من قيمة الطلب أو الباقة" }, 409); }
 
         const reference =
           p.reference ?? `aho-${Date.now().toString(36)}-${crypto.randomUUID().slice(0, 8)}`;
@@ -131,9 +101,9 @@ export const Route = createFileRoute("/api/payments/easykash")({
           reference,
           external_user_id: user.id,
           purpose: p.purpose,
-          amount_piasters: p.amountPiasters,
+          amount_piasters: terms.amount,
           payment_method: p.method,
-          metadata: (p.metadata ?? {}) as never,
+          metadata: terms.metadata as never,
           redirect_url: redirectUrl,
         });
         if (insertError) return json({ ok: false, error: "تعذر بدء عملية الدفع" }, 500);
@@ -141,7 +111,7 @@ export const Route = createFileRoute("/api/payments/easykash")({
         try {
           const { createEasyKashPayment } = await import("@/lib/easykash.server");
           const result = await createEasyKashPayment({
-            amountPiasters: p.amountPiasters,
+            amountPiasters: terms.amount,
             method: p.method,
             reference,
             redirectUrl,
@@ -162,15 +132,16 @@ export const Route = createFileRoute("/api/payments/easykash")({
             .from("payment_intents")
             .update({ status: "failed", updated_at: new Date().toISOString() })
             .eq("reference", reference);
-          const message = e instanceof Error ? e.message : "تعذر فتح صفحة الدفع";
+          const message = "تعذر فتح صفحة الدفع";
           return json({ ok: false, error: message }, 502);
         }
       },
 
       // Consume a paid intent exactly once.
       PUT: async ({ request }) => {
-        const user = await resolveUser(request);
-        if (!user) return json({ ok: false, error: "غير مصرح" }, 401);
+        const session = await customerSession(request);
+        const user = session.user;
+        if (!user) return json({ ok: false, error: session.status === 503 ? "الخدمة غير متاحة" : "غير مصرح" }, session.status);
 
         const parsed = claimSchema.safeParse(await request.json().catch(() => null));
         if (!parsed.success) return json({ ok: false, error: "طلب غير صالح" }, 400);

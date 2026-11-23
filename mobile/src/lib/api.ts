@@ -16,9 +16,8 @@ import { PRODUCTION_API_URL } from "./app-content-contract";
  *  - envelope unwrapping + typed ApiError
  *  - structured logging with redacted headers
  */
-export const API_URL =
-  (Constants.expoConfig?.extra as { apiUrl?: string } | undefined)?.apiUrl ??
-  PRODUCTION_API_URL;
+const configuredApi = (Constants.expoConfig?.extra as { apiUrl?: string } | undefined)?.apiUrl;
+export const API_URL = configuredApi?.startsWith("https://") ? configuredApi : PRODUCTION_API_URL;
 
 const logger = createLogger("api");
 

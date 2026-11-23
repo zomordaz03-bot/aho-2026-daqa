@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { tileTemplate, type LatLng } from "@/lib/maps";
+import { tileTemplate, mapHeaders, type LatLng } from "@/lib/maps";
 
 interface Props {
   destination?: LatLng | null;
@@ -96,6 +96,10 @@ export function LiveMap({ destination, rider, origin, route = [], className }: P
     m = new maplibregl.Map({
       container: holder.current,
       style: styleSpec(),
+      transformRequest: (url) => {
+        const target = new URL(url, window.location.origin);
+        return { url, headers: target.origin === window.location.origin && target.pathname.startsWith("/api/public/maps/") ? mapHeaders() : {} };
+      },
       center: [center.lng, center.lat],
       zoom: 13,
       attributionControl: { compact: true },

@@ -50,6 +50,13 @@
       "when": 1795315027563,
       "tag": "0006_restrict_app_content_image_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795393290450,
+      "tag": "0007_harden_roles_and_verified_plus",
+      "breakpoints": true
     }
   ]
 }

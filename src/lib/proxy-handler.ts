@@ -1,4 +1,5 @@
 import { PRODUCTION_API_URL as UPSTREAM } from "./backend-config";
+import { allowedProxyRoute } from "./security-policy";
 
 export async function handleProxy({ request, params }: { request: Request; params: { _splat?: string } }) {
   // Include request reads and upstream response consumption in the same boundary.
@@ -6,6 +7,9 @@ export async function handleProxy({ request, params }: { request: Request; param
   try {
     const rest = params._splat ?? "";
     const url = new URL(request.url);
+    if (!allowedProxyRoute(rest, request.method.toUpperCase()) || url.search.length > 4096) {
+      return Response.json({ ok: false, error: "forbidden_route" }, { status: 403, headers: { "cache-control": "no-store" } });
+    }
     const target = `${UPSTREAM}/${rest}${url.search}`;
 
     const headers = new Headers();
@@ -17,6 +21,8 @@ export async function handleProxy({ request, params }: { request: Request; param
     if (cookie) headers.set("cookie", cookie);
     const auth = request.headers.get("authorization");
     if (auth) headers.set("authorization", auth);
+    const idempotency = request.headers.get("idempotency-key");
+    if (idempotency && /^[A-Za-z0-9_-]{1,128}$/.test(idempotency)) headers.set("idempotency-key", idempotency);
 
     const method = request.method.toUpperCase();
     const init: RequestInit = {
@@ -27,9 +33,11 @@ export async function handleProxy({ request, params }: { request: Request; param
     };
     if (method !== "GET" && method !== "HEAD") {
       init.body = await request.arrayBuffer();
+      if (init.body.byteLength > 10 * 1024 * 1024) return Response.json({ error: "too_large" }, { status: 413 });
     }
 
     const upstream = await fetch(target, init);
+    if (upstream.status >= 300 && upstream.status < 400 && upstream.status !== 304) return Response.json({ error: "upstream_redirect_blocked" }, { status: 502 });
     // These endpoints return finite payloads, not event streams. Buffer them so
     // a mid-response disconnect cannot escape after headers have been sent.
     const body = await upstream.arrayBuffer();

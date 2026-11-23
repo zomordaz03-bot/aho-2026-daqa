@@ -78,7 +78,7 @@ npm run release:tf      # build + رفع تلقائي لـ TestFlight
 
 | الإعداد | المكان | ملاحظة |
 | --- | --- | --- |
-| رابط الخادم | `.env.local` → `AHO_API_URL` | اختياري؛ الافتراضي `https://aho-psi.vercel.app/api` |
+| رابط الخادم | `.env.local` → `AHO_API_URL` | اختياري؛ الافتراضي `https://aho-eg.com/api` |
 | Bundle ID (iOS) | `app.json` → `expo.ios.bundleIdentifier` | `com.aho.mohamedessa` |
 | Package (Android) | `app.json` → `expo.android.package` | `com.mohamedessa.aho` |
 | رقم النسخة | `app.json` → `expo.version` | `2.1.6` (build number آلي عبر EAS) |

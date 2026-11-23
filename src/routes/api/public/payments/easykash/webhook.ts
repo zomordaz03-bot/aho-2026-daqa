@@ -3,6 +3,8 @@
 //   https://<domain>/api/public/payments/easykash/webhook?token=<EASYKASH_WEBHOOK_TOKEN>
 import { createFileRoute } from "@tanstack/react-router";
 import { timingSafeEqual } from "crypto";
+import { z } from "zod";
+import { validPaidCallback } from "@/lib/security-policy";
 
 const json = (data: unknown, status = 200) => Response.json(data, { status });
 
@@ -36,7 +38,7 @@ export const Route = createFileRoute("/api/public/payments/easykash/webhook")({
 
         let payload: Record<string, unknown>;
         try {
-          payload = (await request.json()) as Record<string, unknown>;
+          payload = z.record(z.union([z.string().max(256), z.number().finite()])).parse(await request.json());
         } catch {
           return json({ ok: false, error: "invalid json" }, 400);
         }
@@ -49,26 +51,28 @@ export const Route = createFileRoute("/api/public/payments/easykash/webhook")({
         ]);
         if (!reference) return json({ ok: false, error: "missing reference" }, 400);
 
-        const providerRef = pick(payload, ["easykashRef", "EasykashRef", "referenceCode"]);
+        
         const rawStatus = (pick(payload, ["status", "Status", "paymentStatus"]) ?? "").toLowerCase();
         const paid = ["paid", "success", "successful", "completed", "captured"].includes(rawStatus);
 
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const { data: intent } = await supabaseAdmin
           .from("payment_intents")
-          .select("reference, status")
+          .select("reference,status,amount_piasters,currency,provider_reference")
           .eq("reference", reference)
           .maybeSingle();
 
         if (!intent) return json({ ok: false, error: "unknown reference" }, 404);
         // Already settled — acknowledge without changing anything.
         if (intent.status !== "pending") return json({ ok: true });
+        if (paid && !validPaidCallback(payload, intent)) return json({ ok: false, error: "payment mismatch" }, 409);
+        if (!paid && !["failed", "cancelled", "expired"].includes(rawStatus)) return json({ ok: true });
 
         const { error } = await supabaseAdmin
           .from("payment_intents")
           .update({
             status: paid ? "paid" : "failed",
-            provider_reference: providerRef,
+            provider_reference: intent.provider_reference,
             paid_at: paid ? new Date().toISOString() : null,
             updated_at: new Date().toISOString(),
           })

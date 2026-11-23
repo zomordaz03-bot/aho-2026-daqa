@@ -1,7 +1,7 @@
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { I18nManager, Image, PanResponder, Platform, Pressable, StyleSheet, View, type LayoutChangeEvent } from "react-native";
 import { MaterialCommunityIcons } from "@/components/Icon";
-import { tileUrlTemplate } from "@/lib/maps";
+import { tileUrlTemplate, mapHeaders } from "@/lib/maps";
 import Svg, { Path, Circle, Rect } from "react-native-svg";
 import type { Zone } from "@/lib/types";
 import { isOpenZone } from "@/lib/service-coverage";
@@ -198,7 +198,7 @@ function TileMapBase({
         {tiles.map((t) => (
           <Image
             key={`${zoom}/${t.x}/${t.y}/${t.left}`}
-            source={{ uri: template.replace("{z}", String(zoom)).replace("{x}", String(t.x)).replace("{y}", String(t.y)) }}
+            source={{ headers: mapHeaders(), uri: template.replace("{z}", String(zoom)).replace("{x}", String(t.x)).replace("{y}", String(t.y)) }}
             style={{ position: "absolute", [X_KEY]: t.left, top: t.top, width: TILE, height: TILE }}
             fadeDuration={0}
           />

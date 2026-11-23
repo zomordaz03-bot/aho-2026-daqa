@@ -69,7 +69,7 @@ function randomCode() {
 }
 
 export function shareUrlFor(group: Pick<GroupOrder, "_id" | "code" | "shareUrl">) {
-  return group.shareUrl ?? `https://aho-psi.vercel.app/group/${group._id}?code=${group.code}`;
+  return group.shareUrl ?? `https://aho-eg.com/group/${group._id}?code=${group.code}`;
 }
 
 export function groupTotals(group: GroupOrder) {

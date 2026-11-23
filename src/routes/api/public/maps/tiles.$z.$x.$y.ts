@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { customerSession } from "@/lib/customer-session";
 
 /**
  * Mapbox raster tile proxy.
@@ -9,6 +10,8 @@ export const Route = createFileRoute("/api/public/maps/tiles/$z/$x/$y")({
   server: {
     handlers: {
       GET: async ({ params, request }) => {
+        const session = await customerSession(request);
+        if (!session.user) return Response.json({ error: "غير مصرح" }, { status: session.status, headers: { "cache-control": "no-store" } });
         const token = process.env["MAPBOX_ACCESS_TOKEN"];
         if (!token) return new Response("Map token not configured", { status: 503 });
 
@@ -31,7 +34,7 @@ export const Route = createFileRoute("/api/public/maps/tiles/$z/$x/$y")({
           retina ? "@2x" : ""
         }?access_token=${encodeURIComponent(token)}`;
 
-        let res = await fetch(upstream);
+        let res = await fetch(upstream, { signal: AbortSignal.timeout(15000), redirect: "error" });
         if (!res.ok) {
           // Token missing the styles:tiles scope (403) or Mapbox down:
           // fall back to OSM so the courier map still renders.

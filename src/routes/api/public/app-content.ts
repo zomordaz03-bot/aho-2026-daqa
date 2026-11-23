@@ -18,18 +18,11 @@ export const Route = createFileRoute("/api/public/app-content")({
           .order("created_at", { ascending: false });
         if (error) return Response.json({ ok: false, error: "unavailable" }, { status: 503 });
 
-        // Images live in a private bucket; hand out week-long signed links.
-        const paths = (data ?? []).map((r) => r.image_url).filter((p): p is string => !!p && !p.startsWith("http"));
-        const signed = new Map<string, string>();
-        if (paths.length) {
-          const { data: urls } = await supabaseAdmin.storage.from("app-content").createSignedUrls(paths, 60 * 60 * 24 * 7);
-          urls?.forEach((u) => u.path && u.signedUrl && signed.set(u.path, u.signedUrl));
-        }
         const items = (data ?? []).map((r) => ({
           id: r.id,
           section: r.section,
           title: r.title,
-          image: r.image_url ? (r.image_url.startsWith("http") ? r.image_url : signed.get(r.image_url) ?? null) : null,
+          image: r.image_url ? `/api/public/app-content/${r.id}/image` : null,
           storeId: r.store_id,
           storeName: r.store_name,
           price: r.price_piasters,
@@ -38,7 +31,7 @@ export const Route = createFileRoute("/api/public/app-content")({
         }));
         return Response.json(
           { ok: true, data: { items } },
-          { headers: { "cache-control": "public, max-age=60" } },
+          { headers: { "cache-control": "no-store" } },
         );
       },
     },

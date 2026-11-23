@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { customerSession } from "@/lib/customer-session";
 import { z } from "zod";
 
 const Coord = z
@@ -18,6 +19,8 @@ export const Route = createFileRoute("/api/public/maps/directions")({
   server: {
     handlers: {
       GET: async ({ request }) => {
+        const session = await customerSession(request);
+        if (!session.user) return Response.json({ error: "غير مصرح" }, { status: session.status, headers: { "cache-control": "no-store" } });
         const url = new URL(request.url);
         const parsed = Query.safeParse({
           from: url.searchParams.get("from") ?? "",
@@ -36,7 +39,7 @@ export const Route = createFileRoute("/api/public/maps/directions")({
           `?geometries=geojson&overview=full&language=ar&access_token=${encodeURIComponent(token)}`;
 
         try {
-          let res = token ? await fetch(upstream) : null;
+          let res = token ? await fetch(upstream, { signal: AbortSignal.timeout(15000), redirect: "error" }) : null;
           if (!res || !res.ok) {
             // Token missing the directions scope: fall back to public OSRM so
             // the courier still gets a street route instead of a straight line.

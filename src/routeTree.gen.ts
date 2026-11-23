@@ -66,6 +66,7 @@ import { Route as ApiOrdersIdTrackRouteImport } from './routes/api/orders.$id.tr
 import { Route as ApiPublicCouponsValidateRouteImport } from './routes/api/public/coupons/validate'
 import { Route as ApiPublicMapsDirectionsRouteImport } from './routes/api/public/maps/directions'
 import { Route as ApiPublicPlusWebhookRouteImport } from './routes/api/public/plus/webhook'
+import { Route as ApiPublicAppContentIdImageRouteImport } from './routes/api/public/app-content.$id.image'
 import { Route as ApiPublicPaymentsEasykashWebhookRouteImport } from './routes/api/public/payments/easykash/webhook'
 import { Route as ApiPublicMapsTilesZXYRouteImport } from './routes/api/public/maps/tiles.$z.$x.$y'
 
@@ -354,6 +355,12 @@ const ApiPublicPlusWebhookRoute = ApiPublicPlusWebhookRouteImport.update({
   path: '/api/public/plus/webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAppContentIdImageRoute =
+  ApiPublicAppContentIdImageRouteImport.update({
+    id: '/$id/image',
+    path: '/$id/image',
+    getParentRoute: () => ApiPublicAppContentRoute,
+  } as any)
 const ApiPublicPaymentsEasykashWebhookRoute =
   ApiPublicPaymentsEasykashWebhookRouteImport.update({
     id: '/api/public/payments/easykash/webhook',
@@ -416,13 +423,14 @@ export interface FileRoutesByFullPath {
   '/api/customer/stores': typeof ApiCustomerStoresRoute
   '/api/payments/easykash': typeof ApiPaymentsEasykashRoute
   '/api/proxy/$': typeof ApiProxySplatRoute
-  '/api/public/app-content': typeof ApiPublicAppContentRoute
+  '/api/public/app-content': typeof ApiPublicAppContentRouteWithChildren
   '/api/public/crash': typeof ApiPublicCrashRoute
   '/api/public/partner': typeof ApiPublicPartnerRoute
   '/api/orders/$id/track': typeof ApiOrdersIdTrackRoute
   '/api/public/coupons/validate': typeof ApiPublicCouponsValidateRoute
   '/api/public/maps/directions': typeof ApiPublicMapsDirectionsRoute
   '/api/public/plus/webhook': typeof ApiPublicPlusWebhookRoute
+  '/api/public/app-content/$id/image': typeof ApiPublicAppContentIdImageRoute
   '/api/public/payments/easykash/webhook': typeof ApiPublicPaymentsEasykashWebhookRoute
   '/api/public/maps/tiles/$z/$x/$y': typeof ApiPublicMapsTilesZXYRoute
 }
@@ -476,13 +484,14 @@ export interface FileRoutesByTo {
   '/api/customer/stores': typeof ApiCustomerStoresRoute
   '/api/payments/easykash': typeof ApiPaymentsEasykashRoute
   '/api/proxy/$': typeof ApiProxySplatRoute
-  '/api/public/app-content': typeof ApiPublicAppContentRoute
+  '/api/public/app-content': typeof ApiPublicAppContentRouteWithChildren
   '/api/public/crash': typeof ApiPublicCrashRoute
   '/api/public/partner': typeof ApiPublicPartnerRoute
   '/api/orders/$id/track': typeof ApiOrdersIdTrackRoute
   '/api/public/coupons/validate': typeof ApiPublicCouponsValidateRoute
   '/api/public/maps/directions': typeof ApiPublicMapsDirectionsRoute
   '/api/public/plus/webhook': typeof ApiPublicPlusWebhookRoute
+  '/api/public/app-content/$id/image': typeof ApiPublicAppContentIdImageRoute
   '/api/public/payments/easykash/webhook': typeof ApiPublicPaymentsEasykashWebhookRoute
   '/api/public/maps/tiles/$z/$x/$y': typeof ApiPublicMapsTilesZXYRoute
 }
@@ -538,13 +547,14 @@ export interface FileRoutesById {
   '/api/customer/stores': typeof ApiCustomerStoresRoute
   '/api/payments/easykash': typeof ApiPaymentsEasykashRoute
   '/api/proxy/$': typeof ApiProxySplatRoute
-  '/api/public/app-content': typeof ApiPublicAppContentRoute
+  '/api/public/app-content': typeof ApiPublicAppContentRouteWithChildren
   '/api/public/crash': typeof ApiPublicCrashRoute
   '/api/public/partner': typeof ApiPublicPartnerRoute
   '/api/orders/$id/track': typeof ApiOrdersIdTrackRoute
   '/api/public/coupons/validate': typeof ApiPublicCouponsValidateRoute
   '/api/public/maps/directions': typeof ApiPublicMapsDirectionsRoute
   '/api/public/plus/webhook': typeof ApiPublicPlusWebhookRoute
+  '/api/public/app-content/$id/image': typeof ApiPublicAppContentIdImageRoute
   '/api/public/payments/easykash/webhook': typeof ApiPublicPaymentsEasykashWebhookRoute
   '/api/public/maps/tiles/$z/$x/$y': typeof ApiPublicMapsTilesZXYRoute
 }
@@ -607,6 +617,7 @@ export interface FileRouteTypes {
     | '/api/public/coupons/validate'
     | '/api/public/maps/directions'
     | '/api/public/plus/webhook'
+    | '/api/public/app-content/$id/image'
     | '/api/public/payments/easykash/webhook'
     | '/api/public/maps/tiles/$z/$x/$y'
   fileRoutesByTo: FileRoutesByTo
@@ -667,6 +678,7 @@ export interface FileRouteTypes {
     | '/api/public/coupons/validate'
     | '/api/public/maps/directions'
     | '/api/public/plus/webhook'
+    | '/api/public/app-content/$id/image'
     | '/api/public/payments/easykash/webhook'
     | '/api/public/maps/tiles/$z/$x/$y'
   id:
@@ -728,6 +740,7 @@ export interface FileRouteTypes {
     | '/api/public/coupons/validate'
     | '/api/public/maps/directions'
     | '/api/public/plus/webhook'
+    | '/api/public/app-content/$id/image'
     | '/api/public/payments/easykash/webhook'
     | '/api/public/maps/tiles/$z/$x/$y'
   fileRoutesById: FileRoutesById
@@ -752,7 +765,7 @@ export interface RootRouteChildren {
   ApiCustomerStoresRoute: typeof ApiCustomerStoresRoute
   ApiPaymentsEasykashRoute: typeof ApiPaymentsEasykashRoute
   ApiProxySplatRoute: typeof ApiProxySplatRoute
-  ApiPublicAppContentRoute: typeof ApiPublicAppContentRoute
+  ApiPublicAppContentRoute: typeof ApiPublicAppContentRouteWithChildren
   ApiPublicCrashRoute: typeof ApiPublicCrashRoute
   ApiPublicPartnerRoute: typeof ApiPublicPartnerRoute
   ApiOrdersIdTrackRoute: typeof ApiOrdersIdTrackRoute
@@ -1164,6 +1177,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicPlusWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/app-content/$id/image': {
+      id: '/api/public/app-content/$id/image'
+      path: '/$id/image'
+      fullPath: '/api/public/app-content/$id/image'
+      preLoaderRoute: typeof ApiPublicAppContentIdImageRouteImport
+      parentRoute: typeof ApiPublicAppContentRoute
+    }
     '/api/public/payments/easykash/webhook': {
       id: '/api/public/payments/easykash/webhook'
       path: '/api/public/payments/easykash/webhook'
@@ -1251,6 +1271,17 @@ const AppRouteChildren: AppRouteChildren = {
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
+interface ApiPublicAppContentRouteChildren {
+  ApiPublicAppContentIdImageRoute: typeof ApiPublicAppContentIdImageRoute
+}
+
+const ApiPublicAppContentRouteChildren: ApiPublicAppContentRouteChildren = {
+  ApiPublicAppContentIdImageRoute: ApiPublicAppContentIdImageRoute,
+}
+
+const ApiPublicAppContentRouteWithChildren =
+  ApiPublicAppContentRoute._addFileChildren(ApiPublicAppContentRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppRoute: AppRouteWithChildren,
@@ -1271,7 +1302,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiCustomerStoresRoute: ApiCustomerStoresRoute,
   ApiPaymentsEasykashRoute: ApiPaymentsEasykashRoute,
   ApiProxySplatRoute: ApiProxySplatRoute,
-  ApiPublicAppContentRoute: ApiPublicAppContentRoute,
+  ApiPublicAppContentRoute: ApiPublicAppContentRouteWithChildren,
   ApiPublicCrashRoute: ApiPublicCrashRoute,
   ApiPublicPartnerRoute: ApiPublicPartnerRoute,
   ApiOrdersIdTrackRoute: ApiOrdersIdTrackRoute,
