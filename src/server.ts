@@ -29,6 +29,8 @@ async function normalizeCatastrophicSsrResponse(response: Response, request: Req
 
   const body = await response.clone().text();
   if (!isH3SwallowedErrorBody(body)) return response;
+  // The visitor closed/reloaded the page mid-request: not a server fault.
+  if (request.signal?.aborted) return new Response(null, { status: 499 });
 
   const error = consumeLastCapturedError() ?? new Error(`h3 swallowed SSR error: ${body}`);
   console.error(error);
