@@ -1,6 +1,6 @@
 import { useEffect, useSyncExternalStore } from "react";
 import * as Location from "expo-location";
-import { getJSON, setJSON } from "./storage";
+import { getJSON, setJSON, onAccountChange, accountGeneration } from "./storage";
 import { zonesRepo } from "./repository";
 import { zoneAtPoint } from "./service-coverage";
 import { createLogger } from "./logger";
@@ -25,6 +25,7 @@ const logger = createLogger("geo");
 const listeners = new Set<() => void>();
 let current: DetectedLocation | null = getJSON<DetectedLocation>(KEY);
 let running: Promise<DetectedLocation | null> | null = null;
+onAccountChange(() => { current = null; listeners.forEach((listener) => listener()); });
 
 function save(next: DetectedLocation) {
   current = next;
@@ -37,11 +38,12 @@ export function getDetectedLocation() {
 }
 
 /** Asks for permission (once), reads GPS and resolves the nearest area. Never throws. */
-export function detectLocation(): Promise<DetectedLocation | null> {
+export function detectLocation(requestPermission = false): Promise<DetectedLocation | null> {
   if (running) return running;
+  const generation = accountGeneration();
   running = (async () => {
     try {
-      const perm = await Location.requestForegroundPermissionsAsync();
+      const perm = requestPermission ? await Location.requestForegroundPermissionsAsync() : await Location.getForegroundPermissionsAsync();
       if (perm.status !== "granted") return current;
       const last = await Location.getLastKnownPositionAsync().catch(() => null);
       const pos =
@@ -72,6 +74,7 @@ export function detectLocation(): Promise<DetectedLocation | null> {
         street,
         at: Date.now(),
       };
+      if (generation !== accountGeneration()) return null;
       save(next);
       return next;
     } catch (e) {

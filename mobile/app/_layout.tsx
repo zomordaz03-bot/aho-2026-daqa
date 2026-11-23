@@ -19,6 +19,8 @@ import { MaterialCommunityIcons } from "@/components/Icon";
 import { darkTheme, lightTheme } from "@/lib/theme";
 import { usePrefs } from "@/lib/prefs";
 import { requestPushPermission } from "@/lib/push-permission";
+import { registerForPush } from "@/lib/notifications";
+import { onAccountChange } from "@/lib/storage";
 import { useNotificationDeepLinks } from "@/lib/deep-links";
 import { useActiveOrderAlerts } from "@/lib/live-order";
 import { startAppStateSync, startNetworkSync } from "@/lib/offline";
@@ -96,7 +98,7 @@ export default function RootLayout() {
       pruneCache();
       syncFavorites().catch(() => {});
       // Ask once per install; the settings screen handles manual re-enabling.
-      requestPushPermission().catch(() => {});
+      registerForPush(false).catch(() => {});
     });
     return () => task.cancel();
   }, [launchDone]);
@@ -218,15 +220,18 @@ function SessionBootstrap() {
 function AuthCacheSync() {
   const qc = useQueryClient();
   useEffect(() => {
+    const stopAccount = onAccountChange(() => { void qc.cancelQueries(); qc.clear(); });
     let wasAuthed = auth.isAuthenticated;
-    return auth.subscribe(() => {
+    const stopAuth = auth.subscribe(() => {
       const authed = auth.isAuthenticated;
       // A routine token renewal keeps the same signed-in state — don't refetch everything for it.
       const newLogin = authed && !wasAuthed;
       wasAuthed = authed;
       if (newLogin) qc.resetQueries().catch(() => {});
+      if (newLogin) registerForPush(false).catch(() => {});
       if (!authed) qc.removeQueries();
     });
+    return () => { stopAccount(); stopAuth(); };
   }, [qc]);
   return null;
 }

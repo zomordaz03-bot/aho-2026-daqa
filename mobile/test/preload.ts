@@ -21,9 +21,18 @@ mock.module("react", () => ({
   useSyncExternalStore: (_s: unknown, get: () => unknown) => get(),
 }));
 mock.module("expo-constants", () => ({ default: { expoConfig: { extra: {} } } }));
+const secrets = new Map<string, string>();
+mock.module("expo-secure-store", () => ({
+  WHEN_UNLOCKED_THIS_DEVICE_ONLY: 4,
+  getItem: (key: string) => secrets.get(key) ?? null,
+  setItem: (key: string, value: string) => secrets.set(key, value),
+}));
 mock.module("react-native-mmkv", () => ({ MMKV: class MMKV {
   static saved = new Map<string, string>();
   getString(key: string) { return MMKV.saved.get(key); }
+  getAllKeys() { return [...MMKV.saved.keys()]; }
+  getBoolean(key: string) { return MMKV.saved.get(key) === "true"; }
+  getNumber(key: string) { const value = MMKV.saved.get(key); return value === undefined ? undefined : Number(value); }
   set(key: string, value: string) { MMKV.saved.set(key, value); }
   delete(key: string) { MMKV.saved.delete(key); }
 } }));

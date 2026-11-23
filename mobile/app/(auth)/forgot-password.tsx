@@ -9,6 +9,7 @@ import { ACCENT, BRAND } from "@/lib/theme";
 import { api } from "@/lib/api";
 import { EMAIL_RE } from "@/lib/otp";
 import { BackButton } from "@/components/BackButton";
+import { validNewPassword } from "@/lib/native-security";
 
 type Step = "email" | "code" | "done";
 
@@ -46,7 +47,7 @@ export default function ForgotPassword() {
 
   async function reset() {
     if (!/^\d{6}$/.test(code.trim())) return setError(t("اكتب الكود اللي وصلك (6 أرقام)", "Enter the 6-digit code"));
-    if (pass.length < 8) return setError(t("الباسورد لازم يكون 8 حروف على الأقل", "Password must be at least 8 characters"));
+    if (!validNewPassword(pass)) return setError(t("الباسورد لازم يكون 8 حروف على الأقل", "Password must be at least 8 characters"));
     setBusy(true);
     setError(null);
     try {

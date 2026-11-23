@@ -68,8 +68,8 @@ function RegisterPage() {
       setError("رقم الهاتف غير صحيح. مثال: 01012345678");
       return;
     }
-    if (password.length < 6) {
-      setError("كلمة المرور لازم تكون 6 حروف أو أرقام على الأقل");
+    if (password.length < 8) {
+      setError("كلمة المرور لازم تكون 8 حروف أو أرقام على الأقل");
       return;
     }
     if (password !== confirm) {

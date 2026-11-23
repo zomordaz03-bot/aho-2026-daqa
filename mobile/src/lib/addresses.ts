@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { queryOptions } from "@tanstack/react-query";
 import { api } from "./api";
-import { KEYS, getJSON, setJSON, storage } from "./storage";
+import { KEYS, getJSON, setJSON, storage, onAccountChange } from "./storage";
 import type { Address } from "./types";
 
 export type AddressInput = {
@@ -44,6 +44,7 @@ export function addressesQuery() {
 /* ---- locally selected delivery address (survives restarts via MMKV) ---- */
 
 const selectionListeners = new Set<() => void>();
+onAccountChange(() => selectionListeners.forEach((listener) => listener()));
 
 export function getSelectedAddressId(): string | null {
   return storage.getString(KEYS.address) ?? null;

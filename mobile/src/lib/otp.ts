@@ -1,6 +1,7 @@
 // Email OTP (sent via Resend) — same endpoint the website uses.
 import type { AuthTokens } from "@/lib/api";
 import { secureGetJSON, secureRemove, secureSetJSON } from "@/lib/secure-storage";
+import { onAccountChange } from "./storage";
 
 const ENDPOINT = "https://aho-server.online/api/auth/otp";
 const PENDING_KEY = "auth.pending";
@@ -19,6 +20,7 @@ export type PendingAuth = {
  * then left them "signed in" with no session (every screen said الجلسة انتهت).
  */
 let pending: PendingAuth | null = null;
+onAccountChange(() => { pending = null; });
 export const setPendingAuth = (p: PendingAuth) => {
   pending = p;
   secureSetJSON(PENDING_KEY, p);

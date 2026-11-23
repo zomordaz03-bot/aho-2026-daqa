@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { KEYS, getJSON, setJSON, storage } from "./storage";
+import { KEYS, getJSON, setJSON, storage, onAccountChange } from "./storage";
 import type { Product, Store } from "./types";
 import type { PrescriptionPhoto } from "./prescription-attachment";
 
@@ -58,6 +58,11 @@ function load(): MultiCart {
 let multi: MultiCart = load();
 let active: CartState = pickActive(multi);
 const listeners = new Set<() => void>();
+onAccountChange(() => {
+  multi = load();
+  active = pickActive(multi);
+  listeners.forEach((listener) => listener());
+});
 
 function pickActive(m: MultiCart): CartState {
   return m.baskets.find((b) => b.storeId === m.activeStoreId) ?? m.baskets[0] ?? EMPTY;

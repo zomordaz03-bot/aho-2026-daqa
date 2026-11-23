@@ -87,6 +87,7 @@
       }
     },
     "plugins": [
+      ["expo-secure-store", { "configureAndroidBackup": true }],
       "./plugins/withPredictiveBackOff",
       [
         "expo-build-properties",

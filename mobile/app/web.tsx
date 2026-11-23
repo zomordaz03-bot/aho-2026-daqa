@@ -7,6 +7,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { WebView } from "react-native-webview";
 import { OFFICIAL_SITE } from "@/lib/legal";
 import { BRAND } from "@/lib/theme";
+import { officialPageUrl } from "@/lib/native-security";
 
 /** In-app reader for official AHO pages (legal/support) — customers never leave the app. */
 export default function InAppWeb() {
@@ -14,7 +15,7 @@ export default function InAppWeb() {
   const { url, title } = useLocalSearchParams<{ url?: string; title?: string }>();
   const [loading, setLoading] = useState(true);
   // Only official AHO pages may open here.
-  const safe = typeof url === "string" && url.startsWith(OFFICIAL_SITE) ? url : OFFICIAL_SITE;
+  const safe = officialPageUrl(url) && typeof url === "string" ? url : OFFICIAL_SITE;
   return (
     <SafeAreaView style={{ flex: 1 }} edges={[]}>
       <BrandAppbar>
@@ -22,7 +23,7 @@ export default function InAppWeb() {
         <Appbar.Content title={title || "AHO"} />
       </BrandAppbar>
       <View style={{ flex: 1 }}>
-        <WebView source={{ uri: safe }} onLoadEnd={() => setLoading(false)} setSupportMultipleWindows={false} />
+        <WebView source={{ uri: safe }} originWhitelist={["https://www.aho-eg.com", "https://aho-eg.com"]} onShouldStartLoadWithRequest={(request) => officialPageUrl(request.url)} onLoadEnd={() => setLoading(false)} setSupportMultipleWindows allowFileAccess={false} allowUniversalAccessFromFileURLs={false} mixedContentMode="never" />
         {loading && (
           <View style={{ position: "absolute", inset: 0, alignItems: "center", justifyContent: "center" }}>
             <ActivityIndicator color={BRAND} size="large" />

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { onlineManager, type QueryClient } from "@tanstack/react-query";
 import { api, ApiError } from "./api";
-import { getJSON, setJSON } from "./storage";
+import { getJSON, setJSON, accountGeneration, accountOwner, onAccountChange } from "./storage";
+import { orderPaymentRequest } from "./native-security";
 
 /**
  * Offline action queue.
@@ -26,6 +27,7 @@ export type QueuedAction = {
   path: string;
   method: "POST" | "PUT" | "PATCH";
   body?: unknown;
+  headers?: Record<string, string>;
   createdAt: number;
   attempts: number;
   lastError?: string;
@@ -35,6 +37,7 @@ export type QueuedAction = {
 
 type Listener = (list: QueuedAction[]) => void;
 const listeners = new Set<Listener>();
+onAccountChange(() => listeners.forEach((listener) => listener([])));
 
 function read(): QueuedAction[] {
   const list = getJSON<QueuedAction[]>(QUEUE_KEY);
@@ -76,6 +79,7 @@ export function enqueueAction(
     attempts: 0,
     status: "pending",
   };
+  if (action.kind === "cancel-order") action.headers = { "Idempotency-Key": `cancel-${action.orderId}` };
   write([...list, action]);
   return action;
 }
@@ -98,18 +102,25 @@ let flushing = false;
 /** Sends every pending action in order. Safe to call repeatedly. */
 export async function flushQueue(client?: QueryClient): Promise<void> {
   if (flushing || !onlineManager.isOnline()) return;
+  if (!authReady()) return;
+  const generation = accountGeneration();
   flushing = true;
   try {
     let touchedOrder = false;
     for (const action of read().filter((a) => a.status === "pending")) {
+      if (generation !== accountGeneration()) break;
       try {
-        await api(action.path, {
+        const payment = action.kind === "payment-update" ? orderPaymentRequest(action.orderId, { method: (action.body as { paymentMethod?: string; method?: string })?.paymentMethod ?? (action.body as { method?: string })?.method }) : null;
+        await api(payment?.path ?? action.path, {
           method: action.method,
-          body: action.body ? JSON.stringify(action.body) : undefined,
+          headers: payment?.headers ?? action.headers ?? { "Idempotency-Key": `cancel-${action.orderId}` },
+          ...(action.body ? { body: JSON.stringify(payment?.body ?? action.body) } : {}),
         });
+        if (generation !== accountGeneration()) break;
         removeAction(action.id);
         touchedOrder = true;
       } catch (e) {
+        if (generation !== accountGeneration()) break;
         const err = e as ApiError;
         const permanent = err?.status >= 400 && err?.status < 500;
         const attempts = action.attempts + 1;
@@ -138,6 +149,7 @@ export async function flushQueue(client?: QueryClient): Promise<void> {
     flushing = false;
   }
 }
+function authReady() { return accountOwner() !== "guest"; }
 
 /** Flushes on reconnect. Call once from the root layout. */
 export function startActionQueue(client: QueryClient) {

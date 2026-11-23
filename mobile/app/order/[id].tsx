@@ -35,6 +35,7 @@ import { AppImage } from "@/components/AppImage";
 import { FlashSale } from "@/components/FlashSale";
 import { SectionTitle, StatusCard, UpdatesSheet } from "@/components/OrderTracking";
 import { CANCEL_REASONS } from "@/lib/cancel-reasons";
+import { orderPaymentRequest } from "@/lib/native-security";
 
 /** Delivery pipeline shown as a vertical timeline. */
 const STEPS: { status: OrderStatus; icon: string }[] = [
@@ -136,12 +137,14 @@ export default function OrderDetails() {
     mutationFn: async () => {
       const body = { status: "paid", method: order?.paymentMethod ?? "cash" };
       if (!online) {
+        const request = orderPaymentRequest(String(id), body);
         enqueueAction({
           kind: "payment-update",
           orderId: String(id),
-          path: `/customer/orders/${id}/payment`,
-          method: "POST",
-          body,
+          path: request.path,
+          method: request.method,
+          body: request.body,
+          headers: request.headers,
         });
         return { queued: true } as const;
       }

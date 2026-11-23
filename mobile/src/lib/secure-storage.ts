@@ -1,18 +1,14 @@
-import { MMKV } from "react-native-mmkv";
+import * as SecureStore from "expo-secure-store";
 import { KEYS, storage } from "./storage";
 
 /**
- * Encrypted MMKV instance used for anything credential-like (auth tokens,
- * push token). Kept separate from the general app store so clearing the
- * session never touches cart/prefs data.
+ * Credentials live in Android Keystore / Apple Keychain, never MMKV.
+ * No application-wide encryption key or biometric requirement can interrupt renewal.
  */
-export const secureStorage = new MMKV({
-  id: "aho.secure",
-  encryptionKey: "aho-secure-store-v1",
-});
+const options = { keychainService: "aho.credentials.v2", keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY };
 
 export function secureGetJSON<T>(key: string): T | null {
-  const raw = secureStorage.getString(key);
+  const raw = SecureStore.getItem(key, options);
   if (!raw) return null;
   try {
     return JSON.parse(raw) as T;
@@ -22,17 +18,18 @@ export function secureGetJSON<T>(key: string): T | null {
 }
 
 export function secureSetJSON(key: string, value: unknown) {
-  secureStorage.set(key, JSON.stringify(value));
+  SecureStore.setItem(key, JSON.stringify(value), options);
 }
 
 export function secureRemove(key: string) {
-  secureStorage.delete(key);
+  // SecureStore only exposes asynchronous removal; a synchronous tombstone
+  // immediately makes credentials unreadable, including after process death.
+  SecureStore.setItem(key, "null", options);
 }
 
-/** Moves tokens written by older builds into the encrypted store, once. */
+/** Retires insecure legacy credentials without importing them. */
 export function migrateLegacySecrets() {
-  const legacy = storage.getString(KEYS.tokens);
-  if (!legacy) return;
-  if (!secureStorage.getString(KEYS.tokens)) secureStorage.set(KEYS.tokens, legacy);
+  // Never trust credentials from the retired shared/static-key stores.
+  // The first security upgrade requires one new login; subsequent ones persist.
   storage.delete(KEYS.tokens);
 }

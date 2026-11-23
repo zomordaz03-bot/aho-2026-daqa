@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { BrandAppbar } from "@/components/BrandAppbar";
-import { Linking, ScrollView, StyleSheet, View } from "react-native";
+import { Alert, DevSettings, Linking, ScrollView, StyleSheet, View } from "react-native";
+import * as Updates from "expo-updates";
 import {
   Appbar,
   Button,
@@ -52,8 +53,14 @@ export default function Settings() {
     }
   };
 
-  const changeLanguage = (lang: Language) => {
-    setLanguage(lang);
+  const changeLanguage = async (lang: Language) => {
+    const changed = setLanguage(lang);
+    if (changed) {
+      if (Updates.isEnabled) {
+        try { await Updates.reloadAsync(); return; } catch { /* fall through */ }
+      } else if (typeof __DEV__ !== "undefined" && __DEV__) { DevSettings.reload(); return; }
+      Alert.alert(t("اللغة", "Language"), lang === "ar" ? "اقفل التطبيق وافتحه لتطبيق اتجاه اللغة." : "Close and reopen the app to apply the language direction.");
+    }
     setToast(lang === "ar" ? "تم التحويل للعربية ✅" : "Switched to English ✅");
   };
 

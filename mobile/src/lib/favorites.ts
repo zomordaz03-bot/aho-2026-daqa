@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { KEYS, getJSON, setJSON } from "./storage";
+import { KEYS, getJSON, setJSON, onAccountChange, accountGeneration } from "./storage";
 import { auth } from "./api";
 import { favoritesRepo } from "./repository";
 
@@ -7,6 +7,10 @@ type FavState = { stores: string[]; products: string[] };
 
 let state: FavState = getJSON<FavState>(KEYS.favorites) ?? { stores: [], products: [] };
 const listeners = new Set<() => void>();
+onAccountChange(() => {
+  state = { stores: [], products: [] };
+  listeners.forEach((listener) => listener());
+});
 
 function commit(next: FavState) {
   state = next;
@@ -42,7 +46,9 @@ export function useFavorites(): FavState {
  */
 export async function syncFavorites() {
   if (!auth.isAuthenticated) return;
+  const generation = accountGeneration();
   const remote = await favoritesRepo.pull();
+  if (generation !== accountGeneration()) return;
   if (remote) {
     const merge = (a: string[] = [], b: string[] = []) => Array.from(new Set([...a, ...b]));
     commit({

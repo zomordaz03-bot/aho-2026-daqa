@@ -8,6 +8,7 @@ import { BackButton } from "@/components/BackButton";
 import { api, type AuthTokens } from "@/lib/api";
 import { EMAIL_RE } from "@/lib/otp";
 import { prepareRegistration, registrationError } from "@/lib/registration";
+import { validNewPassword } from "@/lib/native-security";
 import { C, Card, ErrorText, Field, LinkText, LogoBox, PrimaryButton } from "@/components/AuthUI";
 
 export default function Register() {
@@ -27,7 +28,7 @@ export default function Register() {
     if (name.trim().length < 2) return setError("اكتب اسمك بالكامل");
     if (!EMAIL_RE.test(e)) return setError("البريد الإلكتروني غير صحيح. مثال: name@example.com");
     if (!/^(01\d{9}|\+201\d{9})$/.test(p)) return setError("رقم الهاتف غير صحيح. مثال: 01012345678");
-    if (password.length < 6) return setError("كلمة المرور لازم تكون 6 حروف أو أرقام على الأقل");
+    if (!validNewPassword(password)) return setError("الباسورد لازم يكون 8 حروف على الأقل");
     if (password !== confirm) return setError("كلمتا المرور غير متطابقتين");
     setLoading(true);
     try {

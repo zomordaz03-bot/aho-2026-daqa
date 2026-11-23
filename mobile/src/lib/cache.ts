@@ -1,4 +1,4 @@
-import { getJSON, setJSON, storage } from "./storage";
+import { getJSON, setJSON, storage, accountGeneration } from "./storage";
 import { createLogger } from "./logger";
 
 /**
@@ -31,11 +31,16 @@ export async function cached<T>(
   fetcher: () => Promise<T>,
   maxAgeMs?: number,
 ): Promise<T> {
+  const generation = accountGeneration();
   try {
     const value = await fetcher();
+    if (generation !== accountGeneration()) throw new Error("Account changed");
     writeCache(key, value);
     return value;
   } catch (error) {
+    if (generation !== accountGeneration()) throw error;
+    const status = (error as { status?: number }).status;
+    if (status === 401 || status === 403) throw error;
     const snapshot = readCache<T>(key, maxAgeMs);
     if (snapshot) {
       logger.warn(`serving cached "${key}" after a failed request`, {

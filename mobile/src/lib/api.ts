@@ -1,6 +1,6 @@
 import Constants from "expo-constants";
 import { useSyncExternalStore } from "react";
-import { KEYS } from "./storage";
+import { KEYS, accountGeneration, accountOwner, bindAccount, clearAccountData } from "./storage";
 import { secureGetJSON, secureRemove, secureSetJSON } from "./secure-storage";
 import { createLogger } from "./logger";
 import { PRODUCTION_API_URL } from "./app-content-contract";
@@ -57,6 +57,15 @@ export class ApiError extends Error {
 }
 
 const authListeners = new Set<() => void>();
+function tokenOwner(token?: string): string | null {
+  try {
+    const encoded = token?.split(".")[1];
+    if (!encoded) return null;
+    const data = JSON.parse(atob(encoded.replace(/-/g, "+").replace(/_/g, "/"))) as Record<string, unknown>;
+    const id = data["sub"] ?? data["userId"] ?? data["id"] ?? data["_id"];
+    return typeof id === "string" && id ? id : null;
+  } catch { return null; }
+}
 function notifyAuth() {
   authListeners.forEach((l) => l());
 }
@@ -65,13 +74,18 @@ export const auth = {
   get(): AuthTokens | null {
     return secureGetJSON<AuthTokens>(KEYS.tokens);
   },
-  set(tokens: AuthTokens) {
+  set(tokens: AuthTokens, userId?: string) {
     if (!tokens.accessToken && !tokens.refreshToken) return;
+    const nextOwner = tokenOwner(tokens.accessToken) ?? userId ?? accountOwner();
     secureSetJSON(KEYS.tokens, tokens);
+    bindAccount(nextOwner);
     notifyAuth();
   },
   clear() {
     secureRemove(KEYS.tokens);
+    secureRemove("auth.pending");
+    secureRemove("auth.email-verified");
+    clearAccountData();
     notifyAuth();
   },
   get isAuthenticated() {
@@ -84,6 +98,9 @@ export const auth = {
     };
   },
 };
+// Legacy unscoped snapshots are inaccessible. Never display a past account
+// on cold launch when its credentials have been retired by the security upgrade.
+if (!auth.get() && accountOwner() !== "guest") clearAccountData();
 
 /** Reactive auth flag: re-renders the screen when login/logout happens. */
 export function useAuthed() {
@@ -241,6 +258,7 @@ const NO_REFRESH_PATHS = ["/auth/refresh", "/auth/login", "/auth/register", "/au
 export type ApiOptions = RequestInit & { retry?: boolean; timeoutMs?: number };
 
 export async function api<T = unknown>(path: string, opts: ApiOptions = {}): Promise<T> {
+  const generation = accountGeneration();
   const { retry, timeoutMs = TIMEOUT_MS, ...init } = opts;
   const method = (init.method ?? "GET").toUpperCase();
   const retryable = retry ?? isIdempotent(method);
@@ -336,6 +354,7 @@ export async function api<T = unknown>(path: string, opts: ApiOptions = {}): Pro
     await sleep(backoff);
   }
 
+  if (generation !== accountGeneration()) throw new ApiError("تعذّر تنفيذ الطلب", 0);
   if (!res) throw lastError ?? new ApiError("تعذّر تنفيذ الطلب", 0);
 
   let body: Envelope<T> | null = null;
@@ -345,6 +364,7 @@ export async function api<T = unknown>(path: string, opts: ApiOptions = {}): Pro
     body = null;
   }
 
+  if (generation !== accountGeneration()) throw new ApiError("تعذّر تنفيذ الطلب", 0);
   if (!res.ok || body?.ok === false) {
     const error = new ApiError(
       errorText(body, res.status === 401 ? "البريد أو كلمة المرور غير صحيحة" : `فشل الطلب (${res.status})`),

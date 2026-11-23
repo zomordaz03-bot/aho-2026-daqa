@@ -1,8 +1,8 @@
 import * as Device from "expo-device";
 import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
-import { KEYS, storage } from "./storage";
-import { api } from "./api";
+import { KEYS, storage, accountGeneration } from "./storage";
+import { api, auth } from "./api";
 import { shouldNotify } from "./notify-prefs";
 import { BRAND, ACCENT } from "./brand-colors";
 
@@ -35,8 +35,9 @@ function deviceId() {
   return id;
 }
 
-export async function registerForPush(): Promise<string | null> {
-  if (!Device.isDevice) return null;
+export async function registerForPush(requestPermission = true): Promise<string | null> {
+  if (!Device.isDevice || !auth.isAuthenticated) return null;
+  const generation = accountGeneration();
 
   if (Platform.OS === "android") {
     await Notifications.setNotificationChannelAsync("orders", {
@@ -55,6 +56,7 @@ export async function registerForPush(): Promise<string | null> {
   const existing = await Notifications.getPermissionsAsync();
   let status = existing.status;
   if (status !== "granted") {
+    if (!requestPermission) return null;
     status = (await Notifications.requestPermissionsAsync()).status;
   }
   if (status !== "granted") return null;
@@ -63,8 +65,8 @@ export async function registerForPush(): Promise<string | null> {
     // Direct FCM: native device token (Android = FCM registration token), no Expo relay.
     const { data } = await Notifications.getDevicePushTokenAsync();
     const token = typeof data === "string" ? data : null;
+    if (generation !== accountGeneration()) return null;
     if (token && storage.getString(KEYS.pushToken) !== token) {
-      storage.set(KEYS.pushToken, token);
       await api("/customer/devices", {
         method: "POST",
         // عقد 2026-09-03: pushToken + deviceId ثابت (token لسه مدعوم كـ alias)
@@ -76,9 +78,8 @@ export async function registerForPush(): Promise<string | null> {
           deviceId: deviceId(),
           locale: "ar",
         }),
-      }).catch(() => {
-        /* backend endpoint optional — token stays cached locally */
       });
+      if (generation === accountGeneration()) storage.set(KEYS.pushToken, token);
     }
     return token ?? null;
   } catch {

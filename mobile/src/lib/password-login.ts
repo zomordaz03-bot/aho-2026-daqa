@@ -9,5 +9,7 @@ export async function passwordLogin(email: string, password: string) {
   });
   const tokens = extractTokens(result);
   if (!tokens) throw new Error("السيرفر مرجّعش بيانات الدخول — حاول تاني");
-  auth.set(tokens);
+  // JWT subject wins where available; an explicit email identifier also isolates opaque sessions.
+  const user = (result as AuthTokens & { user?: { _id?: string; id?: string } }).user;
+  auth.set(tokens, user?._id ?? user?.id ?? email.trim().toLowerCase());
 }

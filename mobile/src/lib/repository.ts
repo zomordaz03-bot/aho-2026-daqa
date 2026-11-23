@@ -1,4 +1,5 @@
 import { api } from "./api";
+import { orderPaymentRequest } from "./native-security";
 import { cached } from "./cache";
 import { flattenZones } from "./zones";
 import { registerNames } from "./names";
@@ -212,11 +213,11 @@ export const ordersRepo = {
   },
   /** Single source of truth for the payment endpoint (POST …/pay, contract 2026-08-11). */
   pay(id: string, body: { status?: string; method?: string; amount?: number; tip?: number }) {
-    const { method, ...rest } = body;
-    return api<Order>(`/customer/orders/${id}/pay`, {
-      method: "POST",
-      headers: { "Idempotency-Key": `pay-${id}` },
-      body: JSON.stringify({ ...rest, paymentMethod: method ?? "cash" }),
+    const request = orderPaymentRequest(id, body);
+    return api<Order>(request.path, {
+      method: request.method,
+      headers: request.headers,
+      body: JSON.stringify(request.body),
     });
   },
   cancel(id: string, reason?: string) {
