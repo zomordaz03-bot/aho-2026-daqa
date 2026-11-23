@@ -18,6 +18,9 @@ const verifySchema = z.object({
   email: z.string().trim().email().max(254),
   purpose: z.enum(["login", "register"]).default("login"),
   code: z.string().trim().regex(/^\d{6}$/),
+  // Unguessable id returned only to whoever requested this code; without it a
+  // stranger cannot touch (or burn the attempts of) another person's code.
+  requestId: z.string().uuid(),
 });
 
 async function hashCode(email: string, code: string) {
@@ -70,13 +73,17 @@ export const Route = createFileRoute("/api/auth/otp")({
         const code = generateCode();
         const codeHash = await hashCode(email, code);
 
-        const { error: insertError } = await supabaseAdmin.from("email_otps").insert({
-          email,
-          purpose,
-          code_hash: codeHash,
-          expires_at: new Date(Date.now() + TTL_MINUTES * 60_000).toISOString(),
-        });
-        if (insertError) return json({ ok: false, error: "تعذر إنشاء كود التحقق" }, 500);
+        const { data: inserted, error: insertError } = await supabaseAdmin
+          .from("email_otps")
+          .insert({
+            email,
+            purpose,
+            code_hash: codeHash,
+            expires_at: new Date(Date.now() + TTL_MINUTES * 60_000).toISOString(),
+          })
+          .select("id")
+          .single();
+        if (insertError || !inserted) return json({ ok: false, error: "تعذر إنشاء كود التحقق" }, 500);
 
         try {
           const { sendEmail, otpEmailHtml } = await import("@/lib/resend.server");
@@ -90,23 +97,22 @@ export const Route = createFileRoute("/api/auth/otp")({
           return json({ ok: false, error: "تعذر إرسال كود التحقق على البريد" }, 502);
         }
 
-        return json({ ok: true, data: { expiresInMinutes: TTL_MINUTES } });
+        return json({ ok: true, data: { expiresInMinutes: TTL_MINUTES, requestId: inserted.id } });
       },
 
       PUT: async ({ request }) => {
         const parsed = verifySchema.safeParse(await request.json().catch(() => null));
         if (!parsed.success) return json({ ok: false, error: "الكود غير صحيح" }, 400);
         const email = parsed.data.email.toLowerCase();
-        const { purpose, code } = parsed.data;
+        const { purpose, code, requestId } = parsed.data;
 
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const { data: row } = await supabaseAdmin
           .from("email_otps")
           .select("id, code_hash, attempts, consumed_at, expires_at")
+          .eq("id", requestId)
           .eq("email", email)
           .eq("purpose", purpose)
-          .order("created_at", { ascending: false })
-          .limit(1)
           .maybeSingle();
 
         if (!row) return json({ ok: false, error: "اطلب كود جديد الأول" }, 400);

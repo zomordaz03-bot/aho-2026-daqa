@@ -42,9 +42,22 @@ async function call(method: "POST" | "PUT", body: Record<string, unknown>) {
   return api("/api/auth/otp", { destination: "bridge", authenticated: false, retry: false, method, body: JSON.stringify(body) });
 }
 
-export const sendOtp = (email: string, purpose: OtpPurpose) => call("POST", { email, purpose });
-export const verifyOtp = (email: string, code: string, purpose: OtpPurpose) =>
-  call("PUT", { email, code, purpose });
+/** The server binds each code to a private requestId returned only to the requester. */
+const REQUEST_KEY = "auth.otp-request";
+type OtpRequest = { email: string; purpose: OtpPurpose; requestId: string };
+
+export async function sendOtp(email: string, purpose: OtpPurpose) {
+  const res = (await call("POST", { email, purpose })) as { requestId?: string; data?: { requestId?: string } } | null;
+  const requestId = res?.requestId ?? res?.data?.requestId;
+  if (requestId) secureSetJSON(REQUEST_KEY, { email: email.trim().toLowerCase(), purpose, requestId } satisfies OtpRequest);
+  return res;
+}
+
+export const verifyOtp = (email: string, code: string, purpose: OtpPurpose) => {
+  const saved = secureGetJSON<OtpRequest>(REQUEST_KEY);
+  const requestId = saved && saved.email === email.trim().toLowerCase() && saved.purpose === purpose ? saved.requestId : undefined;
+  return call("PUT", { email, code, purpose, requestId });
+};
 
 /**
  * Device-local "this email was verified once" flag — OTP (email code) is asked

@@ -112,10 +112,14 @@ function Dashboard({ email }: { email: string }) {
     setRows(list);
     const paths = list.map((r) => r.image_url).filter((p): p is string => !!p && !p.startsWith("http"));
     if (paths.length) {
-      const { data: urls } = await supabase.storage.from("app-content").createSignedUrls(paths, 3600);
+      // Download through the signed-in session (admin-only storage rule checked
+      // every time) instead of shareable signed links that outlive role removal.
       const map: Record<string, string> = {};
-      urls?.forEach((u) => { if (u.path && u.signedUrl) map[u.path] = u.signedUrl; });
-      setPreviews(map);
+      await Promise.all(paths.map(async (p) => {
+        const { data: blob } = await supabase.storage.from("app-content").download(p);
+        if (blob) map[p] = URL.createObjectURL(blob);
+      }));
+      setPreviews((old) => { Object.values(old).forEach((u) => URL.revokeObjectURL(u)); return map; });
     }
     setLoading(false);
   };
