@@ -10,7 +10,7 @@ export async function deleteAccountWithPassword(password: string) {
   const id = original._id ?? original.id;
   if (!id || !original.email) throw new ApiError("تعذّر تنفيذ الطلب", 401);
   const result = await api("/auth/login", {
-    method: "POST", retry: false,
+    method: "POST", retry: false, authenticated: false,
     body: JSON.stringify({ email: original.email, password, client: "mobile" }),
   });
   const tokens = extractTokens(result);

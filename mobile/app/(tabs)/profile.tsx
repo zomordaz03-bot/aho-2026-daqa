@@ -33,6 +33,8 @@ export default function Profile() {
   const [toast, setToast] = useState<string | null>(null);
 
   const logout = () => {
+    // Send the current credentials before local cleanup; offline logout still clears the phone immediately.
+    if (auth.isAuthenticated) void api("/auth/logout", { method: "POST", retry: false }).catch(() => {});
     auth.clear();
     cart.clearAll();
     qc.clear();

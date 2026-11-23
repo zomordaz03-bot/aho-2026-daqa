@@ -11,18 +11,6 @@ import { readOrderStream } from "./stream-reader";
  * The stream is proxied same-origin through /api/proxy/* so the browser
  * Fetch sends credentials in Authorization headers, never in URLs.
  */
-const EVENT_NAMES = [
-  "message",
-  "status_changed",
-  "rider_location",
-  "eta_updated",
-  "order.updated",
-  "order.location",
-  "status",
-  "rider",
-  "eta",
-] as const;
-
 export function useOrderStream(
   orderId: string | undefined,
   onEvent: (payload: unknown) => void,

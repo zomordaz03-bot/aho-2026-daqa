@@ -8,7 +8,7 @@
 | الأداة | الإصدار | ملاحظات |
 | --- | --- | --- |
 | Node.js | 20 LTS أو أحدث | `node -v` |
-| npm | 10+ | جاي مع Node |
+| Bun | 1.4+ | مدير الحزم المعتمد، مع `bun.lock` |
 | Xcode | 15+ | من App Store (للمحاكي / build محلي) |
 | Xcode Command Line Tools | — | `xcode-select --install` |
 | CocoaPods | 1.14+ | `sudo gem install cocoapods` |
@@ -21,7 +21,7 @@
 ```bash
 cd mobile
 cp .env.example .env.local
-npm install
+bun install --frozen-lockfile
 npx expo start
 ```
 
@@ -35,7 +35,7 @@ npx expo start
 ```bash
 cd mobile
 cp .env.example .env.local
-npm install
+bun install --frozen-lockfile
 npx expo start --ios
 ```
 
