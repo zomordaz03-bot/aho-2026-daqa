@@ -1,7 +1,5 @@
-import { errorText } from "./api";
+import { api } from "./api";
 // AHO Plus — same /api/plus endpoint as the website, called natively from the app.
-import { auth } from "./api";
-import { MAPS_PROXY_URL } from "./maps";
 
 export type PlusPlan = "single" | "family";
 export type PlusCycle = "monthly" | "yearly";
@@ -25,18 +23,7 @@ export const PLUS_PRICES: Record<PlusPlan, Record<PlusCycle, { intro: number; th
 };
 
 async function call(init: RequestInit): Promise<PlusSubscription | null> {
-  const token = auth.get()?.accessToken;
-  const res = await fetch(`${MAPS_PROXY_URL}/api/plus`, {
-    ...init,
-    headers: {
-      "Content-Type": "application/json",
-      Accept: "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
-  });
-  const body = (await res.json().catch(() => null)) as { ok?: boolean; data?: PlusSubscription | null; error?: string } | null;
-  if (!res.ok || !body?.ok) throw new Error(errorText(body, "تعذر إتمام العملية"));
-  return body.data ?? null;
+  return api<PlusSubscription | null>("/api/plus", { ...init, destination: "bridge" });
 }
 
 export const plusApi = {

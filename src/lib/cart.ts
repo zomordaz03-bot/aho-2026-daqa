@@ -2,6 +2,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import type { Product } from "./types";
 import type { PrescriptionPhoto } from "./prescription-attachment";
 import { fetchRemoteCart, hasSession, pushRemoteCart } from "./cart-remote";
+import { ACCOUNT_CLEARED_EVENT, browserAccountGeneration } from "./account-data";
 
 export interface CartItem {
   productId: string;
@@ -37,6 +38,11 @@ let lastAdd: LastAdd | null = null;
 const KEY = "aho.cart.v1";
 let state: CartState = { storeId: null, items: [] };
 const listeners = new Set<() => void>();
+if (typeof window !== "undefined") window.addEventListener(ACCOUNT_CLEARED_EVENT, () => {
+  state = { storeId: null, items: [] };
+  lastAdd = null;
+  emit();
+});
 
 function load(): CartState {
   if (typeof window === "undefined") return { storeId: null, items: [] };
@@ -60,7 +66,9 @@ function persist() {
 /** Pulls the server cart and keeps whichever copy is newer. */
 export async function syncCartFromServer() {
   if (typeof window === "undefined" || !hasSession() || state.prescription) return;
+  const generation = browserAccountGeneration();
   const remote = await fetchRemoteCart();
+  if (generation !== browserAccountGeneration()) return;
   if (!remote) {
     // first sync for this account: seed the server with the local cart
     if (state.items.length) {

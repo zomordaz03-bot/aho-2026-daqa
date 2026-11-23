@@ -1,6 +1,4 @@
-import { errorText } from "./api";
-import { auth } from "./api";
-import { MAPS_PROXY_URL } from "./maps";
+import { api } from "./api";
 
 /**
  * EasyKash hosted checkout, shared with the website: the AHO web server
@@ -11,18 +9,7 @@ export type EasyKashMethod = "card" | "mobile_wallet" | "kiosk";
 export type IntentStatus = "pending" | "paid" | "failed" | "claimed";
 
 async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const token = auth.get()?.accessToken;
-  const res = await fetch(`${MAPS_PROXY_URL}${path}`, {
-    ...init,
-    headers: {
-      "Content-Type": "application/json",
-      Accept: "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
-  });
-  const body = (await res.json().catch(() => null)) as { ok?: boolean; data?: T; error?: string } | null;
-  if (!res.ok || !body?.ok) throw new Error(errorText(body, "تعذر إتمام عملية الدفع"));
-  return body.data as T;
+  return api<T>(path, { ...init, destination: "bridge" });
 }
 
 export function createOrderPayment(input: {

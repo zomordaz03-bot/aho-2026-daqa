@@ -1,8 +1,17 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, ApiError, clearAuthTokens } from "./api";
+import { useEffect } from "react";
+import { ACCOUNT_CLEARED_EVENT } from "./account-data";
+import { api, ApiError, clearAuthTokens, getAccessToken } from "./api";
 import type { User } from "./types";
 
 export function useMe() {
+  const client = useQueryClient();
+  useEffect(() => {
+    // A full navigation also drops module-memory copies of location, wallet and notifications.
+    const reset = () => { void client.cancelQueries(); client.clear(); window.location.replace(getAccessToken() ? "/home" : "/login"); };
+    window.addEventListener(ACCOUNT_CLEARED_EVENT, reset);
+    return () => window.removeEventListener(ACCOUNT_CLEARED_EVENT, reset);
+  }, [client]);
   return useQuery({
     queryKey: ["me"],
     queryFn: async () => {

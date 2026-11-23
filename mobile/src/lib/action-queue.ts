@@ -112,7 +112,7 @@ export async function flushQueue(client?: QueryClient): Promise<void> {
       try {
         const payment = action.kind === "payment-update" ? orderPaymentRequest(action.orderId, { method: (action.body as { paymentMethod?: string; method?: string })?.paymentMethod ?? (action.body as { method?: string })?.method }) : null;
         await api(payment?.path ?? action.path, {
-          method: action.method,
+          method: payment?.method ?? action.method,
           headers: payment?.headers ?? action.headers ?? { "Idempotency-Key": `cancel-${action.orderId}` },
           ...(action.body ? { body: JSON.stringify(payment?.body ?? action.body) } : {}),
         });
@@ -122,7 +122,7 @@ export async function flushQueue(client?: QueryClient): Promise<void> {
       } catch (e) {
         if (generation !== accountGeneration()) break;
         const err = e as ApiError;
-        const permanent = err?.status >= 400 && err?.status < 500;
+        const permanent = err?.status >= 400 && err?.status < 500 && err.status !== 429;
         const attempts = action.attempts + 1;
         write(
           read().map((a) =>

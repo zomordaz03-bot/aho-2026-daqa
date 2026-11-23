@@ -25,7 +25,7 @@ test("logout removes every personal snapshot but retains language/theme", () => 
   expect(storage.getString(KEYS.theme)).toBe("dark");
 });
 test("switching accounts empties memory baskets and favorites", () => {
-  cart.add({ _id: "store", name: "store" }, { _id: "product", name: "product", price: 100 } as never);
+  cart.add({ _id: "store", name: "store" }, { _id: "product", name: "product", price: 100, category: "test", isAvailable: true });
   expect(cart.get().lines).toHaveLength(1);
   auth.set({ accessToken: token("bob") });
   expect(accountOwner()).toBe("bob");
@@ -33,7 +33,7 @@ test("switching accounts empties memory baskets and favorites", () => {
   expect(favorites.get()).toEqual({ stores: [], products: [] });
 });
 test("renewing the same account retains its basket", () => {
-  cart.add({ _id: "store", name: "store" }, { _id: "product", name: "product", price: 100 } as never);
+  cart.add({ _id: "store", name: "store" }, { _id: "product", name: "product", price: 100, category: "test", isAvailable: true });
   auth.set({ accessToken: token("alice"), refreshToken: "rotated-refresh" });
   expect(cart.get().lines).toHaveLength(1);
 });

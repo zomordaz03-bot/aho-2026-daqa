@@ -1,4 +1,6 @@
 import { mock } from "bun:test";
+import { onlineManager, focusManager, QueryClient } from "@tanstack/query-core";
+mock.module("@tanstack/react-query", () => ({ onlineManager, focusManager, QueryClient, queryOptions: <T>(options: T) => options, infiniteQueryOptions: <T>(options: T) => options }));
 // Stubs so the RN module graph can be imported inside plain Bun.
 mock.module("react-native", () => ({
   AppState: { addEventListener: () => ({ remove() {} }) },
@@ -33,6 +35,6 @@ mock.module("react-native-mmkv", () => ({ MMKV: class MMKV {
   getAllKeys() { return [...MMKV.saved.keys()]; }
   getBoolean(key: string) { return MMKV.saved.get(key) === "true"; }
   getNumber(key: string) { const value = MMKV.saved.get(key); return value === undefined ? undefined : Number(value); }
-  set(key: string, value: string) { MMKV.saved.set(key, value); }
+  set(key: string, value: string | boolean | number) { MMKV.saved.set(key, String(value)); }
   delete(key: string) { MMKV.saved.delete(key); }
 } }));

@@ -5,6 +5,8 @@ import { cartActions } from "@/lib/cart";
 import { useMe } from "@/lib/auth";
 import { AddressForm } from "@/components/AddressForm";
 import { TERMS_URL } from "@/lib/legal";
+import { deleteAccountWithPassword } from "@/lib/account-delete";
+import { Button } from "@/components/ui/button";
 
 import type { Zone, Address } from "@/lib/types";
 import { resolveZones } from "@/lib/zones";
@@ -375,6 +377,7 @@ function EditNameSheet({ currentName, onClose }: { currentName: string; onClose:
 function DeleteAccountSection() {
   const [open, setOpen] = useState(false);
   const [confirm, setConfirm] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -382,7 +385,7 @@ function DeleteAccountSection() {
     setBusy(true);
     setError("");
     try {
-      await api("/customer/account", { method: "DELETE" });
+      await deleteAccountWithPassword(password);
       try {
         cartActions.clear();
       } catch {
@@ -406,6 +409,7 @@ function DeleteAccountSection() {
         type="button"
         onClick={() => {
           setConfirm("");
+          setPassword("");
           setError("");
           setOpen(true);
         }}
@@ -437,15 +441,17 @@ function DeleteAccountSection() {
             />
 
             {error && <p className="mt-2 text-xs font-bold text-destructive">{error}</p>}
+            <input type="password" aria-label="كلمة المرور لتأكيد الحذف" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" placeholder="كلمة المرور" className="mt-2 w-full rounded-2xl border border-border bg-background px-4 py-3 text-sm outline-hidden focus:border-destructive" />
 
-            <button
+            <Button
               type="button"
-              disabled={busy || confirm.trim() !== "حذف"}
+              disabled={busy || confirm.trim() !== "حذف" || !password}
               onClick={remove}
-              className="mt-4 w-full rounded-2xl bg-destructive py-3.5 text-sm font-black text-white transition active:scale-[0.98] disabled:opacity-50"
+              variant="destructive"
+              className="mt-4 w-full py-3.5 text-sm font-black"
             >
               {busy ? "جارٍ الحذف..." : "تأكيد الحذف"}
-            </button>
+            </Button>
             <button
               type="button"
               disabled={busy}

@@ -1,4 +1,5 @@
 // API client for AHO backend.
+import { clearBrowserAccountData, browserAccountGeneration } from "./account-data";
 // Always route through the same-origin proxy to preserve auth cookies and avoid CORS issues.
 const BASE_URL = "/api/proxy";
 const AUTH_STORAGE_KEY = "aho_auth_tokens";
@@ -28,15 +29,26 @@ export function getAccessToken(): string | null {
   return getStoredTokens()?.accessToken ?? null;
 }
 
-export function setAuthTokens(tokens: AuthTokens) {
+function subject(token?: string) {
+  try {
+    const encoded = token?.split(".")[1];
+    if (!encoded) return null;
+    const data = JSON.parse(atob(encoded.replace(/-/g, "+").replace(/_/g, "/"))) as Record<string, unknown>;
+    return data["sub"] ?? data["userId"] ?? data["id"] ?? data["_id"] ?? null;
+  } catch { return null; }
+}
+export function setAuthTokens(tokens: AuthTokens, renewal = false) {
   if (typeof window === "undefined") return;
   if (!tokens.accessToken && !tokens.refreshToken) return;
+  const previous = getStoredTokens();
   window.localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(tokens));
+  if (!renewal && previous?.accessToken && (subject(previous.accessToken) !== subject(tokens.accessToken) || (!subject(tokens.accessToken) && previous.refreshToken !== tokens.refreshToken))) clearBrowserAccountData();
 }
 
 export function clearAuthTokens() {
   if (typeof window === "undefined") return;
   window.localStorage.removeItem(AUTH_STORAGE_KEY);
+  clearBrowserAccountData();
 }
 
 function buildHeaders(opts: RequestInit) {
@@ -60,7 +72,8 @@ let refreshing: Promise<boolean> | null = null;
 function refreshAccessToken(): Promise<boolean> {
   if (refreshing) return refreshing;
   refreshing = (async () => {
-    const refreshToken = getStoredTokens()?.refreshToken;
+    const saved = getStoredTokens();
+    const refreshToken = saved?.refreshToken;
     if (!refreshToken) return false;
     try {
       const res = await fetch(`${BASE_URL}/auth/refresh`, {
@@ -73,14 +86,14 @@ function refreshAccessToken(): Promise<boolean> {
         // Busy server / rate limit: keep the session.
         if (res.status !== 400 && res.status !== 401 && res.status !== 403) return false;
         // Rotated by another tab/request meanwhile.
-        if (getStoredTokens()?.refreshToken !== refreshToken) return true;
+        if (getStoredTokens()?.refreshToken !== refreshToken || getStoredTokens()?.accessToken !== saved?.accessToken) return false;
         const token = getStoredTokens()?.accessToken;
         const probe = token
           ? await fetch(`${BASE_URL}/auth/me`, {
               headers: { Accept: "application/json", Authorization: `Bearer ${token}` },
             }).catch(() => null)
           : null;
-        if (!token || probe?.status === 401) clearAuthTokens();
+        if (getStoredTokens()?.accessToken === saved?.accessToken && getStoredTokens()?.refreshToken === refreshToken && (!token || probe?.status === 401)) clearAuthTokens();
         return false;
       }
       const body = (await res.json().catch(() => null)) as ApiEnvelope<
@@ -88,8 +101,9 @@ function refreshAccessToken(): Promise<boolean> {
       > | null;
       const accessToken = body?.data?.accessToken ?? body?.data?.tokens?.accessToken;
       const next = body?.data?.refreshToken ?? body?.data?.tokens?.refreshToken;
+      if (getStoredTokens()?.refreshToken !== refreshToken || getStoredTokens()?.accessToken !== saved?.accessToken) return false;
       if (accessToken) {
-        setAuthTokens({ ...getStoredTokens(), accessToken, ...(next ? { refreshToken: next } : {}) });
+        setAuthTokens({ ...getStoredTokens(), accessToken, ...(next ? { refreshToken: next } : {}) }, true);
         return true;
       }
       return false;
@@ -103,6 +117,7 @@ function refreshAccessToken(): Promise<boolean> {
 }
 
 export async function api<T = unknown>(path: string, opts: RequestInit = {}): Promise<T> {
+  const generation = browserAccountGeneration();
   const makeRequest = () =>
     fetch(`${BASE_URL}${path}`, {
       ...opts,
@@ -112,9 +127,10 @@ export async function api<T = unknown>(path: string, opts: RequestInit = {}): Pr
 
   const sentToken = getStoredTokens()?.accessToken;
   let res = await makeRequest();
+  if (generation !== browserAccountGeneration()) throw new ApiError("تعذّر تنفيذ الطلب", 0);
   if (res.status === 401 && getStoredTokens()?.accessToken && getStoredTokens()?.accessToken !== sentToken) {
     res = await makeRequest();
-  } else if (res.status === 401 && path !== "/auth/refresh" && path !== "/auth/logout") {
+  } else if (res.status === 401 && !["/auth/refresh", "/auth/logout", "/auth/login", "/auth/register", "/auth/forgot-password", "/auth/reset-password"].includes(path)) {
     const refreshed = await refreshAccessToken();
     if (refreshed) res = await makeRequest();
   }
@@ -126,6 +142,7 @@ export async function api<T = unknown>(path: string, opts: RequestInit = {}): Pr
     // ignore
   }
 
+  if (generation !== browserAccountGeneration()) throw new ApiError("تعذّر تنفيذ الطلب", 0);
   if (!res.ok) {
     throw new ApiError(body?.message || `فشل الاتصال بالخادم (${res.status})`, res.status);
   }

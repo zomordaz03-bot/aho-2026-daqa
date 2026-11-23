@@ -1,5 +1,6 @@
 // English translations of the app's Arabic UI strings (regenerate with the translation script).
 export const EN: Record<string, string> = {
+ "كلمة المرور مطلوبة": "Password is required",
  "اقفل التطبيق وافتحه لتطبيق اتجاه اللغة.": "Close and reopen the app to apply the language direction.",
  "أيام إضافية مع الاشتراك بعد تأكيد الدفع.": "extra days with your subscription after payment confirmation.",
  "الاشتراك بيتفعل بعد تأكيد الدفع من البوابة، والتجديد يحتاج دفع جديد.": "The subscription activates after payment confirmation; renewal requires a new payment.",

@@ -9,8 +9,7 @@ import { BackButton } from "@/components/BackButton";
 import { addressesQuery, useSelectedAddress } from "@/lib/addresses";
 import { walletQuery } from "@/lib/queries";
 import { cart, cartCount, cartSubtotal, useCart } from "@/lib/cart";
-import { api, auth } from "@/lib/api";
-import { MAPS_PROXY_URL } from "@/lib/maps";
+import { api } from "@/lib/api";
 import { PrescriptionScan } from "@/components/PrescriptionScan";
 import { prescriptionRequestOnly, prescriptionOrderFields } from "@/lib/prescription-attachment";
 import { ordersRepo } from "@/lib/repository";
@@ -106,10 +105,9 @@ export default function Checkout() {
       if (state.prescription) {
         if (prescriptionUpload.current?.image === state.prescription.image) prescriptionId = prescriptionUpload.current.id;
         else {
-          const response = await fetch(`${MAPS_PROXY_URL}/api/prescription`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${auth.get()?.accessToken ?? ""}` }, body: JSON.stringify({ storeId: state.storeId, image: state.prescription.image }) });
-          const result = await response.json() as { ok?: boolean; error?: string; data?: { id?: string } };
-          if (!response.ok || !result.ok || !result.data?.id) throw new Error(result.error || "تعذر رفع الروشتة، لم يتم إرسال الطلب");
-          prescriptionId = result.data.id;
+          const result = await api<{ id?: string }>("/api/prescription", { destination: "bridge", retry: false, method: "POST", body: JSON.stringify({ storeId: state.storeId, image: state.prescription.image }) });
+          if (!result?.id) throw new Error("تعذر رفع الروشتة، لم يتم إرسال الطلب");
+          prescriptionId = result.id;
           prescriptionUpload.current = { image: state.prescription.image, id: prescriptionId };
         }
       }

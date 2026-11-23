@@ -1,5 +1,5 @@
-import Constants from "expo-constants";
-import { auth } from "./api";
+import { api, auth } from "./api";
+import { WEB_BRIDGE_URL } from "./connection-config";
 
 /**
  * Maps layer for the native app.
@@ -8,9 +8,7 @@ import { auth } from "./api";
  * routing both go through the AHO maps proxy, which injects the token
  * server-side. That keeps the token rotatable without a new app release.
  */
-const extra = Constants.expoConfig?.extra as { mapsProxyUrl?: string } | undefined;
-
-export const MAPS_PROXY_URL = extra?.mapsProxyUrl?.startsWith("https://") ? extra.mapsProxyUrl : "https://aho-server.online";
+export const MAPS_PROXY_URL = WEB_BRIDGE_URL;
 
 export type LatLng = { lat: number; lng: number };
 
@@ -33,9 +31,7 @@ export async function fetchDirections(
 ): Promise<DirectionsResult | null> {
   const qs = `from=${from.lng},${from.lat}&to=${to.lng},${to.lat}`;
   try {
-    const res = await fetch(`${MAPS_PROXY_URL}/api/public/maps/directions?${qs}`, { signal, headers: mapHeaders() });
-    if (!res.ok) return null;
-    return (await res.json()) as DirectionsResult;
+    return await api<DirectionsResult>(`/api/public/maps/directions?${qs}`, { destination: "bridge", ...(signal ? { signal } : {}) });
   } catch {
     return null;
   }

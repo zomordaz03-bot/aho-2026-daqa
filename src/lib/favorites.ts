@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { ACCOUNT_CLEARED_EVENT } from "./account-data";
 
 export type FavoriteStore = {
   id: string;
@@ -26,6 +27,10 @@ const EMPTY: FavState = { stores: [], products: [] };
 let state: FavState = EMPTY;
 let hydrated = false;
 const listeners = new Set<() => void>();
+if (typeof window !== "undefined") window.addEventListener(ACCOUNT_CLEARED_EVENT, () => {
+  state = EMPTY;
+  listeners.forEach((listener) => listener());
+});
 
 function read(): FavState {
   if (typeof window === "undefined") return EMPTY;

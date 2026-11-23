@@ -1,9 +1,8 @@
 // Email OTP (sent via Resend) — same endpoint the website uses.
-import type { AuthTokens } from "@/lib/api";
+import { api, type AuthTokens } from "@/lib/api";
 import { secureGetJSON, secureRemove, secureSetJSON } from "@/lib/secure-storage";
 import { onAccountChange } from "./storage";
 
-const ENDPOINT = "https://aho-server.online/api/auth/otp";
 const PENDING_KEY = "auth.pending";
 
 export type OtpPurpose = "login" | "register";
@@ -40,14 +39,7 @@ export function extractTokens(res: unknown): AuthTokens | undefined {
 }
 
 async function call(method: "POST" | "PUT", body: Record<string, unknown>) {
-  const res = await fetch(ENDPOINT, {
-    method,
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
-  const data = (await res.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
-  if (!res.ok || !data?.ok) throw new Error(data?.error || "حصلت مشكلة، حاول تاني");
-  return data;
+  return api("/api/auth/otp", { destination: "bridge", authenticated: false, retry: false, method, body: JSON.stringify(body) });
 }
 
 export const sendOtp = (email: string, purpose: OtpPurpose) => call("POST", { email, purpose });

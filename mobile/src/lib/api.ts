@@ -1,9 +1,8 @@
-import Constants from "expo-constants";
 import { useSyncExternalStore } from "react";
 import { KEYS, accountGeneration, accountOwner, bindAccount, clearAccountData } from "./storage";
 import { secureGetJSON, secureRemove, secureSetJSON } from "./secure-storage";
 import { createLogger } from "./logger";
-import { PRODUCTION_API_URL } from "./app-content-contract";
+import { OFFICIAL_API_URL, WEB_BRIDGE_URL } from "./connection-config";
 
 /**
  * Direct backend client. The native app talks to the AHO REST API itself —
@@ -16,8 +15,7 @@ import { PRODUCTION_API_URL } from "./app-content-contract";
  *  - envelope unwrapping + typed ApiError
  *  - structured logging with redacted headers
  */
-const configuredApi = (Constants.expoConfig?.extra as { apiUrl?: string } | undefined)?.apiUrl;
-export const API_URL = configuredApi?.startsWith("https://") ? configuredApi : PRODUCTION_API_URL;
+export const API_URL = OFFICIAL_API_URL;
 
 const logger = createLogger("api");
 
@@ -255,17 +253,18 @@ function isIdempotent(method: string) {
 
 const NO_REFRESH_PATHS = ["/auth/refresh", "/auth/login", "/auth/register", "/auth/forgot-password", "/auth/reset-password"];
 
-export type ApiOptions = RequestInit & { retry?: boolean; timeoutMs?: number };
+export type ApiOptions = RequestInit & { retry?: boolean; timeoutMs?: number; destination?: "official" | "bridge"; authenticated?: boolean };
 
 export async function api<T = unknown>(path: string, opts: ApiOptions = {}): Promise<T> {
   const generation = accountGeneration();
-  const { retry, timeoutMs = TIMEOUT_MS, ...init } = opts;
+  const { retry, timeoutMs = TIMEOUT_MS, destination = "official", authenticated = true, ...init } = opts;
+  const origin = destination === "bridge" ? WEB_BRIDGE_URL : API_URL;
   const method = (init.method ?? "GET").toUpperCase();
   const retryable = retry ?? isIdempotent(method);
   const started = Date.now();
   // After days closed, renew before the first protected read/write, not after
   // sending an expired token. Share the same in-flight refresh with bootstrap.
-  if (!path.startsWith("/auth/") && auth.get()?.refreshToken && accessExpiresSoon(auth.get()?.accessToken)) {
+  if (authenticated && !path.startsWith("/auth/") && auth.get()?.refreshToken && accessExpiresSoon(auth.get()?.accessToken)) {
     const outcome = await renewSavedSession();
     if (outcome === "offline") throw new ApiError("تعذّر الاتصال بالإنترنت. تأكد من الشبكة وحاول تاني.", 0);
     if (!auth.isAuthenticated) throw new ApiError("محتاج تسجّل دخول لتأكيد حسابك.", 401);
@@ -275,6 +274,7 @@ export async function api<T = unknown>(path: string, opts: ApiOptions = {}): Pro
   // already renewed by another request" apart from "the session is dead".
   let sentToken: string | undefined;
   const call = async () => {
+    if (generation !== accountGeneration()) throw new ApiError("تعذّر تنفيذ الطلب", 0);
     const headers = new Headers({
       "Content-Type": "application/json",
       Accept: "application/json",
@@ -282,12 +282,12 @@ export async function api<T = unknown>(path: string, opts: ApiOptions = {}): Pro
     new Headers(init.headers ?? {}).forEach((value: string, key: string) => headers.set(key, value));
     const token = auth.get()?.accessToken;
     sentToken = token;
-    if (token && !headers.has("Authorization")) headers.set("Authorization", `Bearer ${token}`);
+    if (authenticated && token && !headers.has("Authorization")) headers.set("Authorization", `Bearer ${token}`);
 
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
-      return await fetch(`${API_URL}${path}`, { ...init, headers, signal: controller.signal });
+      return await fetch(`${origin}${path}`, { ...init, headers, signal: controller.signal });
     } finally {
       clearTimeout(timer);
     }
@@ -304,10 +304,12 @@ export async function api<T = unknown>(path: string, opts: ApiOptions = {}): Pro
       res = null;
     }
 
+    if (generation !== accountGeneration()) throw new ApiError("تعذّر تنفيذ الطلب", 0);
+
     // 401 → refresh once, then replay the same request.
     // Sign-in/sign-up/password endpoints answer 401 for a wrong password —
     // that must never touch (or rotate) the stored session.
-    if (res && (res.status === 401 || res.status === 403) && !NO_REFRESH_PATHS.some((p) => path.startsWith(p))) {
+    if (authenticated && res && (res.status === 401 || res.status === 403) && !NO_REFRESH_PATHS.some((p) => path.startsWith(p))) {
       const rejectedSession = auth.get();
       const current = auth.get()?.accessToken;
       // Another request already renewed the token while this one was in flight:
@@ -375,5 +377,5 @@ export async function api<T = unknown>(path: string, opts: ApiOptions = {}): Pro
   }
 
   logger.debug(`${method} ${path}`, { status: res.status, ms: Date.now() - started });
-  return (body?.data ?? (body as unknown)) as T;
+  return (body && Object.prototype.hasOwnProperty.call(body, "data") ? body.data : body) as T;
 }
