@@ -5,11 +5,25 @@
 //     React/TanStack dedupe, error logger plugins, and sandbox detection (port/host/strictPort).
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import { devProxyMiddleware } from "./src/lib/dev-proxy-middleware";
 
 export default defineConfig({
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
     server: { entry: "server" },
+  },
+  vite: {
+    plugins: [
+      {
+        name: "aho-dev-proxy",
+        apply: "serve",
+        enforce: "pre",
+        // Registered before TanStack's SSR middleware so proxy calls survive SSR reloads.
+        configureServer(server) {
+          server.middlewares.use(devProxyMiddleware());
+        },
+      },
+    ],
   },
 });
