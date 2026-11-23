@@ -36,7 +36,16 @@ export async function handleProxy({ request, params }: { request: Request; param
       if (init.body.byteLength > 10 * 1024 * 1024) return Response.json({ error: "too_large" }, { status: 413 });
     }
 
-    const upstream = await fetch(target, init);
+    // Brief network blips to the official API are common; retry safe reads once.
+    let upstream: Response;
+    try {
+      upstream = await fetch(target, init);
+    } catch (error) {
+      const timedOut = error instanceof Error && error.name === "TimeoutError";
+      if (timedOut || (method !== "GET" && method !== "HEAD")) throw error;
+      await new Promise((r) => setTimeout(r, 300));
+      upstream = await fetch(target, { ...init, signal: AbortSignal.timeout(15_000) });
+    }
     if (upstream.status >= 300 && upstream.status < 400 && upstream.status !== 304) return Response.json({ error: "upstream_redirect_blocked" }, { status: 502 });
     // These endpoints return finite payloads, not event streams. Buffer them so
     // a mid-response disconnect cannot escape after headers have been sent.
