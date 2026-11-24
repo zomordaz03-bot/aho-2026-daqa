@@ -57,10 +57,15 @@ registerNames(APP_CATEGORIES.map((c) => [c.name, c.nameEn]));
 
 export const PAGE_SIZE = 12;
 
+export function storesCacheKey(filters: StoreFilters = {}) {
+  const { q, ...rest } = filters;
+  return `stores${qs({ ...rest, search: q?.trim() })}`;
+}
+
 export const storesRepo = {
   async list(filters: StoreFilters = {}) {
     const { q, ...rest } = filters;
-    const key = `stores${qs({ ...rest, search: q?.trim() })}`;
+    const key = storesCacheKey(filters);
     return cached(
       key,
       async () =>
@@ -100,7 +105,8 @@ export const storesRepo = {
           (list ?? []).map((p) => ({ ...p, category: p.category ?? cat })),
         );
       }
-      if (!products.length) {
+      // An explicit empty catalogue is complete; only legacy responses need another request.
+      if (data.products === undefined && data.menu === undefined) {
         try {
           products = toList(
             await api<ListEnvelope<Product>>(`/customer/stores/${id}/products`),

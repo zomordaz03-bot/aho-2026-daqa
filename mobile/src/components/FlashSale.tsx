@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useIsFocused } from "@react-navigation/native";
+import { storeQuery } from "@/lib/queries";
 import { MaterialCommunityIcons } from "@/components/Icon";
 import { AppImage } from "@/components/AppImage";
 import { Skeleton } from "@/components/States";
@@ -15,18 +17,19 @@ import { contentFlashDeals } from "@/lib/app-content-contract";
 
 const FALLBACK = "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=400&q=70";
 
-function useCountdown(endsAt?: string) {
+function useCountdown(endsAt?: string, active = true) {
   const [deadline, setDeadline] = useState(() => nextDeadline(endsAt));
   const [now, setNow] = useState(Date.now());
   useEffect(() => setDeadline(nextDeadline(endsAt)), [endsAt]);
   useEffect(() => {
+    if (!active) return;
     const t = setInterval(() => {
       const n = Date.now();
       if (deadline - n <= 0) setDeadline(nextDeadline(undefined, n));
       setNow(n);
     }, 1000);
     return () => clearInterval(t);
-  }, [deadline]);
+  }, [deadline, active]);
   const total = Math.max(0, Math.floor((deadline - now) / 1000));
   const pad = (v: number) => String(v).padStart(2, "0");
   return [pad(Math.floor(total / 3600)), pad(Math.floor((total % 3600) / 60)), pad(total % 60)];
@@ -35,19 +38,21 @@ function useCountdown(endsAt?: string) {
 /** "فلاش سيل ⚡" strip — same content, countdown and look as the website home. */
 export function FlashSale({ storeIds }: { storeIds: string[] }) {
   const router = useRouter();
+  const qc = useQueryClient();
+  const focused = useIsFocused();
+  const managed = contentFlashDeals(useAppContent("flash_deal"));
   const ids = storeIds.filter(Boolean).slice(0, 3);
   const q = useQuery({
     queryKey: ["flash-deals", ids],
-    queryFn: () => fetchFlashDeals(ids),
-    enabled: ids.length > 0,
+    queryFn: () => fetchFlashDeals(ids, (id) => qc.fetchQuery(storeQuery(id))),
+    enabled: focused && !managed.length && ids.length > 0,
     staleTime: 2 * 60_000,
-    refetchInterval: 5 * 60_000,
+    refetchInterval: focused && !managed.length ? 5 * 60_000 : false,
     retry: 1,
   });
   // Deals added from the content dashboard take over the strip; otherwise live store offers.
-  const managed = contentFlashDeals(useAppContent("flash_deal"));
   const deals = managed.length ? managed : (q.data ?? []);
-  const [h, m, s] = useCountdown(deals[0]?.endsAt);
+  const [h, m, s] = useCountdown(deals[0]?.endsAt, focused && !managed.length && deals.length > 0);
 
   if (!managed.length && (!ids.length || q.isError || (!q.isLoading && deals.length === 0))) return null;
 

@@ -1,4 +1,6 @@
 import { memo } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { storeQuery } from "@/lib/queries";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "react-native-paper";
 import { MaterialCommunityIcons } from "@/components/Icon";
@@ -14,6 +16,7 @@ const FALLBACK =
 
 /** Mirrors the website's home store card: cover, round logo, rating pill, meta row. */
 function StoreCardBase({ store, onPress }: { store: Store; onPress: () => void }) {
+  const qc = useQueryClient();
   const theme = useTheme();
   const favs = useFavorites();
   const isFav = favs.stores.includes(store._id);
@@ -23,6 +26,7 @@ function StoreCardBase({ store, onPress }: { store: Store; onPress: () => void }
   return (
     <Pressable
       onPress={onPress}
+      onPressIn={() => { void qc.prefetchQuery(storeQuery(store._id)); }}
       accessibilityRole="button"
       accessibilityLabel={`${store.name}. التوصيل خلال ${eta} دقيقة. رسوم التوصيل ${formatEGP(store.deliveryFee)}${store.isOpen ? "" : ". مغلق الآن"}`}
       style={({ pressed }) => [
@@ -87,21 +91,16 @@ function StoreCardBase({ store, onPress }: { store: Store; onPress: () => void }
   );
 }
 
-export const StoreCard = memo(
-  StoreCardBase,
-  (a, b) =>
-    a.store._id === b.store._id &&
-    a.store.isOpen === b.store.isOpen &&
-    a.store.rating === b.store.rating &&
-    a.store.deliveryFee === b.store.deliveryFee,
-);
+export const StoreCard = memo(StoreCardBase);
 
 /** Small horizontal card used in the "featured" row, like the website. */
 export function StoreCardCompact({ store, onPress }: { store: Store; onPress: () => void }) {
+  const qc = useQueryClient();
   const c = useTheme().colors;
   return (
     <Pressable
       onPress={onPress}
+      onPressIn={() => { void qc.prefetchQuery(storeQuery(store._id)); }}
       accessibilityRole="button"
       accessibilityLabel={store.name}
       style={({ pressed }) => [

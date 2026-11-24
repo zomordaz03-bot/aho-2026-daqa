@@ -3,9 +3,9 @@ import { BackHandler, FlatList, Pressable, RefreshControl, ScrollView, StyleShee
 import { useTheme } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
+import { useIsFocused } from "@react-navigation/native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { MaterialCommunityIcons } from "@/components/Icon";
-import Animated, { FadeInDown } from "react-native-reanimated";
 import { meQuery, storesQuery } from "@/lib/queries";
 import { addressesQuery, useSelectedAddress } from "@/lib/addresses";
 import { useDetectedLocation } from "@/lib/geo";
@@ -45,6 +45,7 @@ const BANNERS = [
 
 export default function Home() {
   const queryClient = useQueryClient();
+  const focused = useIsFocused();
   const theme = useTheme();
   const c = theme.colors;
   const router = useRouter();
@@ -71,8 +72,11 @@ export default function Home() {
   const featured = stores.slice(0, 5);
   // Featured row is chosen from the content dashboard; nearby stores fill in until then.
   const managedFeatured = useAppContent("featured_store");
-  const featuredDetails = useQueries({ queries: managedFeatured.map((f) => storeQuery(f.storeId ?? "")) });
-  const pinned = featuredDetails.map((q) => q.data?.store).filter((x): x is Store => !!x);
+  const featuredDetails = useQueries({ queries: managedFeatured.map((f) => ({
+    ...storeQuery(f.storeId ?? ""),
+    enabled: focused && !!f.storeId && !stores.some((s) => s._id === f.storeId),
+  })) });
+  const pinned = managedFeatured.map((f, i) => stores.find((s) => s._id === f.storeId) ?? featuredDetails[i]?.data?.store).filter((x): x is Store => !!x);
   const featuredRow = pinned.length ? pinned : featured;
   const open = (s: Store) => router.push(`/store/${s._id}`);
   const clearFilters = () => {
@@ -89,7 +93,7 @@ export default function Home() {
           <Text style={[styles.sub, { color: c.onSurfaceVariant }]}>إيه اللي تحب تطلبه دلوقتي؟</Text>
         </View>
       )}
-      {!activeFilter && <HeroCarousel stores={featured} onOpenStore={open} />}
+      {!activeFilter && focused && <HeroCarousel stores={featured} onOpenStore={open} />}
       {!activeFilter && <PromoPosters />}
       {!activeFilter && <FlashSale storeIds={stores.map((s) => s._id)} />}
 
@@ -205,10 +209,10 @@ export default function Home() {
           ListHeaderComponent={header}
           contentContainerStyle={[{ paddingBottom: 80 }, storeColumns > 1 && { alignSelf: "center", width: "100%", maxWidth: 1200 }]}
           refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={() => { void query.refetch(); void queryClient.invalidateQueries({ queryKey: ["app-content"] }); }} colors={[BRAND]} />}
-          renderItem={({ item, index }) => (
-            <Animated.View entering={FadeInDown.delay(Math.min(index, 6) * 40)} style={storeColumns > 1 ? { flex: 1 } : { paddingHorizontal: 16 }}>
+          renderItem={({ item }) => (
+            <View style={storeColumns > 1 ? { flex: 1 } : { paddingHorizontal: 16 }}>
               <StoreCard store={item} onPress={() => open(item)} />
-            </Animated.View>
+            </View>
           )}
           ListEmptyComponent={
             query.isLoading ? (

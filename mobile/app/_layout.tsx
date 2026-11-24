@@ -36,7 +36,9 @@ import { installLiveTranslation } from "@/lib/translate";
 import { goBackSafely } from "@/lib/back-navigation";
 import { LaunchSplash } from "@/components/LaunchSplash";
 import { LaunchAds } from "@/components/LaunchAds";
+import { enableFreeze } from "react-native-screens";
 
+enableFreeze(true);
 installCrashReporter();
 installAndroidTextFix();
 installLiveTranslation();
@@ -308,6 +310,7 @@ function AppStack({ background, children }: { background: string; children: Reac
         headerShown: false,
         gestureEnabled: route.name !== "order-success",
         animation: "slide_from_right",
+        freezeOnBlur: true,
         contentStyle: {
           backgroundColor: background,
           paddingBottom: OWN_BOTTOM_INSET.has(route.name) ? 0 : insets.bottom,

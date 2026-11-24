@@ -92,7 +92,7 @@ function dealsFromProducts(storeId: string, storeName: string, products: Product
     });
 }
 
-export async function fetchFlashDeals(storeIds: string[]): Promise<FlashDeal[]> {
+export async function fetchFlashDeals(storeIds: string[], loadStore = storesRepo.detail): Promise<FlashDeal[]> {
   try {
     const res = await api<{ offers?: RawOffer[]; items?: RawOffer[] } | RawOffer[]>("/customer/offers?limit=8");
     const list = Array.isArray(res) ? res : res?.offers || res?.items || [];
@@ -101,7 +101,7 @@ export async function fetchFlashDeals(storeIds: string[]): Promise<FlashDeal[]> 
   } catch {
     /* fall back to store menus */
   }
-  const results = await Promise.allSettled(storeIds.slice(0, 3).map((id) => storesRepo.detail(id)));
+  const results = await Promise.allSettled(storeIds.slice(0, 3).map((id) => loadStore(id)));
   const deals: FlashDeal[] = [];
   results.forEach((r, i) => {
     if (r.status === "fulfilled" && r.value) {

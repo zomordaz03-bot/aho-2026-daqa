@@ -3,12 +3,11 @@ import { FlatList, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, Vi
 import { useTheme } from "react-native-paper";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { MaterialCommunityIcons } from "@/components/Icon";
-import Animated, { FadeInDown } from "react-native-reanimated";
 import { AppImage } from "@/components/AppImage";
 import { storePhoto, productPhoto } from "@/lib/pharmacy-images";
-import { storeQuery, storeRatingQuery } from "@/lib/queries";
+import { storeQuery, storeRatingQuery, findCachedStore } from "@/lib/queries";
 import { formatEGP } from "@/lib/format";
 import { ErrorState } from "@/components/States";
 import { cart, cartCount, cartSubtotal, useCart } from "@/lib/cart";
@@ -28,29 +27,6 @@ const SORTS: { key: SortKey; label: string }[] = [
   { key: "price-desc", label: "الأعلى سعراً" },
   { key: "name", label: "الاسم (أ-ي)" },
 ];
-
-// Find a store already loaded by home/search/favourites so the page opens instantly.
-function findCachedStore(qc: QueryClient, id: string): Store | undefined {
-  const seen = new Set<unknown>();
-  const walk = (v: unknown, depth: number): Store | undefined => {
-    if (!v || typeof v !== "object" || depth > 4 || seen.has(v)) return undefined;
-    seen.add(v);
-    if (Array.isArray(v)) {
-      for (const x of v) { const r = walk(x, depth + 1); if (r) return r; }
-      return undefined;
-    }
-    const o = v as Record<string, unknown>;
-    if (o._id === id && typeof o.name === "string") return o as unknown as Store;
-    for (const k of Object.keys(o)) { const r = walk(o[k], depth + 1); if (r) return r; }
-    return undefined;
-  };
-  for (const q of qc.getQueryCache().getAll()) {
-    if (q.queryKey[0] === "store") continue;
-    const r = walk(q.state.data, 0);
-    if (r) return r;
-  }
-  return undefined;
-}
 
 export default function StoreScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -125,7 +101,7 @@ export default function StoreScreen() {
       </SafeAreaView>
     );
   }
-  if (query.isError || !store) return <SafeAreaView style={{ flex: 1, backgroundColor: c.background }} edges={["top"]}><BackButton /><ErrorState error={query.error} onRetry={() => query.refetch()} /></SafeAreaView>;
+  if (!store) return <SafeAreaView style={{ flex: 1, backgroundColor: c.background }} edges={["top"]}><BackButton /><ErrorState error={query.error} onRetry={() => query.refetch()} /></SafeAreaView>;
 
   const fav = favs.stores.includes(store._id);
   const ratingValue = rating.data?.average ?? store.rating;
@@ -271,10 +247,10 @@ export default function StoreScreen() {
         keyExtractor={(p) => p._id}
         ListHeaderComponent={header}
         contentContainerStyle={{ paddingBottom: 120 }}
-        renderItem={({ item, index }) => (
-          <Animated.View entering={FadeInDown.delay(Math.min(index, 6) * 40)} style={{ paddingHorizontal: 16, marginTop: 16 }}>
+        renderItem={({ item }) => (
+          <View style={{ paddingHorizontal: 16, marginTop: 16 }}>
             <ProductCard product={item} store={store} onOpen={() => item.isAvailable !== false && setSelected(item)} onAdd={() => quickAdd(item)} />
-          </Animated.View>
+          </View>
         )}
         ListEmptyComponent={loadingProducts ? (
           <View style={{ padding: 16, gap: 16 }}>
