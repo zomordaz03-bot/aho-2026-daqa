@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState, KeyboardAvoidingView, Platform, ScrollView, Text as NativeText, View } from "react-native";
 import { Appbar, ActivityIndicator, Button, IconButton, Text, TextInput, useTheme } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import * as Crypto from "expo-crypto";
 import { BrandAppbar } from "@/components/BrandAppbar";
@@ -10,7 +10,7 @@ import { BackButton } from "@/components/BackButton";
 import { ApiError, useAuthed } from "@/lib/api";
 import { accountOwner } from "@/lib/storage";
 import { usePrefs } from "@/lib/prefs";
-import { orderChatRepo, chatWritable, CHAT_MESSAGE_LIMIT, mergeChatMessages, type ChatMessage } from "@/lib/order-chat";
+import { orderChatRepo, chatWritable, canWriteOrderChat, CHAT_MESSAGE_LIMIT, mergeChatMessages, type ChatMessage } from "@/lib/order-chat";
 
 export default function OrderChatScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -31,6 +31,8 @@ function Conversation({ orderId }: { orderId: string }) {
   const { colors } = useTheme();
   const { language, t } = usePrefs();
   const [foreground, setForeground] = useState(AppState.currentState === "active");
+  const [focused, setFocused] = useState(true);
+  useFocusEffect(useCallback(() => { setFocused(true); return () => setFocused(false); }, []));
   const [draft, setDraft] = useState("");
   const [older, setOlder] = useState<ChatMessage[]>([]);
   const [cursor, setCursor] = useState<string | null | undefined>(undefined);
@@ -45,20 +47,25 @@ function Conversation({ orderId }: { orderId: string }) {
   }, []);
   const query = useQuery({
     queryKey: ["order-chat", accountOwner(), orderId], queryFn: () => orderChatRepo.get(orderId),
-    enabled: foreground, retry: false, staleTime: 0, gcTime: 0,
-    refetchInterval: q => foreground && !(q.state.error instanceof ApiError && [404, 501].includes(q.state.error.status)) ? 4000 : false,
+    enabled: foreground && focused, retry: false, staleTime: 0, gcTime: 0,
+    refetchInterval: q => {
+      if (!foreground || !focused || (q.state.error instanceof ApiError && [401, 403, 404, 501].includes(q.state.error.status))) return false;
+      const data = q.state.data;
+      return data?.receivedByStore && !canWriteOrderChat(data.orderStatus, true) ? false : 4000;
+    },
     refetchIntervalInBackground: false,
   });
   const chat = query.data;
+  useEffect(() => { if (chat) setOlder(previous => mergeChatMessages(previous, chat.messages)); }, [chat]);
   const messages = mergeChatMessages(older, chat?.messages ?? []);
   const latestMerchant = [...messages].reverse().find(m => m.sender === "merchant");
   useEffect(() => {
-    if (!foreground || !latestMerchant || lastRead.current === latestMerchant.id) return;
+    if (!foreground || !focused || !latestMerchant || lastRead.current === latestMerchant.id) return;
     const messageId = latestMerchant.id;
     lastRead.current = messageId;
     void orderChatRepo.read(orderId, messageId).catch(() => { if (lastRead.current === messageId) lastRead.current = null; });
-  }, [foreground, latestMerchant?.id, query.dataUpdatedAt, orderId]);
-  const writable = !!chat && chatWritable(chat) && !query.isError && foreground;
+  }, [foreground, focused, latestMerchant?.id, query.dataUpdatedAt, orderId]);
+  const writable = !!chat && chatWritable(chat) && !query.isError && foreground && focused;
   const send = useMutation({
     mutationFn: async (input: { text: string; id: string }) => orderChatRepo.send(orderId, input.text, input.id),
     retry: false,
@@ -104,7 +111,7 @@ function Conversation({ orderId }: { orderId: string }) {
       {chat && !messages.length && <Text style={{ textAlign: "center", color: colors.onSurfaceVariant, paddingVertical: 32 }}>لا توجد رسائل بعد</Text>}
       {messages.map(message => <View key={message.id} style={{ alignSelf: message.sender === "customer" ? "flex-end" : "flex-start", maxWidth: "88%", padding: 12, gap: 6, borderRadius: 8, backgroundColor: message.sender === "customer" ? colors.primaryContainer : colors.surfaceVariant }}>
         <NativeText nativeID="order-chat-original" selectable style={{ color: message.sender === "customer" ? colors.onPrimaryContainer : colors.onSurfaceVariant, lineHeight: 23, fontSize: 15 }}>{message.text}</NativeText>
-        <Text style={{ fontSize: 11, color: colors.onSurfaceVariant }}>{new Date(message.createdAt).toLocaleTimeString(language === "ar" ? "ar-EG" : "en-GB", { hour: "2-digit", minute: "2-digit" })}</Text>
+        <Text style={{ fontSize: 11, color: colors.onSurfaceVariant }}>{new Date(message.createdAt).toLocaleString(language === "ar" ? "ar-EG" : "en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</Text>
         {message.sender === "customer" && <Text style={{ fontSize: 11, color: colors.onSurfaceVariant }}>{message.readAt ? "تمت القراءة" : "تم الإرسال"}</Text>}
       </View>)}
     </ScrollView>

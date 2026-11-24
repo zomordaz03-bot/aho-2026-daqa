@@ -4,7 +4,7 @@ import { Loader2, MessageSquare, Send, CheckCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ApiError } from "@/lib/api";
-import { orderChatRepo, chatWritable, CHAT_MESSAGE_LIMIT, mergeChatMessages, type ChatMessage } from "@/lib/order-chat";
+import { orderChatRepo, chatWritable, canWriteOrderChat, CHAT_MESSAGE_LIMIT, mergeChatMessages, type ChatMessage } from "@/lib/order-chat";
 
 export function OrderChat({ orderId }: { orderId: string }) {
   const [draft, setDraft] = useState("");
@@ -24,10 +24,15 @@ export function OrderChat({ orderId }: { orderId: string }) {
   const query = useQuery({
     queryKey: ["order-chat", orderId], queryFn: () => orderChatRepo.get(orderId), enabled: visible,
     retry: false, staleTime: 0, gcTime: 0,
-    refetchInterval: q => visible && !(q.state.error instanceof ApiError && [404, 501].includes(q.state.error.status)) ? 4000 : false,
+    refetchInterval: q => {
+      if (!visible || (q.state.error instanceof ApiError && [401, 403, 404, 501].includes(q.state.error.status))) return false;
+      const data = q.state.data;
+      return data?.receivedByStore && !canWriteOrderChat(data.orderStatus, true) ? false : 4000;
+    },
     refetchIntervalInBackground: false,
   });
   const chat = query.data;
+  useEffect(() => { if (chat) setOlder(previous => mergeChatMessages(previous, chat.messages)); }, [chat]);
   const messages = mergeChatMessages(older, chat?.messages ?? []);
   const latestMerchant = [...messages].reverse().find(m => m.sender === "merchant");
   useEffect(() => {
@@ -62,7 +67,7 @@ export function OrderChat({ orderId }: { orderId: string }) {
       {chat && !messages.length && <p className="py-8 text-center text-sm text-muted-foreground">لا توجد رسائل بعد</p>}
       {messages.map(message => <article key={message.id} className={`w-fit max-w-[88%] rounded-lg px-3 py-2 ${message.sender === "customer" ? "ms-auto bg-primary text-primary-foreground" : "me-auto bg-muted text-foreground"}`}>
         <p dir="auto" className="whitespace-pre-wrap break-words text-sm leading-6">{message.text}</p>
-        <footer className="mt-1 flex items-center gap-2 text-xs opacity-80"><time dateTime={message.createdAt}>{new Date(message.createdAt).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" })}</time>{message.sender === "customer" && <span className="flex items-center gap-1">{message.readAt && <CheckCheck className="size-3" />}{message.readAt ? "تمت القراءة" : "تم الإرسال"}</span>}</footer>
+        <footer className="mt-1 flex items-center gap-2 text-xs opacity-80"><time dateTime={message.createdAt}>{new Date(message.createdAt).toLocaleString("ar-EG", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</time>{message.sender === "customer" && <span className="flex items-center gap-1">{message.readAt && <CheckCheck className="size-3" />}{message.readAt ? "تمت القراءة" : "تم الإرسال"}</span>}</footer>
       </article>)}
     </div>
     {error && <p role="alert" className="mb-2 text-sm text-destructive">{error}</p>}

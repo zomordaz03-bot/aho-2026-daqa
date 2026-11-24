@@ -67,6 +67,8 @@ Body: `{ "lastMessageId": "message_123" }`. Advance that participant's read curs
 - FCM failures must not roll back messages or orders; use an outbox/retry worker. No local Cloud identity substitute for official customer/merchant accounts.
 
 ## Release acceptance
+Keep the root `shared/` directory alongside `mobile/` when packaging customer source; `mobile/metro.config.js` includes its pure contracts without importing preview UI or dependencies.
+
 1. Two actual accounts (customer and store staff): order with notes → store receives it → merchant writes → customer notification opens that order → reply is read back on both sides.
 2. Close/reopen app and verify full history and older pages persist; ensure failed sends retain the draft and retry creates exactly one message.
 3. Verify pickup races, delivered/cancelled read-only access, and no ordering/payment delays when chat is down.
