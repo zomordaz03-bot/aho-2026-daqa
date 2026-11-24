@@ -48,7 +48,7 @@
     "react-native-webview": "13.12.5"
   },
   "overrides": {
-    "tar": "7.5.23",
+    "tar": "^6.2.1",
     "@xmldom/xmldom": "0.8.15",
     "node-forge": "1.4.3",
     "postcss": "8.5.33",
