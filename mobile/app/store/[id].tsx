@@ -3,7 +3,7 @@ import { FlatList, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, Vi
 import { useTheme } from "react-native-paper";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { MaterialCommunityIcons } from "@/components/Icon";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { AppImage } from "@/components/AppImage";
@@ -29,6 +29,29 @@ const SORTS: { key: SortKey; label: string }[] = [
   { key: "name", label: "الاسم (أ-ي)" },
 ];
 
+// Find a store already loaded by home/search/favourites so the page opens instantly.
+function findCachedStore(qc: QueryClient, id: string): Store | undefined {
+  const seen = new Set<unknown>();
+  const walk = (v: unknown, depth: number): Store | undefined => {
+    if (!v || typeof v !== "object" || depth > 4 || seen.has(v)) return undefined;
+    seen.add(v);
+    if (Array.isArray(v)) {
+      for (const x of v) { const r = walk(x, depth + 1); if (r) return r; }
+      return undefined;
+    }
+    const o = v as Record<string, unknown>;
+    if (o._id === id && typeof o.name === "string") return o as unknown as Store;
+    for (const k of Object.keys(o)) { const r = walk(o[k], depth + 1); if (r) return r; }
+    return undefined;
+  };
+  for (const q of qc.getQueryCache().getAll()) {
+    if (q.queryKey[0] === "store") continue;
+    const r = walk(q.state.data, 0);
+    if (r) return r;
+  }
+  return undefined;
+}
+
 export default function StoreScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
@@ -36,7 +59,10 @@ export default function StoreScreen() {
   const insets = useSafeAreaInsets();
   const cartState = useCart();
   const favs = useFavorites();
+  const qc = useQueryClient();
   const query = useQuery(storeQuery(String(id)));
+  const seed = useMemo(() => (query.data ? undefined : findCachedStore(qc, String(id))), [qc, id, query.data]);
+  const loadingProducts = query.isLoading && !!seed;
   const rating = useQuery(storeRatingQuery(String(id)));
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
@@ -44,7 +70,7 @@ export default function StoreScreen() {
   const [available, setAvailable] = useState(false);
   const [selected, setSelected] = useState<Product | null>(null);
 
-  const store = query.data?.store;
+  const store = query.data?.store ?? seed;
   const products = useMemo(() => query.data?.products ?? [], [query.data]);
   const categories = useMemo(
     () => Array.from(new Set(products.map((p) => p.category).filter(Boolean))) as string[],
@@ -89,11 +115,11 @@ export default function StoreScreen() {
     });
   };
 
-  if (query.isLoading) {
+  if (query.isLoading && !seed) {
     return (
       <SafeAreaView style={{ flex: 1, backgroundColor: c.background, padding: 20, gap: 16 }}>
         <BackButton />
-        <View style={[styles.skel, { height: 176, borderRadius: 24, backgroundColor: c.surfaceVariant }]} />
+        <View style={[styles.skel, { height: 176, borderRadius: 24, backgroundColor: BRAND, opacity: 0.12 }]} />
         <View style={[styles.skel, { height: 22, width: "50%", backgroundColor: c.surfaceVariant }]} />
         <View style={[styles.skel, { height: 80, borderRadius: 16, backgroundColor: c.surfaceVariant }]} />
       </SafeAreaView>
@@ -229,7 +255,7 @@ export default function StoreScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
-      {store.type === "grocery" ? (
+      {store.type === "grocery" && !loadingProducts ? (
         <MarketCatalogue store={store} products={products} visible={visible} categories={categories}
           search={search} category={category} sort={sort} available={available}
           onSearch={setSearch} onCategory={setCategory} onSort={setSort}
@@ -250,11 +276,17 @@ export default function StoreScreen() {
             <ProductCard product={item} store={store} onOpen={() => item.isAvailable !== false && setSelected(item)} onAdd={() => quickAdd(item)} />
           </Animated.View>
         )}
-        ListEmptyComponent={
+        ListEmptyComponent={loadingProducts ? (
+          <View style={{ padding: 16, gap: 16 }}>
+            {[0, 1, 2].map((i) => (
+              <View key={i} style={[styles.skel, { height: 110, borderRadius: 16, backgroundColor: c.surfaceVariant }]} />
+            ))}
+          </View>
+        ) : (
           <Text style={{ textAlign: "center", paddingVertical: 48, color: c.onSurfaceVariant }}>
             {products.length === 0 ? "القائمة فارغة حالياً." : "لا توجد منتجات مطابقة لبحثك."}
           </Text>
-        }
+        )}
       />
       )}
 
