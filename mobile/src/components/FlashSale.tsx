@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useIsFocused } from "@react-navigation/native";
 import { storeQuery } from "@/lib/queries";
 import { MaterialCommunityIcons } from "@/components/Icon";
+import { productPhoto } from "@/lib/pharmacy-images";
 import { AppImage } from "@/components/AppImage";
 import { Skeleton } from "@/components/States";
 import { fetchFlashDeals, nextDeadline, type FlashDeal } from "@/lib/flash";
@@ -108,7 +109,7 @@ export function DealCard({ deal }: { deal: FlashDeal }) {
       accessibilityLabel={`${deal.title} ${formatEGP(deal.price)}`}
     >
       <View style={styles.imgBox}>
-        <AppImage uri={deal.image} fallback={FALLBACK} style={styles.img} contentFit="contain" />
+        <AppImage {...productPhoto({ name: deal.title, image: deal.image })} fallback={FALLBACK} style={styles.img} contentFit="contain" />
         {deal.discount > 0 && <Text style={styles.badge}>وفّر {deal.discount}%</Text>}
         {!deal.id.startsWith("cms-") && <Pressable onPress={add} hitSlop={6} style={[styles.plus, qty > 0 && { backgroundColor: BRAND }]} accessibilityRole="button" accessibilityLabel={`أضف ${deal.title} للسلة`}>
           {qty > 0 ? <Text style={{ color: "#fff", fontWeight: "900", fontSize: 16 }}>{qty}</Text> : <MaterialCommunityIcons name="plus" size={24} color={BRAND} />}

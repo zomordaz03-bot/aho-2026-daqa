@@ -4,6 +4,7 @@ import { Button, IconButton, Text, TextInput, TouchableRipple, useTheme } from "
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { MaterialCommunityIcons } from "@/components/Icon";
+import { productPhoto } from "@/lib/pharmacy-images";
 import { AppImage } from "@/components/AppImage";
 import { favorites, useFavorites } from "@/lib/favorites";
 import { formatEGP } from "@/lib/format";
@@ -75,7 +76,7 @@ export function MarketCatalogue(props: Props) {
         return <View style={[styles.product, shadow.card, { maxWidth: `${100 / columns}%`, backgroundColor: c.surface, borderColor: c.outlineVariant }]}>
           <TouchableRipple onPress={() => props.onOpen(p)} accessibilityRole="button" accessibilityLabel={p.name}>
           <View style={[styles.imageBox, { backgroundColor: c.surface }]}>
-            {p.image ? <AppImage uri={p.image} contentFit="contain" style={styles.productImage} recyclingKey={p._id} accessibilityLabel={p.name} /> : <MaterialCommunityIcons name="image-outline" size={44} color={c.onSurfaceVariant} />}
+            {productPhoto(p, store).uri || productPhoto(p, store).bundledFallback ? <AppImage {...productPhoto(p, store)} contentFit="contain" style={styles.productImage} recyclingKey={p._id} accessibilityLabel={p.name} /> : <MaterialCommunityIcons name="image-outline" size={44} color={c.onSurfaceVariant} />}
           </View>
           </TouchableRipple>
           <IconButton icon={fav ? "heart" : "heart-outline"} iconColor={fav ? c.error : c.onSurfaceVariant} containerColor={c.surface} style={styles.heart} accessibilityLabel={fav ? t("إزالة من المفضلة", "Remove favorite") : t("إضافة للمفضلة", "Add favorite")} accessibilityState={{ selected: fav }} onPress={() => favorites.toggleProduct(p._id)} />

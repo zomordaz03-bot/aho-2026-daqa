@@ -4,6 +4,7 @@ import { Button, useTheme } from "react-native-paper";
 import { useRouter } from "expo-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { MaterialCommunityIcons } from "@/components/Icon";
+import { productPhoto } from "@/lib/pharmacy-images";
 import { AppImage } from "@/components/AppImage";
 import { BasketHeader } from "@/components/BasketHeader";
 import { EmptyBasket } from "@/components/EmptyBasket";
@@ -123,7 +124,7 @@ export default function BasketTab() {
           {state.lines.map((line) => (
             <View key={line.key} style={[styles.item, { backgroundColor: c.surface, borderColor: c.outlineVariant }]}>
               <View style={[styles.thumb, { backgroundColor: c.surfaceVariant }]}>
-                <AppImage uri={line.image} style={StyleSheet.absoluteFill} recyclingKey={line.key} decorative />
+                <AppImage {...productPhoto({ name: line.name, image: line.image })} style={StyleSheet.absoluteFill} recyclingKey={line.key} decorative />
               </View>
               <View style={{ flex: 1, minWidth: 0 }}>
                 <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 8 }}>

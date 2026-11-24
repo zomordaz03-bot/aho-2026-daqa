@@ -7,6 +7,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { MaterialCommunityIcons } from "@/components/Icon";
 import { BackButton } from "@/components/BackButton";
+import { productPhoto } from "@/lib/pharmacy-images";
 import { AppImage } from "@/components/AppImage";
 import { addressesQuery, useSelectedAddress } from "@/lib/addresses";
 import { cart, cartCount, cartSubtotal, useCart } from "@/lib/cart";
@@ -108,7 +109,7 @@ export default function QuickOrder() {
             {state.lines.map((l, i) => (
               <View key={l.key} style={[styles.line, i > 0 && { borderTopWidth: 1, borderColor: c.outlineVariant }]}>
                 <View style={[styles.thumb, { backgroundColor: c.surfaceVariant }]}>
-                  <AppImage uri={l.image} style={StyleSheet.absoluteFill} decorative />
+                  <AppImage {...productPhoto({ name: l.name, image: l.image })} style={StyleSheet.absoluteFill} decorative />
                 </View>
                 <View style={{ flex: 1, alignItems: "flex-start" }}>
                   <Text numberOfLines={1} style={{ fontSize: 14, fontWeight: "700", color: c.onSurface }}>{l.name}</Text>
