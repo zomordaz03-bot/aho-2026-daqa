@@ -1,5 +1,7 @@
 // English patterns for Arabic UI strings built with runtime values; {0}, {1}… are the inserted values.
 export const EN_TEMPLATES: Record<string, string> = {
+ "تعديل الطلب (00:0{0})": "Edit order (00:0{0})",
+ "الإجمالي {0}": "Total {0}",
  "{0} أيام إضافية مع الاشتراك بعد تأكيد الدفع.": "{0} extra days with your subscription after payment confirmation.",
  "أول {0} أيام مجانًا بالكامل — مش هيتخصم منك أي حاجة.": "First {0} days completely free — you won't be charged anything.",
  "ابدأ {0} أيام مجانًا": "Start {0} days free",

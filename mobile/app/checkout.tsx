@@ -18,6 +18,7 @@ import { checkoutTotal, newPaymentRef } from "@/lib/checkout-total";
 import { needsDeliveryAddress, orderPickupCode, pickupReadyMinutes, type Fulfillment } from "@/lib/fulfillment";
 import { storeQuery } from "@/lib/queries";
 import { Skeleton } from "@/components/States";
+import { LastLook } from "@/components/LastLook";
 import { BigTitle, FeesSheet, PageHeader, SavedStrip } from "@/components/CheckoutUI";
 import { TERMS_URL } from "@/lib/legal";
 import { ACCENT, BRAND, shadow, brandTint } from "@/lib/theme";
@@ -159,6 +160,7 @@ export default function Checkout() {
           ? "رصيد AHO Pay مش كفاية"
           : null;
 
+  const [lastLook, setLastLook] = useState(false);
   const submit = () => {
     if (blockReason) {
       setToast(blockReason);
@@ -168,7 +170,7 @@ export default function Checkout() {
       setGateway(true);
       return;
     }
-    place.mutate(undefined);
+    setLastLook(true);
   };
 
   if (!state.lines.length && !state.prescription) {
@@ -506,6 +508,20 @@ export default function Checkout() {
           loading: quote.isFetching,
           pickup: isPickup,
         }}
+      />
+
+      <LastLook
+        visible={lastLook}
+        addressTitle={isPickup ? "استلام من الفرع" : address ? `${address.label || "العنوان"}${typeof address.zoneId === "object" ? ` (${address.zoneId.nameAr})` : ""}` : undefined}
+        addressLine={isPickup ? (state.storeName ?? "") : address ? [address.line1, address.line2].filter(Boolean).join("، ") : undefined}
+        items={state.lines.length
+          ? state.lines.map((l, i) => ({ key: `${l.productId}-${i}`, name: l.name, quantity: l.quantity }))
+          : [{ key: "rx", name: "صورة الروشتة", quantity: 1 }]}
+        paymentLabel={method === "wallet" ? "AHO Pay" : "كاش عند الاستلام"}
+        paymentIcon={method === "wallet" ? "wallet" : "cash"}
+        total={requestOnly ? undefined : formatEGP(total)}
+        onEdit={() => setLastLook(false)}
+        onConfirm={() => { setLastLook(false); place.mutate(undefined); }}
       />
 
       {/* Online payment confirm */}

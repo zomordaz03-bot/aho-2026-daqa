@@ -1226,4 +1226,9 @@ export const EN: Record<string, string> = {
  "للمساعدة": "For help",
  "من داخل التطبيق": "in the app",
  "عروض سريعة": "Flash Sale",
+ "نظرة أخيرة...": "One last look...",
+ "كل شيء تمام": "All good",
+ "تعديل الطلب": "Edit order",
+ "استلام من الفرع": "Pickup from branch",
+ "صورة الروشتة": "Prescription photo",
 };
