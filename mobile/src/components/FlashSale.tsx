@@ -92,6 +92,7 @@ export function FlashSale({ storeIds }: { storeIds: string[] }) {
 
 export function DealCard({ deal }: { deal: FlashDeal }) {
   const router = useRouter();
+  const qc = useQueryClient();
   const baskets = useAllBaskets();
   const qty = baskets.baskets.find((b) => b.storeId === deal.storeId)?.lines.filter((l) => l.productId === deal.id).reduce((n, l) => n + l.quantity, 0) ?? 0;
   const add = () => {
@@ -100,6 +101,7 @@ export function DealCard({ deal }: { deal: FlashDeal }) {
   };
   return (
     <Pressable
+      onPressIn={() => { if (deal.storeId) void qc.prefetchQuery(storeQuery(deal.storeId)); }}
       onPress={() => deal.storeId && router.push(`/store/${deal.storeId}`)}
       style={styles.card}
       accessibilityRole="button"

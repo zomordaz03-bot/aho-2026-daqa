@@ -15,7 +15,6 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
-import Animated, { FadeInDown } from "react-native-reanimated";
 import { api } from "@/lib/api";
 import { formatEGP } from "@/lib/format";
 import { usePrefs } from "@/lib/prefs";
@@ -111,7 +110,7 @@ export default function Coupons() {
           </Text>
         }
         renderItem={({ item, index }) => (
-          <Animated.View entering={FadeInDown.delay(index * 60).duration(280)}>
+          <View>
             <Card mode="outlined" style={styles.card}>
               <Card.Content style={{ gap: 8 }}>
                 <View style={styles.row}>
@@ -147,7 +146,7 @@ export default function Coupons() {
                 </View>
               </Card.Content>
             </Card>
-          </Animated.View>
+          </View>
         )}
       />
 

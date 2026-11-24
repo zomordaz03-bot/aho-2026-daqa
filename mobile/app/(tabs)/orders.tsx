@@ -4,7 +4,6 @@ import { useTheme } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
-import Animated, { FadeInDown } from "react-native-reanimated";
 import { MaterialCommunityIcons } from "@/components/Icon";
 import { ordersQuery } from "@/lib/queries";
 import { ORDER_STATUS_AR, formatEGP } from "@/lib/format";
@@ -84,7 +83,7 @@ export default function Orders() {
             const done = CLOSED.has(o.status);
             const expected = expectedText(o);
             return (
-              <Animated.View entering={FadeInDown.delay(Math.min(index, 8) * 40).duration(260)}>
+              <View>
                 <Pressable onPress={() => router.push(`/order/${o._id}`)} style={[styles.card, { backgroundColor: c.surface, borderColor: c.outlineVariant }]} accessibilityRole="button">
                   <View style={styles.rowTop}>
                     <View style={{ flex: 1, alignItems: "flex-start" }}>
@@ -133,7 +132,7 @@ export default function Orders() {
                     </Pressable>
                   </View>
                 </Pressable>
-              </Animated.View>
+              </View>
             );
           }}
           ListEmptyComponent={

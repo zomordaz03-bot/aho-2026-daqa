@@ -3,7 +3,6 @@ import { BrandAppbar } from "@/components/BrandAppbar";
 import { Appbar, Card, Text, useTheme } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
-import Animated, { FadeInDown } from "react-native-reanimated";
 import { Image } from "expo-image";
 import { MAIN_SECTIONS } from "@/lib/sections";
 import { usePrefs } from "@/lib/prefs";
@@ -34,7 +33,7 @@ export default function Categories() {
 
         <View style={[styles.grid, { gap }]}>
           {MAIN_SECTIONS.map((c, i) => (
-            <Animated.View key={c.id} entering={FadeInDown.delay(i * 40).duration(280)}>
+            <View key={c.id} >
               <Card
                 mode="outlined"
                 style={{ width: cardWidth, borderRadius: 18 }}
@@ -55,7 +54,7 @@ export default function Categories() {
                   </Text>
                 </Card.Content>
               </Card>
-            </Animated.View>
+            </View>
           ))}
         </View>
       </ScrollView>

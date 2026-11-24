@@ -5,7 +5,6 @@ import { Appbar, Button, SegmentedButtons, Text, useTheme } from "react-native-p
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
-import Animated, { FadeInDown } from "react-native-reanimated";
 import { storesQuery } from "@/lib/queries";
 import { favorites, useFavorites } from "@/lib/favorites";
 import { StoreCard } from "@/components/StoreCard";
@@ -73,9 +72,9 @@ export default function Favorites() {
             keyExtractor={(s) => s._id}
             contentContainerStyle={[styles.list, columns > 1 && { alignSelf: "center", width: "100%", maxWidth: 1100 }]}
             renderItem={({ item, index }) => (
-              <Animated.View entering={FadeInDown.delay(index * 40).duration(260)} style={columns > 1 ? { flex: 1 } : undefined}>
+              <View style={columns > 1 ? { flex: 1 } : undefined}>
                 <StoreCard store={item} onPress={() => router.push(`/store/${item._id}`)} />
-              </Animated.View>
+              </View>
             )}
             ListEmptyComponent={
               query.isLoading ? (

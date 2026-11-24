@@ -7,10 +7,13 @@ import { POSTERS as BUILT_IN } from "@/lib/promo";
 import { BRAND, brandTint } from "@/lib/theme";
 import { useAppContent } from "@/lib/app-content";
 import { useRouter } from "expo-router";
+import { useQueryClient } from "@tanstack/react-query";
+import { storeQuery } from "@/lib/queries";
 
 /** Home poster row (dashboard-managed) — story-style portrait posters with a full-screen viewer, like the website. */
 export function PromoPosters() {
   const router = useRouter();
+  const qc = useQueryClient();
   const c = useTheme().colors;
   const [open, setOpen] = useState<number | null>(null);
   // Dashboard posters replace the built-in set as soon as any are published.
@@ -22,7 +25,7 @@ export function PromoPosters() {
     <View style={{ marginTop: 20 }}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
         {POSTERS.map((p, i) => (
-          <Pressable key={p.id} onPress={() => p.storeId ? router.push(`/store/${p.storeId}`) : setOpen(i)} accessibilityRole="button" accessibilityLabel={p.label} style={styles.card}>
+          <Pressable key={p.id} onPressIn={() => { if (p.storeId) void qc.prefetchQuery(storeQuery(p.storeId)); }} onPress={() => p.storeId ? router.push(`/store/${p.storeId}`) : setOpen(i)} accessibilityRole="button" accessibilityLabel={p.label} style={styles.card}>
             <AppImage uri={p.src} bundledFallback={require("../../assets/categories/market.jpg")} style={StyleSheet.absoluteFill} contentFit="contain" recyclingKey={p.id} decorative />
           </Pressable>
         ))}
