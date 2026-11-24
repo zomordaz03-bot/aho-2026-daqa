@@ -1,7 +1,26 @@
-import { queryOptions } from "@tanstack/react-query";
-import { ApiError, getAccessToken } from "@/lib/api";
-import type { Store } from "@/lib/types";
-import { ZONE_Z_ENABLED, ZONE_Z_ID, ZONE_Z_STORE, zoneZMatches } from "@/lib/zone-z";
+import { queryOptions, type QueryClient } from "@tanstack/react-query";
+import { api, ApiError, getAccessToken } from "@/lib/api";
+import type { Store, Product } from "@/lib/types";
+import { ZONE_Z_ENABLED, ZONE_Z_ID, ZONE_Z_STORE, ZONE_Z_MENU, zoneZMatches } from "@/lib/zone-z";
+
+export function storeQueryOptions(id: string) {
+  return queryOptions({
+    queryKey: ["store", id],
+    queryFn: () => ZONE_Z_ENABLED && id === ZONE_Z_ID
+      ? Promise.resolve({ store: ZONE_Z_STORE, menu: ZONE_Z_MENU })
+      : api<{ store: Store; menu: Record<string, Product[]> }>(`/customer/stores/${id}`),
+    staleTime: 60_000,
+  });
+}
+
+/** A list card is a display-only preview, never a fresh/complete catalogue. */
+export function findStorePreview(qc: QueryClient, id: string): Store | undefined {
+  for (const [, data] of qc.getQueriesData<Store[]>({ queryKey: ["stores"] })) {
+    const store = Array.isArray(data) ? data.find((s) => s._id === id) : undefined;
+    if (store) return store;
+  }
+  return undefined;
+}
 
 export type StoreQueryParams = {
   zoneId?: string;

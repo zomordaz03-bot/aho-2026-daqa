@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Zap, Timer, ChevronLeft } from "lucide-react";
 import type { Store } from "@/lib/types";
@@ -130,8 +130,9 @@ function DealCard({ deal }: { deal: FlashDeal }) {
 }
 
 export function FlashSale({ stores }: { stores: Store[] }) {
+  const qc = useQueryClient();
   const storeIds = stores.map((s) => s._id).filter(Boolean);
-  const { data, isLoading, isError } = useQuery(flashDealsQueryOptions(storeIds));
+  const { data, isLoading, isError } = useQuery(flashDealsQueryOptions(storeIds, qc));
   const deals = data ?? [];
   const { h, m, s } = useCountdown(deals[0]?.endsAt);
 

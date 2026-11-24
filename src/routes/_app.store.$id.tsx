@@ -1,7 +1,7 @@
 import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { z } from "zod";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, ApiError } from "@/lib/api";
 import { ErrorState } from "@/components/Skeletons";
 import type { Store, Product } from "@/lib/types";
@@ -15,6 +15,7 @@ import { PinchZoomImage } from "@/components/PinchZoomImage";
 import { ZONE_Z_ENABLED, ZONE_Z_ID, ZONE_Z_MENU, ZONE_Z_STORE } from "@/lib/zone-z";
 import { PrescriptionScan } from "@/components/PrescriptionScan";
 import { MarketCatalogue } from "@/components/MarketCatalogue";
+import { findStorePreview, storeQueryOptions } from "@/lib/stores";
 
 type SortKey = "default" | "price-asc" | "price-desc" | "name";
 type StoreSearch = { q: string; cat: string; sort: SortKey; available: boolean };
@@ -56,6 +57,7 @@ export const Route = createFileRoute("/_app/store/$id")({
 
 function StorePage() {
   const { id } = Route.useParams();
+  const qc = useQueryClient();
   const nav = useNavigate();
   const { q: query, cat, sort, available } = Route.useSearch();
   const setSearch = (patch: Partial<StoreSearch>) =>
@@ -66,10 +68,10 @@ function StorePage() {
     });
 
   const q = useQuery({
-    queryKey: ["store", id],
-    queryFn: async () => {
-      if (ZONE_Z_ENABLED && id === ZONE_Z_ID) return { store: ZONE_Z_STORE, menu: ZONE_Z_MENU };
-      return api<{ store: Store; menu: Record<string, Product[]> }>(`/customer/stores/${id}`);
+    ...storeQueryOptions(id),
+    placeholderData: () => {
+      const store = findStorePreview(qc, id);
+      return store ? { store, menu: {} } : undefined;
     },
   });
 
@@ -169,7 +171,7 @@ function StorePage() {
 
   return (
     <div className="mx-auto w-full max-w-4xl px-0 sm:px-5">
-      {store.type === "grocery" ? <MarketCatalogue store={store} menu={q.data.menu}
+      {store.type === "grocery" && !q.isPlaceholderData ? <MarketCatalogue store={store} menu={q.data.menu}
         products={Object.values(filteredMenu).flat()} query={query} category={cat} sort={sort}
         available={available} onSearch={setSearch} onOpen={setOpenProduct} onAdd={quickAdd} /> : <>
       {/* Cover */}
@@ -338,7 +340,10 @@ function StorePage() {
 
       {/* Menu */}
       <div className="mt-5 px-4 pb-28 sm:px-0">
-        {allCategories.length === 0 && (
+        {q.isPlaceholderData && <div className="space-y-4" aria-busy="true">
+          {[0, 1, 2].map((key) => <div key={key} className="h-24 animate-pulse rounded-lg bg-muted" />)}
+        </div>}
+        {!q.isPlaceholderData && allCategories.length === 0 && (
           <p className="py-12 text-center text-muted-foreground">القائمة فارغة حالياً.</p>
         )}
         {allCategories.length > 0 && resultsCount === 0 && (

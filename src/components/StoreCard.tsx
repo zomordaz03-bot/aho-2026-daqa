@@ -4,8 +4,12 @@ import type { Store } from "@/lib/types";
 import { storeCoverUrl, storeLogoUrl } from "@/lib/images";
 import { formatEGP } from "@/lib/format";
 import { favorites, useFavorites } from "@/lib/favorites";
+import { useQueryClient } from "@tanstack/react-query";
+import { storeQueryOptions } from "@/lib/stores";
 
 export function StoreCard({ store }: { store: Store }) {
+  const qc = useQueryClient();
+  const prepare = () => { void qc.prefetchQuery(storeQueryOptions(store._id)); };
   const favs = useFavorites();
   const isFav = favs.stores.some((s) => s.id === store._id);
 
@@ -16,6 +20,10 @@ export function StoreCard({ store }: { store: Store }) {
         params={{ id: store._id }}
         search={{ q: "", cat: "", sort: "default", available: false }}
         className="block"
+        preload="intent"
+        onPointerDown={prepare}
+        onMouseEnter={prepare}
+        onFocus={prepare}
       >
         <div className="relative h-36 w-full overflow-hidden">
           <img

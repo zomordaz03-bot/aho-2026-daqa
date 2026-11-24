@@ -93,7 +93,7 @@ export default function Home() {
           <Text style={[styles.sub, { color: c.onSurfaceVariant }]}>إيه اللي تحب تطلبه دلوقتي؟</Text>
         </View>
       )}
-      {!activeFilter && focused && <HeroCarousel stores={featured} onOpenStore={open} />}
+      {!activeFilter && <HeroCarousel stores={featured} onOpenStore={open} active={focused} />}
       {!activeFilter && <PromoPosters />}
       {!activeFilter && <FlashSale storeIds={stores.map((s) => s._id)} />}
 
@@ -291,7 +291,7 @@ type Slide =
   | { kind: "promo"; id: string; title: string; subtitle: string; cta: string; color: string; emoji: string }
   | { kind: "store"; id: string; store: Store };
 
-function HeroCarousel({ stores, onOpenStore }: { stores: Store[]; onOpenStore: (s: Store) => void }) {
+function HeroCarousel({ stores, onOpenStore, active }: { stores: Store[]; onOpenStore: (s: Store) => void; active: boolean }) {
   const { width } = useWindowDimensions();
   const slides = useMemo(() => {
     const out: Slide[] = [];
@@ -325,13 +325,13 @@ function HeroCarousel({ stores, onOpenStore }: { stores: Store[]; onOpenStore: (
   );
 
   useEffect(() => {
-    if (count < 2) return;
+    if (!active || count < 2) return;
     const t = setInterval(() => {
       if (Date.now() < pausedUntil.current) return;
       goTo(indexRef.current + 1);
     }, 4000);
     return () => clearInterval(t);
-  }, [count, goTo]);
+  }, [count, goTo, active]);
 
   const onScrollEnd = useCallback(
     (e: { nativeEvent: { contentOffset: { x: number } } }) => {

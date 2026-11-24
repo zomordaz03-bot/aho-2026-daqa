@@ -1,4 +1,5 @@
-import { queryOptions } from "@tanstack/react-query";
+import { queryOptions, type QueryClient } from "@tanstack/react-query";
+import { storeQueryOptions } from "@/lib/stores";
 import { api } from "@/lib/api";
 import type { Product, Store } from "@/lib/types";
 import { ZONE_Z_ENABLED, ZONE_Z_FLASH_IDS, ZONE_Z_ID, ZONE_Z_STORE, zoneZProduct } from "@/lib/zone-z";
@@ -125,7 +126,7 @@ function zoneZDeals(): FlashDeal[] {
   }).filter(Boolean) as FlashDeal[];
 }
 
-async function fetchFlashDeals(storeIds: string[]): Promise<FlashDeal[]> {
+async function fetchFlashDeals(storeIds: string[], qc?: QueryClient): Promise<FlashDeal[]> {
   const zone = zoneZDeals();
 
   // 1) endpoint العروض لو الباك اند مفعّله
@@ -144,7 +145,8 @@ async function fetchFlashDeals(storeIds: string[]): Promise<FlashDeal[]> {
   const picked = storeIds.slice(0, 3);
   const results = await Promise.allSettled(
     picked.map((id) =>
-      api<{ store: Store; menu: Record<string, Product[]> }>(`/customer/stores/${id}`),
+      qc ? qc.fetchQuery(storeQueryOptions(id)) :
+        api<{ store: Store; menu: Record<string, Product[]> }>(`/customer/stores/${id}`),
     ),
   );
 
@@ -157,10 +159,10 @@ async function fetchFlashDeals(storeIds: string[]): Promise<FlashDeal[]> {
   return deals.slice(0, 8);
 }
 
-export function flashDealsQueryOptions(storeIds: string[]) {
+export function flashDealsQueryOptions(storeIds: string[], qc?: QueryClient) {
   return queryOptions({
     queryKey: ["flash-deals", storeIds.slice(0, 3)],
-    queryFn: () => fetchFlashDeals(storeIds),
+    queryFn: () => fetchFlashDeals(storeIds, qc),
     enabled: storeIds.length > 0,
     staleTime: 2 * 60 * 1000,
     refetchInterval: 5 * 60 * 1000,
