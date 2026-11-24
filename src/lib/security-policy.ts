@@ -12,6 +12,8 @@ const RULES: Array<[RegExp, string[]]> = [
   [new RegExp(`^customer/orders/${ID}/(pay|cancel)$`), ["POST"]],
   [new RegExp(`^customer/orders/${ID}/review$`), ["GET", "POST"]],
   [new RegExp(`^customer/orders/${ID}/track$`), ["GET"]],
+  [new RegExp(`^customer/orders/${ID}/chat$`), ["GET", "POST"]],
+  [new RegExp(`^customer/orders/${ID}/chat/read$`), ["POST"]],
   [/^customer\/addresses$/, ["GET", "POST"]],
   [new RegExp(`^customer/addresses/${ID}$`), ["GET", "PATCH", "PUT", "DELETE"]],
   [new RegExp(`^customer/addresses/${ID}/default$`), ["PATCH", "PUT", "POST"]],

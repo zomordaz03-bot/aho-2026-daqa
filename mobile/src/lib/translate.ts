@@ -29,7 +29,7 @@ export function installLiveTranslation() {
     const orig = T.render;
     T.render = function (props: any, ref: any) {
       const lang = useSyncExternalStore(subscribePrefs, getLanguage, getLanguage);
-      if (lang === "en" && props?.children != null) {
+      if (lang === "en" && props?.children != null && props?.nativeID !== "order-chat-original") {
         props = { ...props, children: trChildren(props.children, lang) };
       }
       return orig(props, ref);

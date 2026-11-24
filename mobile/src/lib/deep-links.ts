@@ -21,6 +21,7 @@ export type PushData = {
     | "order"
     | "order_confirmation"
     | "order_status"
+    | "order_chat"
     | "wallet"
     | "transaction"
     | "promo"
@@ -69,6 +70,7 @@ function markHandled(id: string) {
 
 /** Routes that require a session — deep link is held until the user logs in. */
 const PROTECTED = [
+  "/order-chat/",
   "/order/",
   "/(tabs)/orders",
   "/(tabs)/wallet",
@@ -97,6 +99,8 @@ export function routeForPush(data: PushData | undefined | null): string | null {
     if (parsed) return parsed;
   }
   switch (data.type) {
+    case "order_chat":
+      return data.orderId && /^[A-Za-z0-9_-]{1,64}$/.test(data.orderId) ? `/order-chat/${data.orderId}` : "/(tabs)/orders";
     case "order":
     case "order_status":
       return data.orderId ? `/order/${data.orderId}` : "/(tabs)/orders";

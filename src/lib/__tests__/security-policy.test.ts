@@ -3,6 +3,15 @@ import { allowedProxyRoute, paymentSchema, paymentTerms, validPaidCallback } fro
 import { isSafeRedirect } from "../redirect";
 
 describe("AHO security boundaries", () => {
+  it("allows only bounded customer chat reads, sends and read receipts", () => {
+    expect(allowedProxyRoute("customer/orders/order_1/chat", "GET")).toBe(true);
+    expect(allowedProxyRoute("customer/orders/order_1/chat", "POST")).toBe(true);
+    expect(allowedProxyRoute("customer/orders/order_1/chat/read", "POST")).toBe(true);
+    expect(allowedProxyRoute("customer/orders/order_1/chat", "DELETE")).toBe(false);
+    expect(allowedProxyRoute("customer/orders/order_1/chat", "PATCH")).toBe(false);
+    expect(allowedProxyRoute("merchant/orders/order_1/chat", "GET")).toBe(false);
+    expect(allowedProxyRoute("customer/orders/order_1/chat/read", "GET")).toBe(false);
+  });
   it.each(["admin/users", "customer/admin", "auth/../admin", "customer/%2e%2e/admin", "customer//orders", "customer/orders/abcdef/../../admin"])("blocks proxy route %s", path => {
     expect(allowedProxyRoute(path, "GET")).toBe(false);
   });

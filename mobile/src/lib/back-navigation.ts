@@ -7,6 +7,8 @@ export function backFallback(pathname: string): string {
   if (path === "/checkout") return "/cart";
   if (path === "/address-form") return "/addresses";
   if (path === "/notification-settings") return "/settings";
+  const chat = path.match(/^\/order-chat\/([A-Za-z0-9_-]{1,64})$/);
+  if (chat?.[1]) return `/order/${chat[1]}`;
   if (path === "/order-success" || /^\/(order|receipt|review)\//.test(path)) return "/(tabs)/orders";
   if (["/about", "/privacy", "/terms", "/support", "/contact", "/partner", "/settings", "/referral", "/aho-plus", "/addresses", "/favorites", "/coupons"].includes(path)) return "/(tabs)/profile";
   return HOME;

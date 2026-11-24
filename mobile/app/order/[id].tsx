@@ -348,6 +348,9 @@ export default function OrderDetails() {
               {storeObj?.logo ? <AppImage uri={storeObj.logo} style={{ width: 60, height: 60 }} /> : <MaterialCommunityIcons name="storefront" size={28} color={BRAND} />}
             </View>
           </View>
+          <Button mode="contained" icon="message-text-outline" onPress={() => router.push(`/order-chat/${order._id}`)}>
+            محادثة المتجر
+          </Button>
           {order.items?.map((item, i) => (
             <View key={`${item.name}-${i}`} style={styles.itemRow}>
               <View style={[styles.qty, { backgroundColor: theme.colors.surfaceVariant }]}>

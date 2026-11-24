@@ -1,13 +1,15 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { OrderTracker } from "@/components/OrderTracker";
+import { OrderChat } from "@/components/OrderChat";
+import { Button } from "@/components/ui/button";
 
 import { useQuery } from "@tanstack/react-query";
 import { api, ApiError } from "@/lib/api";
 import { ErrorState } from "@/components/Skeletons";
 import type { Order, Store } from "@/lib/types";
 import { formatEGP } from "@/lib/format";
-import { Package, ChevronLeft } from "lucide-react";
+import { Package, ChevronLeft, MessageSquare } from "lucide-react";
 
 export const Route = createFileRoute("/_app/orders")({
   validateSearch: (s: { track?: string }): { track?: string } => ({
@@ -61,6 +63,7 @@ const STATUS_COLOR: Record<Order["status"], string> = {
 function OrdersPage() {
   const { track } = Route.useSearch();
   const [openId, setOpenId] = useState<string | null>(track ?? null);
+  const [chatId, setChatId] = useState<string | null>(null);
   const q = useQuery({
     queryKey: ["orders"],
     queryFn: () => api<Order[] | { items?: Order[]; orders?: Order[]; data?: Order[] }>("/customer/orders"),
@@ -168,6 +171,10 @@ function OrdersPage() {
                 </div>
 
                 {openId === o._id && <OrderTracker orderId={o._id} />}
+                <Button variant="ghost" className="mt-2 w-full text-primary" onClick={() => setChatId(chatId === o._id ? null : o._id)}>
+                  <MessageSquare />{chatId === o._id ? "إغلاق المحادثة" : "محادثة المتجر"}
+                </Button>
+                {chatId === o._id && <OrderChat key={o._id} orderId={o._id} />}
               </div>
             );
           })}
