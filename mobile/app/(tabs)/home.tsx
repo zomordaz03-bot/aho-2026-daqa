@@ -96,7 +96,6 @@ export default function Home() {
           <Text style={[styles.sub, { color: c.onSurfaceVariant }]}>إيه اللي تحب تطلبه دلوقتي؟</Text>
         </View>
       )}
-      {!activeFilter && <HeroCarousel stores={featured} onOpenStore={open} active={focused} />}
       {!activeFilter && <PromoPosters />}
       {!activeFilter && <FlashSale storeIds={stores.map((s) => s._id)} />}
 
