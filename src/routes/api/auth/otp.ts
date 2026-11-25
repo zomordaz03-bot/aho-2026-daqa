@@ -60,13 +60,11 @@ export const Route = createFileRoute("/api/auth/otp")({
         if (last?.created_at) {
           const elapsed = (Date.now() - new Date(last.created_at).getTime()) / 1000;
           if (elapsed < RESEND_COOLDOWN_SECONDS) {
-            return json(
-              {
-                ok: false,
-                error: `استنى ${Math.ceil(RESEND_COOLDOWN_SECONDS - elapsed)} ثانية قبل طلب كود جديد`,
-              },
-              429,
-            );
+            // Same response as a fresh send so callers can't learn recent activity.
+            return json({
+              ok: true,
+              data: { expiresInMinutes: TTL_MINUTES, requestId: crypto.randomUUID() },
+            });
           }
         }
 

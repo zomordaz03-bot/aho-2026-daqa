@@ -47,6 +47,17 @@ async function resolveUser(request: Request): Promise<string | null> {
   }
 }
 
+/** Blocks cross-site cookie-authenticated writes (CSRF). Bearer-token callers are unaffected. */
+function isCrossSiteWrite(request: Request): boolean {
+  const origin = request.headers.get("origin");
+  const self = new URL(request.url).origin;
+  if (origin && origin !== self) return true;
+  if (request.headers.get("authorization")) return false;
+  if (origin === self) return false;
+  const site = request.headers.get("sec-fetch-site");
+  return site !== "same-origin";
+}
+
 const json = (data: unknown, status = 200) =>
   Response.json(data, { status, headers: { "cache-control": "no-store" } });
 
@@ -76,6 +87,7 @@ export const Route = createFileRoute("/api/cart")({
       },
 
       PUT: async ({ request }) => {
+        if (isCrossSiteWrite(request)) return json({ ok: false, error: "طلب غير مسموح" }, 403);
         const userId = await resolveUser(request);
         if (!userId) return json({ ok: false, error: "غير مصرح" }, 401);
 
@@ -100,6 +112,7 @@ export const Route = createFileRoute("/api/cart")({
       },
 
       DELETE: async ({ request }) => {
+        if (isCrossSiteWrite(request)) return json({ ok: false, error: "طلب غير مسموح" }, 403);
         const userId = await resolveUser(request);
         if (!userId) return json({ ok: false, error: "غير مصرح" }, 401);
 
