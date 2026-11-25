@@ -81,7 +81,7 @@ export default function OrderDetails() {
     refetchInterval: (q) => {
       const status = q.state.data?.status;
       if (status === "delivered" || status === "cancelled") return false;
-      return realtime.state === "live" ? false : 8_000;
+      return realtime.state === "live" ? false : status === "on_the_way" ? 10_000 : 20_000;
     },
     refetchIntervalInBackground: false,
   });

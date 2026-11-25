@@ -86,7 +86,8 @@ export function orderTrackQuery(id: string) {
     queryKey: ["order", id, "track"],
     queryFn: () => ordersRepo.detail(id),
     enabled: Boolean(id),
-    refetchInterval: 10_000,
+    refetchInterval: (q) => (q.state.data && ["delivered", "cancelled"].includes(String(q.state.data.status)) ? false : 15_000),
+    refetchIntervalInBackground: false,
   });
 }
 
@@ -110,8 +111,7 @@ export function zonesQuery() {
   return queryOptions({
     queryKey: ["zones"],
     queryFn: () => zonesRepo.list(),
-    staleTime: 0,
-    refetchOnWindowFocus: true,
+    staleTime: 15 * 60_000,
   });
 }
 

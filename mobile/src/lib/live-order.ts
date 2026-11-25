@@ -120,6 +120,7 @@ export function useActiveOrderAlerts() {
     queryFn: () => ordersRepo.list(),
     enabled: signedIn,
     refetchInterval: 60_000,
+    refetchIntervalInBackground: false,
     staleTime: 30_000,
   });
 

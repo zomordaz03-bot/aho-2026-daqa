@@ -46,7 +46,7 @@ export default function Orders() {
   const router = useRouter();
   const authed = useAuthed();
 
-  const query = useQuery({ ...ordersQuery(), enabled: authed, refetchInterval: 8000, staleTime: 0 });
+  const query = useQuery({ ...ordersQuery(), enabled: authed, staleTime: 60_000 });
   const orders = useMemo(() => (query.data ?? []).filter((o) => CLOSED.has(o.status)), [query.data]);
 
   const header = <BasketHeader title="طلباتي السابقة" subtitle="الطلبات المكتملة والملغية" />;
