@@ -40,7 +40,7 @@ const STORE_FALLBACK = "https://images.unsplash.com/photo-1441986300917-64674bd6
 
 const BANNERS = [
   { id: "b1", title: "كل طلبات البيت في مكان واحد", subtitle: "مطاعم، ماركت وصيدليات لحد باب البيت", cta: "اطلب الآن", color: BRAND, emoji: "🛵" },
-  { id: "b2", title: "توصيل مجاني اليوم", subtitle: "على جميع المطاعم القريبة منك", cta: "استكشف", color: ACCENT, emoji: "🚀" },
+  { id: "b2", title: "توصيل مجاني اليوم", subtitle: "على جميع المطاعم القريبة منك", cta: "استكشف", color: ACCENT, emoji: "🚀", art: require("../../assets/delivery-courier.png") as number },
 ];
 
 export default function Home() {
@@ -288,7 +288,7 @@ function Section({ title, subtitle, onAll, children }: { title: string; subtitle
 }
 
 type Slide =
-  | { kind: "promo"; id: string; title: string; subtitle: string; cta: string; color: string; emoji: string }
+  | { kind: "promo"; id: string; title: string; subtitle: string; cta: string; color: string; emoji: string; art?: number }
   | { kind: "store"; id: string; store: Store };
 
 function HeroCarousel({ stores, onOpenStore, active }: { stores: Store[]; onOpenStore: (s: Store) => void; active: boolean }) {
@@ -372,7 +372,11 @@ function HeroCarousel({ stores, onOpenStore, active }: { stores: Store[]; onOpen
                       <Text style={{ color: BRAND, fontSize: 12, fontWeight: "900" }}>{s.cta}</Text>
                     </View>
                   </View>
-                  <Text style={styles.heroEmoji}>{s.emoji}</Text>
+                  {s.art ? (
+                    <Image source={s.art} style={styles.heroArt} contentFit="contain" accessible={false} />
+                  ) : (
+                    <Text style={styles.heroEmoji}>{s.emoji}</Text>
+                  )}
                 </View>
               ) : (
                 <Pressable style={StyleSheet.absoluteFill} onPress={() => onOpenStore(s.store)} accessibilityRole="button" accessibilityLabel={s.store.name}>
@@ -430,6 +434,7 @@ const styles = StyleSheet.create({
   heroSub: { color: "rgba(255,255,255,0.9)", fontSize: 12, fontWeight: "700" },
   heroTitle: { color: "#fff", fontSize: 20, fontWeight: "900", marginTop: 4 },
   heroCta: { marginTop: 12, backgroundColor: "rgba(255,255,255,0.95)", borderRadius: 999, paddingHorizontal: 16, paddingVertical: 6 },
+  heroArt: { position: "absolute", bottom: 0, end: 6, width: 124, height: 144 },
   heroEmoji: { position: "absolute", bottom: -12, end: -8, fontSize: 88 },
   heroStore: { position: "absolute", bottom: 16, start: 16, end: 16, flexDirection: "row", alignItems: "center", gap: 12 },
   heroLogo: { width: 48, height: 48, borderRadius: 16, borderWidth: 2, borderColor: "rgba(255,255,255,0.8)" },
