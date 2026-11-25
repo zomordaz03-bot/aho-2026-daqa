@@ -56,7 +56,7 @@ export default function Orders() {
       <View style={{ flex: 1, backgroundColor: c.background }}>
         {header}
         <EmptyState
-          icon="receipt-text-outline"
+          icon="receipt"
           title="سجّل الدخول عشان تشوف طلباتك"
           body="كل طلباتك السابقة والحالية هتكون هنا."
           actionLabel="تسجيل الدخول"
@@ -141,7 +141,7 @@ export default function Orders() {
                 {[0, 1, 2].map((i) => <Skeleton key={i} height={96} radius={16} />)}
               </View>
             ) : (
-              <EmptyBasket icon="receipt-text-outline" title="لا توجد طلبات سابقة" body="ابدأ طلبك الأول الآن!" />
+              <EmptyBasket icon="receipt" title="لا توجد طلبات سابقة" body="ابدأ طلبك الأول الآن!" />
             )
           }
         />
