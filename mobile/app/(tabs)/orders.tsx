@@ -47,9 +47,9 @@ export default function Orders() {
   const authed = useAuthed();
 
   const query = useQuery({ ...ordersQuery(), enabled: authed, refetchInterval: 8000, staleTime: 0 });
-  const orders = useMemo(() => query.data ?? [], [query.data]);
+  const orders = useMemo(() => (query.data ?? []).filter((o) => CLOSED.has(o.status)), [query.data]);
 
-  const header = <BasketHeader title="طلباتي" subtitle="تتبع حالة طلباتك الحالية والسابقة" />;
+  const header = <BasketHeader title="طلباتي السابقة" subtitle="الطلبات المكتملة والملغية" />;
 
   if (!authed) {
     return (
@@ -141,7 +141,7 @@ export default function Orders() {
                 {[0, 1, 2].map((i) => <Skeleton key={i} height={96} radius={16} />)}
               </View>
             ) : (
-              <EmptyBasket icon="receipt-text-outline" title="لا توجد طلبات بعد" body="ابدأ طلبك الأول الآن!" />
+              <EmptyBasket icon="receipt-text-outline" title="لا توجد طلبات سابقة" body="ابدأ طلبك الأول الآن!" />
             )
           }
         />

@@ -73,7 +73,6 @@ export default function Login() {
                 <Text style={{ color: C.muted }}>معندكش حساب؟ </Text>
                 <LinkText title="إنشاء حساب جديد" onPress={() => router.push("/(auth)/register")} />
               </View>
-              <LinkText title="تصفّح من غير تسجيل" onPress={() => router.replace("/(tabs)/home")} color={C.muted} />
             </Card>
           </View>
         </ScrollView>

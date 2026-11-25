@@ -837,6 +837,8 @@ export const EN: Record<string, string> = {
  "طلبات الروشتة لازم تتبعت من شاشة تنفيذ الطلب العادية": "Prescription orders must be submitted from standard checkout",
  "طلباتي": "My orders",
  "طلباتي السابقة": "My past orders",
+ "الطلبات المكتملة والملغية": "Completed and cancelled orders",
+ "لا توجد طلبات سابقة": "No past orders yet",
  "طلبت بالغلط": "Ordered by mistake",
  "طلبك بيتجهّز دلوقتي 👨‍🍳": "Your order is being prepared 👨‍🍳",
  "طلبك جاهز": "Your order is ready",

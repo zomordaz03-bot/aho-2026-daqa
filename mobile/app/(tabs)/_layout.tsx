@@ -40,15 +40,7 @@ export default function TabsLayout() {
           ),
         }}
       />
-      <Tabs.Screen
-        name="orders"
-        options={{
-          title: t("طلباتي", "Orders"),
-          tabBarIcon: ({ color, size }) => (
-            <MaterialCommunityIcons name="receipt" color={color} size={size} />
-          ),
-        }}
-      />
+      <Tabs.Screen name="orders" options={{ href: null }} />
       <Tabs.Screen
         name="basket"
         options={{

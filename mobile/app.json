@@ -10,8 +10,6 @@
     "userInterfaceStyle": "light",
     "newArchEnabled": false,
     "splash": {
-      "image": "./assets/logo-tight.png",
-      "resizeMode": "contain",
       "backgroundColor": "#FFFFFF"
     },
     "assetBundlePatterns": [
@@ -112,9 +110,7 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/logo-tight.png",
-          "backgroundColor": "#FFFFFF",
-          "imageWidth": 260
+          "backgroundColor": "#FFFFFF"
         }
       ],
       [
