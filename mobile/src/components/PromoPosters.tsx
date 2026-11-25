@@ -1,5 +1,6 @@
-import { useState } from "react";
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useEffect, useRef, useState } from "react";
+import { FlatList, Modal, Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
+import { useIsFocused } from "@react-navigation/native";
 import { useTheme } from "react-native-paper";
 import { AppImage } from "@/components/AppImage";
 import { MaterialCommunityIcons } from "@/components/Icon";
@@ -20,16 +21,54 @@ export function PromoPosters() {
   const managed = useAppContent("discover").filter((p) => p.image).map((p) => ({ id: p.id, src: p.image as string, label: p.title, storeId: p.storeId }));
   const POSTERS = managed.length ? managed : BUILT_IN.map((p) => ({ ...p, storeId: null }));
   const selected = open === null ? undefined : POSTERS[open];
+  const { width } = useWindowDimensions();
+  const cardW = Math.min(220, Math.round(width * 0.46));
+  const step = cardW + 12;
+  const list = useRef<FlatList<(typeof POSTERS)[number]>>(null);
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const focused = useIsFocused();
+
+  // Moving slider: advance one poster every few seconds; pause while the customer swipes or views.
+  useEffect(() => {
+    if (!focused || paused || open !== null || POSTERS.length < 2) return;
+    const t = setInterval(() => {
+      setIndex((i) => {
+        const next = (i + 1) % POSTERS.length;
+        list.current?.scrollToOffset({ offset: next * step, animated: true });
+        return next;
+      });
+    }, 3500);
+    return () => clearInterval(t);
+  }, [focused, paused, open, POSTERS.length, step]);
 
   return (
     <View style={{ marginTop: 20 }}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
-        {POSTERS.map((p, i) => (
-          <Pressable key={p.id} onPressIn={() => { if (p.storeId) void qc.prefetchQuery(storeQuery(p.storeId)); }} onPress={() => p.storeId ? router.push(`/store/${p.storeId}`) : setOpen(i)} accessibilityRole="button" accessibilityLabel={p.label} style={styles.card}>
+      <FlatList
+        ref={list}
+        horizontal
+        data={POSTERS}
+        keyExtractor={(p) => p.id}
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.row}
+        snapToInterval={step}
+        decelerationRate="fast"
+        getItemLayout={(_, i) => ({ length: step, offset: step * i, index: i })}
+        onScrollBeginDrag={() => setPaused(true)}
+        onMomentumScrollEnd={(e) => { setIndex(Math.round(Math.abs(e.nativeEvent.contentOffset.x) / step)); setPaused(false); }}
+        renderItem={({ item: p, index: i }) => (
+          <Pressable onPressIn={() => { if (p.storeId) void qc.prefetchQuery(storeQuery(p.storeId)); }} onPress={() => p.storeId ? router.push(`/store/${p.storeId}`) : setOpen(i)} accessibilityRole="button" accessibilityLabel={p.label} style={[styles.card, { width: cardW }]}>
             <AppImage uri={p.src} bundledFallback={require("../../assets/categories/market.jpg")} style={StyleSheet.absoluteFill} contentFit="contain" recyclingKey={p.id} decorative />
           </Pressable>
-        ))}
-      </ScrollView>
+        )}
+      />
+      {POSTERS.length > 1 && (
+        <View style={styles.dots}>
+          {POSTERS.map((p, i) => (
+            <View key={p.id} style={[styles.dot, i === index && styles.dotOn]} />
+          ))}
+        </View>
+      )}
 
       <Modal visible={!!selected} transparent animationType="fade" onRequestClose={() => setOpen(null)}>
         <Pressable style={styles.viewer} onPress={() => setOpen((v) => (v === null ? null : (v + 1) % POSTERS.length))}>
@@ -47,9 +86,11 @@ export function PromoPosters() {
 
 const styles = StyleSheet.create({
   title: { fontSize: 16, fontWeight: "900", paddingHorizontal: 16, marginBottom: 12, textAlign: "left" },
+  dots: { flexDirection: "row", justifyContent: "center", gap: 6, marginTop: 4 },
+  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: brandTint(0.25) },
+  dotOn: { width: 18, backgroundColor: BRAND },
   row: { gap: 12, paddingHorizontal: 16, paddingBottom: 8 },
   card: {
-    width: 128,
     aspectRatio: 9 / 16,
     borderRadius: 16,
     overflow: "hidden",
