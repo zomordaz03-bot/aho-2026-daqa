@@ -1,6 +1,5 @@
 import { describe, expect, test } from "bun:test";
 import { flattenZones } from "../src/lib/zones";
-import { coverageError } from "../src/lib/service-coverage";
 
 const ring = [[31.86, 31.23], [31.89, 31.23], [31.89, 31.20], [31.86, 31.20], [31.86, 31.23]];
 const raw = [{ governorateAr: "الدقهلية", zones: [{ _id: "g", nameAr: "الجمالية", lat: 31.21, lng: 31.87, radiusMeters: null, geometry: { type: "Polygon", coordinates: [ring] } }] }];

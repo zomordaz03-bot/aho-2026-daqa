@@ -123,3 +123,4 @@
 - [x] Protect both proxy paths against request/response interruptions and timeouts: 17 proxy/migration tests pass; browser probes return normal signed-out 401 JSON with no-store, preview build OK. Authenticated account retrieval was not tested; official backend credentials are unavailable for this request.
 
 - [x] Reproduced cancelled proxy GETs causing framework eager-parser 500s. Raw proxy entry now bypasses parser: six isolated browser cancellations produce no new server errors; subsequent auth/cart reads return normal 401 JSON. Pharmacy page opens at user viewport without page errors; 24 regression tests and preview build pass. Signed-in cart permission remains an external backend rejection (preview logs 403).
+- [ ] Connect Resend in new workspace
