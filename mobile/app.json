@@ -4,12 +4,13 @@
     "slug": "alo",
     "owner": "alooooooooooooos-team",
     "scheme": "aho",
-    "version": "2.2.1",
+    "version": "2.2.2",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "newArchEnabled": false,
     "splash": {
+      "image": "./assets/splash-blank.png",
       "backgroundColor": "#FFFFFF"
     },
     "assetBundlePatterns": [
@@ -41,7 +42,7 @@
       "package": "com.mohamedessa.aho",
       "googleServicesFile": "./google-services.json",
       "allowBackup": false,
-      "versionCode": 25,
+      "versionCode": 26,
       "softwareKeyboardLayoutMode": "resize",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
@@ -110,6 +111,8 @@
       [
         "expo-splash-screen",
         {
+          "image": "./assets/splash-blank.png",
+          "imageWidth": 1,
           "backgroundColor": "#FFFFFF"
         }
       ],
