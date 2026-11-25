@@ -7,6 +7,7 @@ import { useIsFocused } from "@react-navigation/native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { MaterialCommunityIcons } from "@/components/Icon";
 import { meQuery, storesQuery } from "@/lib/queries";
+import { sortStoresByNearest } from "@/lib/nearest-stores";
 import { addressesQuery, useSelectedAddress } from "@/lib/addresses";
 import { useDetectedLocation } from "@/lib/geo";
 import { StoreCard, StoreCardCompact } from "@/components/StoreCard";
@@ -63,11 +64,12 @@ export default function Home() {
   const zone = address && typeof address.zoneId === "object" ? (address.zoneId as Zone) : null;
   const zoneId = zone?._id ?? (typeof address?.zoneId === "string" ? address.zoneId : undefined);
 
-  const query = useQuery(storesQuery({ type: type === "all" ? undefined : type, category: category || undefined, zoneId }));
+  const query = useQuery(storesQuery({ type: type === "all" ? undefined : type, category: category || undefined }));
   const stores = useMemo(() => {
-    const list = query.data ?? [];
+    const origin = address && Number.isFinite(address.lat) ? address : detected ?? zone;
+    const list = sortStoresByNearest(query.data ?? [], origin, zoneId);
     return openOnly ? list.filter((s) => s.isOpen) : list;
-  }, [query.data, openOnly]);
+  }, [query.data, openOnly, address, detected, zone, zoneId]);
 
   const activeFilter = type !== "all" || !!category || openOnly;
   const featured = stores.slice(0, 5);
