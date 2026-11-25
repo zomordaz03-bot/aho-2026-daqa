@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { BackHandler, FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useTheme } from "react-native-paper";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { useIsFocused } from "@react-navigation/native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -15,7 +15,7 @@ import { storePhoto } from "@/lib/pharmacy-images";
 import { PromoPosters } from "@/components/PromoPosters";
 import { FlashSale } from "@/components/FlashSale";
 import { EmptyState, ErrorState, StoreCardSkeleton } from "@/components/States";
-import { ACCENT, BRAND, shadow } from "@/lib/theme";
+import { ACCENT, BRAND, BRAND_ON, shadow } from "@/lib/theme";
 import type { Store, Zone } from "@/lib/types";
 import { BackButton } from "@/components/BackButton";
 import { Image } from "expo-image";
@@ -55,6 +55,7 @@ export default function Home() {
   const [category, setCategory] = useState("");
   const [openOnly, setOpenOnly] = useState(false);
 
+  const insets = useSafeAreaInsets();
   const me = useQuery(meQuery());
   const addresses = useQuery({ ...addressesQuery(), enabled: me.isSuccess });
   const { address } = useSelectedAddress(addresses.data);
@@ -131,9 +132,9 @@ export default function Home() {
   );
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.background }} edges={["top"]}>
-      {/* App bar */}
-      <View style={styles.appBar}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: c.background }} edges={[]}>
+      {/* App bar: same AHO blue brand header as every other screen */}
+      <View style={[styles.appBar, { paddingTop: insets.top + 8 }]}>
         <View style={styles.addrWrap}>
           <View style={[styles.logoWrap, shadow.card]}>
             <Image source={require("../../assets/logo-tight.png")} style={{ width: 48, height: 48 }} contentFit="cover" accessibilityLabel="AHO" />
@@ -141,10 +142,10 @@ export default function Home() {
           <View style={{ flex: 1, minWidth: 0 }}>
             <View style={styles.row}>
               <MaterialCommunityIcons name="map-marker" size={12} color={ACCENT} />
-              <Text style={[styles.deliverTo, { color: c.onSurfaceVariant }]}>{address ? "التوصيل إلى" : "موقعك الحالي"}</Text>
+              <Text style={[styles.deliverTo, { color: BRAND_ON, opacity: 0.85 }]}>{address ? "التوصيل إلى" : "موقعك الحالي"}</Text>
             </View>
             <Pressable style={styles.row} onPress={() => router.push("/addresses")} accessibilityRole="button">
-              <Text numberOfLines={1} style={[styles.zone, { color: c.onSurface }]}>
+              <Text numberOfLines={1} style={[styles.zone, { color: BRAND_ON }]}>
                 {zone?.nameAr
                   ? `${zone.nameAr}${address?.label ? ` · ${address.label}` : ""}`
                   : address
@@ -153,7 +154,7 @@ export default function Home() {
                       ? `${detected.zoneName}${detected.street ? ` · ${detected.street}` : ""}`
                       : "جاري تحديد موقعك..."}
               </Text>
-              <MaterialCommunityIcons name="chevron-down" size={16} color={c.onSurface} />
+              <MaterialCommunityIcons name="chevron-down" size={16} color={BRAND_ON} />
             </Pressable>
           </View>
         </View>
@@ -237,10 +238,9 @@ export default function Home() {
 }
 
 function SquareButton({ icon, label, onPress, badge = 0 }: { icon: string; label: string; onPress: () => void; badge?: number }) {
-  const c = useTheme().colors;
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={[styles.square, { backgroundColor: c.surface, borderColor: c.outlineVariant }]}>
-      <MaterialCommunityIcons name={icon as never} size={20} color={c.onSurface} />
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={[styles.square, { backgroundColor: "rgba(255,255,255,0.16)", borderColor: "rgba(255,255,255,0.35)" }]}>
+      <MaterialCommunityIcons name={icon as never} size={20} color={BRAND_ON} />
       {badge > 0 && (
         <View style={styles.badge}>
           <Text style={styles.badgeText}>{badge}</Text>
@@ -410,7 +410,7 @@ function HeroCarousel({ stores, onOpenStore, active }: { stores: Store[]; onOpen
 
 const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 4 },
-  appBar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12 },
+  appBar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12, backgroundColor: BRAND, borderBottomWidth: 3, borderBottomColor: ACCENT },
   addrWrap: { flex: 1, flexDirection: "row", alignItems: "center", gap: 12, minWidth: 0 },
   logoWrap: { backgroundColor: "#fff", borderRadius: 14, overflow: "hidden", width: 48, height: 48 },
   deliverTo: { fontSize: 11, fontWeight: "600" },
