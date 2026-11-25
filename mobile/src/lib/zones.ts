@@ -1,6 +1,29 @@
 import type { Zone } from "./types";
 
-type RawZone = Partial<Zone> & { objectId?: string; id?: string };
+type RawZone = Partial<Zone> & {
+  objectId?: string;
+  id?: string;
+  geometry?: unknown;
+  polygonGeoJSON?: unknown;
+  radiusMeters?: number | null;
+};
+
+function asPolygon(v: unknown): Zone["boundary"] {
+  const g = v as { type?: string; coordinates?: unknown } | null | undefined;
+  if (!g || g.type !== "Polygon" || !Array.isArray(g.coordinates)) return undefined;
+  const rings = (g.coordinates as unknown[]).filter(
+    (r): r is number[][] =>
+      Array.isArray(r) && r.length >= 4 &&
+      r.every((pt) => Array.isArray(pt) && typeof pt[0] === "number" && typeof pt[1] === "number"),
+  );
+  return rings.length ? { type: "Polygon", coordinates: rings } : undefined;
+}
+
+function radiusKmOf(z: RawZone): number | undefined {
+  if (typeof z.radiusKm === "number" && z.radiusKm > 0) return z.radiusKm;
+  if (typeof z.radiusMeters === "number" && z.radiusMeters > 0) return z.radiusMeters / 1000;
+  return undefined;
+}
 type RawGroup = { governorateId?: string; governorateAr?: string; zones?: RawZone[] };
 
 /**
@@ -25,8 +48,8 @@ export function flattenZones(items: unknown[]): Zone[] {
       governorateAr: z.governorateAr ?? group?.governorateAr,
       deliverable: z.deliverable,
       active: z.active,
-      boundary: z.boundary,
-      radiusKm: z.radiusKm,
+      boundary: asPolygon(z.boundary) ?? asPolygon(z.geometry) ?? asPolygon(z.polygonGeoJSON),
+      radiusKm: radiusKmOf(z),
     });
   };
   for (const item of items ?? []) {
