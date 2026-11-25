@@ -17,6 +17,13 @@ function styleSpec(): maplibregl.StyleSpecification {
   return {
     version: 8,
     sources: {
+      street: {
+        type: "raster",
+        tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
+        tileSize: 256,
+        maxzoom: 19,
+        attribution: "© OpenStreetMap",
+      },
       base: {
         type: "raster",
         tiles: [tileTemplate(dark ? "dark" : "light")],
@@ -24,7 +31,8 @@ function styleSpec(): maplibregl.StyleSpecification {
         attribution: "© Mapbox © OpenStreetMap",
       },
     },
-    layers: [{ id: "base", type: "raster", source: "base" }],
+    // Public streets sit underneath, so a refused AHO tile never leaves a blank map.
+    layers: [{ id: "street", type: "raster", source: "street" }, { id: "base", type: "raster", source: "base" }],
   };
 }
 
