@@ -125,4 +125,4 @@
 - [x] Reproduced cancelled proxy GETs causing framework eager-parser 500s. Raw proxy entry now bypasses parser: six isolated browser cancellations produce no new server errors; subsequent auth/cart reads return normal 401 JSON. Pharmacy page opens at user viewport without page errors; 24 regression tests and preview build pass. Signed-in cart permission remains an external backend rejection (preview logs 403).
 - [x] Connect Resend in new workspace
 
-- [ ] Connect Resend in new workspace
+- [x] Connect Resend in new workspace
