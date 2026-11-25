@@ -1,7 +1,7 @@
 import { memo, useEffect, useMemo, useRef, useState } from "react";
-import { I18nManager, Image, PanResponder, Platform, Pressable, StyleSheet, View, type LayoutChangeEvent } from "react-native";
+import { I18nManager, Image, Text, PanResponder, Platform, Pressable, StyleSheet, View, type LayoutChangeEvent } from "react-native";
 import { MaterialCommunityIcons } from "@/components/Icon";
-import { tileUrlTemplate, mapHeaders } from "@/lib/maps";
+import { tileUrlTemplate, mapHeaders, publicTileUrl, PUBLIC_TILE_HEADERS } from "@/lib/maps";
 import Svg, { Path, Circle, Rect } from "react-native-svg";
 import type { Zone } from "@/lib/types";
 import { isOpenZone } from "@/lib/service-coverage";
@@ -193,14 +193,15 @@ function TileMapBase({
 
   return (
     <View style={[styles.root, { height, backgroundColor: dark ? "#1f2937" : "#e5e7eb" }]} onLayout={onLayout} {...responder.panHandlers}>
+      <Text pointerEvents="none" style={styles.attribution}>© OpenStreetMap</Text>
       {/* Layout is forced LTR so map pixels are never mirrored by the RTL UI. */}
       <View style={[StyleSheet.absoluteFill, { direction: "ltr", transform: [{ scale: pinch }] }]} pointerEvents="none">
         {tiles.map((t) => (
-          <Image
+          <MapTile
             key={`${zoom}/${t.x}/${t.y}/${t.left}`}
-            source={{ headers: mapHeaders(), uri: template.replace("{z}", String(zoom)).replace("{x}", String(t.x)).replace("{y}", String(t.y)) }}
+            uri={template.replace("{z}", String(zoom)).replace("{x}", String(t.x)).replace("{y}", String(t.y))}
+            fallbackUri={publicTileUrl(zoom, t.x, t.y)}
             style={{ position: "absolute", [X_KEY]: t.left, top: t.top, width: TILE, height: TILE }}
-            fadeDuration={0}
           />
         ))}
         {origin && serviceZones && width > 0 && (
@@ -266,6 +267,7 @@ function TileMapBase({
 export const TileMap = memo(TileMapBase);
 
 const styles = StyleSheet.create({
+  attribution: { position: "absolute", bottom: 4, left: 6, zIndex: 3, fontSize: 9, color: "#334155", backgroundColor: "rgba(255,255,255,0.75)", paddingHorizontal: 4, borderRadius: 4 },
   root: { width: "100%", overflow: "hidden" },
   marker: {
     position: "absolute",
@@ -281,3 +283,17 @@ const styles = StyleSheet.create({
   zoom: { position: "absolute", top: 8, end: 8, backgroundColor: "#fff", borderRadius: 10, overflow: "hidden", elevation: 3 },
   zoomBtn: { width: 36, height: 36, alignItems: "center", justifyContent: "center" },
 });
+
+
+/** AHO tile first; if that tile is refused or unreachable, the public street map keeps the picker usable. */
+function MapTile({ uri, fallbackUri, style }: { uri: string; fallbackUri: string; style: object }) {
+  const [failed, setFailed] = useState(false);
+  return (
+    <Image
+      source={failed ? { uri: fallbackUri, headers: PUBLIC_TILE_HEADERS } : { uri, headers: mapHeaders() }}
+      onError={() => setFailed(true)}
+      style={style}
+      fadeDuration={0}
+    />
+  );
+}

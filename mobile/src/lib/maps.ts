@@ -17,6 +17,12 @@ export function tileUrlTemplate(dark = false) {
   return `${MAPS_PROXY_URL}/api/public/maps/tiles/{z}/{x}/{y}@2x?style=${dark ? "dark" : "streets"}`;
 }
 
+/** Public street tiles used only when an AHO tile cannot load. */
+export function publicTileUrl(z: number, x: number, y: number) {
+  return `https://tile.openstreetmap.org/${z}/${x}/${y}.png`;
+}
+export const PUBLIC_TILE_HEADERS = { "User-Agent": "AHO-Customer/2 (+https://www.aho-eg.com)" };
+
 export interface DirectionsResult {
   distanceKm: number;
   etaMinutes: number;
