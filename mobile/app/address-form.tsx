@@ -22,6 +22,7 @@ import { groupByGovernorate } from "@/lib/zones";
 import { addressCoverageError, zoneAtPoint } from "@/lib/service-coverage";
 import { addressFromPoint, detectLocation, getDetectedLocation } from "@/lib/geo";
 import { ACCENT, BRAND } from "@/lib/theme";
+import { addressMapHeight } from "@/lib/address-layout";
 
 /**
  * Full-screen address form (replaces the old pop-up dialog, which could close
@@ -32,6 +33,9 @@ export default function AddressForm() {
   const theme = useTheme();
   const { height: winHeight } = useWindowDimensions();
   const c = theme.colors;
+  const hintStyle = { fontSize: 12, color: c.onSurfaceVariant, marginBottom: 6 } as const;
+  // Keep the map small so the fields below stay visible on the first screen.
+  const mapHeight = addressMapHeight(winHeight);
   const router = useRouter();
   const qc = useQueryClient();
   const { id } = useLocalSearchParams<{ id?: string }>();
@@ -95,11 +99,13 @@ export default function AddressForm() {
   const [gov, setGov] = useState<string | null>(null);
   const activeGov = gov ?? selectedZone?.governorateAr ?? groups[0]?.name ?? null;
 
-  // The address text is always generated from the pin — never typed by hand.
+  // The pin fills the address text, but the customer may type it by hand instead.
   const [locating, setLocating] = useState(false);
+  const manualLine = useRef(false);
   const geoSeq = useRef(0);
   useEffect(() => {
     if (typeof form.lat !== "number" || typeof form.lng !== "number") return;
+    if (manualLine.current) return;
     if (editing && form.lat === editing.lat && form.lng === editing.lng && form.line1) return;
     const seq = ++geoSeq.current;
     setLocating(true);
@@ -117,6 +123,8 @@ export default function AddressForm() {
   }, [form.lat, form.lng, form.zoneId, allZones.length]);
 
   const onPin = (p: { lat: number; lng: number }) => {
+    // Dragging the map means "use the map", so the pin's address fills the field again.
+    manualLine.current = false;
     setForm((f) => {
       const next = { ...f, lat: p.lat, lng: p.lng };
       if (!manualZone.current) {
@@ -194,13 +202,14 @@ export default function AddressForm() {
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
           <Text style={styles.label}>المكان على الخريطة</Text>
+          <Text style={hintStyle}>حرّك الدبوس على الخريطة، أو اكتب العنوان يدويًا تحت</Text>
           <LocationPicker
             key={editing?._id ?? "new"}
             value={typeof form.lat === "number" && typeof form.lng === "number" ? { lat: form.lat, lng: form.lng } : null}
             onChange={onPin}
             zones={allZones}
             jump={jump}
-            height={Math.round(winHeight * 0.68)}
+            height={mapHeight}
           />
           <HelperText type="info">الأخضر: التوصيل متاح · الأحمر: خارج مناطق التوصيل</HelperText>
           <HelperText type="error" visible={touched && Boolean(errors.lat)}>
@@ -238,13 +247,20 @@ export default function AddressForm() {
 
           <TextInput
             mode="outlined"
-            label="العنوان (بيتحدد تلقائيًا من الخريطة)"
+            label="العنوان"
+            placeholder="مثال: 12 شارع التحرير، الدور الثالث"
             value={locating && !form.line1 ? "جاري تحديد العنوان…" : form.line1}
-            editable={false}
+            onChangeText={(v) => {
+              manualLine.current = true;
+              setLocating(false);
+              setForm((f) => ({ ...f, line1: v }));
+            }}
             multiline
-            right={<TextInput.Icon icon="crosshairs-gps" />}
+            maxLength={160}
+            right={<TextInput.Icon icon="pencil-outline" />}
             error={touched && Boolean(errors.line1)}
           />
+          <Text style={hintStyle}>لو حرّكت الدبوس، العنوان يتكتب لوحده من الخريطة</Text>
           <HelperText type="error" visible={touched && Boolean(errors.line1)}>
             {errors.line1}
           </HelperText>

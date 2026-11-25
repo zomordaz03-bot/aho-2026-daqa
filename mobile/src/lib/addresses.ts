@@ -153,7 +153,7 @@ export function validateAddress(
   const line1 = input.line1?.trim() ?? "";
   const label = input.label?.trim() ?? "";
 
-  if (!line1) errors.line1 = "حرّك الدبوس على الخريطة لتحديد العنوان";
+  if (!line1) errors.line1 = "اكتب العنوان أو حرّك الدبوس على الخريطة";
   else if (line1.length < 8) errors.line1 = "العنوان قصير — اكتب الشارع ورقم العمارة والدور";
   else if (line1.length > 160) errors.line1 = "العنوان طويل جداً (160 حرف كحد أقصى)";
   else if (!/[\p{L}]/u.test(line1)) errors.line1 = "العنوان لازم يحتوي على حروف مش أرقام بس";
