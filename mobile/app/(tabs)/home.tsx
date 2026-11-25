@@ -39,7 +39,7 @@ const TYPE_OPTIONS = [
 const STORE_FALLBACK = "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=600&q=70";
 
 const BANNERS = [
-  { id: "b1", title: "كل طلبات البيت في مكان واحد", subtitle: "مطاعم، ماركت وصيدليات لحد باب البيت", cta: "اطلب الآن", color: BRAND, emoji: "🛵" },
+  { id: "b1", title: "كل طلبات البيت في مكان واحد", subtitle: "مطاعم، ماركت وصيدليات لحد باب البيت", color: BRAND, emoji: "🛵", art: require("../../assets/delivery-rider.png") as number },
   { id: "b2", title: "توصيل مجاني اليوم", subtitle: "على جميع المطاعم القريبة منك", cta: "استكشف", color: ACCENT, emoji: "🚀", art: require("../../assets/delivery-courier.png") as number },
 ];
 
@@ -288,7 +288,7 @@ function Section({ title, subtitle, onAll, children }: { title: string; subtitle
 }
 
 type Slide =
-  | { kind: "promo"; id: string; title: string; subtitle: string; cta: string; color: string; emoji: string; art?: number }
+  | { kind: "promo"; id: string; title: string; subtitle: string; cta?: string; color: string; emoji: string; art?: number }
   | { kind: "store"; id: string; store: Store };
 
 function HeroCarousel({ stores, onOpenStore, active }: { stores: Store[]; onOpenStore: (s: Store) => void; active: boolean }) {
@@ -368,9 +368,11 @@ function HeroCarousel({ stores, onOpenStore, active }: { stores: Store[]; onOpen
                   <View style={{ maxWidth: "70%", alignItems: "flex-start" }}>
                     <Text style={styles.heroSub}>{s.subtitle}</Text>
                     <Text style={styles.heroTitle}>{s.title}</Text>
-                    <View style={styles.heroCta}>
-                      <Text style={{ color: BRAND, fontSize: 12, fontWeight: "900" }}>{s.cta}</Text>
-                    </View>
+                    {s.cta ? (
+                      <View style={styles.heroCta}>
+                        <Text style={{ color: BRAND, fontSize: 12, fontWeight: "900" }}>{s.cta}</Text>
+                      </View>
+                    ) : null}
                   </View>
                   {s.art ? (
                     <Image source={s.art} style={styles.heroArt} contentFit="contain" accessible={false} />
