@@ -53,6 +53,9 @@
         "ACCESS_FINE_LOCATION",
         "POST_NOTIFICATIONS"
       ],
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO"
+      ],
       "config": {
         "googleMaps": {
           "apiKey": ""
@@ -147,6 +150,7 @@
       [
         "expo-image-picker",
         {
+          "microphonePermission": false,
           "photosPermission": "AHO بيحتاج صورك عشان ترفع الروشتة للصيدلية",
           "cameraPermission": "AHO بيحتاج الكاميرا عشان تصوّر الروشتة"
         }
