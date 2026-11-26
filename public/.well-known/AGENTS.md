@@ -1,0 +1,1 @@
+- Customer Android App Links use the public assetlinks.json with certificates verified from the official site's association and actual signed customer APK; reverify Google Play app-signing certificates before release rather than assuming upload and Play keys match.

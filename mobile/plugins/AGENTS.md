@@ -1,0 +1,1 @@
+- Apply native Android security overrides via Expo config plugins so clean builds retain them; keep the launcher and permission-protected FCM receivers untouched.

@@ -2,6 +2,7 @@
 - Use pharmacy-images for native pharmacy covers and medicine pictures; bundled category photos replace only known demo artwork, missing links or failed requests, so original signed backend photos retain priority and pharmacy screens do not fall back to food.
 
 ## Account safety
+- Embedded official pages apply shared WebView security props with remote debugging disabled explicitly, so dependency debug defaults cannot expose pages.
 - Order chat uses the pure shared/order-chat contract through platform API adapters and Metro watches only that shared folder; the official backend owns participants, durable history and pickup closure, so never make checkout depend on chat or substitute local/demo messages for saved conversations.
 - Non-secret private storage is account-scoped and cleared on logout/revocation/switch; reset in-memory subscribers and reject late responses so a shared phone never inherits another account's data.
 - Store credentials only in expo-secure-store; retire static-key legacy tokens with one upgrade login so distributed APK keys cannot decrypt active sessions.

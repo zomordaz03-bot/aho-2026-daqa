@@ -8,6 +8,7 @@ import { WebView } from "react-native-webview";
 import { OFFICIAL_SITE } from "@/lib/legal";
 import { BRAND } from "@/lib/theme";
 import { officialPageUrl } from "@/lib/native-security";
+import { WEBVIEW_SECURITY } from "@/lib/webview-policy";
 
 /** In-app reader for official AHO pages (legal/support) — customers never leave the app. */
 export default function InAppWeb() {
@@ -23,7 +24,7 @@ export default function InAppWeb() {
         <Appbar.Content title={title || "AHO"} />
       </BrandAppbar>
       <View style={{ flex: 1 }}>
-        <WebView source={{ uri: safe }} originWhitelist={["https://www.aho-eg.com", "https://aho-eg.com"]} onShouldStartLoadWithRequest={(request) => officialPageUrl(request.url)} onLoadEnd={() => setLoading(false)} setSupportMultipleWindows allowFileAccess={false} allowUniversalAccessFromFileURLs={false} mixedContentMode="never" />
+        <WebView {...WEBVIEW_SECURITY} source={{ uri: safe }} originWhitelist={["https://www.aho-eg.com", "https://aho-eg.com"]} onShouldStartLoadWithRequest={(request) => officialPageUrl(request.url)} onLoadEnd={() => setLoading(false)} setSupportMultipleWindows />
         {loading && (
           <View style={{ position: "absolute", inset: 0, alignItems: "center", justifyContent: "center" }}>
             <ActivityIndicator color={BRAND} size="large" />
