@@ -1256,4 +1256,7 @@ export const EN: Record<string, string> = {
  "تعديل الطلب": "Edit order",
  "استلام من الفرع": "Pickup from branch",
  "صورة الروشتة": "Prescription photo",
+ "جاري التأكد من إمكانية تنفيذ الطلب": "Checking order availability",
+ "تعذّر التأكد من إمكانية تنفيذ الطلب. جرّب تاني.": "Couldn't verify order availability. Please try again.",
+ "التوصيل من المتجر ده مش متاح حالياً للعنوان المختار. غيّر العنوان أو جرّب تاني.": "Delivery from this store is currently unavailable for the selected address. Change the address or try again.",
 };

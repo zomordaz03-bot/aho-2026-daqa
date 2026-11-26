@@ -9,6 +9,7 @@ import { useMe } from "@/lib/auth";
 import { cartActions, useCart, cartSubtotal, cartCount } from "@/lib/cart";
 import { usePromo, promoActions, promoDiscount, quoteCoupon } from "@/lib/promo";
 import { fetchOrderQuote } from "@/lib/quote";
+import { orderAvailabilityReason, requireFreshOrderQuote } from "../../shared/order-availability";
 import { usePlusSubscription, isPlusActive } from "@/lib/plus";
 
 import {
@@ -153,6 +154,7 @@ function CheckoutPage() {
       payMethod,
       mode,
       plusActive ? plusSub?.plan : null,
+      cart.items,
     ],
     queryFn: () =>
       fetchOrderQuote({
@@ -191,8 +193,11 @@ function CheckoutPage() {
   const usingWallet = payMethod === "wallet" && walletEnough;
 
   // سبب واضح يمنع تأكيد الطلب — من غيره الزرار كان بيتقفل من غير ما العميل يعرف ليه.
+  const availabilityReason = orderAvailabilityReason({ required: !requestOnly, fetching: orderQuoteQ.isFetching, verified: orderQuoteQ.isSuccess, error: orderQuoteQ.error });
   const blockReason = !isPickup && !activeAddrId
     ? "اختر عنوان التوصيل أولاً"
+    : availabilityReason
+      ? availabilityReason
     : requestOnly && payMethod !== "cash"
       ? "طلب الروشتة يتسعر بعد مراجعة الصيدلي، اختار كاش"
     : belowMin
@@ -209,6 +214,10 @@ function CheckoutPage() {
 
   const place = useMutation({
     mutationFn: async () => {
+      if (blockReason) throw new Error(blockReason);
+      if (!requestOnly) {
+        await requireFreshOrderQuote(() => orderQuoteQ.refetch());
+      }
       if (requestOnly && payMethod !== "cash") throw new Error("طلب الروشتة يتسعر بعد مراجعة الصيدلي، اختار كاش");
       if (!cart.storeId || (!isPickup && !activeAddrId)) throw new Error("بيانات ناقصة");
 
@@ -812,6 +821,11 @@ function CheckoutPage() {
 
         {blockReason && !place.isError && (
           <p className="mx-5 mt-3 text-sm text-destructive">{blockReason}</p>
+        )}
+        {orderQuoteQ.isError && !requestOnly && (
+          <Button variant="outline" className="mx-5 mt-3" onClick={() => { void orderQuoteQ.refetch(); }} disabled={orderQuoteQ.isFetching}>
+            إعادة المحاولة
+          </Button>
         )}
         {!isPickup && !activeAddrId && (
           <div className="px-5 mt-3">

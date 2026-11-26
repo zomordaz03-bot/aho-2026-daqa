@@ -13,6 +13,7 @@ import { api } from "@/lib/api";
 import { PrescriptionScan } from "@/components/PrescriptionScan";
 import { prescriptionRequestOnly, prescriptionOrderFields } from "@/lib/prescription-attachment";
 import { ordersRepo } from "@/lib/repository";
+import { orderAvailabilityReason, requireFreshOrderQuote } from "../../shared/order-availability";
 import { formatEGP } from "@/lib/format";
 import { checkoutTotal, newPaymentRef } from "@/lib/checkout-total";
 import { needsDeliveryAddress, orderPickupCode, pickupReadyMinutes, type Fulfillment } from "@/lib/fulfillment";
@@ -71,10 +72,10 @@ export default function Checkout() {
   // Server-authoritative pricing; the local sum is only a fallback.
   const quote = useQuery({
     // Tip is deliberately left out of the quote and added once below.
-    queryKey: ["order-quote", state.storeId, address?._id, params.code, method, subtotal, mode],
+    queryKey: ["order-quote", state.storeId, address?._id, params.code, method, subtotal, mode, state.lines],
     queryFn: () =>
       ordersRepo.quote({
-        storeId: state.storeId!,
+        storeId: state.storeId ?? "",
         addressId: isPickup ? undefined : address?._id,
         fulfillment: mode,
         couponCode: params.code || undefined,
@@ -101,6 +102,10 @@ export default function Checkout() {
 
   const place = useMutation({
     mutationFn: async (paymentRef?: string) => {
+      if (blockReason) throw new Error(blockReason);
+      if (!requestOnly) {
+        await requireFreshOrderQuote(() => quote.refetch());
+      }
       if (requestOnly && method !== "cash") throw new Error("طلب الروشتة يتسعر بعد مراجعة الصيدلي، اختار كاش");
       let prescriptionId: string | undefined;
       if (state.prescription) {
@@ -148,8 +153,11 @@ export default function Checkout() {
   });
 
   // A clear reason why the order can't be placed yet, shown above the button.
+  const availabilityReason = orderAvailabilityReason({ required: !requestOnly, fetching: quote.isFetching, verified: quote.isSuccess, error: quote.error });
   const blockReason = needsAddress && !address
     ? "اختار عنوان التوصيل الأول"
+    : availabilityReason
+      ? availabilityReason
     : requestOnly && method !== "cash"
       ? "طلب الروشتة يتسعر بعد مراجعة الصيدلي، اختار كاش"
     : tipError
@@ -460,11 +468,12 @@ export default function Checkout() {
       </KeyboardAvoidingView>
 
       <SafeAreaView edges={["bottom"]} style={[styles.bottomBar, { backgroundColor: c.surface, borderTopColor: c.outlineVariant }]}>
+        {quote.isError && !requestOnly && <Button icon="refresh" onPress={() => { void quote.refetch(); }} disabled={quote.isFetching}>إعادة المحاولة</Button>}
         {quoteDiscount > 0 && <SavedStrip amount={formatEGP(quoteDiscount)} />}
         {!!blockReason && (
           <View style={[styles.rowGap, { justifyContent: "center", paddingTop: 8 }]}>
             <MaterialCommunityIcons name="information-outline" size={14} color={c.onSurfaceVariant} />
-            <Text style={{ fontSize: 12, color: c.onSurfaceVariant }}>{blockReason}</Text>
+            <Text style={{ fontSize: 12, color: c.onSurfaceVariant, flexShrink: 1, textAlign: "center" }}>{blockReason}</Text>
           </View>
         )}
         {needsAddress && !address && (
@@ -475,7 +484,7 @@ export default function Checkout() {
         <View style={{ padding: 12 }}>
           <Pressable
             onPress={submit}
-            disabled={place.isPending}
+            disabled={place.isPending || Boolean(blockReason)}
             style={[styles.ctaBtn, { opacity: place.isPending || blockReason ? 0.6 : 1 }]}
             accessibilityRole="button"
             accessibilityState={{ disabled: place.isPending || !!blockReason }}

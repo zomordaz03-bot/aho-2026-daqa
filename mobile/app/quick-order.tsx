@@ -14,6 +14,8 @@ import { cart, cartCount, cartSubtotal, useCart } from "@/lib/cart";
 import { formatEGP } from "@/lib/format";
 import { checkoutTotal } from "@/lib/checkout-total";
 import { placeQuickOrder, quickOrderBlocker, quickQuote } from "@/lib/quick-order";
+import { orderAvailabilityReason, requireFreshOrderQuote } from "../../shared/order-availability";
+import { Button } from "react-native-paper";
 import { ACCENT, BRAND, shadow } from "@/lib/theme";
 import type { Order } from "@/lib/types";
 
@@ -38,8 +40,11 @@ export default function QuickOrder() {
   const hasPrescription = Boolean(state.prescription);
 
   const quote = useQuery({
-    queryKey: ["quick-quote", state.storeId, address?._id, subtotal],
-    queryFn: () => quickQuote({ storeId: state.storeId!, address: address!, lines: state.lines }),
+    queryKey: ["quick-quote", state.storeId, address?._id, subtotal, state.lines],
+    queryFn: () => {
+      if (!state.storeId || !address) throw new Error("مفيش عنوان توصيل محفوظ — ضيف عنوان الأول");
+      return quickQuote({ storeId: state.storeId, address, lines: state.lines });
+    },
     enabled: Boolean(state.storeId && address?._id) && state.lines.length > 0,
     staleTime: 20_000,
     retry: 1,
@@ -61,10 +66,15 @@ export default function QuickOrder() {
       address,
       addressesLoaded: !addresses.isLoading || Boolean(addresses.data),
       hasPrescription,
-    }) ?? (unavailable.length ? "شيل الأصناف غير المتاحة من السلة علشان تكمل" : null);
+    }) ?? orderAvailabilityReason({ required: true, fetching: quote.isFetching, verified: quote.isSuccess, error: quote.error }) ?? (unavailable.length ? "شيل الأصناف غير المتاحة من السلة علشان تكمل" : null);
 
   const place = useMutation({
-    mutationFn: () => placeQuickOrder({ storeId: state.storeId!, address: address!, lines: state.lines }),
+    mutationFn: async () => {
+      if (blocker) throw new Error(blocker);
+      if (!state.storeId || !address) throw new Error("مفيش عنوان توصيل محفوظ — ضيف عنوان الأول");
+      await requireFreshOrderQuote(() => quote.refetch());
+      return placeQuickOrder({ storeId: state.storeId, address, lines: state.lines });
+    },
     onSuccess: (order: Order) => {
       // Same stack cleanup as checkout: back from success/tracking never
       // lands on an empty quick-order screen.
@@ -199,13 +209,14 @@ export default function QuickOrder() {
         {!!blocker && (
           <View style={{ flexDirection: "row", gap: 6, justifyContent: "center", paddingTop: 8 }}>
             <MaterialCommunityIcons name="information-outline" size={14} color={c.onSurfaceVariant} />
-            <Text style={{ fontSize: 12, color: c.onSurfaceVariant }}>{blocker}</Text>
+            <Text style={{ fontSize: 12, color: c.onSurfaceVariant, flexShrink: 1, textAlign: "center" }}>{blocker}</Text>
           </View>
         )}
         <View style={{ padding: 12 }}>
+          {quote.isError && <Button icon="refresh" onPress={() => { void quote.refetch(); }} disabled={quote.isFetching}>إعادة المحاولة</Button>}
           <Pressable
             onPress={() => (blocker ? setToast(blocker) : place.mutate())}
-            disabled={place.isPending}
+            disabled={place.isPending || Boolean(blocker)}
             style={[styles.cta, { opacity: place.isPending || blocker ? 0.6 : 1 }]}
             accessibilityRole="button"
             accessibilityState={{ disabled: place.isPending || !!blocker }}
