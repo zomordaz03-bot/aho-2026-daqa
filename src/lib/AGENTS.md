@@ -1,3 +1,4 @@
 - Browser account boundaries clear private disk/cache state and navigate to a fresh document; guard late refresh and cart responses so shared-browser users cannot inherit a previous account.
 - Read SSE with fetch Authorization headers and polling fallback; never put bearer tokens in stream URLs.
 - Account deletion requires fresh password authentication for the same user, while the external backend must independently enforce recent-auth proof.
+- Payment return navigation uses the configured canonical HTTPS web origin, never request authority or forwarded headers, so caller-controlled hosts cannot become trusted payment destinations.

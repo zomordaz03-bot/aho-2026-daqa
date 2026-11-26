@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 
 import { customerSession, ownedOrder } from "@/lib/customer-session";
+import { PAYMENT_RETURN_ORIGIN } from "@/lib/backend-config";
 import { paymentSchema as createSchema, paymentTerms } from "@/lib/security-policy";
 
 const json = (data: unknown, status = 200) =>
@@ -93,8 +94,7 @@ export const Route = createFileRoute("/api/payments/easykash")({
 
         const reference =
           p.reference ?? `aho-${Date.now().toString(36)}-${crypto.randomUUID().slice(0, 8)}`;
-        const origin = new URL(request.url).origin;
-        const redirectUrl = `${origin}/payment-result?ref=${reference}`;
+        const redirectUrl = `${PAYMENT_RETURN_ORIGIN}/payment-result?ref=${encodeURIComponent(reference)}`;
 
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const { error: insertError } = await supabaseAdmin.from("payment_intents").insert({
