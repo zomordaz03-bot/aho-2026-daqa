@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Alert, Image, View } from "react-native";
+import { Alert, Image, Platform, View } from "react-native";
 import { Button, Text, useTheme } from "react-native-paper";
 import * as ImagePicker from "expo-image-picker";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
@@ -14,7 +14,8 @@ export function PrescriptionScan({ store, onDone, disabled = false }: { store: S
   const choose = async (camera: boolean) => {
     setBusy(true);
     try {
-      const permission = camera ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
+      // Android's system photo picker needs no storage permission (blocked in app.json).
+      const permission = camera ? await ImagePicker.requestCameraPermissionsAsync() : Platform.OS === "android" ? { granted: true } : await ImagePicker.requestMediaLibraryPermissionsAsync();
       if (!permission.granted) { Alert.alert("الروشتة", "محتاجين إذن الكاميرا أو الصور"); return; }
       const options: ImagePicker.ImagePickerOptions = { mediaTypes: ["images"], quality: 1 };
       const result = camera ? await ImagePicker.launchCameraAsync(options) : await ImagePicker.launchImageLibraryAsync(options);
