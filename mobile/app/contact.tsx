@@ -28,9 +28,9 @@ import { api } from "@/lib/api";
 import { usePrefs } from "@/lib/prefs";
 import { ACCENT } from "@/lib/theme";
 
-const PHONE = "+201000000000";
-const WHATSAPP = "https://wa.me/201000000000";
-const EMAIL = "support@aho.app";
+const PHONE = "+201286600608";
+const WHATSAPP = "https://wa.me/201286600608";
+const EMAIL = "support@aho-eg.com";
 
 type Topic = "order" | "payment" | "other";
 

@@ -5,9 +5,9 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { usePrefs } from "@/lib/prefs";
 
-const PHONE = "+201000000000";
-const WHATSAPP = "https://wa.me/201000000000";
-const EMAIL = "support@aho.app";
+const PHONE = "+201286600608";
+const WHATSAPP = "https://wa.me/201286600608";
+const EMAIL = "support@aho-eg.com";
 
 const FAQ = [
   {
