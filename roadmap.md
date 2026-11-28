@@ -1,4 +1,5 @@
 # AHO mobile — match website
+- [ ] Nov 28 (23:12) connect Resend afresh after the workspace move; earlier workspace links are not evidence of current access.
 - [ ] Nov 28 prepare a fresh real Play AAB from current mobile source, signed with the original upload key and verified for 16KB compatibility; deliver an inspected ZIP containing only the AAB.
 - [x] Nov 28 (03:24) login screen is fixed: no scroll view at all, hero height is derived from the viewport so the fields, the button and the register block always stay on screen, and the hero collapses to a slim bar while the keyboard is open. 174 mobile tests pass; a measured layout check at 360x640, 360x560, 393x852 and 412x915 shows zero clipping top or bottom. Native rendering on a real phone and a new Android binary are outside this layout request.
 - [x] Nov 28 (03:24) re-linked Resend in the current workspace after the move; the connection tool confirmed gateway credentials are synced. No OTP email was sent and no external backend email setting was changed.
