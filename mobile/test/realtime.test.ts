@@ -2,6 +2,10 @@ import { describe, expect, it } from "bun:test";
 import { normalizeLivePayload } from "../src/lib/realtime";
 
 describe("normalizeLivePayload", () => {
+  it("does not display an invalid GPS payload as a courier position", () => {
+    expect(normalizeLivePayload({ location: { lat: null, lng: null } })).toBeNull();
+    expect(normalizeLivePayload({ lat: 95, lng: 31 })).toBeNull();
+  });
   it("applies an order.updated status change", () => {
     const update = normalizeLivePayload({
       type: "order.updated",

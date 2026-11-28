@@ -3,6 +3,7 @@ import { AppState } from "react-native";
 import { API_URL, auth } from "./api";
 import { accountGeneration } from "./storage";
 import type { Order, OrderStatus } from "./types";
+import { trackingPoint } from "./order-map-state";
 
 export type RealtimeState = "connecting" | "live" | "offline";
 export type RealtimeTransport = "ws" | "sse" | "none";
@@ -46,7 +47,7 @@ export function normalizeLivePayload(raw: unknown): OrderLiveUpdate | null {
     | Record<string, unknown>
     | undefined;
   // حدث rider_location بيجي مسطّح: { lat, lng, heading, etaMinutes }
-  const lat = Number(
+  const lat = (
     riderRaw?.["lat"] ??
       riderRaw?.["latitude"] ??
       locRaw?.["lat"] ??
@@ -54,7 +55,7 @@ export function normalizeLivePayload(raw: unknown): OrderLiveUpdate | null {
       body["lat"] ??
       body["latitude"],
   );
-  const lng = Number(
+  const lng = (
     riderRaw?.["lng"] ??
       riderRaw?.["lon"] ??
       riderRaw?.["longitude"] ??
@@ -64,11 +65,12 @@ export function normalizeLivePayload(raw: unknown): OrderLiveUpdate | null {
       body["longitude"],
   );
   const heading = Number(riderRaw?.["heading"] ?? body["heading"]);
-  if (riderRaw || Number.isFinite(lat)) {
+  const point = trackingPoint({ lat, lng });
+  if (riderRaw || point) {
     update.rider = {
       ...(typeof riderRaw?.["name"] === "string" ? { name: riderRaw["name"] as string } : {}),
       ...(typeof riderRaw?.["phone"] === "string" ? { phone: riderRaw["phone"] as string } : {}),
-      ...(Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : {}),
+      ...(point ?? {}),
       ...(Number.isFinite(heading) ? { heading } : {}),
     };
     if (!Object.keys(update.rider).length) delete update.rider;

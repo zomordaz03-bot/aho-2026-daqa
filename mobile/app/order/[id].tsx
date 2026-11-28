@@ -1,3 +1,4 @@
+import { orderMapPoints, mergeRiderPatch } from "@/lib/order-map-state";
 import { orderPickupCode } from "@/lib/fulfillment";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Linking, Pressable, ScrollView, StyleSheet, Text as RNText, View, Modal, useWindowDimensions } from "react-native";
@@ -69,7 +70,7 @@ export default function OrderDetails() {
   // Real-time first: WebSocket, then SSE. Polling only runs while no stream is
   // connected (backend without a stream endpoint, or a flaky network).
   const realtime = useOrderRealtime(String(id), (update) => {
-    qc.setQueryData(base.queryKey, (prev) => (prev ? { ...prev, ...update } : (update as never)));
+    qc.setQueryData(base.queryKey, (prev) => (prev ? { ...prev, ...update, rider: mergeRiderPatch(prev.rider, update.rider) } : (update as never)));
   });
 
   const query = useQuery({
@@ -180,7 +181,7 @@ export default function OrderDetails() {
 
   const storeObj = typeof order.storeId === "object" ? order.storeId : null;
   const storeId = typeof order.storeId === "object" ? order.storeId._id : order.storeId;
-  const showMap = !cancelled && order.status !== "delivered" && order.fulfillment !== "pickup";
+  const showMap = !cancelled && order.status !== "delivered";
   const orderNo = String((order as { orderNumber?: string }).orderNumber ?? order._id ?? "").slice(-10);
   const statusCard = (
     <StatusCard
@@ -249,22 +250,6 @@ export default function OrderDetails() {
       )}
 
       <ScrollView contentContainerStyle={{ paddingBottom: 40 }}>
-        {showMap ? (
-          <View>
-            <OrderMap
-              rider={order.rider}
-              address={order.address}
-              store={storeLatLng(order.storeId)}
-              route={order.route}
-              etaMinutes={etaMinutes}
-              live={realtime.state === "live"}
-              status={order.status}
-              active
-            />
-            <View style={styles.closeAbs}><BackButton /></View>
-            <View style={{ paddingHorizontal: 16, marginTop: -40 }}>{statusCard}</View>
-          </View>
-        ) : (
           <View>
             <View style={[styles.hero, cancelled && { backgroundColor: "#B91C1C" }, order.status === "delivered" && { backgroundColor: theme.colors.primaryContainer }]}>
               <View style={styles.heroDeco} pointerEvents="none">
@@ -276,7 +261,6 @@ export default function OrderDetails() {
             </View>
             <View style={{ paddingHorizontal: 16, marginTop: -84 }}>{statusCard}</View>
           </View>
-        )}
 
         <View style={styles.content}>
           {order.fulfillment === "pickup" && !cancelled && order.status !== "delivered" && (
@@ -287,6 +271,21 @@ export default function OrderDetails() {
                 <Text style={{ fontSize: 34, fontWeight: "900", letterSpacing: 8 }}>{orderPickupCode(order)}</Text>
               </Card.Content>
             </Card>
+          )}
+
+          {showMap && (
+            <OrderMap
+              rider={order.rider}
+              address={order.address}
+              store={storeLatLng(order.storeId)}
+              route={order.route}
+              etaMinutes={etaMinutes}
+              live={online && realtime.state === "live"}
+              online={online}
+              pickup={order.fulfillment === "pickup"}
+              status={order.status}
+              active
+            />
           )}
 
           {!!order.rider?.name && (
@@ -302,10 +301,10 @@ export default function OrderDetails() {
               </View>
               {!!order.rider.phone && (
                 <>
-                  <Pressable onPress={() => Linking.openURL(`tel:${order.rider!.phone}`)} style={[styles.roundBtn, { borderColor: theme.colors.outlineVariant }]} accessibilityRole="button" accessibilityLabel="اتصل بالكابتن">
+                  <Pressable onPress={() => Linking.openURL(`tel:${order.rider?.phone}`)} style={[styles.roundBtn, { borderColor: theme.colors.outlineVariant }]} accessibilityRole="button" accessibilityLabel="اتصل بالكابتن">
                     <MaterialCommunityIcons name="phone-outline" size={20} color={theme.colors.onSurface} />
                   </Pressable>
-                  <Pressable onPress={() => Linking.openURL(`sms:${order.rider!.phone}`)} style={[styles.roundBtn, { borderColor: theme.colors.outlineVariant }]} accessibilityRole="button" accessibilityLabel="راسل الكابتن">
+                  <Pressable onPress={() => Linking.openURL(`sms:${order.rider?.phone}`)} style={[styles.roundBtn, { borderColor: theme.colors.outlineVariant }]} accessibilityRole="button" accessibilityLabel="راسل الكابتن">
                     <MaterialCommunityIcons name="message-outline" size={20} color={theme.colors.onSurface} />
                   </Pressable>
                 </>
@@ -578,9 +577,6 @@ function LiveHero({
   );
 }
 
-/** Egypt (Mansoura) fallback centre when the backend has no coordinates yet. */
-const FALLBACK = { lat: 31.0409, lng: 31.3785 };
-
 function OrderMap({
   rider,
   address,
@@ -588,6 +584,8 @@ function OrderMap({
   route,
   etaMinutes,
   live,
+  online,
+  pickup,
   status,
   active,
 }: {
@@ -597,34 +595,28 @@ function OrderMap({
   route?: { lat: number; lng: number }[];
   etaMinutes?: number | null;
   live: boolean;
+  online: boolean;
+  pickup: boolean;
   status: OrderStatus;
   active: boolean;
 }) {
   const theme = useTheme();
   const { height: winH } = useWindowDimensions();
 
-  const destination = useMemo<LatLng>(
-    () => (okPoint(address) ? { lat: Number(address!.lat), lng: Number(address!.lng) } : FALLBACK),
-    [address?.lat, address?.lng],
-  );
-  const riderPoint = useMemo<LatLng | null>(
-    () => (okPoint(rider) ? { lat: Number(rider!.lat), lng: Number(rider!.lng) } : null),
-    [rider?.lat, rider?.lng],
-  );
-  const storePoint = useMemo<LatLng | null>(
-    () => (okPoint(store) ? { lat: Number(store!.lat), lng: Number(store!.lng) } : null),
-    [store?.lat, store?.lng],
-  );
+  const points = orderMapPoints({ pickup, address, store, rider });
+  const destination = points.destination;
+  const riderPoint = points.rider;
+  const storePoint = points.store;
   const shownRider = useGlide(riderPoint);
   const [full, setFull] = useState(false);
-  const hasServerRoute = Boolean(route && route.length > 1);
+  const hasServerRoute = !pickup && Boolean(route && route.length > 1);
   const [mapboxRoute, setMapboxRoute] = useState<LatLng[] | null>(null);
   const [mapboxEta, setMapboxEta] = useState<number | null>(null);
 
   // Courier → home if moving, otherwise store → home, via the AHO maps proxy.
   const from = riderPoint ?? storePoint;
   useEffect(() => {
-    if (hasServerRoute || !from) {
+    if (pickup || hasServerRoute || !from || !destination || !online) {
       setMapboxRoute(null);
       setMapboxEta(null);
       return;
@@ -637,43 +629,61 @@ function OrderMap({
     });
     return () => controller.abort();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hasServerRoute, from?.lat, from?.lng, destination.lat, destination.lng]);
+  }, [pickup, online, hasServerRoute, from?.lat, from?.lng, destination?.lat, destination?.lng]);
 
   const path = useMemo<LatLng[] | null>(() => {
+    if (pickup) return null;
     if (route && route.length > 1) return route;
     if (mapboxRoute && mapboxRoute.length > 1) return mapboxRoute;
-    return from ? [from, destination] : null;
-  }, [route, mapboxRoute, from, destination]);
+    return from && destination ? [from, destination] : null;
+  }, [pickup, route, mapboxRoute, from, destination]);
 
   const straightLine = !hasServerRoute && !(mapboxRoute && mapboxRoute.length > 1);
   const shownEta = etaMinutes ?? mapboxEta;
-  const km = from ? distanceKm(from, destination) : null;
+  const km = from && destination ? distanceKm(from, destination) : null;
 
-  const markers: MapMarker[] = [{ id: "home", coord: destination, color: BRAND, icon: "home" }];
-  if (storePoint) markers.push({ id: "store", coord: storePoint, color: "#059669", icon: "storefront" });
-  if (shownRider) markers.push({ id: "rider", coord: shownRider, color: ACCENT, icon: "motorbike" });
+  const markers: MapMarker[] = [];
+  if (destination) markers.push({ id: "home", coord: destination, color: BRAND, icon: "home" });
+  if (storePoint) markers.push({ id: "store", coord: storePoint, color: BRAND, icon: "storefront" });
+  if (shownRider) markers.push({ id: "rider", coord: shownRider, color: ACCENT, icon: "motorbike", size: 46 });
 
-  const hint = riderPoint
-    ? live
-      ? "الكابتن في الطريق ليك — الموقع بيتحدث لحظياً."
-      : "الكابتن في الطريق ليك — بنحدّث الموقع كل ٨ ثواني."
-    : status === "ready"
-      ? "الطلب جاهز ومستني الكابتن يستلمه."
-      : "هنعرض مكان الكابتن على الخريطة أول ما يستلم الطلب.";
+  const hint = pickup
+    ? "استلام من الفرع — مفيش مندوب توصيل للطلب ده."
+    : !online
+      ? "الاتصال مقطوع — ده آخر موقع وصلنا من المندوب."
+      : riderPoint
+        ? live ? "موقع المندوب بيتحدث مباشرة." : "بنجدد موقع المندوب تلقائيًا."
+        : status === "ready"
+          ? "الطلب جاهز ومستني الكابتن يستلمه."
+          : "في انتظار مشاركة موقع المندوب."
+  const fitPoints = [destination, storePoint, riderPoint].filter((point): point is LatLng => point !== null);
+  const center = riderPoint ?? storePoint ?? destination;
+  if (!center) return (
+    <View style={[styles.mapWaiting, { backgroundColor: theme.colors.surfaceVariant }]}>
+      <MaterialCommunityIcons name="map-marker-outline" size={28} color={BRAND} />
+      <Text style={{ textAlign: "center", color: theme.colors.onSurfaceVariant }}>
+        {pickup ? "موقع الفرع مش متاح من المتجر حاليًا." : "في انتظار مشاركة موقع المندوب."}
+      </Text>
+    </View>
+  );
 
   return (
-    <Card mode="outlined" style={[styles.card, { overflow: "hidden" }]}>
+    <Card mode="outlined" style={[styles.card, { overflow: "hidden", borderRadius: 8 }]}>
+      <View style={styles.mapHeading}>
+        <MaterialCommunityIcons name={pickup ? "storefront-outline" : "motorbike"} size={22} color={BRAND} />
+        <Text style={{ flex: 1, fontWeight: "800", color: theme.colors.onSurface }}>{pickup ? "موقع الاستلام" : "متابعة المندوب"}</Text>
+      </View>
       <View>
         <TileMap
-          height={riderPoint ? 340 : 240}
+          height={280}
           markers={markers}
           path={path}
           dashed={straightLine}
-          fit={[destination, ...(storePoint ? [storePoint] : []), ...(riderPoint ? [riderPoint] : [])]}
-          center={destination}
+          fit={fitPoints}
+          center={center}
           dark={theme.dark}
         />
-        {riderPoint && (
+        {riderPoint && live && (
           <View style={styles.livePill} pointerEvents="none">
             <View style={styles.liveDot} />
             <RNText style={{ color: "#fff", fontWeight: "800", fontSize: 12 }}>تتبع مباشر</RNText>
@@ -690,8 +700,8 @@ function OrderMap({
             markers={markers}
             path={path}
             dashed={straightLine}
-            fit={[destination, ...(storePoint ? [storePoint] : []), ...(riderPoint ? [riderPoint] : [])]}
-            center={destination}
+            fit={fitPoints}
+            center={center}
             dark={theme.dark}
           />
           <Pressable onPress={() => setFull(false)} style={[styles.expandBtn, { top: 44, width: 46, height: 46 }]} accessibilityRole="button" accessibilityLabel="رجوع">
@@ -714,7 +724,7 @@ function OrderMap({
         </View>
       </Modal>
 
-      {active && (shownEta != null || riderPoint) && (
+      {active && !pickup && (shownEta != null || riderPoint) && (
         <View style={[styles.etaBar, { backgroundColor: theme.colors.primaryContainer }]}>
           <MaterialCommunityIcons
             name={live ? "access-point" : "clock-outline"}
@@ -809,6 +819,8 @@ function LinkRow({ label, onPress, danger }: { label: string; onPress: () => voi
 }
 
 const styles = StyleSheet.create({
+  mapHeading: { flexDirection: "row", alignItems: "center", gap: 8, padding: 14 },
+  mapWaiting: { minHeight: 120, padding: 20, gap: 12, alignItems: "center", justifyContent: "center", borderRadius: 8 },
   livePill: { position: "absolute", top: 10, left: 10, flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: "rgba(15,23,42,0.75)", paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999 },
   liveDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: "#22C55E" },
   expandBtn: { position: "absolute", bottom: 10, right: 10, width: 40, height: 40, borderRadius: 20, backgroundColor: "#fff", alignItems: "center", justifyContent: "center", elevation: 3 },
@@ -838,6 +850,7 @@ const styles = StyleSheet.create({
   map: { width: "100%", height: 210 },
   etaBar: {
     flexDirection: "row",
+    flexWrap: "wrap",
     alignItems: "center",
     gap: 8,
     paddingHorizontal: 14,

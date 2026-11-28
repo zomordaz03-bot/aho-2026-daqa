@@ -1,5 +1,13 @@
 // English translations of the app's Arabic UI strings (regenerate with the translation script).
 export const EN: Record<string, string> = {
+ "متابعة المندوب": "Courier tracking",
+ "موقع الاستلام": "Pickup location",
+ "استلام من الفرع — مفيش مندوب توصيل للطلب ده.": "Branch pickup — this order has no delivery courier.",
+ "الاتصال مقطوع — ده آخر موقع وصلنا من المندوب.": "Offline — this is the last received courier location.",
+ "موقع المندوب بيتحدث مباشرة.": "Courier location is updating live.",
+ "بنجدد موقع المندوب تلقائيًا.": "Courier location refreshes automatically.",
+ "في انتظار مشاركة موقع المندوب.": "Waiting for the courier to share their location.",
+ "موقع الفرع مش متاح من المتجر حاليًا.": "The store has not provided the branch location yet.",
  "محادثة المتجر": "Store conversation",
  "محادثة الطلب": "Order conversation",
  "ملاحظات الطلب": "Order notes",

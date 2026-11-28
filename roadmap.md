@@ -1,4 +1,5 @@
 # AHO mobile — match website
+- [ ] Nov 28 add inline courier map beside existing order details; real GPS motorbike marker, preserve pickup code/status and show branch-only map for self pickup. Verify source/tests; native live-device verification needs rider GPS and a new binary.
 - [x] Nov 28 connect Resend in the newly moved workspace; connection tool confirmed linked gateway credentials. No OTP email sent or external backend email settings changed.
 - [x] Nov 28 refresh login presentation on mobile and preview; registration prompt/button separated, password flow unchanged. Ten mobile and four web tests pass; preview at 390/1280px has no overflow and registration navigation works. Native device rendering and a new Android binary are outside this design request.
 - [x] Nov 27 updated zomordaz03-bot/AHO-cst main to customer 2.2.5 versionCode 29 (8ee76be6): 32 updated/new files, all 240 standalone source file hashes verified against GitHub, 162 tests pass. Shared imports/Metro adapted to the repository's existing root layout; no credentials, dependencies or native build output uploaded. This is a source snapshot, not automatic Git sync or website deployment.

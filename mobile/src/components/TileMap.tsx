@@ -24,7 +24,7 @@ import {
 // Writing "right" there gets swapped back to a real left offset.
 const X_KEY: "left" | "right" = Platform.OS === "android" && I18nManager.isRTL ? "right" : "left";
 
-export type MapMarker = { id: string; coord: LatLng; color: string; icon: string; label?: string };
+export type MapMarker = { id: string; coord: LatLng; color: string; icon: string; label?: string; size?: number };
 
 /**
  * Lightweight map drawn with plain images (raster tiles from the AHO maps
@@ -241,9 +241,10 @@ function TileMapBase({
         {origin &&
           markers.map((m) => {
             const p = toScreen(m.coord);
+            const size = m.size ?? 32;
             return (
-              <View key={m.id} style={[styles.marker, { [X_KEY]: p.x - 16, top: p.y - 16, backgroundColor: m.color }]}>
-                <MaterialCommunityIcons name={m.icon} size={18} color="#fff" />
+              <View key={m.id} style={[styles.marker, { [X_KEY]: p.x - size / 2, top: p.y - size / 2, width: size, height: size, borderRadius: size / 2, backgroundColor: m.color }]}>
+                <MaterialCommunityIcons name={m.icon} size={size > 32 ? 28 : 18} color="#fff" />
               </View>
             );
           })}
