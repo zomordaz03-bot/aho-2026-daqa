@@ -1,5 +1,5 @@
 # AHO mobile — match website
-- [ ] Nov 28 (01:34) link Resend again after the latest workspace move; recheck accessible connections.
+- [x] Nov 28 (01:34) linked Resend after the latest workspace move; connection tool confirmed gateway credentials. No OTP delivery test or external backend email configuration change performed.
 - [x] Nov 28 inline map below existing order status/pickup code; enlarged motorbike marker glides between received GPS fixes, contact details survive coordinate-only stream updates, invalid/absent GPS never becomes a fabricated customer location, pickup shows branch only. Existing web tracker already has an inline courier map. 19 focused mobile tests and screen syntax bundling pass; preview build OK. Real rider movement/native rendering remain unverified without a new binary and an active delivery/device.
 - [x] Nov 28 connect Resend in the newly moved workspace; connection tool confirmed linked gateway credentials. No OTP email sent or external backend email settings changed.
 - [x] Nov 28 refresh login presentation on mobile and preview; registration prompt/button separated, password flow unchanged. Ten mobile and four web tests pass; preview at 390/1280px has no overflow and registration navigation works. Native device rendering and a new Android binary are outside this design request.
