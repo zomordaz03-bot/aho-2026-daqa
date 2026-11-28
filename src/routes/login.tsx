@@ -8,7 +8,7 @@ import { AhoLogo } from "@/components/AhoLogo";
 import { Button } from "@/components/ui/button";
 import { isSafeRedirect, peekRedirect } from "@/lib/redirect";
 import { clearPendingAuth } from "@/lib/otp";
-import { Loader2, Mail, Shield, Zap, Handshake, Lock, Eye, EyeOff } from "lucide-react";
+import { Loader2, Mail, ArrowRight, Lock, Eye, EyeOff } from "lucide-react";
 
 const loginSearchSchema = z.object({
   redirect: fallback(z.string().optional(), undefined).optional(),
@@ -76,38 +76,27 @@ function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
-      {/* Hero brand header */}
-      <div className="relative bg-brand-gradient text-white overflow-hidden pt-12 pb-24 px-6">
-        <div className="absolute -top-16 -left-16 w-64 h-64 rounded-full bg-white/10 blur-3xl" />
-        <div className="absolute -bottom-20 -right-10 w-72 h-72 rounded-full bg-[var(--brand-accent)]/25 blur-3xl" />
-        <div className="relative mx-auto flex max-w-md flex-col items-center text-center gap-4">
-          <div className="bg-white rounded-3xl p-4 shadow-brand">
-            <AhoLogo size={80} showText={false} />
+    <div className="min-h-screen flex flex-col bg-card" dir="rtl">
+      <header className="relative bg-brand text-brand-foreground px-6 pb-8 pt-16">
+        <Button asChild variant="ghost" size="icon" className="absolute top-4 right-4 text-brand-foreground hover:bg-brand-foreground/10 hover:text-brand-foreground">
+          <Link to="/home" aria-label="رجوع"><ArrowRight /></Link>
+        </Button>
+        <div className="mx-auto max-w-md text-center">
+          <div className="flex items-center justify-center gap-5" dir="ltr">
+            <div className="flex h-[86px] w-[86px] shrink-0 items-center justify-center rounded-lg bg-card p-2"><AhoLogo size={70} fluid={false} showText={false} /></div>
+            <div className="text-left">
+              <h1 className="text-4xl font-black">AHO</h1>
+              <p className="mt-1 text-xs font-semibold">ALL HOME ORDERS</p>
+            </div>
           </div>
-          <div>
-            <h1 className="text-4xl font-black tracking-tight text-white">AHO</h1>
-            <p className="text-xs font-semibold tracking-[0.25em] text-white/95 mt-1">
-              ALL HOME ORDERS
-            </p>
-          </div>
-          <p className="text-white/90 text-sm max-w-xs">
-            اطلب كل احتياجات بيتك من مكان واحد — بسرعة، أمان، وثقة.
-          </p>
+          <p className="mt-5 text-base font-semibold leading-7">دايما جمبك.. دايما في خدمتك</p>
+          <div className="mx-auto mt-5 h-0.5 w-10 bg-brand-accent" />
         </div>
-      </div>
-
-      <div className="relative z-10 mx-auto w-full max-w-md flex-1 -mt-12 px-5">
-        <form
-          onSubmit={submit}
-          className="bg-card rounded-3xl border border-border p-6 pt-7 shadow-brand"
-        >
-          <h2 className="text-lg font-bold mb-1">تسجيل الدخول</h2>
-
-          <p className="text-sm text-muted-foreground mb-5">
-            ادخل بريدك الإلكتروني وكلمة المرور
-          </p>
-
+      </header>
+      <main className="mx-auto w-full max-w-md px-7 pt-8 pb-8">
+        <form onSubmit={submit}>
+          <h2 className="text-2xl font-bold mb-2">تسجيل الدخول</h2>
+          <p className="text-sm text-muted-foreground mb-7">ادخل بريدك الإلكتروني وكلمة المرور</p>
           <label className="block">
             <span className="text-xs font-semibold text-muted-foreground">البريد الإلكتروني</span>
             <div className="mt-1.5 relative">
@@ -121,7 +110,7 @@ function LoginPage() {
                 value={email}
                 disabled={loading}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full h-12 rounded-xl border border-input bg-background pr-10 pl-4 text-base focus:outline-none focus:ring-2 focus:ring-[var(--brand)] focus:border-transparent text-left disabled:opacity-60"
+                className="w-full h-12 rounded-lg border border-input bg-background pr-10 pl-4 text-base focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent text-left disabled:opacity-60"
               />
             </div>
           </label>
@@ -137,16 +126,18 @@ function LoginPage() {
                 value={password}
                 disabled={loading}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full h-12 rounded-xl border border-input bg-background pr-10 pl-11 text-base focus:outline-none focus:ring-2 focus:ring-[var(--brand)] focus:border-transparent text-right disabled:opacity-60"
+                className="w-full h-12 rounded-lg border border-input bg-background pr-10 pl-11 text-base focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent text-right disabled:opacity-60"
               />
-              <button
+              <Button
+                variant="ghost"
+                size="icon"
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
                 aria-label={showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+                className="absolute left-1 top-1/2 -translate-y-1/2 text-muted-foreground"
               >
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              </button>
+              </Button>
             </div>
           </label>
 
@@ -156,46 +147,26 @@ function LoginPage() {
 
           {error && <p className="mt-3 text-sm text-destructive font-medium">{error}</p>}
 
-          <button
+          <Button
             type="submit"
             disabled={loading || !email.trim() || !password}
             aria-busy={loading}
-            className="mt-5 w-full h-12 rounded-xl bg-[var(--brand)] text-[var(--brand-foreground)] font-bold text-base shadow-brand hover:opacity-95 active:scale-[0.99] transition disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+            className="mt-4 w-full h-12 rounded-lg font-bold text-base"
           >
             {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-            {loading ? "جارٍ تسجيل الدخول..." : "دخول"}
-          </button>
-
-          <Link
-            to="/register"
-            search={{ redirect: backTo }}
-            className="mt-4 block text-center text-sm font-bold text-[var(--brand)]"
-          >
-            معندكش حساب؟ سجّل دلوقتي
-          </Link>
-
-          <Link
-            to="/login-help"
-            className="mt-3 block text-center text-sm font-semibold text-muted-foreground"
-          >
-            مش عارف تدخل؟ اضغط هنا
-          </Link>
+            {loading ? "جارٍ تسجيل الدخول..." : "تسجيل الدخول"}
+          </Button>
+          <div className="mt-6 border-t border-border pt-6 text-center">
+            <p className="text-sm text-muted-foreground mb-4">معندكش حساب؟</p>
+            <Button asChild variant="outline" className="w-full h-12 rounded-lg text-brand font-bold">
+              <Link to="/register" search={{ redirect: backTo }}>إنشاء حساب جديد</Link>
+            </Button>
+          </div>
+          <Button asChild variant="link" className="mt-4 w-full text-muted-foreground text-sm">
+            <Link to="/login-help">مش عارف تدخل؟ اضغط هنا</Link>
+          </Button>
         </form>
-
-        {/* value props */}
-        <div className="mt-6 grid grid-cols-3 gap-2 pb-8">
-          {[
-            { icon: Zap, label: "سرعة", color: "var(--brand-accent)" },
-            { icon: Shield, label: "أمان", color: "var(--brand)" },
-            { icon: Handshake, label: "ثقة", color: "var(--brand-accent)" },
-          ].map((f) => (
-            <div key={f.label} className="rounded-2xl border border-border bg-card p-3 text-center">
-              <f.icon className="h-5 w-5 mx-auto mb-1" style={{ color: f.color }} />
-              <p className="text-xs font-bold">{f.label}</p>
-            </div>
-          ))}
-        </div>
-      </div>
+      </main>
     </div>
   );
 }
