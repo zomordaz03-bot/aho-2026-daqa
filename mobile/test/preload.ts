@@ -23,6 +23,11 @@ mock.module("react", () => ({
   useSyncExternalStore: (_s: unknown, get: () => unknown) => get(),
 }));
 mock.module("expo-constants", () => ({ default: { expoConfig: { extra: {} } } }));
+// The native security plugin requires Expo build tooling that is not installed
+// in the sandbox; the manifest hook is stubbed so its own test can load it.
+mock.module("expo/config-plugins", () => ({
+  withAndroidManifest: (config: unknown, fn: (c: unknown) => unknown) => fn(config),
+}));
 const secrets = new Map<string, string>();
 mock.module("expo-secure-store", () => ({
   WHEN_UNLOCKED_THIS_DEVICE_ONLY: 4,
