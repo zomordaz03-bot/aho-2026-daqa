@@ -1,26 +1,22 @@
 import { useState } from "react";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useQueryClient } from "@tanstack/react-query";
 import { ApiError } from "@/lib/api";
 import { passwordLogin } from "@/lib/password-login";
-import { ACCENT, BRAND } from "@/lib/theme";
-
-/** Deep navy base for the futuristic login hero. */
-const HERO_BG = "#020B2E";
+import { ACCENT, BRAND, BRAND_ON } from "@/lib/theme";
 import { takePushRoute } from "@/lib/deep-links";
 import { EMAIL_RE, clearPendingAuth } from "@/lib/otp";
-import { C, Card, ErrorText, Field, LinkText, LogoBox, PrimaryButton } from "@/components/AuthUI";
-import { MaterialCommunityIcons } from "@/components/Icon";
+import { C, ErrorText, Field, LinkText, PrimaryButton } from "@/components/AuthUI";
+import { AhoLogo } from "@/components/AhoLogo";
 import { BackButton } from "@/components/BackButton";
-import { useTheme } from "react-native-paper";
+import { Button } from "react-native-paper";
 
 /** Same flow as the website: email + password, without a login OTP. */
 export default function Login() {
   const router = useRouter();
-  const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const { redirect, expired } = useLocalSearchParams<{ redirect?: string; expired?: string }>();
   const qc = useQueryClient();
@@ -50,38 +46,27 @@ export default function Login() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: C.bg }}>
+    <View style={{ flex: 1, backgroundColor: C.card }}>
       <StatusBar style="light" />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
-          <View style={[styles.hero, { paddingTop: insets.top + 24 }]}>
+          <View style={[styles.hero, { paddingTop: insets.top + 58 }]}>
             <View style={[styles.backBtn, { top: insets.top + 8 }]}>
-              <BackButton color={colors.onPrimary} />
+              <BackButton color={BRAND_ON} />
             </View>
-            {/* Futuristic backdrop: tech grid, orbit rings and glows */}
-            <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-              {[0, 1, 2, 3, 4, 5].map((i) => <View key={`h${i}`} style={[styles.gridH, { top: `${i * 18}%` }]} />)}
-              {[0, 1, 2, 3, 4, 5].map((i) => <View key={`v${i}`} style={[styles.gridV, { left: `${i * 20}%` }]} />)}
-              <View style={styles.glowBlue} />
-              <View style={styles.glowGold} />
-            </View>
-            <View style={styles.orbitOuter}>
-              <View style={styles.orbitInner}>
-                <LogoBox size={64} />
+            <View style={styles.brandRow}>
+              <View style={styles.logo}>
+                <AhoLogo size={70} />
               </View>
-              <View style={styles.orbitDot} />
+              <View>
+                <Text style={styles.title}>AHO</Text>
+                <Text style={styles.slogan}>ALL HOME ORDERS</Text>
+              </View>
             </View>
-            <Text style={styles.title}>AHO</Text>
-            <Text style={styles.slogan}>ALL HOME ORDERS</Text>
-            <View style={styles.sloganPill}>
-              <View style={styles.pulse} />
-              <Text style={styles.sloganAr}>دايما جمبك.. دايما في خدمتك</Text>
-            </View>
-            <Text style={styles.tag}>اطلب كل احتياجات بيتك من مكان واحد — بسرعة، أمان، وثقة.</Text>
-            <View style={styles.scanLine} />
+            <Text style={styles.sloganAr}>دايما جمبك.. دايما في خدمتك</Text>
+            <View style={styles.brandLine} />
           </View>
           <View style={[styles.body, { paddingBottom: 16 + insets.bottom }]}>
-            <Card>
               <Text style={styles.h2}>تسجيل الدخول</Text>
               <Text style={styles.sub}>ادخل بريدك وكلمة المرور</Text>
               <Field label="البريد الإلكتروني" icon="email-outline" value={email} onChange={setEmail} placeholder="name@example.com" keyboard="email-address" ltr />
@@ -89,11 +74,12 @@ export default function Login() {
               {error && <ErrorText>{error}</ErrorText>}
               <PrimaryButton title={loading ? "جارٍ الدخول..." : "تسجيل الدخول"} onPress={submit} loading={loading} />
               <LinkText title="نسيت كلمة المرور؟" onPress={() => router.push("/(auth)/forgot-password")} color={C.muted} />
-              <View style={styles.row}>
-                <Text style={{ color: C.muted }}>معندكش حساب؟ </Text>
-                <LinkText title="إنشاء حساب جديد" onPress={() => router.push("/(auth)/register")} />
+              <View style={styles.registerSection}>
+                <Text style={styles.registerPrompt}>معندكش حساب؟</Text>
+                <Button mode="outlined" textColor={BRAND} onPress={() => router.push("/(auth)/register")} style={styles.registerButton} contentStyle={styles.registerContent} labelStyle={styles.registerLabel}>
+                  إنشاء حساب جديد
+                </Button>
               </View>
-            </Card>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -103,23 +89,19 @@ export default function Login() {
 
 const styles = StyleSheet.create({
   backBtn: { position: "absolute", end: 8, zIndex: 2 },
-  hero: { backgroundColor: HERO_BG, paddingTop: 48, paddingBottom: 64, paddingHorizontal: 24, alignItems: "center", gap: 4, overflow: "hidden" },
-  gridH: { position: "absolute", left: 0, right: 0, height: 1, backgroundColor: "rgba(120,170,255,0.10)" },
-  gridV: { position: "absolute", top: 0, bottom: 0, width: 1, backgroundColor: "rgba(120,170,255,0.10)" },
-  glowBlue: { position: "absolute", width: 320, height: 320, borderRadius: 160, top: -120, alignSelf: "center", backgroundColor: BRAND, opacity: 0.55 },
-  glowGold: { position: "absolute", width: 180, height: 180, borderRadius: 90, bottom: -110, right: -50, backgroundColor: ACCENT, opacity: 0.22 },
-  orbitOuter: { width: 124, height: 124, borderRadius: 62, borderWidth: 1, borderColor: "rgba(140,190,255,0.45)", alignItems: "center", justifyContent: "center" },
-  orbitInner: { width: 100, height: 100, borderRadius: 50, borderWidth: 1.5, borderColor: "rgba(255,149,0,0.55)", alignItems: "center", justifyContent: "center", backgroundColor: "rgba(0,60,221,0.25)", shadowColor: "#4D8BFF", shadowOpacity: 0.9, shadowRadius: 20, elevation: 12 },
-  orbitDot: { position: "absolute", top: 6, right: 18, width: 9, height: 9, borderRadius: 5, backgroundColor: ACCENT, shadowColor: ACCENT, shadowOpacity: 1, shadowRadius: 8, elevation: 6 },
-  sloganPill: { flexDirection: "row-reverse", alignItems: "center", gap: 8, marginTop: 10, paddingHorizontal: 14, paddingVertical: 6, borderRadius: 999, borderWidth: 1, borderColor: "rgba(255,149,0,0.6)", backgroundColor: "rgba(255,149,0,0.10)" },
-  pulse: { width: 7, height: 7, borderRadius: 4, backgroundColor: ACCENT },
-  sloganAr: { color: ACCENT, fontSize: 14, fontWeight: "800" },
-  scanLine: { position: "absolute", bottom: 40, left: "15%", right: "15%", height: 2, borderRadius: 1, backgroundColor: ACCENT, opacity: 0.7 },
-  title: { color: "#fff", fontSize: 32, fontWeight: "900", marginTop: 10, letterSpacing: 6 },
-  slogan: { color: "rgba(190,215,255,0.9)", fontSize: 11, fontWeight: "700", letterSpacing: 3 },
-  tag: { color: "rgba(255,255,255,0.9)", fontSize: 13, textAlign: "center", marginTop: 4, maxWidth: 300 },
-  body: { marginTop: -40, paddingHorizontal: 20, paddingBottom: 32, width: "100%", maxWidth: 480, alignSelf: "center" },
-  h2: { fontSize: 18, fontWeight: "800", color: C.text, textAlign: "right", marginBottom: 4 },
-  sub: { fontSize: 13, color: C.muted, textAlign: "right", marginBottom: 18, lineHeight: 20 },
-  row: { flexDirection: "row-reverse", justifyContent: "center", alignItems: "center" },
+  hero: { backgroundColor: BRAND, paddingBottom: 32, paddingHorizontal: 24, alignItems: "center", gap: 20 },
+  brandRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 20 },
+  logo: { backgroundColor: C.card, padding: 8, borderRadius: 8 },
+  title: { color: BRAND_ON, fontSize: 40, fontWeight: "900", letterSpacing: 0 },
+  slogan: { color: BRAND_ON, fontSize: 11, fontWeight: "600", letterSpacing: 0 },
+  sloganAr: { color: BRAND_ON, fontSize: 16, lineHeight: 26, textAlign: "center", fontWeight: "600" },
+  brandLine: { width: 40, height: 3, backgroundColor: ACCENT },
+  body: { paddingTop: 32, paddingHorizontal: 28, width: "100%", maxWidth: 480, alignSelf: "center" },
+  h2: { fontSize: 26, fontWeight: "800", color: C.text, textAlign: "right", marginBottom: 8 },
+  sub: { fontSize: 14, color: C.muted, textAlign: "right", marginBottom: 26, lineHeight: 22 },
+  registerSection: { borderTopWidth: 1, borderTopColor: C.border, marginTop: 20, paddingTop: 22, gap: 14 },
+  registerPrompt: { color: C.muted, fontSize: 14, textAlign: "center", lineHeight: 22 },
+  registerButton: { borderColor: C.border, borderRadius: 8 },
+  registerContent: { minHeight: 50 },
+  registerLabel: { fontSize: 15, fontWeight: "700", letterSpacing: 0 },
 });
