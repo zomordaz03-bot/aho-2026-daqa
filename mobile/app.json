@@ -4,7 +4,7 @@
     "slug": "alo",
     "owner": "alooooooooooooos-team",
     "scheme": "aho",
-    "version": "2.2.6",
+    "version": "2.2.7",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -42,7 +42,7 @@
       "package": "com.mohamedessa.aho",
       "googleServicesFile": "./google-services.json",
       "allowBackup": false,
-      "versionCode": 30,
+      "versionCode": 31,
       "softwareKeyboardLayoutMode": "resize",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
