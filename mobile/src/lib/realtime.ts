@@ -53,7 +53,7 @@ export function normalizeLivePayload(raw: unknown): OrderLiveUpdate | null {
       locRaw?.["lat"] ??
       locRaw?.["latitude"] ??
       body["lat"] ??
-      body["latitude"],
+      body["latitude"]
   );
   const lng = (
     riderRaw?.["lng"] ??
@@ -62,7 +62,7 @@ export function normalizeLivePayload(raw: unknown): OrderLiveUpdate | null {
       locRaw?.["lng"] ??
       locRaw?.["longitude"] ??
       body["lng"] ??
-      body["longitude"],
+      body["longitude"]
   );
   const heading = Number(riderRaw?.["heading"] ?? body["heading"]);
   const point = trackingPoint({ lat, lng });
