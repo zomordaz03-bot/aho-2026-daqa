@@ -133,3 +133,4 @@
 - [x] Connect Resend in new workspace
 
 - [x] Connect Resend in new workspace
+- Connect Resend in the new workspace

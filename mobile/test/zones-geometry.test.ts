@@ -12,3 +12,9 @@ describe("server zone geometry", () => {
     expect(flattenZones([{ _id: "r", nameAr: "س", lat: 1, lng: 1, radiusMeters: 2500 }])[0]?.radiusKm).toBe(2.5);
   });
 });
+
+test("server polygon [lat,lng] pairs become a closed GeoJSON ring", () => {
+  const [z] = flattenZones([{ _id: "g", nameAr: "الجمالية", polygon: [[31.23, 31.86], [31.23, 31.89], [31.22, 31.89]] }]);
+  expect(z.boundary?.coordinates[0][0]).toEqual([31.86, 31.23]);
+  expect(z.boundary?.coordinates[0].length).toBe(4);
+});

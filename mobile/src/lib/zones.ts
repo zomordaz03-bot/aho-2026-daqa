@@ -5,6 +5,7 @@ type RawZone = Partial<Zone> & {
   id?: string;
   geometry?: unknown;
   polygonGeoJSON?: unknown;
+  polygon?: unknown;
   radiusMeters?: number | null;
 };
 
@@ -17,6 +18,16 @@ function asPolygon(v: unknown): Zone["boundary"] {
       r.every((pt) => Array.isArray(pt) && typeof pt[0] === "number" && typeof pt[1] === "number"),
   );
   return rings.length ? { type: "Polygon", coordinates: rings } : undefined;
+}
+
+/** Server `polygon`: plain [lat, lng] pairs → GeoJSON ring ([lng, lat], closed). */
+function fromLatLngPairs(v: unknown): Zone["boundary"] {
+  if (!Array.isArray(v) || v.length < 3) return undefined;
+  if (!v.every((p) => Array.isArray(p) && typeof p[0] === "number" && typeof p[1] === "number")) return undefined;
+  const ring = (v as number[][]).map(([lat, lng]) => [lng, lat]);
+  const [f, l] = [ring[0], ring[ring.length - 1]];
+  if (f[0] !== l[0] || f[1] !== l[1]) ring.push([f[0], f[1]]);
+  return { type: "Polygon", coordinates: [ring] };
 }
 
 function radiusKmOf(z: RawZone): number | undefined {
@@ -48,7 +59,7 @@ export function flattenZones(items: unknown[]): Zone[] {
       governorateAr: z.governorateAr ?? group?.governorateAr,
       deliverable: z.deliverable,
       active: z.active,
-      boundary: asPolygon(z.boundary) ?? asPolygon(z.geometry) ?? asPolygon(z.polygonGeoJSON),
+      boundary: asPolygon(z.boundary) ?? asPolygon(z.geometry) ?? asPolygon(z.polygonGeoJSON) ?? asPolygon(z.polygon) ?? fromLatLngPairs(z.polygon),
       radiusKm: radiusKmOf(z),
     });
   };
