@@ -1,21 +1,19 @@
 import { useEffect, useRef, useState } from "react";
-import { FlatList, Modal, Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
+import { FlatList, Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
 import { useIsFocused } from "@react-navigation/native";
-import { useTheme } from "react-native-paper";
 import { AppImage } from "@/components/AppImage";
-import { MaterialCommunityIcons } from "@/components/Icon";
 import { POSTERS as BUILT_IN } from "@/lib/promo";
 import { BRAND, brandTint } from "@/lib/theme";
 import { useAppContent } from "@/lib/app-content";
 import { useRouter } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { storeQuery } from "@/lib/queries";
+import { AnimatedPromoModal } from "./AnimatedPromoModal";
 
 /** Home poster row (dashboard-managed) — story-style portrait posters with a full-screen viewer, like the website. */
 export function PromoPosters() {
   const router = useRouter();
   const qc = useQueryClient();
-  const c = useTheme().colors;
   const [open, setOpen] = useState<number | null>(null);
   // Dashboard posters replace the built-in set as soon as any are published.
   const managed = useAppContent("discover").filter((p) => p.image).map((p) => ({ id: p.id, src: p.image as string, label: p.title, storeId: p.storeId }));
@@ -70,16 +68,7 @@ export function PromoPosters() {
         </View>
       )}
 
-      <Modal visible={!!selected} transparent animationType="fade" onRequestClose={() => setOpen(null)}>
-        <Pressable style={styles.viewer} onPress={() => setOpen((v) => (v === null ? null : (v + 1) % POSTERS.length))}>
-          {selected && (
-            <AppImage uri={selected.src} bundledFallback={require("../../assets/categories/market.jpg")} style={styles.full} contentFit="contain" accessibilityLabel={selected.label} />
-          )}
-          <Pressable onPress={() => setOpen(null)} style={styles.close} hitSlop={10} accessibilityRole="button" accessibilityLabel="إغلاق">
-            <MaterialCommunityIcons name="close" size={22} color="#111827" />
-          </Pressable>
-        </Pressable>
-      </Modal>
+      {selected && <AnimatedPromoModal image={selected.src} title={selected.label} index={open ?? 0} total={POSTERS.length} onClose={() => setOpen(null)} onNext={() => setOpen(v => v === null ? null : (v + 1) % POSTERS.length)} />}
     </View>
   );
 }

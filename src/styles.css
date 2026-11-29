@@ -70,6 +70,7 @@
   --ring: var(--brand);
 
   --shadow-brand: 0 12px 30px -12px color-mix(in oklab, var(--brand) 45%, transparent);
+  --shadow-promo: 0 20px 70px color-mix(in oklab, var(--foreground) 28%, transparent);
   --shadow-warm: 0 12px 30px -12px color-mix(in oklab, var(--brand-accent) 55%, transparent);
   --gradient-brand: linear-gradient(135deg, var(--brand), color-mix(in srgb, var(--brand) 80%, var(--brand-foreground)));
 }
@@ -118,4 +119,29 @@
 }
 @utility shadow-warm {
   box-shadow: var(--shadow-warm);
+}
+
+.promo-backdrop { animation: promo-fade 250ms ease-out both; }
+.promo-content { animation: promo-enter 480ms cubic-bezier(.2,.8,.2,1) both; filter: drop-shadow(var(--shadow-promo)); }
+.promo-artwork { max-height: max(80px, calc(100dvh - 230px)); width: auto; max-width: min(420px, calc(100vw - 40px)); }
+.promo-order { animation: promo-pulse 1600ms ease-in-out 600ms 2; }
+.promo-confetti i { position: absolute; top: -20px; width: 7px; height: 13px; background: var(--brand-accent); opacity: 0; animation: promo-fall 3800ms linear both; }
+.promo-confetti i:nth-child(3n) { background: var(--brand-foreground); }
+.promo-confetti i:nth-child(3n + 1) { background: var(--brand); }
+.promo-confetti i:nth-child(6n + 1) { left: 7%; animation-delay: 0ms; }
+.promo-confetti i:nth-child(6n + 2) { left: 24%; animation-delay: 260ms; }
+.promo-confetti i:nth-child(6n + 3) { left: 42%; animation-delay: 520ms; }
+.promo-confetti i:nth-child(6n + 4) { left: 61%; animation-delay: 150ms; }
+.promo-confetti i:nth-child(6n + 5) { left: 78%; animation-delay: 410ms; }
+.promo-confetti i:nth-child(6n) { left: 94%; animation-delay: 670ms; }
+.promo-confetti i:nth-child(n + 7) { margin-left: 18px; animation-duration: 3200ms; }
+.promo-confetti i:nth-child(n + 13) { margin-left: -28px; animation-duration: 4200ms; }
+.promo-paused *, .promo-paused { animation-play-state: paused !important; }
+@keyframes promo-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes promo-enter { from { opacity: 0; transform: translateY(32px) scale(.94); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes promo-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.025); } }
+@keyframes promo-fall { 0% { opacity: 0; transform: translate3d(0,-40px,0) rotate(0deg); } 8% { opacity: .8; } 85% { opacity: .65; } 100% { opacity: 0; transform: translate3d(40px,105dvh,0) rotate(480deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .promo-backdrop, .promo-content, .promo-order { animation: none; }
+  .promo-confetti { display: none; }
 }
