@@ -15,6 +15,8 @@ import { PinchZoomImage } from "@/components/PinchZoomImage";
 import { ZONE_Z_ENABLED, ZONE_Z_ID, ZONE_Z_MENU, ZONE_Z_STORE } from "@/lib/zone-z";
 import { PrescriptionScan } from "@/components/PrescriptionScan";
 import { MarketCatalogue } from "@/components/MarketCatalogue";
+import { KioskCatalogue } from "@/components/KioskCatalogue";
+import { isAhoKiosk } from "../../shared/kiosk-catalogue";
 import { findStorePreview, storeQueryOptions } from "@/lib/stores";
 
 type SortKey = "default" | "price-asc" | "price-desc" | "name";
@@ -101,7 +103,7 @@ function StorePage() {
         },
       },
     });
-    if (q.data?.store.type !== "grocery") nav({ to: "/cart" });
+    if (q.data?.store && q.data.store.type !== "grocery" && !isAhoKiosk(q.data.store)) nav({ to: "/cart" });
   };
 
   const cartTotals = useMemo(
@@ -168,10 +170,11 @@ function StorePage() {
   }
 
   const { store } = q.data;
+  const StoreCatalogue = isAhoKiosk(store) ? KioskCatalogue : MarketCatalogue;
 
   return (
     <div className="mx-auto w-full max-w-4xl px-0 sm:px-5">
-      {store.type === "grocery" && !q.isPlaceholderData ? <MarketCatalogue store={store} menu={q.data.menu}
+      {(store.type === "grocery" || isAhoKiosk(store)) && !q.isPlaceholderData ? <StoreCatalogue store={store} menu={q.data.menu}
         products={Object.values(filteredMenu).flat()} query={query} category={cat} sort={sort}
         available={available} onSearch={setSearch} onOpen={setOpenProduct} onAdd={quickAdd} /> : <>
       {/* Cover */}

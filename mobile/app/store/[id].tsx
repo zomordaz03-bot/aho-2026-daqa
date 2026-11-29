@@ -16,6 +16,8 @@ import type { Product, ProductOption, Store } from "@/lib/types";
 import { ACCENT, BRAND, shadow, ACCENT_CONTAINER, ACCENT_CONTAINER_ON, brandTint } from "@/lib/theme";
 import { PrescriptionScan } from "@/components/PrescriptionScan";
 import { MarketCatalogue } from "@/components/MarketCatalogue";
+import { KioskCatalogue } from "@/components/KioskCatalogue";
+import { isAhoKiosk } from "../../../shared/kiosk-catalogue";
 import { BackButton } from "@/components/BackButton";
 
 // Same layout as the website store page: cover, overlapping info card,
@@ -87,7 +89,7 @@ export default function StoreScreen() {
     }
     withStoreCheck(() => {
       cart.add(store, p, 1, [], 0);
-      if (store.type !== "grocery") router.push("/cart");
+      if (store.type !== "grocery" && !isAhoKiosk(store)) router.push("/cart");
     });
   };
 
@@ -107,6 +109,7 @@ export default function StoreScreen() {
   const ratingValue = rating.data?.average ?? store.rating;
   const count = cartCount(cartState);
   const forThisStore = cartState.storeId === store._id && count > 0;
+  const StoreCatalogue = isAhoKiosk(store) ? KioskCatalogue : MarketCatalogue;
 
   const header = (
     <View>
@@ -231,8 +234,8 @@ export default function StoreScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
-      {store.type === "grocery" && !loadingProducts ? (
-        <MarketCatalogue store={store} products={products} visible={visible} categories={categories}
+      {(store.type === "grocery" || isAhoKiosk(store)) && !loadingProducts ? (
+        <StoreCatalogue store={store} products={products} visible={visible} categories={categories}
           search={search} category={category} sort={sort} available={available}
           onSearch={setSearch} onCategory={setCategory} onSort={setSort}
           onAvailable={() => setAvailable((v) => !v)} onReset={clearFilters}
@@ -302,7 +305,7 @@ export default function StoreScreen() {
             withStoreCheck(() => {
               cart.add(store, selected, qty, labels, extra);
               setSelected(null);
-              if (store.type !== "grocery") router.push("/cart");
+              if (store.type !== "grocery" && !isAhoKiosk(store)) router.push("/cart");
             })
           }
         />

@@ -1,5 +1,7 @@
 // English translations of the app's Arabic UI strings (regenerate with the translation script).
 export const EN: Record<string, string> = {
+ "تسوق بالأقسام": "Shop by category",
+ "عرض الكل": "View all",
  "متابعة المندوب": "Courier tracking",
  "موقع الاستلام": "Pickup location",
  "استلام من الفرع — مفيش مندوب توصيل للطلب ده.": "Branch pickup — this order has no delivery courier.",
