@@ -9,3 +9,5 @@
 - Use the canonical orderPaymentRequest for direct/deferred verification and a stable idempotency key; only the server confirms settlement.
 - Order streaming uses SSE Authorization headers and polling fallback, never JWT query strings; server tickets are unnecessary for this native header-capable transport.
 - Preserve the official API and website bridge as distinct service roles until the upstream implements the bridge contracts; do not blindly point payment/prescription/OTP at nonexistent endpoints.
+## Customer offers
+- flash.ts (and web src/lib/offers.ts) show only server-provided discounts, prices, stock and end dates; regular-price products never become offers, because invented discounts mislead customers.

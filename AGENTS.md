@@ -50,6 +50,3 @@
 - Customer mobile home content reads the official backend's anonymous `/customer/app-content` contract through `app-content-contract.ts`, not this site's independent Cloud content table; normalize public piaster/image fields, keep fallbacks, and treat CMS deals as store links rather than cart product IDs. Root launch ads are gated after the video once per cold opening so deep links and session state remain independent.
 - Mobile UI copy is written in Arabic and translated live by `src/lib/translate-core.ts` (exact dictionary, `{n}` templates, then word runs, digits and currency); new Arabic text must get an entry in `en-dict.ts`/`en-templates.ts` — `test/english-only.test.ts` fails otherwise, so English mode never shows Arabic.
 - Inner mobile screens share BrandAppbar (blue + yellow underline) so top bars stay uniform.
-
-## Customer offers
-- Customer offers show only server-provided discounts, prices, stock and end dates; regular-price products never become offers, because invented discounts mislead customers.
