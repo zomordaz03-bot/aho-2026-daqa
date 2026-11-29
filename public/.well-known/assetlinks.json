@@ -1,12 +1,17 @@
 [
   {
-    "relation": ["delegate_permission/common.handle_all_urls"],
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
     "target": {
       "namespace": "android_app",
       "package_name": "com.mohamedessa.aho",
       "sha256_cert_fingerprints": [
         "3E:4E:FD:F1:6A:7C:5E:25:5F:83:1E:4D:B8:FD:F9:24:55:7E:AB:CF:86:15:1A:EC:96:65:4E:61:F5:6D:8D:F4",
-        "DD:03:E4:B9:5A:73:41:E4:C8:3E:78:53:ED:3B:AC:D4:30:D8:05:36:F7:BE:4F:C7:20:90:6C:51:BF:60:1B:0A"
+        "DD:03:E4:B9:5A:73:41:E4:C8:3E:78:53:ED:3B:AC:D4:30:D8:05:36:F7:BE:4F:C7:20:90:6C:51:BF:60:1B:0A",
+        "F3:44:B8:BA:6C:20:93:3F:C4:A4:48:D2:77:10:02:68:BB:3B:D7:8D:38:AE:E1:E9:BF:FA:02:8C:1B:3B:D9:5D",
+        "E9:3F:68:02:C3:A4:FD:60:5C:C3:E8:0F:A4:15:7C:AE:33:F4:C9:C8:6E:54:3B:9C:46:16:12:85:0F:AB:19:59",
+        "12:7E:5D:A5:06:3B:F3:67:60:C4:BB:76:39:A4:5D:72:A2:7C:32:6A:FB:31:BC:42:2D:14:58:AB:55:0B:64:38"
       ]
     }
   }
