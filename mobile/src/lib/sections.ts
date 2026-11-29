@@ -1,13 +1,13 @@
 /**
- * Main store sections and the food row, with bundled HD square artwork.
+ * Main store sections and food shortcuts use bundled square artwork for offline use.
  * Section names follow the official order: مطاعم - ماركت - صيدليات - كافيهات - أخرى.
  */
 export const MAIN_SECTIONS = [
-  { id: "restaurant", type: "restaurant", name: "مطاعم", nameEn: "Restaurants", image: require("../../assets/categories/restaurants.jpg") },
-  { id: "grocery", type: "grocery", name: "ماركت", nameEn: "Market", image: require("../../assets/categories/market.jpg") },
-  { id: "pharmacy", type: "pharmacy", name: "صيدليات", nameEn: "Pharmacies", image: require("../../assets/categories/pharmacy.jpg") },
-  { id: "coffee", type: "coffee", name: "كافيهات", nameEn: "Cafés", image: require("../../assets/categories/cafe.jpg") },
-  { id: "other", type: "other", name: "أخرى", nameEn: "Other", image: require("../../assets/categories/other.jpg") },
+  { id: "restaurant", type: "restaurant", name: "مطاعم", nameEn: "Restaurants", image: require("../../assets/categories/restaurants-3d.webp") },
+  { id: "grocery", type: "grocery", name: "ماركت", nameEn: "Market", image: require("../../assets/categories/market-3d.webp") },
+  { id: "pharmacy", type: "pharmacy", name: "صيدليات", nameEn: "Pharmacies", image: require("../../assets/categories/pharmacy-3d.webp") },
+  { id: "coffee", type: "coffee", name: "كافيهات", nameEn: "Cafés", image: require("../../assets/categories/cafe-3d.webp") },
+  { id: "other", type: "other", name: "أخرى", nameEn: "Other", image: require("../../assets/categories/other-3d.webp") },
 ] as const;
 
 /** Food-only shortcuts on the home page — no pharmacies or non-food items here. */

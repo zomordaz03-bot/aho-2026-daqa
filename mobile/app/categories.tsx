@@ -47,7 +47,7 @@ export default function Categories() {
                   })
                 }
               >
-                <Image source={c.image} style={{ width: "100%", aspectRatio: 1, borderTopLeftRadius: 18, borderTopRightRadius: 18 }} contentFit="cover" transition={150} />
+                <Image source={c.image} cachePolicy="memory-disk" style={{ width: "100%", aspectRatio: 1, borderTopLeftRadius: 18, borderTopRightRadius: 18 }} contentFit="contain" transition={150} />
                 <Card.Content style={styles.cardContent}>
                   <Text variant="titleMedium" style={{ fontWeight: "900", textAlign: "center" }}>
                     {language === "ar" ? c.name : c.nameEn}

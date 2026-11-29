@@ -36,6 +36,8 @@ import { FlashSale } from "@/components/FlashSale";
 import { NotifyPermissionPrompt } from "@/components/NotifyPermissionPrompt";
 import { useCart, cartCount } from "@/lib/cart";
 import { storeCoverUrl, storeLogoUrl } from "@/lib/images";
+import { MAIN_SECTIONS } from "@/lib/section-artwork";
+import { Button } from "@/components/ui/button";
 
 import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { z } from "zod";
@@ -71,15 +73,7 @@ export const Route = createFileRoute("/_app/home")({
   component: HomePage,
 });
 
-const TYPE_OPTIONS: { value: string; label: string; emoji: string }[] = [
-  { value: "all", label: "الكل", emoji: "✨" },
-  { value: "restaurant", label: "مطاعم", emoji: "🍽️" },
-  { value: "grocery", label: "بقالة", emoji: "🛒" },
-  { value: "pharmacy", label: "صيدلية", emoji: "💊" },
-  { value: "bakery", label: "مخبز", emoji: "🥖" },
-  { value: "coffee", label: "كافيه", emoji: "☕" },
-  { value: "other", label: "أخرى", emoji: "🏬" },
-];
+const TYPE_OPTIONS = MAIN_SECTIONS.map((section) => ({ value: section.type, label: section.name, image: section.image }));
 
 const CATEGORIES = [
   { id: "burger", name: "برجر", emoji: "🍔" },
@@ -292,23 +286,22 @@ function HomePage() {
         </div>
 
         {/* Filter chips */}
-        <div className="scrollbar-hide flex gap-2 overflow-x-auto px-4 pb-3">
+        <div className="scrollbar-hide flex items-center gap-3 overflow-x-auto px-4 pb-3">
           {TYPE_OPTIONS.map((t) => {
             const active = type === t.value;
             return (
-              <button
+              <Button variant="ghost"
                 key={t.value}
-                onClick={() => setType(t.value)}
-                className={`flex shrink-0 items-center gap-1 rounded-full px-3.5 py-2 text-xs font-bold transition ${
-                  active
-                    ? "bg-brand-gradient text-white shadow-brand"
-                    : "bg-card text-foreground border border-border"
-                }`}
+                onClick={() => setType(active ? "all" : t.value)}
+                aria-pressed={active}
+                className="h-auto w-[88px] shrink-0 flex-col gap-2 whitespace-normal p-0 hover:bg-transparent"
               >
-                <span>{t.emoji}</span> {t.label}
-              </button>
+                <img src={t.image} alt="" className={`h-[88px] w-[88px] rounded-lg border-2 object-contain ${active ? "border-primary" : "border-border"}`} />
+                <span className={`text-xs font-bold ${active ? "text-primary" : "text-foreground"}`}>{t.label}</span>
+              </Button>
             );
           })}
+          <Button variant={type === "all" ? "secondary" : "outline"} size="sm" onClick={() => setType("all")}>الكل</Button>
           <button
             onClick={toggleOpen}
             className={`flex shrink-0 items-center gap-1 rounded-full px-3.5 py-2 text-xs font-bold transition ${

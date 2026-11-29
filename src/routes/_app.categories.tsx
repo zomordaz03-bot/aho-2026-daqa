@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageHeader } from "@/components/PageHeader";
-import { APP_CATEGORIES } from "@/lib/stores";
+import { MAIN_SECTIONS } from "@/lib/section-artwork";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_app/categories")({
   head: () => ({
@@ -27,19 +28,19 @@ function CategoriesPage() {
     <div className="pb-10">
       <PageHeader title="الأقسام" subtitle="اختر القسم وابدأ الطلب" />
       <div className="grid grid-cols-2 gap-3 px-5 sm:grid-cols-3 lg:grid-cols-4">
-        {APP_CATEGORIES.map((c) => (
+        {MAIN_SECTIONS.map((c) => (
+          <Button asChild variant="ghost" key={c.id} className="h-auto whitespace-normal p-0 hover:bg-transparent">
           <Link
             key={c.id}
             to="/restaurants"
-            search={{ q: "", type: c.type, category: c.id, open: false }}
-            className="group flex flex-col items-center gap-2 rounded-3xl border border-border bg-card p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg"
+            search={{ q: "", type: c.type, category: "", open: false }}
+            className="group flex flex-col items-center gap-2 rounded-lg border border-border bg-card pb-4 shadow-sm transition hover:shadow-lg"
           >
-            <span className="flex h-16 w-16 items-center justify-center rounded-full bg-brand-gradient text-3xl shadow-brand">
-              {c.emoji}
-            </span>
+            <img src={c.image} alt="" className="aspect-square w-full rounded-t-lg object-contain" />
             <span className="text-sm font-black text-foreground">{c.name}</span>
             <span className="text-[11px] font-semibold text-muted-foreground">{c.nameEn}</span>
           </Link>
+          </Button>
         ))}
       </div>
     </div>

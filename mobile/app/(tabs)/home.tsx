@@ -20,7 +20,7 @@ import { ACCENT, BRAND, BRAND_ON, shadow } from "@/lib/theme";
 import type { Store, Zone } from "@/lib/types";
 import { BackButton } from "@/components/BackButton";
 import { Image } from "expo-image";
-import { FOOD_CATEGORIES } from "@/lib/sections";
+import { FOOD_CATEGORIES, MAIN_SECTIONS } from "@/lib/sections";
 import { useAppContent } from "@/lib/app-content";
 import { storeQuery } from "@/lib/queries";
 import { useQueries } from "@tanstack/react-query";
@@ -180,9 +180,17 @@ export default function Home() {
       {/* Filter chips */}
       <View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
-          {TYPE_OPTIONS.map((t) => (
-            <Chip key={t.value} active={type === t.value} onPress={() => setType(t.value)} label={t.label} icon={t.icon} />
+          {MAIN_SECTIONS.map((section) => (
+            <Pressable key={section.id} accessibilityRole="button" accessibilityLabel={section.name}
+              accessibilityState={{ selected: type === section.type }} onPress={() => setType(type === section.type ? "all" : section.type)}
+              style={styles.sectionItem}>
+              <View style={[styles.sectionPicture, { borderColor: type === section.type ? BRAND : c.outlineVariant }]}>
+                <Image source={section.image} contentFit="contain" cachePolicy="memory-disk" style={StyleSheet.absoluteFill} />
+              </View>
+              <Text numberOfLines={1} style={[styles.catLabel, { color: type === section.type ? BRAND : c.onSurface }]}>{section.name}</Text>
+            </Pressable>
           ))}
+          <Chip active={type === "all"} onPress={() => setType("all")} label="الكل" icon="view-grid-outline" />
           <Chip active={openOnly} activeColor={ACCENT} onPress={() => setOpenOnly((v) => !v)} label="المفتوح فقط" icon="tune-variant" />
         </ScrollView>
       </View>
@@ -426,7 +434,9 @@ const styles = StyleSheet.create({
   badge: { position: "absolute", top: -4, end: -4, minWidth: 20, height: 20, borderRadius: 10, backgroundColor: ACCENT, alignItems: "center", justifyContent: "center", paddingHorizontal: 4 },
   badgeText: { color: "#fff", fontSize: 10, fontWeight: "900" },
   search: { marginHorizontal: 16, marginBottom: 12, height: 48, borderRadius: 16, borderWidth: 1, flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, ...shadow.card },
-  chips: { gap: 8, paddingHorizontal: 16, paddingBottom: 12 },
+  chips: { gap: 12, paddingHorizontal: 16, paddingBottom: 12, alignItems: "center" },
+  sectionItem: { width: 88, alignItems: "center", gap: 7 },
+  sectionPicture: { width: 88, height: 88, borderWidth: 2, borderRadius: 8, overflow: "hidden" },
   chip: { flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 999, borderWidth: 1, paddingHorizontal: 14, paddingVertical: 8 },
   chipText: { fontSize: 12, fontWeight: "700", paddingHorizontal: 2, includeFontPadding: false },
   chipEmoji: { fontSize: 13 },
