@@ -37,6 +37,7 @@ import { NotifyPermissionPrompt } from "@/components/NotifyPermissionPrompt";
 import { useCart, cartCount } from "@/lib/cart";
 import { storeCoverUrl, storeLogoUrl } from "@/lib/images";
 import { MAIN_SECTIONS } from "@/lib/section-artwork";
+import { HomeDiscovery, FOOD_CATEGORIES } from "@/components/HomeDiscovery";
 import { Button } from "@/components/ui/button";
 
 import { zodValidator, fallback } from "@tanstack/zod-adapter";
@@ -75,16 +76,7 @@ export const Route = createFileRoute("/_app/home")({
 
 const TYPE_OPTIONS = MAIN_SECTIONS.map((section) => ({ value: section.type, label: section.name, image: section.image }));
 
-const CATEGORIES = [
-  { id: "burger", name: "برجر", emoji: "🍔" },
-  { id: "pizza", name: "بيتزا", emoji: "🍕" },
-  { id: "chicken", name: "دجاج", emoji: "🍗" },
-  { id: "grill", name: "مشويات", emoji: "🥩" },
-  { id: "sweets", name: "حلويات", emoji: "🍰" },
-  { id: "coffee", name: "قهوة", emoji: "☕" },
-  { id: "juice", name: "عصائر", emoji: "🥤" },
-  { id: "healthy", name: "صحي", emoji: "🥗" },
-];
+const CATEGORIES = FOOD_CATEGORIES;
 
 import { PromoPosters } from "@/components/PromoPosters";
 
@@ -358,40 +350,6 @@ function HomePage() {
       {/* إذن الإشعارات */}
       <NotifyPermissionPrompt />
 
-      {/* Categories */}
-      <Section title="ماذا تحب أن تأكل اليوم؟" subtitle="اختر من أفضل الأصناف">
-        <div className="scrollbar-hide flex gap-4 overflow-x-auto px-4 pb-1">
-          {CATEGORIES.map((c) => {
-            const active = category === c.id;
-            return (
-              <button
-                key={c.id}
-                onClick={() => setCategory(active ? "" : c.id)}
-                className="group flex w-20 shrink-0 flex-col items-center gap-2"
-              >
-                <div
-                  className={`flex h-16 w-16 items-center justify-center rounded-full border text-3xl transition-all group-hover:-translate-y-1 ${
-                    active
-                      ? "border-transparent bg-brand-gradient shadow-brand"
-                      : "border-border bg-card shadow-sm group-hover:shadow-brand"
-                  }`}
-                >
-                  {c.emoji}
-                </div>
-
-                <span
-                  className={`text-[11px] font-semibold ${
-                    active ? "text-[var(--brand)]" : "text-foreground"
-                  }`}
-                >
-                  {c.name}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </Section>
-
       {/* Featured horizontal */}
       {!activeFilter && (showSkeleton || featured.length > 0) && (
         <Section title="مطاعم مميزة" subtitle="اختيارات AHO لك">
@@ -457,6 +415,8 @@ function HomePage() {
             filtered.map((s) => <StoreCard key={s._id} s={s} onOpen={() => openStore(s)} />)}
         </div>
       </Section>
+
+      <HomeDiscovery stores={stores.data?.items ?? []} category={category} onCategory={(id) => { void setCategory(id); window.scrollTo({ top: 0, behavior: "instant" }); }} />
 
       <StoreDetailsSheet store={selected} onClose={closeStore} />
     </div>

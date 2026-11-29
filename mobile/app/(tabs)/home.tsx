@@ -14,13 +14,14 @@ import { StoreCard, StoreCardCompact } from "@/components/StoreCard";
 import { AppImage } from "@/components/AppImage";
 import { storePhoto } from "@/lib/pharmacy-images";
 import { PromoPosters } from "@/components/PromoPosters";
+import { HomeDiscovery } from "@/components/HomeDiscovery";
 import { FlashSale } from "@/components/FlashSale";
 import { EmptyState, ErrorState, StoreCardSkeleton } from "@/components/States";
 import { ACCENT, BRAND, BRAND_ON, shadow } from "@/lib/theme";
 import type { Store, Zone } from "@/lib/types";
 import { BackButton } from "@/components/BackButton";
 import { Image } from "expo-image";
-import { FOOD_CATEGORIES, MAIN_SECTIONS } from "@/lib/sections";
+import { MAIN_SECTIONS } from "@/lib/sections";
 import { useAppContent } from "@/lib/app-content";
 import { storeQuery } from "@/lib/queries";
 import { useQueries } from "@tanstack/react-query";
@@ -54,6 +55,7 @@ export default function Home() {
   const storeColumns = winWidth >= 900 ? 3 : winWidth >= 600 ? 2 : 1;
   const [type, setType] = useState("all");
   const [category, setCategory] = useState("");
+  const storeList = useRef<FlatList<Store>>(null);
   const [openOnly, setOpenOnly] = useState(false);
 
   const insets = useSafeAreaInsets();
@@ -98,22 +100,6 @@ export default function Home() {
       )}
       {!activeFilter && <PromoPosters />}
       {!activeFilter && <FlashSale storeIds={stores.map((s) => s._id)} />}
-
-      <Section title="ماذا تحب أن تأكل اليوم؟" subtitle="اختر من أفضل الأصناف" onAll={() => router.push("/categories")}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.catRow}>
-          {FOOD_CATEGORIES.map((cat) => {
-            const active = category === cat.id;
-            return (
-              <Pressable key={cat.id} onPress={() => setCategory(active ? "" : cat.id)} style={styles.catItem} accessibilityRole="button" accessibilityState={{ selected: active }}>
-                <View style={[styles.catCircle, { borderColor: active ? BRAND : "transparent" }]}>
-                  <Image source={cat.image} style={StyleSheet.absoluteFill} contentFit="cover" transition={120} />
-                </View>
-                <Text numberOfLines={1} style={[styles.catLabel, { color: active ? BRAND : c.onSurface }]}>{cat.name}</Text>
-              </Pressable>
-            );
-          })}
-        </ScrollView>
-      </Section>
 
       {!activeFilter && featuredRow.length > 0 && (
         <View style={{ marginTop: 20 }}>
@@ -207,6 +193,7 @@ export default function Home() {
         <ErrorState error={query.error} onRetry={() => query.refetch()} />
       ) : (
         <FlatList
+          ref={storeList}
           key={storeColumns}
           numColumns={storeColumns}
           columnWrapperStyle={storeColumns > 1 ? { gap: 12, paddingHorizontal: 16 } : undefined}
@@ -217,6 +204,7 @@ export default function Home() {
           data={query.isLoading ? [] : stores}
           keyExtractor={(s) => s._id}
           ListHeaderComponent={header}
+          ListFooterComponent={query.isLoading ? null : <HomeDiscovery stores={query.data ?? []} category={category} onCategory={(id) => { setCategory(id); storeList.current?.scrollToOffset({ offset: 0, animated: true }); }} />}
           contentContainerStyle={[{ paddingBottom: 80 }, storeColumns > 1 && { alignSelf: "center", width: "100%", maxWidth: 1200 }]}
           refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={() => { void query.refetch(); void queryClient.invalidateQueries({ queryKey: ["app-content"] }); }} colors={[BRAND]} />}
           renderItem={({ item }) => (

@@ -1,5 +1,10 @@
 // English translations of the app's Arabic UI strings (regenerate with the translation script).
 export const EN: Record<string, string> = {
+ "نفسك في إيه النهارده؟": "What are you craving today?",
+ "عروض اليوم": "Today’s offers",
+ "عرض أقل": "Show less",
+ "تعذر تحميل العروض": "Could not load offers",
+ "مفيش عروض دلوقتي": "No offers right now",
  "تسوق بالأقسام": "Shop by category",
  "عرض الكل": "View all",
  "متابعة المندوب": "Courier tracking",
