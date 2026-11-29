@@ -40,11 +40,6 @@ const TYPE_OPTIONS = [
 
 const STORE_FALLBACK = "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=600&q=70";
 
-const BANNERS = [
-  { id: "b1", title: "كل طلبات البيت في مكان واحد", subtitle: "مطاعم، ماركت وصيدليات لحد باب البيت", color: BRAND, emoji: "🛵", art: require("../../assets/delivery-rider.png") as number },
-  { id: "b2", title: "توصيل مجاني اليوم", subtitle: "على جميع المطاعم القريبة منك", cta: "استكشف", color: ACCENT, emoji: "🚀", art: require("../../assets/delivery-courier.png") as number },
-];
-
 export default function Home() {
   const queryClient = useQueryClient();
   const focused = useIsFocused();
@@ -284,21 +279,15 @@ function Section({ title, subtitle, onAll, children }: { title: string; subtitle
   );
 }
 
-type Slide =
-  | { kind: "promo"; id: string; title: string; subtitle: string; cta?: string; color: string; emoji: string; art?: number }
-  | { kind: "store"; id: string; store: Store };
+type Slide = { kind: "store"; id: string; store: Store };
 
 function HeroCarousel({ stores, onOpenStore, active }: { stores: Store[]; onOpenStore: (s: Store) => void; active: boolean }) {
   const { width } = useWindowDimensions();
-  const slides = useMemo(() => {
-    const out: Slide[] = [];
-    const storeSlides = stores.slice(0, 5);
-    for (let i = 0; i < Math.max(BANNERS.length, storeSlides.length); i++) {
-      if (BANNERS[i]) out.push({ kind: "promo", ...BANNERS[i] });
-      if (storeSlides[i]) out.push({ kind: "store", id: `s-${storeSlides[i]._id}`, store: storeSlides[i] });
-    }
-    return out;
-  }, [stores]);
+  const slides = useMemo<Slide[]>(() => stores.slice(0, 5).map((store) => ({
+    kind: "store",
+    id: `s-${store._id}`,
+    store,
+  })), [stores]);
   const [index, setIndex] = useState(0);
   const indexRef = useRef(0);
   const count = slides.length;
@@ -360,40 +349,21 @@ function HeroCarousel({ stores, onOpenStore, active }: { stores: Store[]; onOpen
           windowSize={3}
           renderItem={({ item: s }) => (
             <View style={{ width: slideWidth }}>
-              {s.kind === "promo" ? (
-                <View style={[StyleSheet.absoluteFill, { backgroundColor: s.color, padding: 20 }]}>
-                  <View style={{ maxWidth: "70%", alignItems: "flex-start" }}>
-                    <Text style={styles.heroSub}>{s.subtitle}</Text>
-                    <Text style={styles.heroTitle}>{s.title}</Text>
-                    {s.cta ? (
-                      <View style={styles.heroCta}>
-                        <Text style={{ color: BRAND, fontSize: 12, fontWeight: "900" }}>{s.cta}</Text>
-                      </View>
-                    ) : null}
-                  </View>
-                  {s.art ? (
-                    <Image source={s.art} style={styles.heroArt} contentFit="contain" accessible={false} />
-                  ) : (
-                    <Text style={styles.heroEmoji}>{s.emoji}</Text>
-                  )}
-                </View>
-              ) : (
-                <Pressable style={StyleSheet.absoluteFill} onPress={() => onOpenStore(s.store)} accessibilityRole="button" accessibilityLabel={s.store.name}>
-                  <AppImage {...storePhoto(s.store)} fallback={STORE_FALLBACK} style={StyleSheet.absoluteFill} priority="high" decorative />
-                  <View style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.4)" }]} />
-                  <View style={styles.heroStore}>
-                    <AppImage {...storePhoto(s.store, true)} fallback={STORE_FALLBACK} style={styles.heroLogo} decorative />
-                    <View style={{ flex: 1, minWidth: 0, alignItems: "flex-start" }}>
-                      <Text style={styles.heroSub}>متجر مميز</Text>
-                      <Text numberOfLines={1} style={[styles.heroTitle, { fontSize: 18 }]}>{s.store.name}</Text>
-                      <View style={styles.row}>
-                        <MaterialCommunityIcons name="star" size={12} color={ACCENT} />
-                        <Text style={styles.heroMeta}>{s.store.rating?.toFixed(1) || "4.7"} • توصيل سريع</Text>
-                      </View>
+              <Pressable style={StyleSheet.absoluteFill} onPress={() => onOpenStore(s.store)} accessibilityRole="button" accessibilityLabel={s.store.name}>
+                <AppImage {...storePhoto(s.store)} fallback={STORE_FALLBACK} style={StyleSheet.absoluteFill} priority="high" decorative />
+                <View style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.4)" }]} />
+                <View style={styles.heroStore}>
+                  <AppImage {...storePhoto(s.store, true)} fallback={STORE_FALLBACK} style={styles.heroLogo} decorative />
+                  <View style={{ flex: 1, minWidth: 0, alignItems: "flex-start" }}>
+                    <Text style={styles.heroSub}>متجر مميز</Text>
+                    <Text numberOfLines={1} style={[styles.heroTitle, { fontSize: 18 }]}>{s.store.name}</Text>
+                    <View style={styles.row}>
+                      {typeof s.store.rating === "number" && <MaterialCommunityIcons name="star" size={12} color={ACCENT} />}
+                      <Text style={styles.heroMeta}>{typeof s.store.rating === "number" ? `${s.store.rating.toFixed(1)} • توصيل سريع` : "توصيل سريع"}</Text>
                     </View>
                   </View>
-                </Pressable>
-              )}
+                </View>
+              </Pressable>
             </View>
           )}
         />

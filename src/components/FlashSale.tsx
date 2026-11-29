@@ -7,33 +7,28 @@ import { smartProductImage } from "@/lib/images";
 import { formatEGP } from "@/lib/format";
 import { flashDealsQueryOptions, type FlashDeal } from "@/lib/offers";
 
-/** نهاية العرض: تاريخ من الـ API لو موجود، وإلا أقرب حد زمني كل 3 ساعات */
-function nextDeadline(fromApi?: string) {
-  if (fromApi) {
-    const t = new Date(fromApi).getTime();
-    if (!Number.isNaN(t) && t > Date.now()) return t;
-  }
-  const now = new Date();
-  const end = new Date(now);
-  end.setHours(Math.floor(now.getHours() / 3) * 3 + 3, 0, 0, 0);
-  return end.getTime();
+/** لا يوجد عدّاد إلا بتاريخ انتهاء حقيقي ومستقبلي من الخادم. */
+function nextDeadline(fromApi?: string): number | null {
+  if (!fromApi) return null;
+  const time = new Date(fromApi).getTime();
+  return !Number.isNaN(time) && time > Date.now() ? time : null;
 }
 
 function useCountdown(endsAt?: string) {
-  const [deadline, setDeadline] = useState(() => nextDeadline(endsAt));
-  const [left, setLeft] = useState(() => deadline - Date.now());
+  const [deadline, setDeadline] = useState<number | null>(() => nextDeadline(endsAt));
+  const [left, setLeft] = useState(() => deadline === null ? 0 : deadline - Date.now());
 
   useEffect(() => {
     setDeadline(nextDeadline(endsAt));
   }, [endsAt]);
 
   useEffect(() => {
+    if (deadline === null) return;
     const t = setInterval(() => {
       const diff = deadline - Date.now();
       if (diff <= 0) {
-        const d = nextDeadline();
-        setDeadline(d);
-        setLeft(d - Date.now());
+        setDeadline(null);
+        setLeft(0);
       } else {
         setLeft(diff);
       }
@@ -41,6 +36,7 @@ function useCountdown(endsAt?: string) {
     return () => clearInterval(t);
   }, [deadline]);
 
+  if (deadline === null) return null;
   const total = Math.max(0, Math.floor(left / 1000));
   return {
     h: String(Math.floor(total / 3600)).padStart(2, "0"),
@@ -115,15 +111,17 @@ function DealCard({ deal }: { deal: FlashDeal }) {
           )}
         </div>
 
-        <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
-          <div
-            className="h-full rounded-full bg-[var(--brand-accent)]"
-            style={{ width: `${pct}%` }}
-          />
-        </div>
-        <p className="text-[10px] font-semibold text-muted-foreground">
-          اتباع {deal.sold} من {deal.total}
-        </p>
+        {deal.total > 0 && <>
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+            <div
+              className="h-full rounded-full bg-[var(--brand-accent)]"
+              style={{ width: `${pct}%` }}
+            />
+          </div>
+          <p className="text-[10px] font-semibold text-muted-foreground">
+            اتباع {deal.sold} من {deal.total}
+          </p>
+        </>}
       </div>
     </Link>
   );
@@ -134,7 +132,7 @@ export function FlashSale({ stores }: { stores: Store[] }) {
   const storeIds = stores.map((s) => s._id).filter(Boolean);
   const { data, isLoading, isError } = useQuery(flashDealsQueryOptions(storeIds, qc));
   const deals = data ?? [];
-  const { h, m, s } = useCountdown(deals[0]?.endsAt);
+  const countdown = useCountdown(deals[0]?.endsAt);
 
   if (storeIds.length === 0) return null;
   if (isError || (!isLoading && deals.length === 0)) return null;
@@ -156,14 +154,14 @@ export function FlashSale({ stores }: { stores: Store[] }) {
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5" dir="ltr">
+          {countdown && <div className="flex items-center gap-1.5" dir="ltr">
             <Timer className="h-4 w-4 text-primary-foreground/90" />
-            <TimeBox value={h} />
+            <TimeBox value={countdown.h} />
             <span className="text-primary-foreground/70">:</span>
-            <TimeBox value={m} />
+            <TimeBox value={countdown.m} />
             <span className="text-primary-foreground/70">:</span>
-            <TimeBox value={s} />
-          </div>
+            <TimeBox value={countdown.s} />
+          </div>}
         </div>
 
         {/* Deals */}

@@ -7,7 +7,7 @@ import { storesQueryOptions } from "@/lib/stores";
 import { flashDealsQueryOptions } from "@/lib/offers";
 import { formatEGP } from "@/lib/format";
 import { ApiError } from "@/lib/api";
-import { Tag, Percent, Ticket, Timer } from "lucide-react";
+import { Tag, Timer } from "lucide-react";
 
 export const Route = createFileRoute("/_app/offers")({
   head: () => ({
@@ -26,23 +26,6 @@ export const Route = createFileRoute("/_app/offers")({
   component: OffersPage,
 });
 
-const PROMOS = [
-  {
-    id: "p1",
-    title: "خصم 50 ج.م على أول طلب",
-    subtitle: "كود AHO50 — بحد أدنى 150 ج.م",
-    icon: Percent,
-    gradient: "from-[var(--brand)] to-[oklch(0.62_0.2_260)]",
-  },
-  {
-    id: "p2",
-    title: "توصيل مجاني اليوم",
-    subtitle: "كود FREEDEL على متاجر المنصورة",
-    icon: Ticket,
-    gradient: "from-[var(--brand-accent)] to-[oklch(0.72_0.18_45)]",
-  },
-];
-
 function OffersPage() {
   const stores = useQuery(storesQueryOptions({}));
   const storeIds = (stores.data ?? []).slice(0, 6).map((s) => s._id);
@@ -56,29 +39,6 @@ function OffersPage() {
   return (
     <div className="pb-10">
       <PageHeader title="العروض" subtitle="خصومات محدودة على متاجرك المفضلة" />
-
-      <div className="space-y-3 px-5">
-        {PROMOS.map((p) => {
-          const Icon = p.icon;
-          return (
-            <Link
-              key={p.id}
-              to="/coupons"
-              className={`flex items-center gap-4 rounded-3xl bg-gradient-to-l ${p.gradient} p-4 text-white shadow-brand`}
-            >
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/20">
-                <Icon className="h-6 w-6" />
-              </span>
-              <span className="min-w-0">
-                <span className="block truncate text-sm font-black">{p.title}</span>
-                <span className="block truncate text-[11px] font-semibold text-white/85">
-                  {p.subtitle}
-                </span>
-              </span>
-            </Link>
-          );
-        })}
-      </div>
 
       <section className="mt-7 px-5">
         <h2 className="mb-3 flex items-center gap-2 text-sm font-black">

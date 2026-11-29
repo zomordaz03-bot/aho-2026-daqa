@@ -2,6 +2,7 @@
 export const EN: Record<string, string> = {
  "نفسك في إيه النهارده؟": "What are you craving today?",
  "عروض اليوم": "Today’s offers",
+ "توصيل سريع": "Fast delivery",
  "عرض أقل": "Show less",
  "تعذر تحميل العروض": "Could not load offers",
  "مفيش عروض دلوقتي": "No offers right now",

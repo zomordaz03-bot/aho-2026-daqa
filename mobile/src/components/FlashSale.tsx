@@ -19,18 +19,19 @@ import { contentFlashDeals } from "@/lib/app-content-contract";
 const FALLBACK = "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=400&q=70";
 
 function useCountdown(endsAt?: string, active = true) {
-  const [deadline, setDeadline] = useState(() => nextDeadline(endsAt));
+  const [deadline, setDeadline] = useState<number | null>(() => nextDeadline(endsAt));
   const [now, setNow] = useState(Date.now());
   useEffect(() => setDeadline(nextDeadline(endsAt)), [endsAt]);
   useEffect(() => {
-    if (!active) return;
+    if (!active || deadline === null) return;
     const t = setInterval(() => {
       const n = Date.now();
-      if (deadline - n <= 0) setDeadline(nextDeadline(undefined, n));
+      if (deadline - n <= 0) setDeadline(null);
       setNow(n);
     }, 1000);
     return () => clearInterval(t);
   }, [deadline, active]);
+  if (deadline === null) return null;
   const total = Math.max(0, Math.floor((deadline - now) / 1000));
   const pad = (v: number) => String(v).padStart(2, "0");
   return [pad(Math.floor(total / 3600)), pad(Math.floor((total % 3600) / 60)), pad(total % 60)];
@@ -53,7 +54,7 @@ export function FlashSale({ storeIds }: { storeIds: string[] }) {
   });
   // Deals added from the content dashboard take over the strip; otherwise live store offers.
   const deals = managed.length ? managed : (q.data ?? []);
-  const [h, m, s] = useCountdown(deals[0]?.endsAt, focused && !managed.length && deals.length > 0);
+  const countdown = useCountdown(deals[0]?.endsAt, focused && !managed.length && deals.length > 0);
 
   if (!managed.length && (!ids.length || q.isError || (!q.isLoading && deals.length === 0))) return null;
 
@@ -69,7 +70,7 @@ export function FlashSale({ storeIds }: { storeIds: string[] }) {
             <MaterialCommunityIcons name="lightning-bolt" size={24} color={ACCENT} />
           </View>
           <Text style={styles.sub}>
-            عروض لفترة محدودة{!managed.length && <> · <Text style={styles.hl}>{h}:{m}:{s}</Text></>}
+            عروض لفترة محدودة{countdown && !managed.length && <> · <Text style={styles.hl}>{countdown[0]}:{countdown[1]}:{countdown[2]}</Text></>}
           </Text>
         </View>
         <Pressable
