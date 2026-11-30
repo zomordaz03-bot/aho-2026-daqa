@@ -1,5 +1,5 @@
 # AHO mobile — match website
-- [ ] Recheck/reconnect Resend after latest workspace move at 04:46 UTC Nov 30.
+- [x] Reconnected Resend after latest workspace move at 04:46 UTC Nov 30; current-workspace gateway link confirmed. No email sent.
 - [x] Reconnected Resend in the new workspace on Nov 30; linked gateway credentials confirmed. No email delivery or official-backend configuration test.
 - [x] Prepared scheduled MobSF APK security scan, evidence-based triage, private JSON/PDF reports and focused tests; never edits/publishes app code. Workflow lint and classification/fixture flow tests pass; native/live scanner run awaits private scanner configuration. Setup in security/README.md.
 - [ ] Activate scheduled scan on GitHub — blocked until workflow reaches default branch and repository owner enables Actions/configures private scanner credentials.
