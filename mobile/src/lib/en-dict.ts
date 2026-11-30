@@ -950,6 +950,7 @@ export const EN: Record<string, string> = {
  "كلمة السر طويلة أوي": "Password is too long",
  "كلمة السر لازم ٦ حروف على الأقل": "Password must be at least ٦ characters",
  "كلمة المرور": "Password",
+  "إظهار كلمة المرور": "Show password",
  "كلمة المرور لازم تكون 6 حروف أو أرقام على الأقل": "Password must be at least 6 letters or numbers",
  "كلمة مرور جديدة": "New password",
  "كلمتا المرور غير متطابقتين": "Passwords don't match",
