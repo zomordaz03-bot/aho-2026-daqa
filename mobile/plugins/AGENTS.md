@@ -1,1 +1,2 @@
 - Apply native Android security overrides via Expo config plugins so clean builds retain them; keep the launcher and permission-protected FCM receivers untouched.
+- Native layout overrides use withFixedDirection before MainApplication startup; persist them independently of translation so device locale cannot change the first frame.

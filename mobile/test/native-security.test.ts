@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { officialPageUrl, orderPaymentRequest, validNewPassword } from "../src/lib/native-security";
-import { applyDirection } from "../src/lib/prefs";
+import { applyDirection, getLanguage, setLanguage, usePrefs } from "../src/lib/prefs";
 import { I18nManager } from "react-native";
 
 describe("official reader navigation", () => {
@@ -24,10 +24,35 @@ test("new passwords require at least eight characters", () => {
   expect(validNewPassword("1234567")).toBe(false);
   expect(validNewPassword("12345678")).toBe(true);
 });
-test("English changes native direction to LTR; Arabic uses RTL", () => {
-  const original = I18nManager.forceRTL;
-  const seen: boolean[] = [];
-  I18nManager.forceRTL = (rtl) => { seen.push(rtl); };
-  try { applyDirection("en"); expect(seen).toEqual([false]); }
-  finally { I18nManager.forceRTL = original; }
+for (const language of ["ar", "en"] as const) {
+  test(`${language} always persists RTL on Arabic and English devices`, () => {
+    const originalForce = I18nManager.forceRTL;
+    const originalAllow = I18nManager.allowRTL;
+    const originalRTL = I18nManager.isRTL;
+    const forced: boolean[] = [];
+    const allowed: boolean[] = [];
+    I18nManager.forceRTL = (rtl) => { forced.push(rtl); };
+    I18nManager.allowRTL = (rtl) => { allowed.push(rtl); };
+    try {
+      for (const currentRTL of [false, true]) {
+        Object.defineProperty(I18nManager, "isRTL", { configurable: true, value: currentRTL });
+        expect(applyDirection(language)).toBe(!currentRTL);
+      }
+      expect(forced).toEqual([true, true]);
+      expect(allowed).toEqual([true, true]);
+    } finally {
+      I18nManager.forceRTL = originalForce;
+      I18nManager.allowRTL = originalAllow;
+      Object.defineProperty(I18nManager, "isRTL", { configurable: true, value: originalRTL });
+    }
+  });
+}
+test("switching to English translates without changing layout or restarting", () => {
+  const originalLanguage = getLanguage();
+  try {
+    expect(setLanguage("en")).toBe(false);
+    expect(getLanguage()).toBe("en");
+    expect(usePrefs().isRTL).toBe(true);
+    expect(usePrefs().t("الإعدادات", "Settings")).toBe("Settings");
+  } finally { setLanguage(originalLanguage); }
 });

@@ -110,6 +110,7 @@
       ],
       "./plugins/withPredictiveBackOff",
       "./plugins/withNativeSecurity",
+      "./plugins/withFixedDirection",
       [
         "expo-build-properties",
         {

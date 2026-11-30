@@ -27,6 +27,7 @@ mock.module("expo-constants", () => ({ default: { expoConfig: { extra: {} } } })
 // in the sandbox; the manifest hook is stubbed so its own test can load it.
 mock.module("expo/config-plugins", () => ({
   withAndroidManifest: (config: unknown, fn: (c: unknown) => unknown) => fn(config),
+  withMainApplication: (config: unknown, fn: (c: unknown) => unknown) => fn(config),
 }));
 const secrets = new Map<string, string>();
 mock.module("expo-secure-store", () => ({

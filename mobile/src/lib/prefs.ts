@@ -29,17 +29,15 @@ export function getLanguage(): Language {
 }
 
 /**
- * Applies the writing direction for the stored language.
- * Returns true when the native layout direction actually changed — the caller
- * should then ask the user to restart so RN can re-render mirrored layouts.
+ * Layout direction is independent of translation and device language.
+ * Always persist the override, even when the current locale already is RTL.
  */
-export function applyDirection(lang: Language = getLanguage()): boolean {
-  const shouldRTL = lang === "ar";
-  if (I18nManager.isRTL === shouldRTL) return false;
+export function applyDirection(_lang: Language = getLanguage()): boolean {
+  const changed = !I18nManager.isRTL;
   try {
-    I18nManager.allowRTL(shouldRTL);
-    I18nManager.forceRTL(shouldRTL);
-    return true;
+    I18nManager.allowRTL(true);
+    I18nManager.forceRTL(true);
+    return changed;
   } catch {
     return false;
   }
@@ -48,12 +46,12 @@ export function applyDirection(lang: Language = getLanguage()): boolean {
 export function setLanguage(lang: Language): boolean {
   storage.set(KEYS.language, lang);
   emit();
-  return applyDirection(lang);
+  return false;
 }
 
 export function usePrefs() {
   const theme = useSyncExternalStore(subscribe, getThemeMode, getThemeMode);
   const language = useSyncExternalStore(subscribe, getLanguage, getLanguage);
   const t = useCallback((ar: string, en: string) => (language === "ar" ? ar : en), [language]);
-  return { theme, language, setThemeMode, setLanguage, t, isRTL: language === "ar" };
+  return { theme, language, setThemeMode, setLanguage, t, isRTL: true };
 }
