@@ -24,7 +24,7 @@ test("iOS rejects arbitrary insecure connections", () => {
   expect(config.expo.ios.infoPlist.NSAppTransportSecurity.NSAllowsArbitraryLoads).toBe(false);
 });
 
-for (const permission of ["android.permission.SYSTEM_ALERT_WINDOW", "android.permission.ACTIVITY_RECOGNITION", "com.google.android.gms.permission.ACTIVITY_RECOGNITION", "android.permission.ACCESS_BACKGROUND_LOCATION"]) {
+for (const permission of ["android.permission.SYSTEM_ALERT_WINDOW", "android.permission.ACTIVITY_RECOGNITION", "com.google.android.gms.permission.ACTIVITY_RECOGNITION", "android.permission.ACCESS_BACKGROUND_LOCATION", "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"]) {
   test(`blocks unused permission ${permission}`, () => {
     expect(config.expo.android.blockedPermissions).toContain(permission);
   });
