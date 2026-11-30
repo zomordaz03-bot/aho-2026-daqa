@@ -1,0 +1,2 @@
+- MobSF automation classifies findings without editing or publishing app code; exact, expiring, evidence-backed APK-specific exceptions prevent blanket suppression.
+- Use operator-controlled HTTPS scanners and GitHub Actions secrets, not public shared scanners or Lovable runtime credentials, because CI runs outside the app and reports can contain sensitive source details.

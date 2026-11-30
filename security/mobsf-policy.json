@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "required_permissions": {
+    "android.permission.INTERNET": "الاتصال بخدمات AHO.",
+    "android.permission.ACCESS_NETWORK_STATE": "التعامل مع انقطاع الاتصال وتجديد الجلسة.",
+    "android.permission.ACCESS_COARSE_LOCATION": "تحديد عنوان التوصيل بإذن العميل.",
+    "android.permission.ACCESS_FINE_LOCATION": "تحديد عنوان التوصيل بدقة بإذن العميل.",
+    "android.permission.POST_NOTIFICATIONS": "إشعارات الطلب بإذن العميل.",
+    "android.permission.CAMERA": "تصوير الروشتة بإذن العميل."
+  },
+  "exceptions": []
+}
