@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { getDeviceId } from "./device-id";
 import { KEYS, accountGeneration, accountOwner, bindAccount, clearAccountData } from "./storage";
 import { secureGetJSON, secureRemove, secureSetJSON } from "./secure-storage";
 import { createLogger } from "./logger";
@@ -278,6 +279,7 @@ export async function api<T = unknown>(path: string, opts: ApiOptions = {}): Pro
     const headers = new Headers({
       "Content-Type": "application/json",
       Accept: "application/json",
+      "X-Device-Id": getDeviceId(),
     });
     new Headers(init.headers ?? {}).forEach((value: string, key: string) => headers.set(key, value));
     const token = auth.get()?.accessToken;

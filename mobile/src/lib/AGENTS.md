@@ -11,3 +11,4 @@
 - Preserve the official API and website bridge as distinct service roles until the upstream implements the bridge contracts; do not blindly point payment/prescription/OTP at nonexistent endpoints.
 ## Customer offers
 - flash.ts (and web src/lib/offers.ts) show only server-provided discounts, prices, stock and end dates; regular-price products never become offers, because invented discounts mislead customers.
+- Every API call carries `X-Device-Id` (device-id.ts, Android ID with stored fallback); offer per-customer quotas must be enforced by the backend per account AND per device, because client-side limits are trivially bypassed.

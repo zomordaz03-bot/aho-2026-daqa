@@ -1,3 +1,4 @@
+import { getDeviceId } from "./device-id";
 import * as Device from "expo-device";
 import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
@@ -27,12 +28,7 @@ Notifications.setNotificationHandler({
  * the backend so order/wallet events can reach the device natively.
  */
 function deviceId() {
-  let id = storage.getString(KEYS.deviceId);
-  if (!id) {
-    id = `${Platform.OS}-${Math.random().toString(36).slice(2)}${Date.now().toString(36)}`;
-    storage.set(KEYS.deviceId, id);
-  }
-  return id;
+  return getDeviceId();
 }
 
 export async function registerForPush(requestPermission = true): Promise<string | null> {
