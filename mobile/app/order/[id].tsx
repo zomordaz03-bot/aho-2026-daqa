@@ -26,7 +26,7 @@ import { useOrderRealtime } from "@/lib/realtime";
 import { estimateEta, useOrderStageAlerts } from "@/lib/live-order";
 import { ORDER_STATUS_AR, formatDate, formatEGP } from "@/lib/format";
 import { ErrorState, LoadingState } from "@/components/States";
-import type { Address, OrderStatus } from "@/lib/types";
+import type { Address, Order, OrderStatus } from "@/lib/types";
 import { ACCENT, BRAND, DANGER, shadow, ACCENT_CONTAINER, ACCENT_CONTAINER_ON, BRAND_CONTAINER, BRAND_CONTAINER_ON, brandTint } from "@/lib/theme";
 import { fetchDirections } from "@/lib/maps";
 import { distanceKm, type LatLng } from "@/lib/tile-math";
@@ -76,7 +76,7 @@ export default function OrderDetails() {
   const query = useQuery({
     ...base,
     // Last known state renders instantly (and keeps rendering while offline).
-    placeholderData: cached?.order,
+    placeholderData: cached?.order ?? qc.getQueryData<Order[]>(["orders"])?.find((item) => item._id === String(id)),
     networkMode: "offlineFirst",
     // Live pipeline: poll fast while the order is active, stop when it ends.
     refetchInterval: (q) => {
@@ -169,7 +169,7 @@ export default function OrderDetails() {
     if (order?.status) qc.invalidateQueries({ queryKey: ["orders"] });
   }, [order?.status, qc]);
 
-  if (!order) return <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
+  if (!order) return <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.background }} edges={["top"]}>
     <BackButton />
     {query.isLoading ? <LoadingState label="بنتابع طلبك..." /> : <ErrorState error={query.error} onRetry={() => query.refetch()} />}
   </SafeAreaView>;

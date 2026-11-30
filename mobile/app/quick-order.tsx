@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Snackbar, useTheme } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -18,6 +18,7 @@ import { orderAvailabilityReason, requireFreshOrderQuote } from "../../shared/or
 import { Button } from "react-native-paper";
 import { ACCENT, BRAND, shadow } from "@/lib/theme";
 import type { Order } from "@/lib/types";
+import { orderTrackQuery } from "@/lib/queries";
 
 const GREEN = "#059669";
 
@@ -31,6 +32,10 @@ export default function QuickOrder() {
   const router = useRouter();
   const qc = useQueryClient();
   const state = useCart();
+  const completedStore = useRef<string | null>(null);
+  useEffect(() => () => {
+    if (completedStore.current) cart.clearStore(completedStore.current);
+  }, []);
   const addresses = useQuery(addressesQuery());
   const { address } = useSelectedAddress(addresses.data);
   const [toast, setToast] = useState<string | null>(null);
@@ -76,11 +81,10 @@ export default function QuickOrder() {
       return placeQuickOrder({ storeId: state.storeId, address, lines: state.lines });
     },
     onSuccess: (order: Order) => {
-      // Same stack cleanup as checkout: back from success/tracking never
-      // lands on an empty quick-order screen.
-      if (router.canDismiss()) router.dismissAll();
-      router.push({ pathname: "/order-success", params: { orderId: order._id, amount: String(total), method: "cash" } });
-      cart.clear();
+      // Replace directly and retain the basket until the outgoing screen unmounts.
+      completedStore.current = state.storeId;
+      qc.setQueryData(orderTrackQuery(order._id).queryKey, order);
+      router.replace({ pathname: "/order-success", params: { orderId: order._id, amount: String(total), method: "cash" } });
       void qc.invalidateQueries({ queryKey: ["orders"] });
     },
     onError: (e: Error) => setToast(e.message || "تعذّر إرسال الطلب"),

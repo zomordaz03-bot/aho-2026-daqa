@@ -12,7 +12,8 @@ import {
 } from "react-native-paper";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import type { Order } from "@/lib/types";
 import { orderTrackQuery } from "@/lib/queries";
 import { ORDER_STATUS_AR, formatDate, formatEGP } from "@/lib/format";
 import { ErrorState, LoadingState } from "@/components/States";
@@ -28,15 +29,16 @@ export default function Receipt() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const theme = useTheme();
+  const qc = useQueryClient();
   const insets = useSafeAreaInsets();
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
-  const query = useQuery({ ...orderTrackQuery(String(id)), refetchInterval: false });
+  const query = useQuery({ ...orderTrackQuery(String(id)), refetchInterval: false, placeholderData: () => qc.getQueryData<Order[]>(["orders"])?.find((item) => item._id === String(id)) });
   const order = query.data;
 
   if (query.isLoading || query.isError || !order)
-    return <SafeAreaView style={{ flex: 1 }} edges={["top"]}><BackButton />{query.isLoading ? <LoadingState label="بنجهّز الإيصال..." /> : <ErrorState error={query.error} onRetry={() => query.refetch()} />}</SafeAreaView>;
+    return <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.background }} edges={["top"]}><BackButton />{query.isLoading ? <LoadingState label="بنجهّز الإيصال..." /> : <ErrorState error={query.error} onRetry={() => query.refetch()} />}</SafeAreaView>;
 
   const storeName = typeof order.storeId === "object" ? order.storeId.name : "متجر AHO";
   const d = receiptDetails(order);

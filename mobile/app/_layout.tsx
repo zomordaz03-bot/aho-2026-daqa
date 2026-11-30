@@ -6,6 +6,7 @@ import { PaperProvider } from "react-native-paper";
 import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
 import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
 import { Stack, usePathname, useRouter } from "expo-router";
+import { DarkTheme, DefaultTheme, ThemeProvider } from "@react-navigation/native";
 import { BackHandler, Platform, ToastAndroid } from "react-native";
 import { api, auth, onSessionExpired, renewSavedSession } from "@/lib/api";
 import NetInfo from "@react-native-community/netinfo";
@@ -73,6 +74,18 @@ export default function RootLayout() {
 
   const isDark = mode === "system" ? scheme === "dark" : mode === "dark";
   const theme = isDark ? darkTheme : lightTheme;
+  const navigationTheme = useMemo(() => ({
+    ...(isDark ? DarkTheme : DefaultTheme),
+    colors: {
+      ...(isDark ? DarkTheme : DefaultTheme).colors,
+      background: theme.colors.background,
+      card: theme.colors.surface,
+      text: theme.colors.onSurface,
+      border: theme.colors.outline,
+      primary: theme.colors.primary,
+      notification: theme.colors.secondary,
+    },
+  }), [isDark, theme]);
 
   // Pause queries while offline and auto-resync order data on reconnect.
   useEffect(() => startNetworkSync(client), [client]);
@@ -108,13 +121,14 @@ export default function RootLayout() {
   if (!ready) return null;
 
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: theme.colors.background }}>
       <SafeAreaProvider>
         <QueryClientProvider client={client}>
           <PaperProvider
             theme={theme}
             settings={{ icon: (p) => <MaterialCommunityIcons name={p.name as string} size={p.size} color={p.color} /> }}
           >
+            <ThemeProvider value={navigationTheme}>
             <ErrorBoundary>
               <NotificationDeepLinks />
               <SessionWatcher />
@@ -161,6 +175,7 @@ export default function RootLayout() {
               {!launchDone && <LaunchSplash onFinished={finishLaunch} />}
               <LaunchAds videoDone={launchDone} />
             </ErrorBoundary>
+            </ThemeProvider>
           </PaperProvider>
         </QueryClientProvider>
       </SafeAreaProvider>

@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { Button, Snackbar, useTheme } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -17,7 +17,7 @@ import { orderAvailabilityReason, requireFreshOrderQuote } from "../../shared/or
 import { formatEGP } from "@/lib/format";
 import { checkoutTotal, newPaymentRef } from "@/lib/checkout-total";
 import { needsDeliveryAddress, orderPickupCode, pickupReadyMinutes, type Fulfillment } from "@/lib/fulfillment";
-import { storeQuery } from "@/lib/queries";
+import { orderTrackQuery, storeQuery } from "@/lib/queries";
 import { Skeleton } from "@/components/States";
 import { LastLook } from "@/components/LastLook";
 import { BigTitle, FeesSheet, PageHeader, SavedStrip } from "@/components/CheckoutUI";
@@ -37,6 +37,11 @@ export default function Checkout() {
   const params = useLocalSearchParams<{ code?: string; discount?: string }>();
 
   const state = useCart();
+  const completedStore = useRef<string | null>(null);
+  // Clear only after replacement unmounts this screen, never during its exit.
+  useEffect(() => () => {
+    if (completedStore.current) cart.clearStore(completedStore.current);
+  }, []);
   const addresses = useQuery(addressesQuery());
   const wallet = useQuery(walletQuery());
   const { address, select } = useSelectedAddress(addresses.data);
@@ -134,18 +139,14 @@ export default function Checkout() {
       });
     },
     onSuccess: (order, paymentRef) => {
-      // Navigate FIRST: clearing the cart re-renders this screen as the
-      // "لا يوجد ما يمكن إتمامه" empty state, and awaiting the invalidations
-      // below made that flash visible before the success screen appeared.
-      // Drop cart/checkout from the stack so "back" from the success,
-      // payment or tracking screens never lands on an empty cart.
-      if (router.canDismiss()) router.dismissAll();
+      // One replacement: no intermediate home/empty-cart frame.
+      completedStore.current = state.storeId;
+      qc.setQueryData(orderTrackQuery(order._id).queryKey, order);
       if (method === "card" && paymentRef) {
-        router.push({ pathname: "/payment", params: { orderId: order._id, amount: String(total), reference: paymentRef, pickup: isPickup ? "1" : "" } });
+        router.replace({ pathname: "/payment", params: { orderId: order._id, amount: String(total), reference: paymentRef, pickup: isPickup ? "1" : "" } });
       } else {
-        router.push({ pathname: "/order-success", params: { orderId: order._id, amount: requestOnly ? "" : String(total), method, pickup: isPickup ? "1" : "", code: isPickup ? orderPickupCode(order) : "", prescription: requestOnly ? "1" : "" } });
+        router.replace({ pathname: "/order-success", params: { orderId: order._id, amount: requestOnly ? "" : String(total), method, pickup: isPickup ? "1" : "", code: isPickup ? orderPickupCode(order) : "", prescription: requestOnly ? "1" : "" } });
       }
-      cart.clear();
       void qc.invalidateQueries({ queryKey: ["orders"] });
       void qc.invalidateQueries({ queryKey: ["wallet"] });
     },
