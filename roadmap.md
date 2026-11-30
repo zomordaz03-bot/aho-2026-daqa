@@ -152,3 +152,6 @@
 
 - [x] Connect Resend in new workspace
 - Connect Resend in the new workspace
+
+## Test APK 2.2.9 (30 November 2026)
+- [x] Built signed test APK v2.2.9 (versionCode 33) with the new login screen, fixed RTL direction and the removed blank transition frames; zipalign 16KB, signature matches the upload key, 185 mobile tests pass. Not tested on a physical device.
