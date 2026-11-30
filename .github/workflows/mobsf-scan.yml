@@ -1,0 +1,116 @@
+name: AHO periodic APK security review
+
+on:
+  schedule:
+    # Daily gate with fixed UTC anchor; */3 drifts at month boundaries.
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+  pull_request:
+    paths: ['scripts/**', 'security/**', '.github/workflows/mobsf-scan.yml']
+  push:
+    paths: ['scripts/**', 'security/**', '.github/workflows/mobsf-scan.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobsf-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  policy-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      due: ${{ steps.gate.outputs.due }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/security-requirements.txt
+      - run: python -m unittest discover -s scripts/tests -v
+      - id: gate
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT_NAME" = workflow_dispatch ]; then
+            echo 'due=true' >> "$GITHUB_OUTPUT"
+          elif [ "$EVENT_NAME" = schedule ]; then
+            echo "due=$(python scripts/security_schedule.py --date "$(date -u +%F)")" >> "$GITHUB_OUTPUT"
+          else
+            echo 'due=false' >> "$GITHUB_OUTPUT"
+          fi
+
+  scan:
+    needs: policy-tests
+    if: needs.policy-tests.outputs.due == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Require private repository and scanner configuration
+        env:
+          REPOSITORY_PRIVATE: ${{ github.event.repository.private }}
+          MOBSF_URL: ${{ secrets.MOBSF_URL }}
+          MOBSF_API_KEY: ${{ secrets.MOBSF_API_KEY }}
+        run: |
+          test "$REPOSITORY_PRIVATE" = true || { echo 'Raw reports require a private repository.'; exit 1; }
+          test -n "$MOBSF_URL" && test -n "$MOBSF_API_KEY" || { echo 'Configure MOBSF_URL and MOBSF_API_KEY in GitHub Actions secrets.'; exit 1; }
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/security-requirements.txt
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.3.3'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0' 'ndk;26.1.10909125'
+      - name: Clean disposable APK workspace (never a store release)
+        run: |
+          mkdir -p "$RUNNER_TEMP/aho-security/mobile" "$RUNNER_TEMP/aho-security/shared"
+          rsync -a --exclude=node_modules --exclude=android --exclude=ios --exclude=.expo --exclude='*.jks' --exclude='*.keystore' --exclude='.env*' mobile/ "$RUNNER_TEMP/aho-security/mobile/"
+          rsync -a shared/ "$RUNNER_TEMP/aho-security/shared/"
+      - name: Install locked dependencies and run mobile regressions
+        working-directory: ${{ runner.temp }}/aho-security/mobile
+        run: |
+          bun install --frozen-lockfile
+          bun test --max-concurrency 2
+      - name: Generate native Android and assemble release-mode analysis APK
+        working-directory: ${{ runner.temp }}/aho-security/mobile
+        env:
+          CI: '1'
+          NODE_ENV: production
+        run: |
+          bunx expo prebuild --platform android --clean --no-install
+          cd android
+          # Generated debug signing key is for analysis ONLY; no upload key or publishing.
+          ./gradlew assembleRelease --no-daemon --max-workers=2 -PreactNativeArchitectures=arm64-v8a -Dorg.gradle.jvmargs='-Xmx4g -XX:MaxMetaspaceSize=1g'
+      - name: Check package and release-mode manifest
+        run: |
+          APK="$RUNNER_TEMP/aho-security/mobile/android/app/build/outputs/apk/release/app-release.apk"
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK" > "$RUNNER_TEMP/apk-badging.txt"
+          grep -q "package: name='com.mohamedessa.aho'" "$RUNNER_TEMP/apk-badging.txt"
+          if grep -q 'application-debuggable' "$RUNNER_TEMP/apk-badging.txt"; then exit 1; fi
+      - name: Scan APK and classify findings (no automatic fixes)
+        env:
+          MOBSF_URL: ${{ secrets.MOBSF_URL }}
+          MOBSF_API_KEY: ${{ secrets.MOBSF_API_KEY }}
+        run: python scripts/mobsf_scan.py --apk "$RUNNER_TEMP/aho-security/mobile/android/app/build/outputs/apk/release/app-release.apk" --output "$RUNNER_TEMP/mobsf-reports"
+      - name: Retain private JSON, PDF and classified summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aho-mobsf-${{ github.run_id }}
+          path: ${{ runner.temp }}/mobsf-reports/
+          retention-days: 7
+          if-no-files-found: warn

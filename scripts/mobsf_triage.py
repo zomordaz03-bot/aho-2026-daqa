@@ -1,5 +1,4 @@
 """Evidence-based triage; never patches code or suppresses scanner findings."""
-import hashlib
 import re
 from collections import Counter
 from datetime import date
@@ -10,9 +9,9 @@ SEVERITIES = {"critical", "high", "medium", "warning", "low", "info", "informati
 def safe_rule(value):
     # Identifiers only, never source snippets or descriptions in logs.
     text = str(value)
-    if re.fullmatch(r"[a-zA-Z0-9_.:-]{1,120}", text):
+    if re.fullmatch(r"[a-z][a-z0-9_.]{0,119}", text) or re.fullmatch(r"android\.permission\.[A-Z_]+", text):
         return text
-    return "finding_" + hashlib.sha256(text.encode()).hexdigest()[:16]
+    return "redacted_rule"
 
 
 def normalize(report):
@@ -20,6 +19,8 @@ def normalize(report):
 
     def add(source, rule, severity, path):
         raw = str(severity).lower()
+        if raw not in SEVERITIES:
+            raw = "unknown"
         level = {"warning": "medium", "informational": "info"}.get(raw, raw)
         findings.append({"source": source, "rule": safe_rule(rule), "severity": level, "path": path})
 
@@ -57,7 +58,7 @@ def validate_policy(policy):
         if not permission.startswith("android.permission.") or not str(reason).strip():
             raise ValueError("Permissions need an explicit functional reason")
     for exception in policy["exceptions"]:
-        required = ("source", "rule", "severity", "reason", "evidence", "reviewer", "expires", "apk_sha256")
+        required = ("source", "rule", "path", "severity", "reason", "evidence", "reviewer", "expires", "apk_sha256")
         if any(not exception.get(key) for key in required):
             raise ValueError("Exception needs evidence, reviewer, expiry and exact APK hash")
         date.fromisoformat(exception["expires"])
@@ -77,6 +78,7 @@ def triage(report, policy, apk_sha256, today=None):
         )
         for exception in policy["exceptions"]:
             if (exception["source"] == finding["source"] and exception["rule"] == finding["rule"]
+                    and exception["path"] == finding["path"]
                     and exception["severity"] == level and exception["apk_sha256"] == apk_sha256
                     and today <= date.fromisoformat(exception["expires"])):
                 finding["classification"] = "reviewed_exception"

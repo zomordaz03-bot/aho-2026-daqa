@@ -10,6 +10,7 @@
 <!-- LOVABLE:END -->
 
 ## Mobile app (mobile/) rules
+- CI rules live in scripts/AGENTS.md.
 - Image URL quality upgrades use image-quality only for known CDN contracts; signed/backend URLs remain intact to avoid breaking access.
 - Android store bundles use a clean temporary staging build with Play-compatible native dependencies, MMKV 16KB linking, explicit local versionCode and the original upload key; verify bundletool, signature and every 64-bit ELF before delivery so test APK settings cannot silently become store releases.
 - Customer brand artwork uses platform-specific AhoLogo components and local native icon assets; mobile palette values live in a native-independent brand-colors module re-exported by the Paper theme, and web styling uses semantic CSS tokens, so screens, receipts and notifications share the identity without coupling to cart logic or native UI imports.
