@@ -1,4 +1,5 @@
 # AHO mobile — match website
+- [x] Updated zomordaz03-bot/AHO-cst main to latest customer source 2.2.10/vc34 (070a1319): 53 changed/new files, all 256 standalone file hashes verified and four extra repository files preserved; 185 tests pass in original and standalone source. Added safe RELEASE-HANDOFF.md clarifying SDK52 source versus SDK53/16KB store staging, iOS build-number/device checks and separate credentials. No store publication, new binary or scheduled scanner activation performed.
 - [x] Reconnected Resend after latest workspace move at 04:46 UTC Nov 30; current-workspace gateway link confirmed. No email sent.
 - [x] Reconnected Resend in the new workspace on Nov 30; linked gateway credentials confirmed. No email delivery or official-backend configuration test.
 - [x] Prepared scheduled MobSF APK security scan, evidence-based triage, private JSON/PDF reports and focused tests; never edits/publishes app code. Workflow lint and classification/fixture flow tests pass; native/live scanner run awaits private scanner configuration. Setup in security/README.md.
