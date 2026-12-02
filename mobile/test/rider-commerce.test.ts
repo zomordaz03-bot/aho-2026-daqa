@@ -55,11 +55,11 @@ test("rider must prepare every warehouse item, not just one", () => {
   expect(allItemsPicked(mart)).toBe(false);
   expect(allItemsPicked({ ...mart, checkedItemIds: ["product-1", "product-2"] })).toBe(true);
 });
-test("kiosk pickup needs approved cost and both server verified purchase and pickup proofs", () => {
+test("kiosk pickup needs both verified photos; no receipt or typed price is required", () => {
   const picked = { ...order, stage: "picking" as const, checkedItemIds: ["product-1"], approvedPurchasePiasters: 10000,
     proofs: [{ id: "p1", orderId: order.id, stage: "purchase" as const, verified: true }, { id: "p2", orderId: order.id, stage: "pickup" as const, verified: true }] };
   expect(canConfirmPickup(picked)).toBe(true);
-  expect(canConfirmPickup({ ...picked, approvedPurchasePiasters: null })).toBe(false);
+  expect(canConfirmPickup({ ...picked, approvedPurchasePiasters: null })).toBe(true);
   expect(canConfirmPickup({ ...picked, proofs: picked.proofs.slice(0, 1) })).toBe(false);
 });
 test("customer tracking starts after pickup, not while the rider shops", () => {
@@ -110,4 +110,13 @@ test("expired challenge does not allow a camera upload", async () => {
   const f = proofFixture(true);
   await expect(captureAndUploadProof(f.api, f.device, order.id, "delivery", () => Date.parse("2026-12-02T10:00:00Z"))).rejects.toThrow();
   expect(f.uploads()).toBe(0);
+});
+import { catalogPurchasePiasters, isMockedFix } from "../../shared/rider-commerce";
+test("rider purchase equals app prices of bought items, excluding removed ones", () => {
+  expect(catalogPurchasePiasters({ items: [{ id: "a", name: "a", quantity: 1, totalPiasters: 1500 }, { id: "b", name: "b", quantity: 2, totalPiasters: 3000, availability: "removed" }] })).toBe(1500);
+});
+test("fake GPS fixes are detected", () => {
+  expect(isMockedFix({ mocked: true })).toBe(true);
+  expect(isMockedFix({ coords: { mocked: true } })).toBe(true);
+  expect(isMockedFix({ mocked: false })).toBe(false);
 });

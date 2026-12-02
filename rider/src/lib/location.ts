@@ -1,3 +1,4 @@
+import { isMockedFix } from "../../../shared/rider-commerce";
 import { SEND_MIN_INTERVAL_MS, shouldSendLocation } from "./location-throttle";
 import * as Location from "expo-location";
 import { locationRepo } from "./repository";
@@ -78,6 +79,7 @@ export async function startTracking(orderId: string): Promise<Tracker | null> {
   }
 
   let last: { point: LatLng; at: number } | null = null;
+  let mockReported = false;
 
   const subscription = await Location.watchPositionAsync(
     {
@@ -88,6 +90,11 @@ export async function startTracking(orderId: string): Promise<Tracker | null> {
       distanceInterval: 0,
     },
     (position) => {
+      // Never forward a fake-GPS fix; tell the server once so operations can review the rider.
+      if (isMockedFix(position)) {
+        if (!mockReported) { mockReported = true; void locationRepo.reportMock({ orderId, at: new Date().toISOString() }).catch(() => undefined); }
+        return;
+      }
       const point: LatLng = {
         lat: position.coords.latitude,
         lng: position.coords.longitude,

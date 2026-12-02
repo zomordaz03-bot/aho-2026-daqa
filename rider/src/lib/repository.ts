@@ -129,6 +129,9 @@ export const locationRepo = {
       body: JSON.stringify({ timestamp: point.at ?? new Date().toISOString(), ...point }),
       retry: false,
     }),
+  /** Flags a fake-GPS attempt for operations review; the mocked point itself is never sent. */
+  reportMock: (input: { orderId?: string; at: string }) =>
+    api("/rider/location/mock-detected", { method: "POST", body: JSON.stringify(input), retry: false }),
   /** Buffered pings flushed after an offline window. */
   batch: (points: Array<LatLng & { orderId?: string; at: string }>) =>
     api("/rider/location/batch", { method: "POST", body: JSON.stringify({ points }), retry: false }),

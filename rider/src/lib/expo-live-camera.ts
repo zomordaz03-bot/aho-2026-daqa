@@ -2,13 +2,14 @@ import * as ImagePicker from "expo-image-picker";
 import * as Location from "expo-location";
 import * as FileSystem from "expo-file-system";
 import type { LiveCapture } from "../../../shared/rider-commerce";
-import { validPoint } from "../../../shared/rider-commerce";
+import { isMockedFix, validPoint } from "../../../shared/rider-commerce";
 
 /** Native-only implementation: no gallery, base64, EXIF export or persistent photo storage. */
 export async function getProofLocation() {
   const permission = await Location.requestForegroundPermissionsAsync();
   if (permission.status !== "granted") throw new Error("اسمح بالموقع لتوثيق الطلب");
   const position = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
+  if (isMockedFix(position)) throw new Error("تم اكتشاف موقع وهمي (Fake GPS). اقفل برنامج تغيير الموقع وحاول تاني");
   const point = { lat: position.coords.latitude, lng: position.coords.longitude };
   if (!validPoint(point)) throw new Error("تعذر تحديد موقع التصوير");
   return point;

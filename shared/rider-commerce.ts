@@ -75,6 +75,14 @@ export function canReportUnavailable(order: CommerceOrder, itemId: string) {
   const item = order.items.find(i => i.id === itemId);
   return order.stage === "picking" && Boolean(item) && (item?.availability ?? "available") === "available";
 }
+/** What the rider paid = the app's catalogue prices for the items actually bought (removed items excluded). */
+export function catalogPurchasePiasters(order: Pick<CommerceOrder, "items">): number {
+  return order.items.filter(item => item.availability !== "removed").reduce((sum, item) => sum + (isMoney(item.totalPiasters) ? item.totalPiasters : 0), 0);
+}
+/** Fake-GPS guard: Android reports mocked fixes; such points are never sent or used as proof. */
+export function isMockedFix(position: { mocked?: boolean | null; coords?: { mocked?: boolean | null } }): boolean {
+  return position.mocked === true || position.coords?.mocked === true;
+}
 export function allItemsPicked(order: CommerceOrder) {
   const items = activeItems(order);
   return items.length > 0 && !awaitingCustomer(order) && items.every(item => order.checkedItemIds.includes(item.id));
@@ -84,7 +92,8 @@ export function hasProof(order: CommerceOrder, stage: ProofStage) {
 }
 export function canConfirmPickup(order: CommerceOrder) {
   if (order.stage !== "picking" || !allItemsPicked(order) || !hasProof(order, "pickup")) return false;
-  return order.mode === "mart" || (isMoney(order.approvedPurchasePiasters) && hasProof(order, "purchase"));
+  // Kiosk has no receipt: the rider buys at app prices and photographs the order; the server prices it from the catalogue.
+  return order.mode === "mart" || hasProof(order, "purchase");
 }
 export function canConfirmDelivery(order: CommerceOrder) {
   return order.stage === "arrived_customer" && hasProof(order, "delivery") &&

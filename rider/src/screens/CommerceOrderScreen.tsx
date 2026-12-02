@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Image, View } from "react-native";
-import { Button, Checkbox, Dialog, Portal, Text, TextInput, useTheme } from "react-native-paper";
-import { activeItems, allItemsPicked, awaitingCustomer, canReportUnavailable, canConfirmDelivery, canConfirmPickup, hasProof, validPoint, type CommerceOrder } from "../../../shared/rider-commerce";
+import { Button, Checkbox, Dialog, Portal, Text, useTheme } from "react-native-paper";
+import { activeItems, catalogPurchasePiasters, allItemsPicked, awaitingCustomer, canReportUnavailable, canConfirmDelivery, canConfirmPickup, hasProof, validPoint, type CommerceOrder } from "../../../shared/rider-commerce";
 import { mutation, type CommerceAdapter, type RiderDeviceAdapter, type OrderMutation } from "../lib/commerce-adapter";
 import { CommerceFrame, MoneyLine, styles } from "../components/CommerceFrame";
 import { LiveProofPanel } from "../components/LiveProofPanel";
-import { parsePiasters } from "../lib/money-input";
 
 export default function CommerceOrderScreen(props: { order: CommerceOrder; api: CommerceAdapter;
   device: RiderDeviceAdapter; onBack: () => void; onChanged: (order: CommerceOrder) => void }) {
@@ -17,7 +16,7 @@ function OrderBody({ order: incoming, api, device, onBack, onChanged }: {
 }) {
   const theme = useTheme(), alive = useRef(true), locked = useRef(false);
   const [order, setOrder] = useState(incoming), [busy, setBusy] = useState(false), [error, setError] = useState("");
-  const [amount, setAmount] = useState(""), [cashDialog, setCashDialog] = useState(false), [missing, setMissing] = useState<string | null>(null);
+  const [cashDialog, setCashDialog] = useState(false), [missing, setMissing] = useState<string | null>(null);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   useEffect(() => { setOrder(current => incoming.version > current.version ? incoming : current); }, [incoming]);
   const receive = (updated: CommerceOrder) => {
@@ -43,7 +42,6 @@ function OrderBody({ order: incoming, api, device, onBack, onChanged }: {
     saved={hasProof(order, stage)} api={api} device={device} disabled={busy}
     onSaved={async () => { receive(await api.getOrder(order.id)); }} />;
   const isPicking = order.stage === "picking";
-  const purchase = parsePiasters(amount);
   const terminal = order.stage === "delivered" || order.stage === "cancelled";
   const nextLabel = order.stage === "assigned" ? (order.mode === "mart" ? "وصلت للمخزن — بدء التجهيز" : "بدء شراء المنتجات") :
     isPicking ? "تم التجهيز والاستلام" : order.stage === "picked_up" ? "في طريقي للعميل" :
@@ -101,14 +99,9 @@ function OrderBody({ order: incoming, api, device, onBack, onChanged }: {
         onPress={() => { const point = order.customer.location; if (point) void deviceAction(() => device.navigateTo(point)); }}>الاتجاه للعميل</Button>
     </View>
     {isPicking && order.mode === "kiosk" && <View style={styles.section}>
+      <Text style={styles.note}>اشتري بنفس أسعار التطبيق. مفيش فاتورة — صوّر المنتجات اللي اشتريتها والسيستم يحسب اللي دفعته من أسعار الطلب.</Text>
       {proof("purchase")}
-      <MoneyLine label="ثمن المنتجات المعتمد" amount={order.approvedPurchasePiasters} />
-      <Text style={styles.note}>ثمن الشراء الفعلي بالجنيه</Text>
-      <TextInput mode="outlined" accessibilityLabel="ثمن الشراء الفعلي بالجنيه" value={amount} onChangeText={setAmount} keyboardType="decimal-pad" disabled={busy} />
-      <Button mode="outlined" icon="receipt" disabled={busy || purchase === null || !hasProof(order, "purchase")} onPress={() => {
-        const receipt = order.proofs.find(p => p.stage === "purchase" && p.verified && p.orderId === order.id);
-        if (purchase !== null && receipt) void run(`purchase:${purchase}`, input => api.requestPurchaseApproval({ ...input, amountPiasters: purchase, proofId: receipt.id }));
-      }}>إرسال ثمن الشراء للاعتماد</Button>
+      <MoneyLine label="اللي هتدفعه (بأسعار التطبيق)" amount={catalogPurchasePiasters(order)} prominent />
     </View>}
     {isPicking && proof("pickup")}
     {isPicking && !allItemsPicked(order) && <Text style={styles.note}>باقي أصناف لم يتم تجهيزها</Text>}

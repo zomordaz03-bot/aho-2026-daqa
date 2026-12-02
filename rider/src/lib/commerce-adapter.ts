@@ -12,7 +12,6 @@ export interface CommerceAdapter {
   setPickedItems(input: OrderMutation & { itemIds: string[] }): Promise<CommerceOrder>;
   /** Flags an item for the customer to replace/remove (cash) or have refunded to the AHO Pay wallet (paid). */
   reportUnavailable(input: OrderMutation & { itemId: string }): Promise<CommerceOrder>;
-  requestPurchaseApproval(input: OrderMutation & { amountPiasters: number; proofId: string }): Promise<CommerceOrder>;
   confirmPickup(input: OrderMutation & { location: GeoPoint }): Promise<CommerceOrder>;
   startDelivery(input: OrderMutation): Promise<CommerceOrder>;
   arriveCustomer(input: OrderMutation & { location: GeoPoint }): Promise<CommerceOrder>;
