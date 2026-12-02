@@ -103,6 +103,13 @@ export interface OrderItem {
   price: number;
   quantity: number;
   selectedOptions?: string[];
+  /** Server line id used to resolve an unavailable item. */
+  _id?: string;
+  /** Server-owned: set when the courier reports the item missing and the customer decides. */
+  availability?: "available" | "pending_customer" | "removed" | "replaced";
+  replacementName?: string;
+  /** Wallet refund for a paid order; "credited" only after the server books it. */
+  refund?: { amount: number; status: "pending" | "credited" };
 }
 
 export interface Order {

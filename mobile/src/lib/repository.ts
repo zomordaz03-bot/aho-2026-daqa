@@ -202,6 +202,14 @@ export const ordersRepo = {
     });
     return { ...raw, tax: raw.tax ?? raw.vat ?? 0, unavailableItems: raw.unavailableItems ?? [] };
   },
+  /** Customer decision on an item the courier reported unavailable; the server recalculates totals and refunds. */
+  async resolveUnavailable(orderId: string, itemId: string, input: { action: "remove" | "replace"; note?: string }) {
+    return api<Order>(`/customer/orders/${encodeURIComponent(orderId)}/items/${encodeURIComponent(itemId)}/resolve`, {
+      method: "POST",
+      body: JSON.stringify(input),
+      headers: { "Idempotency-Key": `resolve:${orderId}:${itemId}:${input.action}` },
+    });
+  },
   async list() {
     return cached(
       "orders",

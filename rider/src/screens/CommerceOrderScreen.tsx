@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Image, View } from "react-native";
 import { Button, Checkbox, Dialog, Portal, Text, TextInput, useTheme } from "react-native-paper";
-import { allItemsPicked, canConfirmDelivery, canConfirmPickup, hasProof, validPoint, type CommerceOrder } from "../../../shared/rider-commerce";
+import { activeItems, allItemsPicked, awaitingCustomer, canReportUnavailable, canConfirmDelivery, canConfirmPickup, hasProof, validPoint, type CommerceOrder } from "../../../shared/rider-commerce";
 import { mutation, type CommerceAdapter, type RiderDeviceAdapter, type OrderMutation } from "../lib/commerce-adapter";
 import { CommerceFrame, MoneyLine, styles } from "../components/CommerceFrame";
 import { LiveProofPanel } from "../components/LiveProofPanel";
@@ -17,7 +17,7 @@ function OrderBody({ order: incoming, api, device, onBack, onChanged }: {
 }) {
   const theme = useTheme(), alive = useRef(true), locked = useRef(false);
   const [order, setOrder] = useState(incoming), [busy, setBusy] = useState(false), [error, setError] = useState("");
-  const [amount, setAmount] = useState(""), [cashDialog, setCashDialog] = useState(false);
+  const [amount, setAmount] = useState(""), [cashDialog, setCashDialog] = useState(false), [missing, setMissing] = useState<string | null>(null);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   useEffect(() => { setOrder(current => incoming.version > current.version ? incoming : current); }, [incoming]);
   const receive = (updated: CommerceOrder) => {
@@ -76,14 +76,20 @@ function OrderBody({ order: incoming, api, device, onBack, onChanged }: {
       <Text variant="titleMedium" style={styles.heading}>{isPicking ? "تجهيز المنتجات" : "المنتجات"}</Text>
       {order.items.map(item => <View key={item.id} style={[styles.item, { borderColor: theme.colors.outlineVariant }]}>
         {item.imageUrl && <Image source={{ uri: item.imageUrl }} style={styles.image} accessibilityLabel={item.name} />}
-        <View style={{ flex: 1 }}><Text style={styles.heading}>{item.name}</Text><Text style={styles.note}>الكمية: {item.quantity}</Text></View>
-        <Checkbox status={order.checkedItemIds.includes(item.id) ? "checked" : "unchecked"} disabled={!isPicking || busy}
+        <View style={{ flex: 1 }}><Text style={[styles.heading, item.availability === "removed" && { textDecorationLine: "line-through" }]}>{item.name}</Text><Text style={styles.note}>الكمية: {item.quantity}</Text>
+          {item.availability === "pending_customer" && <Text style={[styles.note, { color: theme.colors.error }]}>غير متوفر — في انتظار قرار العميل</Text>}
+          {item.availability === "removed" && <Text style={styles.note}>اتشال من الطلب — متشتريهوش</Text>}
+          {item.availability === "replaced" && <Text style={styles.note}>البديل: {item.replacementName ?? "حسب اتفاقك مع العميل"}</Text>}
+          {canReportUnavailable(order, item.id) && <Button compact mode="text" icon="close-circle-outline" disabled={busy} onPress={() => setMissing(item.id)}>غير متوفر</Button>}
+        </View>
+        {item.availability !== "removed" && <Checkbox status={order.checkedItemIds.includes(item.id) ? "checked" : "unchecked"} disabled={!isPicking || busy || item.availability === "pending_customer"}
           accessibilityLabel={`تجهيز ${item.name}`} onPress={() => {
             const itemIds = order.checkedItemIds.includes(item.id) ? order.checkedItemIds.filter(id => id !== item.id) : [...order.checkedItemIds, item.id];
             void run(`items:${itemIds.join(",")}`, input => api.setPickedItems({ ...input, itemIds }));
-          }} />
+          }} />}
       </View>)}
-      {isPicking && <Text style={styles.note}>{order.items.filter(item => order.checkedItemIds.includes(item.id)).length} / {order.items.length} أصناف مجهزة</Text>}
+      {isPicking && <Text style={styles.note}>{activeItems(order).filter(item => order.checkedItemIds.includes(item.id)).length} / {activeItems(order).length} أصناف مجهزة</Text>}
+      {awaitingCustomer(order) && <Text style={[styles.note, { color: theme.colors.error }]}>اتصل بالعميل وأكد عليه إن الصنف مش موجود. العميل هيختار من التطبيق: يستبدله أو يشيله، ولو دافع أونلاين فلوسه بترجع لمحفظته.</Text>}
     </View>
     <View style={styles.section}>
       <Text variant="titleMedium" style={styles.heading}>العميل</Text>
@@ -114,6 +120,17 @@ function OrderBody({ order: incoming, api, device, onBack, onChanged }: {
         <Text style={styles.note}>{order.paymentConfirmed ? "الدفع على التطبيق مؤكد — لا تحصل كاش" : "الدفع لم يؤكد بعد؛ لا تسلّم الطلب"}</Text>}
     </View>}
     {error && <Text style={[styles.error, { color: theme.colors.error }]} accessibilityRole="alert">{error}</Text>}
+    <Portal><Dialog visible={missing !== null} onDismiss={() => { if (!busy) setMissing(null); }}>
+      <Dialog.Title style={styles.right}>الصنف مش متوفر؟</Dialog.Title>
+      <Dialog.Content><Text style={styles.note}>هنبلغ العميل يختار بديل أو يشيل الصنف. اتصل بيه بعدها وأكد عليه قبل ما تكمل.</Text></Dialog.Content>
+      <Dialog.Actions><Button disabled={busy} onPress={() => setMissing(null)}>رجوع</Button><Button disabled={busy} onPress={() => {
+        const itemId = missing; if (!itemId) return;
+        void run(`unavailable:${itemId}`, input => api.reportUnavailable({ ...input, itemId })).then(() => {
+          if (alive.current) setMissing(null);
+          const phone = order.customer.phone; if (phone) void deviceAction(() => device.callCustomer(phone));
+        });
+      }}>بلّغ واتصل بالعميل</Button></Dialog.Actions>
+    </Dialog></Portal>
     <Portal><Dialog visible={cashDialog} onDismiss={() => { if (!busy) setCashDialog(false); }}>
       <Dialog.Title style={styles.right}>تأكيد استلام المبلغ</Dialog.Title>
       <Dialog.Content><MoneyLine label="استلمت من العميل" amount={order.totalPiasters} prominent /></Dialog.Content>

@@ -1,5 +1,6 @@
 import { orderMapPoints, mergeRiderPatch } from "@/lib/order-map-state";
 import { orderPickupCode } from "@/lib/fulfillment";
+import { UnavailableItemsCard } from "@/components/UnavailableItemsCard";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Linking, Pressable, ScrollView, StyleSheet, Text as RNText, View, Modal, useWindowDimensions } from "react-native";
 import {
@@ -350,12 +351,15 @@ export default function OrderDetails() {
           <Button mode="contained" icon="message-text-outline" onPress={() => router.push(`/order-chat/${order._id}`)}>
             محادثة المتجر
           </Button>
+          <UnavailableItemsCard order={order} onResolved={() => { void qc.invalidateQueries({ queryKey: ["order", order._id] }); void qc.invalidateQueries({ queryKey: ["orders"] }); void qc.invalidateQueries({ queryKey: ["wallet"] }); }} />
           {order.items?.map((item, i) => (
             <View key={`${item.name}-${i}`} style={styles.itemRow}>
               <View style={[styles.qty, { backgroundColor: theme.colors.surfaceVariant }]}>
                 <RNText style={{ fontWeight: "800", color: theme.colors.onSurface }}>{item.quantity}</RNText>
               </View>
-              <Text style={{ flex: 1, fontSize: 15, textAlign: "left" }}>{item.name}</Text>
+              <Text style={{ flex: 1, fontSize: 15, textAlign: "left", textDecorationLine: item.availability === "removed" ? "line-through" : "none" }}>
+                {item.availability === "replaced" && item.replacementName ? `${item.name} ← ${item.replacementName}` : item.name}
+              </Text>
               <Text style={{ color: theme.colors.onSurfaceVariant }}>{formatEGP((Number(item.price) || 0) * (Number(item.quantity) || 0))}</Text>
             </View>
           ))}

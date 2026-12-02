@@ -1276,4 +1276,12 @@ export const EN: Record<string, string> = {
  "جاري التأكد من إمكانية تنفيذ الطلب": "Checking order availability",
  "تعذّر التأكد من إمكانية تنفيذ الطلب. جرّب تاني.": "Couldn't verify order availability. Please try again.",
  "التوصيل من المتجر ده مش متاح حالياً للعنوان المختار. غيّر العنوان أو جرّب تاني.": "Delivery from this store is currently unavailable for the selected address. Change the address or try again.",
+ "تعذّر حفظ اختيارك. جرّب تاني.": "Couldn't save your choice. Please try again.",
+ "المندوب أكد إن الصنف مش موجود. تحب تستبدله بحاجة تانية ولا نشيله من الطلب؟": "The courier confirmed this item is unavailable. Replace it with something else, or remove it from the order?",
+ "اكتب البديل اللي تحبه": "Type the replacement you'd like",
+ "تأكيد البديل": "Confirm replacement",
+ "استبدال الصنف": "Replace item",
+ "موافق، شيله ورجّع الفلوس للمحفظة": "OK, remove it and refund to my wallet",
+ "شيله من الطلب": "Remove from order",
+ "كلّم المتجر": "Message the store",
 };

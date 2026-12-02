@@ -7,7 +7,10 @@ export interface OperationsFunding {
   transferredPiasters: number; returnedPiasters: number; transferReference?: string;
 }
 export interface GeoPoint { lat: number; lng: number }
-export interface CommerceItem { id: string; name: string; quantity: number; imageUrl?: string; totalPiasters: number }
+/** Server-owned item availability: the rider reports, the customer decides, the backend settles money. */
+export type ItemAvailability = "available" | "pending_customer" | "removed" | "replaced";
+export interface CommerceItem { id: string; name: string; quantity: number; imageUrl?: string; totalPiasters: number;
+  availability?: ItemAvailability; replacementName?: string }
 export interface ProofReceipt {
   id: string; orderId: string; stage: ProofStage; verified: boolean;
 }
@@ -61,8 +64,20 @@ export function canRequestOperationsFunding(order: CommerceOrder) {
   return order.mode === "kiosk" && order.stage === "offered" && remaining !== null && remaining > 0 &&
     !["requested", "approved"].includes(order.operationsFunding?.status ?? "none");
 }
+export function activeItems(order: CommerceOrder) {
+  return order.items.filter(item => item.availability !== "removed");
+}
+/** An item waiting for the customer's decision blocks pickup until the server records it. */
+export function awaitingCustomer(order: CommerceOrder) {
+  return order.items.some(item => item.availability === "pending_customer");
+}
+export function canReportUnavailable(order: CommerceOrder, itemId: string) {
+  const item = order.items.find(i => i.id === itemId);
+  return order.stage === "picking" && Boolean(item) && (item?.availability ?? "available") === "available";
+}
 export function allItemsPicked(order: CommerceOrder) {
-  return order.items.length > 0 && order.items.every(item => order.checkedItemIds.includes(item.id));
+  const items = activeItems(order);
+  return items.length > 0 && !awaitingCustomer(order) && items.every(item => order.checkedItemIds.includes(item.id));
 }
 export function hasProof(order: CommerceOrder, stage: ProofStage) {
   return order.proofs.some(p => p.orderId === order.id && p.stage === stage && p.verified && Boolean(p.id));

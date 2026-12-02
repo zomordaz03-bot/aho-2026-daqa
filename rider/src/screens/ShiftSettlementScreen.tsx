@@ -10,7 +10,7 @@ export default function ShiftSettlementScreen(props: { statement: ShiftStatement
 }
 function StatementBody({ statement: incoming, api, onBack }: { statement: ShiftStatement; api: CommerceAdapter; onBack: () => void }) {
   const theme = useTheme(), alive = useRef(true), locked = useRef(false);
-  const [statement, setStatement] = useState(incoming), [busy, setBusy] = useState(false), [error, setError] = useState(""), [confirm, setConfirm] = useState(false);
+  const [statement, setStatement] = useState(incoming), [busy, setBusy] = useState(false), [error, setError] = useState(""), [confirm, setConfirm] = useState(false), [details, setDetails] = useState(false);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   useEffect(() => { setStatement(current => incoming.version > current.version ? incoming : current); }, [incoming]);
   const consistent = statementIsConsistent(statement);
@@ -33,20 +33,27 @@ function StatementBody({ statement: incoming, api, onBack }: { statement: ShiftS
   </>}>
     <Text variant="titleMedium" style={styles.heading}>{statement.label}</Text>
     <Text style={styles.note}>{statement.rows.length} طلب · {({ open: "الوردية مفتوحة", under_review: "قيد المراجعة", approved: "الكشف معتمد", settled: "التسوية مؤكدة" })[statement.status]}</Text>
-    {consistent && <View style={[styles.panel, { backgroundColor: theme.colors.primaryContainer }]}>
-      <Text variant="titleMedium" style={styles.heading}>{balance > 0 ? "لك عند الشركة — ثمن المنتجات فقط" : balance < 0 ? "عليك توريد للشركة" : "حساب المشتريات والتحصيل متوازن"}</Text>
-      <MoneyLine label="صافي المشتريات والتحصيل" amount={Math.abs(balance)} prominent />
+    {consistent && <>
+      <View style={[styles.panel, { backgroundColor: theme.colors.primaryContainer }]}>
+        <Text variant="titleMedium" style={styles.heading}>① فلوس المنتجات</Text>
+        <Text style={styles.note}>دي فلوس اشتريت بيها للعملاء — مش أرباح</Text>
+        <MoneyLine label="اشتريت من جيبك" amount={statement.ownPurchasesPiasters} />
+        <MoneyLine label="حصلت كاش من العملاء" amount={statement.collectedCashPiasters} />
+        <MoneyLine label={balance > 0 ? "ترجعلك من الشركة" : balance < 0 ? "تسلّمها للشركة" : "متساوية — لا ليك ولا عليك"} amount={Math.abs(balance)} prominent />
+      </View>
+      <View style={[styles.panel, { backgroundColor: theme.colors.secondaryContainer }]}>
+        <Text variant="titleMedium" style={styles.heading}>② أرباحك من التوصيل</Text>
+        <Text style={styles.note}>ده مكسبك الصافي — حساب منفصل عن فلوس المنتجات</Text>
+        <MoneyLine label="أجر التوصيل" amount={statement.courierEarningsPiasters} prominent />
+        <Text style={styles.note}>{statement.earningsStatus}</Text>
+      </View>
       {statement.transferReference && statement.status === "settled" && <Text style={styles.note}>مرجع التسوية: {statement.transferReference}</Text>}
-    </View>}
-    <MoneyLine label="إجمالي مشتريات الكشك المعتمدة" amount={statement.purchasesPiasters} />
-    <MoneyLine label="مشتريات دفعتها من مالك" amount={statement.ownPurchasesPiasters} />
-    <MoneyLine label="حوّله التشغيل للشراء" amount={statement.operationsTransferredPiasters} />
-    <MoneyLine label="تمويل أعدته للتشغيل" amount={statement.operationsReturnedPiasters} />
-    <MoneyLine label="كاش حصلته من العملاء" amount={statement.collectedCashPiasters} />
-    <View style={[styles.panel, { backgroundColor: theme.colors.secondaryContainer }]}>
-      <MoneyLine label="أجر التوصيل — حساب منفصل" amount={statement.courierEarningsPiasters} />
-      <Text style={styles.note}>{statement.earningsStatus}</Text>
-    </View>
+      <Button mode="text" icon={details ? "chevron-up" : "chevron-down"} onPress={() => setDetails(v => !v)}>{details ? "إخفاء التفاصيل" : "عرض التفاصيل"}</Button>
+    </>}
+    {(details || !consistent) && <>
+      <MoneyLine label="إجمالي مشتريات الكشك المعتمدة" amount={statement.purchasesPiasters} />
+      <MoneyLine label="حوّله التشغيل للشراء" amount={statement.operationsTransferredPiasters} />
+      <MoneyLine label="تمويل أعدته للتشغيل" amount={statement.operationsReturnedPiasters} />
     <Text variant="titleMedium" style={styles.heading}>تفاصيل طلبات الوردية</Text>
     {statement.rows.length === 0 && <Text style={styles.note}>لا توجد طلبات في الكشف</Text>}
     {statement.rows.map(row => <View key={row.orderId} style={[styles.section, { borderBottomWidth: 1, borderColor: theme.colors.outlineVariant, paddingBottom: 16 }]}>
@@ -59,6 +66,7 @@ function StatementBody({ statement: incoming, api, onBack }: { statement: ShiftS
       <MoneyLine label="حصلت من العميل" amount={row.collectedCashPiasters} />
       <MoneyLine label="أجر التوصيل المنفصل" amount={row.courierEarningsPiasters} />
     </View>)}
+    </>}
     {!consistent && <Text style={[styles.error, { color: theme.colors.error }]} accessibilityRole="alert">الكشف غير متطابق؛ حدّثه أو راجع مسؤول الوردية قبل التصفية</Text>}
     {error && <Text style={[styles.error, { color: theme.colors.error }]} accessibilityRole="alert">{error}</Text>}
     <Portal><Dialog visible={confirm} onDismiss={() => setConfirm(false)}>
