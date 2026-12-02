@@ -5,6 +5,9 @@ export interface OrderMutation { orderId: string; version: number; idempotencyKe
 export interface CommerceAdapter {
   accept(input: OrderMutation & { ownFundsConfirmed: boolean }): Promise<CommerceOrder>;
   reject(input: OrderMutation & { reason: "no_personal_funds" | "unavailable" }): Promise<CommerceOrder>;
+  requestOperationsFunding(input: OrderMutation & { amountPiasters: number }): Promise<CommerceOrder>;
+  /** Opens the configured operations contact; never confirms or fabricates a transfer. */
+  contactOperations(input: { orderId: string; code: string; amountPiasters: number | null }): Promise<void>;
   startPicking(input: OrderMutation): Promise<CommerceOrder>;
   setPickedItems(input: OrderMutation & { itemIds: string[] }): Promise<CommerceOrder>;
   requestPurchaseApproval(input: OrderMutation & { amountPiasters: number; proofId: string }): Promise<CommerceOrder>;

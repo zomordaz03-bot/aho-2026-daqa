@@ -11,6 +11,7 @@ const order: CommerceOrder = {
   items: [{ id: "product-1", name: "product", quantity: 2, totalPiasters: 10000 }], checkedItemIds: [], proofs: [], cashCollectedPiasters: null,
 };
 const row = { orderId: "1", code: "1", mode: "kiosk" as const, payment: "online" as const,
+  operationsTransferredPiasters: 0, operationsReturnedPiasters: 0,
   approvedPurchasePiasters: 10000, collectedCashPiasters: 0, courierEarningsPiasters: 2000 };
 test("kiosk offer requires confirmation of personal funds, even when customer paid online", () => {
   expect(canAccept(order, false)).toBe(false);
@@ -30,6 +31,7 @@ test("cash purchases are recovered from COD and are not paid to the rider a seco
 test("mixed shift offsets purchases and cash without subtracting delivery earnings", () => {
   expect(productBalance([row, { ...row, orderId: "2", payment: "cash", collectedCashPiasters: 13500 }])).toEqual({
     purchasesPiasters: 20000, collectedCashPiasters: 13500, productBalancePiasters: 6500,
+    ownPurchasesPiasters: 20000, operationsTransferredPiasters: 0, operationsReturnedPiasters: 0,
   });
 });
 test("mart has no personal product reimbursement", () => {
@@ -43,6 +45,7 @@ test("ledger rejects duplicates, invented online cash and negative costs", () =>
 });
 test("statement totals must match the official rows before settlement is available", () => {
   const statement: ShiftStatement = { id: "shift-1", version: 1, label: "shift", currency: "EGP", status: "approved", rows: [row],
+    ownPurchasesPiasters: 10000, operationsTransferredPiasters: 0, operationsReturnedPiasters: 0,
     purchasesPiasters: 10000, collectedCashPiasters: 0, productBalancePiasters: 10000, courierEarningsPiasters: 2000, earningsStatus: "separate" };
   expect(statementIsConsistent(statement)).toBe(true);
   expect(statementIsConsistent({ ...statement, productBalancePiasters: 12000 })).toBe(false);

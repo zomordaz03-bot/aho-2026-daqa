@@ -33,12 +33,15 @@ function StatementBody({ statement: incoming, api, onBack }: { statement: ShiftS
   </>}>
     <Text variant="titleMedium" style={styles.heading}>{statement.label}</Text>
     <Text style={styles.note}>{statement.rows.length} طلب · {({ open: "الوردية مفتوحة", under_review: "قيد المراجعة", approved: "الكشف معتمد", settled: "التسوية مؤكدة" })[statement.status]}</Text>
-    <View style={[styles.panel, { backgroundColor: theme.colors.primaryContainer }]}>
+    {consistent && <View style={[styles.panel, { backgroundColor: theme.colors.primaryContainer }]}>
       <Text variant="titleMedium" style={styles.heading}>{balance > 0 ? "لك عند الشركة — ثمن المنتجات فقط" : balance < 0 ? "عليك توريد للشركة" : "حساب المشتريات والتحصيل متوازن"}</Text>
       <MoneyLine label="صافي المشتريات والتحصيل" amount={Math.abs(balance)} prominent />
       {statement.transferReference && statement.status === "settled" && <Text style={styles.note}>مرجع التسوية: {statement.transferReference}</Text>}
-    </View>
-    <MoneyLine label="مشتريات دفعتها من مالك" amount={statement.purchasesPiasters} />
+    </View>}
+    <MoneyLine label="إجمالي مشتريات الكشك المعتمدة" amount={statement.purchasesPiasters} />
+    <MoneyLine label="مشتريات دفعتها من مالك" amount={statement.ownPurchasesPiasters} />
+    <MoneyLine label="حوّله التشغيل للشراء" amount={statement.operationsTransferredPiasters} />
+    <MoneyLine label="تمويل أعدته للتشغيل" amount={statement.operationsReturnedPiasters} />
     <MoneyLine label="كاش حصلته من العملاء" amount={statement.collectedCashPiasters} />
     <View style={[styles.panel, { backgroundColor: theme.colors.secondaryContainer }]}>
       <MoneyLine label="أجر التوصيل — حساب منفصل" amount={statement.courierEarningsPiasters} />
@@ -49,7 +52,10 @@ function StatementBody({ statement: incoming, api, onBack }: { statement: ShiftS
     {statement.rows.map(row => <View key={row.orderId} style={[styles.section, { borderBottomWidth: 1, borderColor: theme.colors.outlineVariant, paddingBottom: 16 }]}>
       <Text variant="titleMedium" style={styles.heading}>{row.code} · {row.mode === "kiosk" ? "AHO كشك" : "AHO مارت"}</Text>
       <Text style={styles.note}>{row.payment === "cash" ? "نقدي" : "مدفوع على التطبيق"}</Text>
-      <MoneyLine label="دفعت للمنتجات" amount={row.approvedPurchasePiasters} />
+      <MoneyLine label="ثمن المنتجات المعتمد" amount={row.approvedPurchasePiasters} />
+      <MoneyLine label="مشتريات من مالك" amount={consistent ? Math.max(0, row.approvedPurchasePiasters - row.operationsTransferredPiasters + row.operationsReturnedPiasters) : null} />
+      <MoneyLine label="تمويل التشغيل" amount={row.operationsTransferredPiasters} />
+      <MoneyLine label="أُعيد للتشغيل" amount={row.operationsReturnedPiasters} />
       <MoneyLine label="حصلت من العميل" amount={row.collectedCashPiasters} />
       <MoneyLine label="أجر التوصيل المنفصل" amount={row.courierEarningsPiasters} />
     </View>)}

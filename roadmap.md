@@ -163,6 +163,7 @@
 - [x] Built signed test APK v2.2.9 (versionCode 33) with the new login screen, fixed RTL direction and the removed blank transition frames; zipalign 16KB, signature matches the upload key, 185 mobile tests pass. Not tested on a physical device.
 
 ## Kiosk and Mart rider interfaces (2 December 2026)
+- [x] Added operations funding request/contact and refresh, acceptance with confirmed funding/personal remainder, and advance/return-aware shift totals. 216 tests pass; isolated 360/390/1280px fixture request → contact → confirmed funding → accept → COD statement → review → back passes without page errors/overflow. Delivered revised v2 handoff. Real operations phone, transfer, no-penalty policy, native camera and wallet activation require the external rider app/official backend; no real money, APK or production deployment.
 - [x] Prepare rider offer, picking, live proof and server-confirmed shift statement interfaces in the integration kit; no fabricated backend endpoints or customer orders.
 - [x] Verify personal purchase reimbursement and workflow gates: 202 tests pass; isolated React Native Web fixture flow covers delivery/back, mart picking and pending settlement at 360/390/770/1280 widths with no page errors.
 - [x] Deliver Arabic backend handoff with exact piaster contracts, separate product reimbursement/earnings, evidence and financial acceptance checks.

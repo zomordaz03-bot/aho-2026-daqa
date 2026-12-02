@@ -2,6 +2,10 @@
 export type CommerceMode = "kiosk" | "mart";
 export type CommerceStage = "offered" | "assigned" | "picking" | "picked_up" | "on_the_way" | "arrived_customer" | "delivered" | "cancelled";
 export type ProofStage = "purchase" | "pickup" | "delivery";
+export interface OperationsFunding {
+  status: "none" | "requested" | "approved" | "transferred" | "rejected";
+  transferredPiasters: number; returnedPiasters: number; transferReference?: string;
+}
 export interface GeoPoint { lat: number; lng: number }
 export interface CommerceItem { id: string; name: string; quantity: number; imageUrl?: string; totalPiasters: number }
 export interface ProofReceipt {
@@ -16,6 +20,7 @@ export interface CommerceOrder {
   approvedPurchasePiasters: number | null; courierEarningsPiasters: number | null;
   items: CommerceItem[]; checkedItemIds: string[]; proofs: ProofReceipt[];
   cashCollectedPiasters: number | null;
+  operationsFunding?: OperationsFunding;
 }
 export interface ProofChallenge {
   id: string; orderId: string; stage: ProofStage; expiresAt: string;
@@ -28,8 +33,10 @@ export interface ShiftStatement {
   id: string; version: number; label: string; currency: "EGP";
   status: "open" | "under_review" | "approved" | "settled";
   rows: Array<{ orderId: string; code: string; mode: CommerceMode; payment: "cash" | "online";
-    approvedPurchasePiasters: number; collectedCashPiasters: number; courierEarningsPiasters: number }>;
+    approvedPurchasePiasters: number; collectedCashPiasters: number; courierEarningsPiasters: number;
+    operationsTransferredPiasters: number; operationsReturnedPiasters: number }>;
   purchasesPiasters: number; collectedCashPiasters: number;
+  ownPurchasesPiasters: number; operationsTransferredPiasters: number; operationsReturnedPiasters: number;
   productBalancePiasters: number; courierEarningsPiasters: number;
   earningsStatus: string; transferReference?: string;
 }
@@ -38,7 +45,21 @@ export function isMoney(value: unknown): value is number {
 }
 export function canAccept(order: CommerceOrder, hasOwnFunds: boolean) {
   return order.stage === "offered" && order.items.length > 0 &&
-    (order.mode === "mart" || (isMoney(order.purchaseBudgetPiasters) && hasOwnFunds));
+    (order.mode === "mart" || (remainingOwnFunds(order) !== null && (hasOwnFunds || remainingOwnFunds(order) === 0)));
+}
+/** Only confirmed, referenced transfers may reduce the personal cash requirement. */
+export function remainingOwnFunds(order: CommerceOrder): number | null {
+  if (!isMoney(order.purchaseBudgetPiasters)) return null;
+  const funding = order.operationsFunding;
+  if (!funding) return order.purchaseBudgetPiasters;
+  if (!isMoney(funding.transferredPiasters) || !isMoney(funding.returnedPiasters) || funding.returnedPiasters > funding.transferredPiasters) return null;
+  if (funding.transferredPiasters > 0 && (funding.status !== "transferred" || !funding.transferReference?.trim())) return null;
+  return Math.max(0, order.purchaseBudgetPiasters - (funding.transferredPiasters - funding.returnedPiasters));
+}
+export function canRequestOperationsFunding(order: CommerceOrder) {
+  const remaining = remainingOwnFunds(order);
+  return order.mode === "kiosk" && order.stage === "offered" && remaining !== null && remaining > 0 &&
+    !["requested", "approved"].includes(order.operationsFunding?.status ?? "none");
 }
 export function allItemsPicked(order: CommerceOrder) {
   return order.items.length > 0 && order.items.every(item => order.checkedItemIds.includes(item.id));
@@ -67,24 +88,34 @@ export function validPoint(point: GeoPoint) {
 /** Reconcile approved purchases for BOTH payment methods. Cash purchases are recovered from COD. */
 export function productBalance(rows: ShiftStatement["rows"]) {
   const ids = new Set<string>();
-  let purchases = 0, collected = 0;
+  let purchases = 0, collected = 0, transferred = 0, returned = 0, ownPurchases = 0;
   for (const row of rows) {
     if (!row.orderId || ids.has(row.orderId)) throw new Error("Duplicate order in statement");
     ids.add(row.orderId);
     if (!isMoney(row.approvedPurchasePiasters) || !isMoney(row.collectedCashPiasters) || !isMoney(row.courierEarningsPiasters)) throw new Error("Invalid ledger amount");
+    if (!isMoney(row.operationsTransferredPiasters) || !isMoney(row.operationsReturnedPiasters) || row.operationsReturnedPiasters > row.operationsTransferredPiasters) throw new Error("Invalid operations advance");
     if (row.payment === "online" && row.collectedCashPiasters !== 0) throw new Error("Online order cannot collect COD");
     if (row.mode === "mart" && row.approvedPurchasePiasters !== 0) throw new Error("Mart has no personal purchase reimbursement");
+    if (row.mode === "mart" && (row.operationsTransferredPiasters !== 0 || row.operationsReturnedPiasters !== 0)) throw new Error("Mart has no kiosk advance");
     purchases += row.approvedPurchasePiasters;
     collected += row.collectedCashPiasters;
-    if (!Number.isSafeInteger(purchases) || !Number.isSafeInteger(collected)) throw new Error("Ledger overflow");
+    transferred += row.operationsTransferredPiasters;
+    returned += row.operationsReturnedPiasters;
+    ownPurchases += Math.max(0, row.approvedPurchasePiasters - (row.operationsTransferredPiasters - row.operationsReturnedPiasters));
+    if (![purchases, collected, transferred, returned, ownPurchases].every(Number.isSafeInteger)) throw new Error("Ledger overflow");
   }
-  return { purchasesPiasters: purchases, collectedCashPiasters: collected, productBalancePiasters: purchases - collected };
+  return { purchasesPiasters: purchases, ownPurchasesPiasters: ownPurchases,
+    operationsTransferredPiasters: transferred, operationsReturnedPiasters: returned,
+    collectedCashPiasters: collected, productBalancePiasters: purchases - transferred + returned - collected };
 }
 export function statementIsConsistent(statement: ShiftStatement) {
   try {
     const expected = productBalance(statement.rows);
     const earnings = statement.rows.reduce((sum, row) => sum + row.courierEarningsPiasters, 0);
     return expected.purchasesPiasters === statement.purchasesPiasters &&
+      expected.ownPurchasesPiasters === statement.ownPurchasesPiasters &&
+      expected.operationsTransferredPiasters === statement.operationsTransferredPiasters &&
+      expected.operationsReturnedPiasters === statement.operationsReturnedPiasters &&
       expected.collectedCashPiasters === statement.collectedCashPiasters &&
       expected.productBalancePiasters === statement.productBalancePiasters &&
       Number.isSafeInteger(earnings) && earnings === statement.courierEarningsPiasters;
