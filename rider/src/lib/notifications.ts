@@ -32,8 +32,11 @@ export async function registerForPush(projectId?: string) {
     await Notifications.setNotificationChannelAsync("orders", {
       name: "طلبات جديدة",
       importance: Notifications.AndroidImportance.MAX,
-      vibrationPattern: [0, 250, 250, 250],
+      // Long distinctive pattern so a new order is noticed in a pocket or with the screen off.
+      vibrationPattern: [0, 600, 250, 600, 250, 600],
+      enableVibrate: true,
       sound: "default",
+      lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
     });
   }
 

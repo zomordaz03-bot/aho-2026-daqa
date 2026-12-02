@@ -20,6 +20,8 @@ export type QuickOrderInput = {
   storeId: string;
   address: Address;
   lines: CartLine[];
+  /** Same key for retries of the same basket so the server rejects duplicates. */
+  idempotencyKey?: string;
 };
 
 export function quickItems(lines: CartLine[]) {
@@ -47,7 +49,9 @@ export function placeQuickOrder(input: QuickOrderInput) {
       addressId: input.address._id,
       fulfillment: "delivery",
       paymentMethod: "cash",
+      idempotencyKey: input.idempotencyKey,
     }),
+    ...(input.idempotencyKey ? { headers: { "Idempotency-Key": input.idempotencyKey } } : {}),
   });
 }
 

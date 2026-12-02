@@ -1,3 +1,4 @@
+import { basketSignature, createOrderSubmitGuard } from "@/lib/order-submit";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { Button, Snackbar, useTheme } from "react-native-paper";
@@ -105,8 +106,11 @@ export default function Checkout() {
   const eta = quote.data?.etaMinutes ?? localEta;
   const readyMinutes = pickupReadyMinutes(store?.etaMinutes ?? eta);
 
+  const submitGuard = useRef(createOrderSubmitGuard(newPaymentRef)).current;
   const place = useMutation({
     mutationFn: async (paymentRef?: string) => {
+      if (!submitGuard.tryLock()) throw new Error("طلبك بيتبعت دلوقتي…");
+      try {
       if (blockReason) throw new Error(blockReason);
       if (!requestOnly) {
         await requireFreshOrderQuote(() => quote.refetch());
@@ -122,6 +126,7 @@ export default function Checkout() {
           prescriptionUpload.current = { image: state.prescription.image, id: prescriptionId };
         }
       }
+      const idempotencyKey = paymentRef ?? submitGuard.keyFor(basketSignature(state.storeId, state.lines, `${mode}:${method}:${address?._id ?? ""}`));
       return api<Order>("/customer/orders", {
         method: "POST",
         body: JSON.stringify({
@@ -135,10 +140,14 @@ export default function Checkout() {
           couponCode: params.code || undefined,
           tip: tip || undefined,
           notes: notes.trim() || undefined,
+          idempotencyKey,
         }),
+        headers: { "Idempotency-Key": idempotencyKey },
       });
+      } catch (e) { submitGuard.unlock(); throw e; }
     },
     onSuccess: (order, paymentRef) => {
+      submitGuard.reset();
       // One replacement: no intermediate home/empty-cart frame.
       completedStore.current = state.storeId;
       qc.setQueryData(orderTrackQuery(order._id).queryKey, order);
@@ -531,7 +540,7 @@ export default function Checkout() {
         paymentIcon={method === "wallet" ? "wallet" : "cash"}
         total={requestOnly ? undefined : formatEGP(total)}
         onEdit={() => setLastLook(false)}
-        onConfirm={() => { setLastLook(false); place.mutate(undefined); }}
+        onConfirm={() => { if (place.isPending || submitGuard.busy) return; setLastLook(false); place.mutate(undefined); }}
       />
 
       {/* Online payment confirm */}
@@ -549,7 +558,7 @@ export default function Checkout() {
               <Pressable
                 onPress={() => {
                   setGateway(false);
-                  place.mutate(newPaymentRef());
+                  if (!place.isPending && !submitGuard.busy) place.mutate(newPaymentRef());
                 }}
                 style={[styles.primaryBtn, { flex: 1 }]}
                 accessibilityRole="button"

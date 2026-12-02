@@ -1,3 +1,5 @@
+import { newPaymentRef } from "@/lib/checkout-total";
+import { basketSignature, createOrderSubmitGuard } from "@/lib/order-submit";
 import { useEffect, useMemo, useRef } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Snackbar, useTheme } from "react-native-paper";
@@ -73,14 +75,20 @@ export default function QuickOrder() {
       hasPrescription,
     }) ?? orderAvailabilityReason({ required: true, fetching: quote.isFetching, verified: quote.isSuccess, error: quote.error }) ?? (unavailable.length ? "شيل الأصناف غير المتاحة من السلة علشان تكمل" : null);
 
+  const submitGuard = useRef(createOrderSubmitGuard(newPaymentRef)).current;
   const place = useMutation({
     mutationFn: async () => {
+      if (!submitGuard.tryLock()) throw new Error("طلبك بيتبعت دلوقتي…");
+      try {
       if (blocker) throw new Error(blocker);
       if (!state.storeId || !address) throw new Error("مفيش عنوان توصيل محفوظ — ضيف عنوان الأول");
       await requireFreshOrderQuote(() => quote.refetch());
-      return placeQuickOrder({ storeId: state.storeId, address, lines: state.lines });
+      return await placeQuickOrder({ storeId: state.storeId, address, lines: state.lines,
+        idempotencyKey: submitGuard.keyFor(basketSignature(state.storeId, state.lines, address._id)) });
+      } catch (e) { submitGuard.unlock(); throw e; }
     },
     onSuccess: (order: Order) => {
+      submitGuard.reset();
       // Replace directly and retain the basket until the outgoing screen unmounts.
       completedStore.current = state.storeId;
       qc.setQueryData(orderTrackQuery(order._id).queryKey, order);
@@ -219,7 +227,7 @@ export default function QuickOrder() {
         <View style={{ padding: 12 }}>
           {quote.isError && <Button icon="refresh" onPress={() => { void quote.refetch(); }} disabled={quote.isFetching}>إعادة المحاولة</Button>}
           <Pressable
-            onPress={() => (blocker ? setToast(blocker) : place.mutate())}
+            onPress={() => (blocker ? setToast(blocker) : place.isPending || submitGuard.busy ? undefined : place.mutate())}
             disabled={place.isPending || Boolean(blocker)}
             style={[styles.cta, { opacity: place.isPending || blocker ? 0.6 : 1 }]}
             accessibilityRole="button"

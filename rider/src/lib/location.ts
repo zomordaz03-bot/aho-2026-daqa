@@ -1,3 +1,4 @@
+import { SEND_MIN_INTERVAL_MS, shouldSendLocation } from "./location-throttle";
 import * as Location from "expo-location";
 import { locationRepo } from "./repository";
 import { getJSON, KEYS, remove, setJSON } from "./storage";
@@ -15,8 +16,6 @@ import type { LatLng } from "./types";
 
 const logger = createLogger("location");
 
-const MIN_INTERVAL_MS = 6_000;
-const MIN_DISTANCE_M = 25;
 const QUEUE_LIMIT = 200;
 
 type QueuedPoint = LatLng & { orderId?: string; at: string };
@@ -85,8 +84,8 @@ export async function startTracking(orderId: string): Promise<Tracker | null> {
       // Balanced ≈100m radius on Android fuses WiFi/cell and is markedly
       // cheaper than High GPS while staying accurate enough for a scooter.
       accuracy: Location.Accuracy.Balanced,
-      timeInterval: MIN_INTERVAL_MS,
-      distanceInterval: MIN_DISTANCE_M / 2,
+      timeInterval: SEND_MIN_INTERVAL_MS,
+      distanceInterval: 0,
     },
     (position) => {
       const point: LatLng = {
@@ -94,13 +93,7 @@ export async function startTracking(orderId: string): Promise<Tracker | null> {
         lng: position.coords.longitude,
       };
       const now = Date.now();
-      if (
-        last &&
-        now - last.at < MIN_INTERVAL_MS &&
-        distanceMeters(last.point, point) < MIN_DISTANCE_M
-      ) {
-        return;
-      }
+      if (!shouldSendLocation(last, now, last ? distanceMeters(last.point, point) : Infinity)) return;
       last = { point, at: now };
 
       const payload = {

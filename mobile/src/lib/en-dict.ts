@@ -1284,4 +1284,5 @@ export const EN: Record<string, string> = {
  "موافق، شيله ورجّع الفلوس للمحفظة": "OK, remove it and refund to my wallet",
  "شيله من الطلب": "Remove from order",
  "كلّم المتجر": "Message the store",
+ "طلبك بيتبعت دلوقتي…": "Your order is being sent…",
 };

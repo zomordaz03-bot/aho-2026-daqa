@@ -38,8 +38,12 @@ export async function registerForPush(requestPermission = true): Promise<string 
   if (Platform.OS === "android") {
     await Notifications.setNotificationChannelAsync("orders", {
       name: "الطلبات",
-      importance: Notifications.AndroidImportance.HIGH,
-      vibrationPattern: [0, 250, 250, 250],
+      // Order updates (rider arrived, order ready) must ring and vibrate even with the screen off.
+      importance: Notifications.AndroidImportance.MAX,
+      sound: "default",
+      enableVibrate: true,
+      vibrationPattern: [0, 400, 200, 400, 200, 400],
+      lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
       lightColor: BRAND,
     });
     await Notifications.setNotificationChannelAsync("general", {
