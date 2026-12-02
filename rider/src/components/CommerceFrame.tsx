@@ -2,11 +2,13 @@ import type { ReactNode } from "react";
 import { BackHandler, StyleSheet, View, ScrollView } from "react-native";
 import { useEffect } from "react";
 import { Appbar, Text, useTheme } from "react-native-paper";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export function CommerceFrame({ title, onBack, children, footer }: {
   title: string; onBack: () => void; children: ReactNode; footer?: ReactNode;
 }) {
   const theme = useTheme();
+  const insets = useSafeAreaInsets();
   useEffect(() => {
     const listener = BackHandler.addEventListener("hardwareBackPress", () => { onBack(); return true; });
     return () => listener.remove();
@@ -18,7 +20,7 @@ export function CommerceFrame({ title, onBack, children, footer }: {
     </Appbar.Header>
     <View style={{ height: 3, backgroundColor: theme.colors.secondary }} />
     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">{children}</ScrollView>
-    {footer && <View style={[styles.footer, { borderColor: theme.colors.outlineVariant, backgroundColor: theme.colors.surface }]}>{footer}</View>}
+    {footer && <View style={[styles.footer, { paddingBottom: Math.max(16, insets.bottom), borderColor: theme.colors.outlineVariant, backgroundColor: theme.colors.surface }]}>{footer}</View>}
   </View>;
 }
 export function MoneyLine({ label, amount, prominent = false }: { label: string; amount: number | null; prominent?: boolean }) {

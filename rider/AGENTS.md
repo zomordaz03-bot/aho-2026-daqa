@@ -1,0 +1,4 @@
+- Kiosk/Mart screens consume an injected official commerce adapter and the shared pure commerce contract; the external app supplies navigation and auth because this folder is an integration kit, not a complete rider app.
+- Commerce mutations never fall back to generic status changes or locally confirmed money; the official backend owns proof approval, concurrency, the durable ledger and settlements.
+- All courier/store order evidence uses the live-camera proof flow with server challenges and private uploads; temporary captures are deleted because local photos cannot establish a saved server proof.
+- Render shift totals from a verified server statement and keep product reimbursement separate from delivery earnings; inconsistent or pending statements cannot imply a completed transfer.

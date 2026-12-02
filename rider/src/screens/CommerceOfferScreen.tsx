@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Image, View } from "react-native";
-import { Button, Checkbox, Text, useTheme } from "react-native-paper";
+import { Button, Checkbox, Icon, Text, useTheme } from "react-native-paper";
 import type { CommerceOrder } from "../../../shared/rider-commerce";
 import { canAccept } from "../../../shared/rider-commerce";
 import type { CommerceAdapter } from "../lib/commerce-adapter";
@@ -42,7 +42,7 @@ function OfferBody({ order, api, onAccepted, onRejected, onBack }: {
     <View style={styles.section}>
       <Text variant="titleMedium" style={styles.heading}>تفاصيل الطلب</Text>
       {order.items.map(item => <View key={item.id} style={[styles.item, { borderColor: theme.colors.outlineVariant }]}>
-        {item.imageUrl ? <Image source={{ uri: item.imageUrl }} style={styles.image} accessibilityLabel={item.name} /> : <Checkbox status="unchecked" disabled />}
+        {item.imageUrl ? <Image source={{ uri: item.imageUrl }} style={styles.image} accessibilityLabel={item.name} /> : <Icon source="package-variant-closed" size={28} color={theme.colors.primary} />}
         <Text style={styles.label}>{item.name} × {item.quantity}</Text><Text>{(item.totalPiasters / 100).toLocaleString("ar-EG")} ج.م</Text>
       </View>)}
     </View>
