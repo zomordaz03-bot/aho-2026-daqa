@@ -161,3 +161,8 @@
 
 ## Test APK 2.2.9 (30 November 2026)
 - [x] Built signed test APK v2.2.9 (versionCode 33) with the new login screen, fixed RTL direction and the removed blank transition frames; zipalign 16KB, signature matches the upload key, 185 mobile tests pass. Not tested on a physical device.
+
+## Kiosk and Mart rider interfaces (2 December 2026)
+- [ ] Build rider offer, picking, live proof and server-confirmed shift statement interfaces.
+- [ ] Test personal purchase reimbursement and workflow gates.
+- [ ] Deliver Arabic backend handoff; external rider app integration and backend deployment remain pending.
