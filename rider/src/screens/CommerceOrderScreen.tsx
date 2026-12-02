@@ -97,7 +97,8 @@ function OrderBody({ order: incoming, api, device, onBack, onChanged }: {
     {isPicking && order.mode === "kiosk" && <View style={styles.section}>
       {proof("purchase")}
       <MoneyLine label="ثمن المنتجات المعتمد" amount={order.approvedPurchasePiasters} />
-      <TextInput mode="outlined" label="ثمن الشراء الفعلي بالجنيه" value={amount} onChangeText={setAmount} keyboardType="decimal-pad" disabled={busy} />
+      <Text style={styles.note}>ثمن الشراء الفعلي بالجنيه</Text>
+      <TextInput mode="outlined" accessibilityLabel="ثمن الشراء الفعلي بالجنيه" value={amount} onChangeText={setAmount} keyboardType="decimal-pad" disabled={busy} />
       <Button mode="outlined" icon="receipt" disabled={busy || purchase === null || !hasProof(order, "purchase")} onPress={() => {
         const receipt = order.proofs.find(p => p.stage === "purchase" && p.verified && p.orderId === order.id);
         if (purchase !== null && receipt) void run(`purchase:${purchase}`, input => api.requestPurchaseApproval({ ...input, amountPiasters: purchase, proofId: receipt.id }));

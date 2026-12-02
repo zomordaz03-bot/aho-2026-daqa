@@ -163,8 +163,9 @@
 - [x] Built signed test APK v2.2.9 (versionCode 33) with the new login screen, fixed RTL direction and the removed blank transition frames; zipalign 16KB, signature matches the upload key, 185 mobile tests pass. Not tested on a physical device.
 
 ## Kiosk and Mart rider interfaces (2 December 2026)
-- [ ] Build rider offer, picking, live proof and server-confirmed shift statement interfaces.
-- [ ] Test personal purchase reimbursement and workflow gates.
-- [ ] Deliver Arabic backend handoff; external rider app integration and backend deployment remain pending.
+- [x] Prepare rider offer, picking, live proof and server-confirmed shift statement interfaces in the integration kit; no fabricated backend endpoints or customer orders.
+- [x] Verify personal purchase reimbursement and workflow gates: 202 tests pass; isolated React Native Web fixture flow covers delivery/back, mart picking and pending settlement at 360/390/770/1280 widths with no page errors.
+- [x] Deliver Arabic backend handoff with exact piaster contracts, separate product reimbursement/earnings, evidence and financial acceptance checks.
+- [ ] Integrate in the external rider/store/customer apps and deploy the official backend extension — blocked by unavailable full rider app, official adapter implementation and authenticated rider/device checks.
 
-- [ ] Connect Resend fresh in the new workspace and verify credentials.
+- [ ] Connect Resend fresh in the new workspace and verify credentials — blocked: the user declined the connection card; no connection or verification was performed.
