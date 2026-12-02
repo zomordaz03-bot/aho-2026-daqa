@@ -166,3 +166,5 @@
 - [ ] Build rider offer, picking, live proof and server-confirmed shift statement interfaces.
 - [ ] Test personal purchase reimbursement and workflow gates.
 - [ ] Deliver Arabic backend handoff; external rider app integration and backend deployment remain pending.
+
+- [ ] Connect Resend fresh in the new workspace and verify credentials.
