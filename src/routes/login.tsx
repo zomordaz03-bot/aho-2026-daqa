@@ -4,11 +4,11 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { ApiError } from "@/lib/api";
 import { passwordLogin } from "@/lib/password-login";
-import { AhoLogo } from "@/components/AhoLogo";
+import loginLogo from "@/assets/aho-login-logo.png.asset.json";
 import { Button } from "@/components/ui/button";
 import { isSafeRedirect, peekRedirect } from "@/lib/redirect";
 import { clearPendingAuth } from "@/lib/otp";
-import { Loader2, Mail, ArrowRight, Lock, Eye, EyeOff } from "lucide-react";
+import { Loader2, Mail, ArrowRight, ArrowLeft, Lock, Eye, EyeOff } from "lucide-react";
 
 const loginSearchSchema = z.object({
   redirect: fallback(z.string().optional(), undefined).optional(),
@@ -76,31 +76,27 @@ function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-card" dir="rtl">
-      <header className="relative bg-brand text-brand-foreground px-6 pb-8 pt-16">
-        <Button asChild variant="ghost" size="icon" className="absolute top-4 right-4 text-brand-foreground hover:bg-brand-foreground/10 hover:text-brand-foreground">
+    <div className="login-reference" dir="rtl">
+      <header className="login-reference-header">
+        <div className="login-reference-ring" aria-hidden="true" />
+        <div className="login-reference-ring login-reference-ring-inner" aria-hidden="true" />
+        <Button asChild variant="ghost" size="icon" className="login-reference-back">
           <Link to="/home" aria-label="رجوع"><ArrowRight /></Link>
         </Button>
         <div className="mx-auto max-w-md text-center">
-          <div className="flex items-center justify-center gap-5" dir="ltr">
-            <div className="flex h-[86px] w-[86px] shrink-0 items-center justify-center rounded-lg bg-card p-2"><AhoLogo size={70} fluid={false} showText={false} /></div>
-            <div className="text-left">
-              <h1 className="text-4xl font-black">AHO</h1>
-              <p className="mt-1 text-xs font-semibold">ALL HOME ORDERS</p>
-            </div>
-          </div>
-          <p className="mt-5 text-base font-semibold leading-7">دايما جمبك.. دايما في خدمتك</p>
-          <div className="mx-auto mt-5 h-0.5 w-10 bg-brand-accent" />
+          <div className="login-reference-logo"><img src={loginLogo.url} alt="AHO — All Home Orders" /></div>
+          <p className="login-reference-slogan">دايما جمبك.. دايما في خدمتك</p>
+          <div className="mx-auto mt-2 h-[3px] w-12 bg-brand-accent" />
         </div>
       </header>
-      <main className="mx-auto w-full max-w-md px-7 pt-8 pb-8">
+      <main className="login-reference-body">
         <form onSubmit={submit}>
-          <h2 className="text-2xl font-bold mb-2">تسجيل الدخول</h2>
-          <p className="text-sm text-muted-foreground mb-7">ادخل بريدك الإلكتروني وكلمة المرور</p>
+          <h1 className="login-reference-title">تسجيل الدخول</h1>
+          <p className="login-reference-subtitle">ادخل بريدك وكلمة المرور للمتابعة</p>
           <label className="block">
-            <span className="text-xs font-semibold text-muted-foreground">البريد الإلكتروني</span>
+            <span className="login-reference-label">البريد الإلكتروني</span>
             <div className="mt-1.5 relative">
-              <Mail className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Mail className="login-reference-field-icon" />
               <input
                 type="email"
                 dir="ltr"
@@ -110,15 +106,15 @@ function LoginPage() {
                 value={email}
                 disabled={loading}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full h-12 rounded-lg border border-input bg-background pr-10 pl-4 text-base focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent text-left disabled:opacity-60"
+                className="login-reference-input"
               />
             </div>
           </label>
 
-          <label className="mt-4 block">
-            <span className="text-xs font-semibold text-muted-foreground">كلمة المرور</span>
+          <label className="login-reference-password block">
+            <span className="login-reference-label">كلمة المرور</span>
             <div className="mt-1.5 relative">
-              <Lock className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Lock className="login-reference-field-icon" />
               <input
                 type={showPassword ? "text" : "password"}
                 autoComplete="current-password"
@@ -126,7 +122,7 @@ function LoginPage() {
                 value={password}
                 disabled={loading}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full h-12 rounded-lg border border-input bg-background pr-10 pl-11 text-base focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent text-right disabled:opacity-60"
+                className="login-reference-input login-reference-secret"
               />
               <Button
                 variant="ghost"
@@ -134,14 +130,14 @@ function LoginPage() {
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
                 aria-label={showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
-                className="absolute left-1 top-1/2 -translate-y-1/2 text-muted-foreground"
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
               >
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </Button>
             </div>
           </label>
 
-          <Button asChild variant="link" className="mt-2 px-0">
+          <Button asChild variant="link" className="login-reference-forgot">
             <Link to="/forgot-password">نسيت كلمة المرور؟</Link>
           </Button>
 
@@ -151,18 +147,19 @@ function LoginPage() {
             type="submit"
             disabled={loading || !email.trim() || !password}
             aria-busy={loading}
-            className="mt-4 w-full h-12 rounded-lg font-bold text-base"
+            className="login-reference-submit"
           >
             {loading && <Loader2 className="h-4 w-4 animate-spin" />}
             {loading ? "جارٍ تسجيل الدخول..." : "تسجيل الدخول"}
+            {!loading && <ArrowLeft className="size-5" />}
           </Button>
-          <div className="mt-6 border-t border-border pt-6 text-center">
-            <p className="text-sm text-muted-foreground mb-4">معندكش حساب؟</p>
-            <Button asChild variant="outline" className="w-full h-12 rounded-lg text-brand font-bold">
+          <div className="login-reference-register">
+            <p className="login-reference-divider">معندكش حساب؟</p>
+            <Button asChild variant="outline" className="login-reference-create">
               <Link to="/register" search={{ redirect: backTo }}>إنشاء حساب جديد</Link>
             </Button>
           </div>
-          <Button asChild variant="link" className="mt-4 w-full text-muted-foreground text-sm">
+          <Button asChild variant="link" className="login-reference-help">
             <Link to="/login-help">مش عارف تدخل؟ اضغط هنا</Link>
           </Button>
         </form>

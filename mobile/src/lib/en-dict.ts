@@ -188,6 +188,8 @@ export const EN: Record<string, string> = {
  "اختياري — بتروح للكابتن بالكامل": "Optional — 100% goes to the captain",
  "ادخل بريدك الإلكتروني وكلمة المرور، وهنبعتلك كود تحقق على بريدك": "Enter your email and password, and we’ll email you a verification code",
  "ادخل بريدك وكلمة المرور": "Enter your email and password",
+ "ادخل بريدك وكلمة المرور للمتابعة": "Enter your email and password to continue",
+ "إخفاء كلمة المرور": "Hide password",
  "ادعُ أصدقاءك": "Invite friends",
  "ادفع الآن": "Pay now",
  "ادفع كاش في أقرب منفذ بكود الدفع": "Pay cash at the nearest payment outlet using your payment code",

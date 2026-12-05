@@ -8,6 +8,20 @@ export const BRAND_CONTAINER_ON = "#002579";
 export const ACCENT_CONTAINER = "#FFF0DB";
 export const ACCENT_CONTAINER_ON = "#653600";
 
+/** Reference login: navy header, white sheet, royal-blue actions. */
+export const LOGIN_COLORS = {
+  header: "#101D50",
+  surface: BRAND_ON,
+  text: "#172033",
+  muted: "#737681",
+  field: "#F5F6FB",
+  outline: "#999DA8",
+  ring: "#FFFFFF14",
+  warmRing: "#FF950030",
+  back: "#FFFFFF14",
+  danger: "#DC2626",
+};
+
 /** Derive translucent highlights from the same brand colour, never a second blue. */
 export function brandTint(opacity: number): string {
   const alpha = Math.round(Math.max(0, Math.min(1, opacity)) * 255).toString(16).padStart(2, "0");

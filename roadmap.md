@@ -172,3 +172,7 @@
 - [ ] Integrate in the external rider/store/customer apps and deploy the official backend extension — blocked by unavailable full rider app, official adapter implementation and authenticated rider/device checks.
 
 - [ ] Connect Resend fresh in the new workspace and verify credentials — blocked: the user declined the connection card; no connection or verification was performed.
+
+## بوابة الدخول حسب الصورة (5 ديسمبر 2026)
+- [x] تحديث شاشة دخول العميل في الموبايل والمعاينة: رأس كحلي بالشعار الكامل، مساحة بيضاء، خانات فاتحة، زر دخول أزرق، إنشاء حساب مستقل، مع الحفاظ على الدخول والرجوع وRTL والترجمة.
+- [x] فحص المعاينة على 320/360/390/1280px وروابط التسجيل والاستعادة وإظهار كلمة المرور والتحقق من الإدخال؛ ملفات APK/AAB السابقة لا تتغير، والشكل الأصلي على جهاز يحتاج نسخة جديدة للتحقق.

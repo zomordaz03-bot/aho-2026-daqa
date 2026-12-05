@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   Image,
   Keyboard,
-  Pressable,
+  TextInput,
   KeyboardAvoidingView,
   Platform,
   StyleSheet,
@@ -17,11 +17,12 @@ import { useQueryClient } from "@tanstack/react-query";
 import { ApiError } from "@/lib/api";
 import { passwordLogin } from "@/lib/password-login";
 import { ACCENT, BRAND_ON } from "@/lib/theme";
+import { BRAND, LOGIN_COLORS as C } from "@/lib/brand-colors";
+import { Button, IconButton } from "react-native-paper";
+import { MaterialCommunityIcons } from "@/components/Icon";
 import { loginLayout } from "@/lib/auth-layout";
 import { takePushRoute } from "@/lib/deep-links";
 import { EMAIL_RE, clearPendingAuth } from "@/lib/otp";
-import { CourierPass, FX, FloatingIcon, FxBackdrop, GlassField, GlowButton, LogoOrbit } from "@/components/LoginFx";
-import { AhoLogo } from "@/components/AhoLogo";
 import { BackButton } from "@/components/BackButton";
 
 /** Same flow as the website: email + password, without a login OTP. */
@@ -36,6 +37,7 @@ export default function Login() {
   const [error, setError] = useState<string | null>(expired ? "الجلسة انتهت — سجّل دخولك تاني عشان تكمل." : null);
   const [loading, setLoading] = useState(false);
   const [typing, setTyping] = useState(false);
+  const [hidden, setHidden] = useState(true);
 
   // The keyboard takes the bottom of the screen, so the hero steps back while
   // the customer is typing and comes back once the keyboard is gone.
@@ -74,32 +76,18 @@ export default function Login() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: FX.bg }}>
+    <View style={{ flex: 1, backgroundColor: C.header }}>
       <StatusBar style="light" />
-      <FxBackdrop />
-      {!typing && (
-        <>
-          <FloatingIcon source={require("../../assets/categories/restaurants-3d.webp")} style={{ top: insets.top + 70, start: -6 }} />
-          <FloatingIcon source={require("../../assets/categories/market-3d.webp")} style={{ top: insets.top + 150, end: -8 }} delay={700} size={48} />
-          <FloatingIcon source={require("../../assets/categories/cafe-3d.webp")} style={{ top: insets.top + layout.heroHeight + 40, end: -12 }} delay={1400} size={44} />
-          <CourierPass source={require("../../assets/delivery-rider.png")} width={width} />
-        </>
-      )}
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <View style={[styles.screen, { paddingTop: insets.top }]}>
-          <View style={[styles.hero, { height: layout.heroHeight, gap: layout.heroGap }]}>
+          <View style={[styles.hero, { height: layout.heroHeight, gap: 12 }]}>
+            {!typing && <><View pointerEvents="none" style={[styles.orbit, { width: width * 0.94, height: width * 0.94 }]} /><View pointerEvents="none" style={[styles.orbit, styles.innerOrbit, { width: width * 0.62, height: width * 0.62 }]} /></>}
             <View style={styles.backBtn}>
               <BackButton color={BRAND_ON} />
             </View>
-            {typing ? (
-              <View style={styles.slimLogo}>
-                <AhoLogo size={layout.logoSize + 6} />
-              </View>
-            ) : (
-              <LogoOrbit width={Math.min(width * 0.62, layout.logoSize * 3.4)}>
-                <Image source={require("../../assets/logo-tight.png")} resizeMode="cover" accessibilityLabel="AHO — All Home Orders" style={{ width: "100%", height: "180%" }} />
-              </LogoOrbit>
-            )}
+            <View style={[styles.logoBox, { width: typing ? 86 : Math.min(width * 0.58, layout.heroHeight * 1.08), height: typing ? 44 : Math.min(width * 0.34, layout.heroHeight * 0.59) }]}>
+              <Image source={require("../../assets/logo-tight.png")} resizeMode="contain" accessibilityLabel="AHO — All Home Orders" style={{ width: "100%", height: "180%" }} />
+            </View>
             {layout.slogan && (
               <View style={{ alignItems: "center", gap: 8 }}>
                 <Text style={styles.sloganAr}>دايما جمبك.. دايما في خدمتك</Text>
@@ -108,31 +96,32 @@ export default function Login() {
             )}
           </View>
 
-          <View style={[styles.body, { paddingTop: layout.bodyPad, paddingBottom: 16 + insets.bottom }]}>
+          <View style={[styles.body, { paddingTop: layout.bodyPad / 2, paddingBottom: 12 + insets.bottom }]}>
             <Text style={styles.h2}>تسجيل الدخول</Text>
-            <Text style={[styles.sub, { marginBottom: layout.subGap }]}>ادخل بريدك وكلمة المرور</Text>
-            <GlassField label="البريد الإلكتروني" icon="email-outline" value={email} onChange={setEmail} placeholder="name@example.com" keyboard="email-address" compact={typing} />
-            <GlassField label="كلمة المرور" icon="lock-outline" value={password} onChange={setPassword} placeholder="••••••••" secure compact={typing} />
+            <Text style={[styles.sub, { marginBottom: layout.subGap / 2 }]}>ادخل بريدك وكلمة المرور للمتابعة</Text>
+            <Text style={styles.label}>البريد الإلكتروني</Text>
+            <View style={[styles.field, { height: Math.max(40, 52 * layout.scale) }]}>
+              <MaterialCommunityIcons name="email-outline" size={22} color={C.muted} />
+              <TextInput accessibilityLabel="البريد الإلكتروني" value={email} onChangeText={setEmail} editable={!loading} placeholder="name@example.com" placeholderTextColor={C.muted} keyboardType="email-address" autoComplete="email" autoCapitalize="none" autoCorrect={false} style={styles.input} />
+            </View>
+            <Text style={[styles.label, { marginTop: typing ? 10 : 16 * layout.scale }]}>كلمة المرور</Text>
+            <View style={[styles.field, { height: Math.max(40, 52 * layout.scale) }]}>
+              <MaterialCommunityIcons name="lock-outline" size={22} color={C.muted} />
+              <TextInput accessibilityLabel="كلمة المرور" value={password} onChangeText={setPassword} editable={!loading} placeholder="••••••••" placeholderTextColor={C.muted} secureTextEntry={hidden} autoComplete="current-password" autoCapitalize="none" autoCorrect={false} style={styles.input} />
+              <IconButton icon={hidden ? "eye-outline" : "eye-off-outline"} accessibilityLabel={hidden ? "إظهار كلمة المرور" : "إخفاء كلمة المرور"} iconColor={C.muted} size={22} onPress={() => setHidden((v) => !v)} style={{ margin: 0 }} />
+            </View>
+            <Button mode="text" onPress={() => router.push("/(auth)/forgot-password")} textColor={C.text} style={styles.forgot} labelStyle={styles.forgotLabel}>نسيت كلمة المرور؟</Button>
             {error && <Text style={styles.error}>{error}</Text>}
-            <GlowButton title={loading ? "جارٍ الدخول..." : "تسجيل الدخول"} onPress={submit} loading={loading} />
-            <Pressable onPress={() => router.push("/(auth)/forgot-password")} hitSlop={8} style={{ paddingVertical: 10, alignItems: "center" }}>
-              <Text style={styles.forgot}>نسيت كلمة المرور؟</Text>
-            </Pressable>
+            <Button mode="contained" icon="arrow-left" onPress={submit} loading={loading} disabled={loading} buttonColor={BRAND} textColor={BRAND_ON} style={styles.submit} contentStyle={{ height: typing ? 44 : Math.max(44, 54 * layout.scale), flexDirection: "row-reverse" }} labelStyle={styles.submitLabel}>{loading ? "جارٍ الدخول..." : "تسجيل الدخول"}</Button>
             {layout.showRegister && (
               <View
                 style={[
                   styles.registerSection,
-                  { marginTop: layout.registerTop, paddingTop: layout.registerPad, gap: layout.registerGap },
+                  { marginTop: layout.registerTop / 2, gap: layout.registerGap / 2 },
                 ]}
               >
-                <Text style={styles.registerPrompt}>معندكش حساب؟</Text>
-                <Pressable
-                  onPress={() => router.push("/(auth)/register")}
-                  accessibilityRole="button"
-                  style={({ pressed }) => [styles.registerButton, pressed && { backgroundColor: "rgba(255,255,255,0.12)" }]}
-                >
-                  <Text style={styles.registerLabel}>إنشاء حساب جديد</Text>
-                </Pressable>
+                <View style={styles.divider}><View style={styles.dividerLine} /><Text style={styles.registerPrompt}>معندكش حساب؟</Text><View style={styles.dividerLine} /></View>
+                <Button mode="outlined" textColor={C.text} onPress={() => router.push("/(auth)/register")} style={styles.registerButton} contentStyle={{ height: Math.max(44, 50 * layout.scale) }} labelStyle={styles.registerLabel}>إنشاء حساب جديد</Button>
               </View>
             )}
           </View>
@@ -144,18 +133,28 @@ export default function Login() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, flexDirection: "column" },
-  backBtn: { position: "absolute", end: 8, top: 8, zIndex: 2 },
-  hero: { paddingHorizontal: 24, alignItems: "center", justifyContent: "center" },
-  slimLogo: { backgroundColor: "#FFFFFF", borderRadius: 10, padding: 2 },
-  sloganAr: { color: FX.text, fontSize: 17, lineHeight: 28, textAlign: "center", fontWeight: "700" },
-  brandLine: { width: 120, height: 2, borderRadius: 1, backgroundColor: ACCENT, shadowColor: ACCENT, shadowOpacity: 1, shadowRadius: 8, elevation: 4 },
-  body: { flex: 1, justifyContent: "center", paddingHorizontal: 28, width: "100%", maxWidth: 480, alignSelf: "center" },
-  h2: { fontSize: 26, fontWeight: "800", color: FX.text, textAlign: "center", marginBottom: 6 },
-  sub: { fontSize: 15, color: FX.soft, textAlign: "center", lineHeight: 22 },
-  error: { color: FX.danger, fontWeight: "700", textAlign: "center", marginTop: 2, marginBottom: 4 },
-  forgot: { color: FX.soft, fontWeight: "700", fontSize: 14 },
-  registerSection: { borderTopWidth: 1, borderTopColor: FX.line },
-  registerPrompt: { color: FX.muted, fontSize: 14, textAlign: "center", lineHeight: 22 },
-  registerButton: { minHeight: 50, borderRadius: 25, borderWidth: 1.5, borderColor: "rgba(120,170,255,0.8)", alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.04)" },
-  registerLabel: { color: FX.text, fontSize: 15, fontWeight: "700" },
+  backBtn: { position: "absolute", right: 16, top: 8, zIndex: 2, backgroundColor: C.back, borderRadius: 28 },
+  hero: { paddingHorizontal: 24, alignItems: "center", justifyContent: "center", overflow: "hidden" },
+  orbit: { position: "absolute", borderWidth: 1, borderColor: C.ring, borderRadius: 500, top: 12 },
+  innerOrbit: { borderColor: C.warmRing, top: 90 },
+  logoBox: { backgroundColor: C.surface, borderRadius: 24, padding: 10, overflow: "hidden", alignItems: "center", justifyContent: "center" },
+  sloganAr: { color: BRAND_ON, fontSize: 15, lineHeight: 24, textAlign: "center", fontWeight: "700" },
+  brandLine: { width: 48, height: 3, borderRadius: 1, backgroundColor: ACCENT },
+  body: { flex: 1, justifyContent: "center", paddingHorizontal: 24, width: "100%", backgroundColor: C.surface, borderTopLeftRadius: 32, borderTopRightRadius: 32 },
+  h2: { fontSize: 28, lineHeight: 36, fontWeight: "800", color: C.text, textAlign: "right" },
+  sub: { fontSize: 14, color: C.muted, textAlign: "right", lineHeight: 22 },
+  label: { fontSize: 14, lineHeight: 20, color: C.text, textAlign: "right", marginBottom: 6 },
+  field: { flexDirection: "row-reverse", alignItems: "center", gap: 10, borderRadius: 16, borderWidth: 1.5, borderColor: C.outline, backgroundColor: C.field, paddingHorizontal: 14 },
+  input: { flex: 1, minWidth: 0, color: C.text, fontSize: 16, textAlign: "right", writingDirection: "ltr", paddingVertical: 0 },
+  error: { color: C.danger, fontSize: 13, textAlign: "right", marginBottom: 4 },
+  forgot: { alignSelf: "flex-start", marginLeft: -8 },
+  forgotLabel: { fontSize: 13, marginHorizontal: 8, marginVertical: 7 },
+  submit: { borderRadius: 16, elevation: 5, shadowColor: BRAND, shadowOpacity: 0.25, shadowRadius: 12, shadowOffset: { width: 0, height: 6 } },
+  submitLabel: { fontSize: 18, fontWeight: "700" },
+  registerSection: {},
+  divider: { flexDirection: "row", alignItems: "center", gap: 12 },
+  dividerLine: { flex: 1, height: 1, backgroundColor: C.field },
+  registerPrompt: { color: C.muted, fontSize: 14, textAlign: "center", lineHeight: 22 },
+  registerButton: { borderRadius: 16, borderWidth: 1.5, borderColor: C.text },
+  registerLabel: { fontSize: 16, fontWeight: "700" },
 });
