@@ -7,7 +7,7 @@
  */
 import { useSyncExternalStore } from "react";
 import { api, auth } from "./api";
-import { getJSON, setJSON, storage } from "./storage";
+import { getJSON, onAccountChange, setJSON, storage } from "./storage";
 
 export type GroupItem = {
   key: string;
@@ -324,13 +324,13 @@ export const groupOrdersRepo = {
 export function useGroupOrder(id: string): GroupOrder | null {
   const raw = useSyncExternalStore(
     (l) => {
+      // The scoped account storage has no change events; writeAll() and
+      // account switches notify through these listeners instead.
       listeners.add(l);
-      const sub = storage.addOnValueChangedListener((changed) => {
-        if (changed === KEY) l();
-      });
+      const offAccount = onAccountChange(l);
       return () => {
         listeners.delete(l);
-        sub.remove();
+        offAccount();
       };
     },
     () => storage.getString(KEY) ?? "{}",
