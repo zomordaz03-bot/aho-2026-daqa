@@ -1,4 +1,8 @@
 # AHO mobile — match website
+## تصحيح تسجيل iOS وتسليم البريد (5 ديسمبر 2026)
+- [x] تحديث التسجيل لطلب الكود قبل إنشاء الحساب، واختبار النجاح والفشل والاستعادة بدون إنشاء مكرر؛ 232 اختبارًا محليًا و231 بالمصدر المستقل ناجحين.
+- [x] تسليم ملف واحد للباك إند يوضح عطل البريد والحل ومتطلبات واتساب المستقبلية، وتحديث مصدر AHO-cst مع الحفاظ على الملفات الخارجية والتوقيع؛ لم تُبنَ نسخة متجر جديدة.
+- [ ] التحقق من وصول الكود والتسجيل الحقيقي على iPhone — متوقف على إصلاح إرسال الخادم الرسمي وبناء TestFlight لدى مبرمج الآيفون.
 - [x] Dec 5: prepared one evidence-qualified backend MD covering Dec 3 feedback and all prior consolidated requirements. Public reads confirm search 500, empty Manzala filter, four stores without AHO kiosk/mart, empty offers and two open zones. Corrected rider-kit production API fallback and installation/tracking guidance; new request-origin regression passes, all 227 mobile tests pass, preview build OK. No new binaries or production mutations.
 - [ ] Dec 5 external rider/merchant acceptance — blocked: full external app sources, designated rider/merchant test accounts, installed build/device and Play tester access are unavailable; report includes verification/refresh, roles, deactivation and coverage acceptance steps for their owners.
 - [x] Updated zomordaz03-bot/AHO-cst main to latest customer source 2.2.10/vc34 (070a1319): 53 changed/new files, all 256 standalone file hashes verified and four extra repository files preserved; 185 tests pass in original and standalone source. Added safe RELEASE-HANDOFF.md clarifying SDK52 source versus SDK53/16KB store staging, iOS build-number/device checks and separate credentials. No store publication, new binary or scheduled scanner activation performed.

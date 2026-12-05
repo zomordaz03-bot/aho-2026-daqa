@@ -1,19 +1,82 @@
-import { ApiError } from "./api";
+import { api, ApiError, type AuthTokens } from "./api";
 import { errorMessage } from "./errors";
-import { extractTokens, getPendingAuth, sendOtp, setPendingAuth } from "./otp";
+import { extractTokens } from "./otp";
+import { secureGetJSON, secureRemove, secureSetJSON } from "./secure-storage";
+import { onAccountChange } from "./storage";
 
-/** Keep a successfully created account recoverable if sending its code fails. */
-export async function prepareRegistration(email: string, create: () => Promise<unknown>) {
-  const pending = getPendingAuth();
-  if (pending?.purpose !== "register" || pending.email !== email) {
-    const result = await create();
-    setPendingAuth({ email, purpose: "register", tokens: extractTokens(result) });
+export type RegistrationDetails = { name: string; email: string; phone: string; password: string };
+type RegistrationDraft = RegistrationDetails & { expiresAt: number; resendAt: number; codeRequested: boolean };
+const KEY = "auth.registration-draft";
+export const REGISTRATION_DRAFT_MS = 10 * 60 * 1000;
+export const REGISTRATION_RESEND_SECONDS = 45;
+let epoch = 0;
+let requesting = false;
+let submitting = false;
+
+export function clearRegistrationDraft() {
+  epoch++;
+  secureRemove(KEY);
+}
+onAccountChange(clearRegistrationDraft);
+
+/** Short-lived credentials stay in Keychain/Keystore, never params or MMKV. */
+export function getRegistrationDraft(): RegistrationDraft | null {
+  const draft = secureGetJSON<RegistrationDraft>(KEY);
+  if (!draft) return null;
+  if (draft.expiresAt <= Date.now()) { clearRegistrationDraft(); return null; }
+  return draft;
+}
+
+export function registrationResendSeconds() {
+  return Math.max(0, Math.ceil(((getRegistrationDraft()?.resendAt ?? 0) - Date.now()) / 1000));
+}
+
+export async function requestRegistrationCode(details?: RegistrationDetails) {
+  if (requesting || submitting) throw new Error("جارٍ الإرسال...");
+  const previous = getRegistrationDraft();
+  const input = details ?? previous;
+  if (!input) throw new Error("اكتب بياناتك مرة تانية لإكمال التسجيل");
+  const email = input.email.trim().toLowerCase();
+  if (previous?.email === email && registrationResendSeconds() > 0) {
+    throw new Error("انتظر 45 ثانية قبل إعادة الإرسال");
   }
+  const draft: RegistrationDraft = {
+    name: input.name.trim(), email, phone: input.phone.trim(), password: input.password,
+    expiresAt: Date.now() + REGISTRATION_DRAFT_MS,
+    resendAt: Date.now() + REGISTRATION_RESEND_SECONDS * 1000,
+    codeRequested: previous?.email === email && previous.codeRequested,
+  };
+  secureSetJSON(KEY, draft);
+  const generation = epoch;
+  requesting = true;
   try {
-    await sendOtp(email, "register");
-  } catch {
-    throw new Error("الحساب اتعمل، لكن مقدرناش نبعت كود التأكيد. اتأكد من النت واضغط إنشاء الحساب تاني لإعادة إرسال الكود، من غير ما تعمل حساب جديد.");
-  }
+    // Official backend owns delivery and code validation; no local OTP bridge.
+    await api("/auth/request-otp", {
+      method: "POST", authenticated: false, retry: false,
+      body: JSON.stringify({ email, purpose: "register" }),
+    });
+    if (generation !== epoch) throw new Error("اكتب بياناتك مرة تانية لإكمال التسجيل");
+    secureSetJSON(KEY, { ...draft, codeRequested: true });
+  } finally { requesting = false; }
+}
+
+export async function completeRegistration(code: string): Promise<AuthTokens | undefined> {
+  if (!/^\d{6}$/.test(code)) throw new Error("اكتب الكود المكوّن من 6 أرقام");
+  if (submitting || requesting) throw new Error("جارٍ التأكيد...");
+  const draft = getRegistrationDraft();
+  if (!draft?.codeRequested) throw new Error("اكتب بياناتك مرة تانية لإكمال التسجيل");
+  const generation = epoch;
+  submitting = true;
+  try {
+    const result = await api("/auth/register", {
+      method: "POST", authenticated: false, retry: false,
+      body: JSON.stringify({ name: draft.name, email: draft.email, phone: draft.phone, password: draft.password, code }),
+    });
+    if (generation !== epoch) throw new Error("اكتب بياناتك مرة تانية لإكمال التسجيل");
+    const tokens = extractTokens(result);
+    clearRegistrationDraft();
+    return tokens;
+  } finally { submitting = false; }
 }
 
 export function registrationError(error: unknown): string {

@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { MaterialCommunityIcons } from "@/components/Icon";
@@ -9,68 +9,72 @@ import { useQueryClient } from "@tanstack/react-query";
 import { auth } from "@/lib/api";
 import { BRAND } from "@/lib/theme";
 import { takePushRoute } from "@/lib/deep-links";
-import { clearPendingAuth, extractTokens, getPendingAuth, sendOtp, verifyOtp } from "@/lib/otp";
+import { clearPendingAuth } from "@/lib/otp";
+import { clearRegistrationDraft, completeRegistration, getRegistrationDraft, registrationError, registrationResendSeconds, requestRegistrationCode } from "@/lib/registration";
 import { C, Card, ErrorText, LinkText, LogoBox, PrimaryButton } from "@/components/AuthUI";
 
 export default function Verify() {
   const router = useRouter();
   const qc = useQueryClient();
-  const params = useLocalSearchParams<{ email?: string }>();
-  const pending = getPendingAuth();
-  const email = pending?.email ?? params.email ?? "";
-  const validRegistration = pending?.purpose === "register" && Boolean(pending.email);
-  const purpose = "register";
+  const draft = getRegistrationDraft();
+  const email = draft?.email ?? "";
+  const validRegistration = Boolean(draft?.codeRequested);
+  const completed = useRef(false);
   const [code, setCode] = useState("");
   const [loading, setLoading] = useState(false);
   const [resending, setResending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
+  const [resendSeconds, setResendSeconds] = useState(registrationResendSeconds);
 
   useEffect(() => {
-    if (!validRegistration) router.replace("/(auth)/login");
+    if (!validRegistration && !completed.current) router.replace("/(auth)/register");
   }, [validRegistration, router]);
 
+  useEffect(() => {
+    const timer = setInterval(() => setResendSeconds(registrationResendSeconds()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+
   const submit = async () => {
-    if (!validRegistration) return;
+    if (!validRegistration || loading || resending) return;
     setError(null);
     setInfo(null);
     if (!/^\d{6}$/.test(code)) return setError("اكتب الكود المكوّن من 6 أرقام");
     setLoading(true);
     try {
-      await verifyOtp(email, code, purpose);
-      const tokens = extractTokens(pending?.tokens);
+      const tokens = await completeRegistration(code);
+      completed.current = true;
       if (!tokens) {
-        // The session from the password step was lost — ask for the password again
-        // instead of entering the app with no session.
         clearPendingAuth();
-        setError("الكود صحيح ✓ — سجّل دخولك بكلمة المرور مرة كمان عشان نكمل.");
-        setTimeout(() => router.replace("/(auth)/login"), 1500);
+        router.replace("/(auth)/login");
         return;
       }
       auth.set(tokens, email.trim().toLowerCase());
-      const target = pending?.redirect ?? takePushRoute()?.path;
+      const target = takePushRoute()?.path;
       clearPendingAuth();
       await qc.invalidateQueries();
       router.replace("/(tabs)/home");
       if (target && !target.startsWith("/(tabs)/home")) router.push(target as never);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "الكود غير صحيح");
+      setError(registrationError(e));
     } finally {
       setLoading(false);
     }
   };
 
   const resend = async () => {
-    if (!validRegistration) return;
+    if (!validRegistration || loading || resending || resendSeconds > 0) return;
     setError(null);
     setInfo(null);
     setResending(true);
     try {
-      await sendOtp(email, purpose);
+      await requestRegistrationCode();
       setInfo("بعتنا كود جديد على بريدك");
     } catch (e) {
-      setError(e instanceof Error ? e.message : "تعذر إرسال الكود");
+      setError(registrationError(e));
     } finally {
+      setResendSeconds(registrationResendSeconds());
       setResending(false);
     }
   };
@@ -101,7 +105,8 @@ export default function Verify() {
           {info && <Text style={{ color: BRAND, textAlign: "center", fontWeight: "600" }}>{info}</Text>}
           <PrimaryButton title={loading ? "جارٍ التأكيد..." : "تأكيد"} onPress={submit} loading={loading} disabled={code.length !== 6} />
           <LinkText title={resending ? "جارٍ الإرسال..." : "إعادة إرسال الكود"} onPress={resend} />
-          <LinkText title="تغيير البريد" onPress={() => router.replace("/(auth)/login")} color={C.muted} />
+          {resendSeconds > 0 && <Text style={{ color: C.muted, textAlign: "center" }}>{resendSeconds}</Text>}
+          <LinkText title="تغيير البريد" onPress={() => { clearRegistrationDraft(); router.replace("/(auth)/register"); }} color={C.muted} />
         </Card>
       </ScrollView>
     </SafeAreaView>

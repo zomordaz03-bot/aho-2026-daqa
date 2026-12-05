@@ -1,5 +1,7 @@
 // English translations of the app's Arabic UI strings (regenerate with the translation script).
 export const EN: Record<string, string> = {
+ "اكتب بياناتك مرة تانية لإكمال التسجيل": "Enter your details again to complete registration",
+ "انتظر 45 ثانية قبل إعادة الإرسال": "Wait 45 seconds before resending",
  "نفسك في إيه النهارده؟": "What are you craving today?",
  "عروض اليوم": "Today’s offers",
  "توصيل سريع": "Fast delivery",

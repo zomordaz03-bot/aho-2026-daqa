@@ -5,19 +5,19 @@ import { StatusBar } from "expo-status-bar";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { MaterialCommunityIcons } from "@/components/Icon";
 import { BackButton } from "@/components/BackButton";
-import { api, type AuthTokens } from "@/lib/api";
 import { EMAIL_RE } from "@/lib/otp";
-import { prepareRegistration, registrationError } from "@/lib/registration";
+import { getRegistrationDraft, requestRegistrationCode, registrationError } from "@/lib/registration";
 import { validNewPassword } from "@/lib/native-security";
 import { C, Card, ErrorText, Field, LinkText, LogoBox, PrimaryButton } from "@/components/AuthUI";
 
 export default function Register() {
   const router = useRouter();
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirm, setConfirm] = useState("");
+  const [draft] = useState(getRegistrationDraft);
+  const [name, setName] = useState(draft?.name ?? "");
+  const [email, setEmail] = useState(draft?.email ?? "");
+  const [phone, setPhone] = useState(draft?.phone ?? "");
+  const [password, setPassword] = useState(draft?.password ?? "");
+  const [confirm, setConfirm] = useState(draft?.password ?? "");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -32,11 +32,8 @@ export default function Register() {
     if (password !== confirm) return setError("كلمتا المرور غير متطابقتين");
     setLoading(true);
     try {
-      await prepareRegistration(e, () => api<AuthTokens>("/auth/register", {
-        method: "POST",
-        body: JSON.stringify({ name: name.trim(), email: e, phone: p, password, client: "mobile" }),
-      }));
-      router.replace({ pathname: "/(auth)/verify", params: { email: e } });
+      await requestRegistrationCode({ name: name.trim(), email: e, phone: p, password });
+      router.push("/(auth)/verify");
     } catch (err) {
       setError(registrationError(err));
     } finally {
