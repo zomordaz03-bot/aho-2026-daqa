@@ -10,7 +10,7 @@ import { createLogger } from "./logger";
  */
 export const API_URL =
   (Constants.expoConfig?.extra as { apiUrl?: string } | undefined)?.apiUrl ??
-  "https://aho-psi.vercel.app/api";
+  "https://www.aho-eg.com/api";
 
 const logger = createLogger("api");
 const TIMEOUT_MS = 15_000;

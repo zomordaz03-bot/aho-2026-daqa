@@ -41,7 +41,13 @@ npx expo install expo-constants expo-location expo-notifications expo-device rea
 npm i @tanstack/react-query react-native-sse
 ```
 
-في `app.json` → `expo.extra.apiUrl` حط `https://aho-psi.vercel.app/api`، وسجّل الـ polyfill مرة واحدة في bootstrap:
+في `app.json` → `expo.extra.apiUrl` حط `https://www.aho-eg.com/api`. راجع أي إعداد صريح داخل التطبيق الخارجي؛ تغيير القيمة الافتراضية هنا لا يغيّر إعدادًا صريحًا قديمًا أو نسخة مثبتة.
+
+## مراجعة اعتماد المندوب
+
+هذه الأدوات لا تحتوي شاشة «قيد المراجعة» أو جذر تطبيق المندوب. في التطبيق الخارجي، اربط `authRepo.me()` بتحديث الواجهة عند الاستئناف والسحب للتحديث، واحمِ النتائج المتأخرة عند تغيير الحساب. سجّل `documentsVerified` و`isVerified` من رد الخادم الفعلي وحدد معنى كل حقل مع فريق الخادم؛ لا تحول شارة الاستثناء أو عدد المستندات إلى موافقة محلية. اختبر الانتظار والاعتماد وسحب الاعتماد. السماح بالأونلاين يحتاج تحقق الخادم من جميع شروط الإسناد.
+
+الإعداد التالي مثال تركيب تاريخي، وليس دليلًا على أن النقل موجود في التطبيق الخارجي؛ راجع محول الإشعارات والنقل الحالي قبل الدمج:
 
 ```ts
 import EventSource from "react-native-sse";
@@ -62,8 +68,8 @@ const { state } = useRiderRealtime((event) => {
 });
 
 await ordersRepo.accept(id);
-const tracker = await startTracking(id);      // يبدأ البث للعميل
-await ordersRepo.updateStatus(id, "picked_up");
+await ordersRepo.pickup(id);                 // بعد حفظ إثبات الاستلام وقبول الخادم
+const tracker = await startTracking(id);     // لا يُعرض موقع المندوب للعميل قبل الاستلام
 await ordersRepo.updateStatus(id, "on_the_way");
 await ordersRepo.updateStatus(id, "delivered");
 tracker?.stop();
@@ -77,7 +83,7 @@ tracker?.stop();
 
 ## ملاحظات تشغيل
 
-- الموقع بيتبعت كل ~6 ثواني أو 25 متر — أقل من كده بيستهلك بطارية بدون فايدة.
+- الموقع بيتبعت بعد 5 ثوانٍ مع حركة 15 مترًا، أو بعد 10 ثوانٍ حتى مع عدم الحركة؛ لا تستخدم مواقع وهمية.
 - أي ping بيفشل بيتخزّن في MMKV وبيتبعت `batch` أول ما النت يرجع.
 - `accept` و`status` بيبعتوا `Idempotency-Key` فالتكرار مش هيعمل طلب مزدوج.
 - الخلفية محتاجة `UIBackgroundModes: ["location"]` على iOS و`ACCESS_BACKGROUND_LOCATION` على أندرويد.
