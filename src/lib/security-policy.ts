@@ -64,10 +64,16 @@ export const paymentSchema = z.object({
   }).optional(),
 }).strict();
 
+export const WALLET_TOPUP_MIN = 1000; // 10 EGP
+export const WALLET_TOPUP_MAX = 2_000_000; // 20,000 EGP
+
 export function paymentTerms(p: z.infer<typeof paymentSchema>, order?: Record<string, unknown>) {
   if (p.purpose === "wallet_topup") {
-    if (!p.amountPiasters) throw new Error("invalid deposit");
-    return { amount: p.amountPiasters, metadata: { source: p.metadata?.source ?? "web" } };
+    // A deposit is credited 1:1 to the caller's own wallet, so the amount is the
+    // customer's choice; the server still bounds it to the allowed deposit range.
+    const amount = p.amountPiasters;
+    if (!amount || amount < WALLET_TOPUP_MIN || amount > WALLET_TOPUP_MAX) throw new Error("invalid deposit");
+    return { amount, metadata: { source: p.metadata?.source ?? "web" } };
   }
   if (p.purpose === "plus_subscription") {
     const plan = p.metadata?.plan, cycle = p.metadata?.cycle;

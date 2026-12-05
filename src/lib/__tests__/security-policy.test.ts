@@ -26,6 +26,11 @@ describe("AHO security boundaries", () => {
     expect(paymentTerms(p, { total: 25300, paymentRef: p.reference, status: "pending" }).amount).toBe(25300);
     expect(() => paymentTerms(p)).toThrow();
   });
+  it("bounds wallet deposits server-side", () => {
+    const mk = (a: number) => paymentSchema.parse({ purpose: "wallet_topup", method: "card", amountPiasters: a });
+    expect(paymentTerms(mk(5000)).amount).toBe(5000);
+    expect(() => paymentTerms(mk(2_000_100))).toThrow();
+  });
   it("rejects unbound order references", () => {
     const p = paymentSchema.parse({ purpose: "order", method: "card", reference: "aho-order-abcdef", metadata: { orderId: "abcdef" } });
     expect(() => paymentTerms(p, { total: 25300, paymentRef: "other", status: "pending" })).toThrow();

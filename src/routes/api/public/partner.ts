@@ -34,10 +34,11 @@ export const Route = createFileRoute("/api/public/partner")({
         const d = parsed.data;
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-        // Basic abuse guard: max 3 requests per phone per day.
+        // Abuse guard: max 3 requests per phone per day. Over-quota calls get the
+        // same success reply, so the response never reveals stored requests.
         const since = new Date(Date.now() - 86400000).toISOString();
         const { count } = await supabaseAdmin.from("partner_requests").select("id", { count: "exact", head: true }).eq("phone", d.phone).gte("created_at", since);
-        if ((count ?? 0) >= 3) return json(429, "طلبك وصلنا بالفعل — هنتواصل معاك قريب.");
+        if ((count ?? 0) >= 3) return json(200, "تم استلام طلبك");
 
         const { data: row, error } = await supabaseAdmin
           .from("partner_requests")
