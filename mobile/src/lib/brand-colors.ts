@@ -8,6 +8,16 @@ export const BRAND_CONTAINER_ON = "#002579";
 export const ACCENT_CONTAINER = "#FFF0DB";
 export const ACCENT_CONTAINER_ON = "#653600";
 
+/** Floating navigation: neutral shell with the existing brand selection. */
+export const NAV_COLORS = {
+  surface: "#292929",
+  muted: "#A8A8A8",
+  outline: "#FFFFFF0F",
+  shadow: "#000000",
+  active: BRAND,
+  onActive: BRAND_ON,
+};
+
 /** Reference login: navy header, white sheet, royal-blue actions. */
 export const LOGIN_COLORS = {
   header: "#101D50",

@@ -22,10 +22,11 @@ export function BottomNav() {
 
   return (
     <nav
-      className="fixed bottom-0 inset-x-0 z-40 border-t border-border bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/80"
+      className="aho-bottom-nav fixed inset-x-0 z-40 mx-auto w-[calc(100%-32px)] max-w-md"
+      aria-label="التنقل الرئيسي"
       dir="rtl"
     >
-      <ul className="mx-auto grid max-w-md grid-cols-5">
+      <ul className="grid grid-cols-5 items-center gap-0.5 p-1.5">
         {tabs.map((t) => {
           const active = pathname === t.to || pathname.startsWith(t.to + "/");
           const Icon = t.icon;
@@ -33,14 +34,13 @@ export function BottomNav() {
             <li key={t.to}>
               <Link
                 to={t.to}
-                className={`relative flex flex-col items-center gap-1 py-2.5 text-[11px] font-semibold transition-colors ${
-                  active ? "text-[var(--brand)]" : "text-muted-foreground hover:text-foreground"
-                }`}
+                aria-current={active ? "page" : undefined}
+                className={`aho-bottom-nav-item relative mx-auto flex h-[66px] w-full max-w-[76px] flex-col items-center justify-center gap-1 rounded-full text-[11px] font-semibold ${active ? "aho-bottom-nav-active" : ""}`}
               >
                 <span className="relative">
-                  <Icon className="h-5 w-5" strokeWidth={active ? 2.5 : 2} />
+                  <Icon className="h-6 w-6" strokeWidth={active ? 2.5 : 2} />
                   {t.isCart && count > 0 && (
-                    <span className="absolute -top-1.5 -right-2 min-w-[16px] h-[16px] px-1 rounded-full bg-[var(--brand-accent)] text-[10px] font-bold text-[var(--brand-accent-foreground)] flex items-center justify-center">
+                    <span className="absolute -top-1.5 -right-2 min-w-[16px] h-[16px] px-1 rounded-full bg-brand-accent text-[10px] font-bold text-brand-accent-foreground flex items-center justify-center">
                       {count}
                     </span>
                   )}

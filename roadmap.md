@@ -1,4 +1,6 @@
 # AHO mobile — match website
+## الشريط السفلي حسب الصورة (6 ديسمبر 2026)
+- [x] تحديث شريط الموبايل والمعاينة إلى شكل عائم داكن بحواف دائرية وتحديد أزرق للتبويب الحالي مع الأزرار الحالية وRTL؛ فحص المعاينة على 320/390/768/1280px وزر حسابي بلا أخطاء أو تجاوز، 13 اختبار رجوع/سلة/لغة ناجحين وملف الموبايل سليم نحويًا. لم يُفحص على جهاز حقيقي ولم تُبنَ نسخة جديدة؛ النسخ القديمة لا تتغير.
 ## تحديث مستودع iOS (6 ديسمبر 2026)
 - [x] Re-verified zomordaz03-bot/AHO-cst main against the local source at 02:20 UTC: remote HEAD b4862d73 (2.2.10 / versionCode 34 / iOS buildNumber 1), 282 remote blobs compared blob-by-blob with the staged standalone source, 0 files differing. Nothing new to push; iOS buildNumber still needs bumping above the App Store build before upload.
 ## تصحيح تسجيل iOS وتسليم البريد (5 ديسمبر 2026)
