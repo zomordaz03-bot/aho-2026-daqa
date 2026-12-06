@@ -1234,6 +1234,8 @@ export const EN: Record<string, string> = {
  "البريد أو كلمة المرور غير صحيحة": "Incorrect email or password",
  "فشل الطلب (": "Request failed (",
  "مش متاح دلوقتي": "Not available right now",
+ "نوع الحساب مش مناسب": "This account type doesn't fit",
+ "الحساب ده مسجل كتاجر أو مندوب، فمش بيشتغل في تطبيق العميل.": "This account is registered as a store or a rider, so it doesn't work in the customer app.",
  "الخدمة دي مش متاحة لحسابك حاليًا.": "This service isn't available for your account right now.",
  "مقدرناش نحمّل البيانات": "We couldn't load the data",
  "اسحب لتحت أو دوس حاول تاني.": "Pull down or tap Try again.",

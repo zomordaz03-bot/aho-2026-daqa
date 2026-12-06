@@ -39,13 +39,29 @@ export function errorText(body: unknown, fallback: string): string {
   return pick(body) ?? fallback;
 }
 
+/** Machine-readable reason the backend sends next to the human message. */
+export function errorReason(body: unknown): string | undefined {
+  if (!body || typeof body !== "object") return undefined;
+  const o = body as Record<string, unknown>;
+  const nested = [o, o["error"], o["data"]]
+    .filter((v): v is Record<string, unknown> => Boolean(v) && typeof v === "object");
+  for (const v of nested) {
+    const r = v["reason"];
+    if (typeof r === "string" && r.trim()) return r.trim();
+  }
+  return undefined;
+}
+
 export class ApiError extends Error {
   status: number;
+  /** Machine reason the backend sends beside the human message, e.g. "ROLE_MISMATCH". */
+  reason?: string;
   /** 0 = network/timeout, i.e. worth retrying. */
-  constructor(message: string, status: number) {
+  constructor(message: string, status: number, reason?: string) {
     super(message);
     this.name = "ApiError";
     this.status = status;
+    this.reason = reason;
   }
   get isNetwork() {
     return this.status === 0;
@@ -373,6 +389,7 @@ export async function api<T = unknown>(path: string, opts: ApiOptions = {}): Pro
     const error = new ApiError(
       errorText(body, res.status === 401 ? "البريد أو كلمة المرور غير صحيحة" : `فشل الطلب (${res.status})`),
       res.status,
+      errorReason(body),
     );
     logger.warn(`${method} ${path} failed`, { status: res.status, ms: Date.now() - started });
     throw error;

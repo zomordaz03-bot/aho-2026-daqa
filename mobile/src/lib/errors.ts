@@ -31,6 +31,17 @@ export function describeError(error: unknown): FriendlyError {
     }
     switch (error.status) {
       case 403:
+        // A customer route answered for a rider/merchant account. The server
+        // says so with reason ROLE_MISMATCH, and retrying never fixes it.
+        if (error.reason === "ROLE_MISMATCH") {
+          return {
+            title: "نوع الحساب مش مناسب",
+            message: isArabic(error.message)
+              ? error.message
+              : "الحساب ده مسجل كتاجر أو مندوب، فمش بيشتغل في تطبيق العميل.",
+            retryable: false,
+          };
+        }
         return {
           title: "مش متاح دلوقتي",
           message: isArabic(error.message) ? error.message : "الخدمة دي مش متاحة لحسابك حاليًا.",
