@@ -1,4 +1,6 @@
 # AHO mobile — match website
+## تحديث مستودع iOS (6 ديسمبر 2026)
+- [x] Re-verified zomordaz03-bot/AHO-cst main against the local source at 02:20 UTC: remote HEAD b4862d73 (2.2.10 / versionCode 34 / iOS buildNumber 1), 282 remote blobs compared blob-by-blob with the staged standalone source, 0 files differing. Nothing new to push; iOS buildNumber still needs bumping above the App Store build before upload.
 ## تصحيح تسجيل iOS وتسليم البريد (5 ديسمبر 2026)
 - [x] تحديث التسجيل لطلب الكود قبل إنشاء الحساب، واختبار النجاح والفشل والاستعادة بدون إنشاء مكرر؛ 232 اختبارًا محليًا و231 بالمصدر المستقل ناجحين.
 - [x] تسليم ملف واحد للباك إند يوضح عطل البريد والحل ومتطلبات واتساب المستقبلية، وتحديث مصدر AHO-cst مع الحفاظ على الملفات الخارجية والتوقيع؛ لم تُبنَ نسخة متجر جديدة.
