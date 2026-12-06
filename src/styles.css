@@ -82,9 +82,9 @@
   --login-ring: color-mix(in srgb, var(--login-surface) 8%, transparent);
   --login-warm-ring: color-mix(in srgb, var(--brand-accent) 19%, transparent);
   --login-shadow: 0 10px 24px color-mix(in srgb, var(--brand) 24%, transparent);
-  --nav-surface: oklch(0.27 0 0);
-  --nav-muted: oklch(0.73 0 0);
-  --nav-outline: oklch(1 0 0 / 6%);
+  --nav-surface: #292929;
+  --nav-muted: #A8A8A8;
+  --nav-outline: #FFFFFF0F;
   --nav-shadow: 0 6px 24px oklch(0 0 0 / 18%);
 }
 
@@ -134,7 +134,7 @@
   box-shadow: var(--shadow-warm);
 }
 
-.aho-bottom-nav { bottom: calc(12px + env(safe-area-inset-bottom)); border-radius: 999px; background: var(--nav-surface); border: 1px solid var(--nav-outline); box-shadow: var(--nav-shadow); }
+.aho-bottom-nav { height: 80px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); border-radius: 999px; background: var(--nav-surface); border: 1px solid var(--nav-outline); box-shadow: var(--nav-shadow); }
 .aho-bottom-nav-item { color: var(--nav-muted); transition: background-color 180ms ease, color 180ms ease; }
 .aho-bottom-nav-item:hover { color: var(--brand-foreground); }
 .aho-bottom-nav-item:focus-visible { outline: 2px solid var(--brand-accent); outline-offset: 2px; }

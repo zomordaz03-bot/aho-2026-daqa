@@ -9,13 +9,13 @@ import { usePrefs } from "@/lib/prefs";
 import { NAV_COLORS, ACCENT, ACCENT_ON } from "@/lib/brand-colors";
 
 type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>["tabBar"]>>[0];
-const visibleTabs = ["home", "basket", "wallet", "profile"];
+const visibleTabs = ["home", "orders", "basket", "wallet", "profile"];
 
 function FloatingTabBar({ state, descriptors, navigation }: TabBarProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   return (
-    <View style={[styles.footer, { backgroundColor: theme.colors.background, paddingBottom: Math.max(insets.bottom, 12) }]}>
+    <View style={[styles.footer, { backgroundColor: theme.colors.background, paddingBottom: insets.bottom + 12, paddingLeft: Math.max(insets.left, 16), paddingRight: Math.max(insets.right, 16) }]}>
       <View style={styles.bar}>
         {visibleTabs.map((name) => {
           const route = state.routes.find((item) => item.name === name);
@@ -41,8 +41,8 @@ function FloatingTabBar({ state, descriptors, navigation }: TabBarProps) {
             >
               <View style={styles.content}>
                 <View>
-                  {options.tabBarIcon?.({ focused, color, size: 27 })}
-                  {options.tabBarBadge != null && <Badge style={styles.badge}>{options.tabBarBadge}</Badge>}
+                  {options.tabBarIcon?.({ focused, color, size: 24 })}
+                  {options.tabBarBadge != null && <Badge size={16} style={styles.badge}>{options.tabBarBadge}</Badge>}
                 </View>
                 <Text numberOfLines={1} style={[styles.label, { color }]}>{options.title ?? route.name}</Text>
               </View>
@@ -56,12 +56,12 @@ function FloatingTabBar({ state, descriptors, navigation }: TabBarProps) {
 
 const styles = StyleSheet.create({
   footer: { paddingHorizontal: 16, paddingTop: 8 },
-  bar: { flexDirection: "row-reverse", justifyContent: "space-between", alignSelf: "center", width: "100%", maxWidth: 448, height: 84, borderRadius: 999, padding: 6, flexShrink: 0, backgroundColor: NAV_COLORS.surface, borderWidth: 1, borderColor: NAV_COLORS.outline, shadowColor: NAV_COLORS.shadow, shadowOpacity: 0.18, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 6 },
-  tab: { flex: 1, maxWidth: 84, height: 70, borderRadius: 999, overflow: "hidden", marginHorizontal: 2 },
+  bar: { flexDirection: "row-reverse", gap: 2, alignSelf: "center", width: "100%", maxWidth: 448, height: 80, borderRadius: 999, padding: 6, flexShrink: 0, backgroundColor: NAV_COLORS.surface, borderWidth: 1, borderColor: NAV_COLORS.outline, shadowColor: NAV_COLORS.shadow, shadowOpacity: 0.18, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 6 },
+  tab: { flex: 1, minWidth: 0, height: 66, borderRadius: 999, overflow: "hidden" },
   active: { backgroundColor: NAV_COLORS.active },
   content: { flex: 1, alignItems: "center", justifyContent: "center", gap: 4 },
-  label: { fontSize: 11, fontWeight: "700", lineHeight: 18, textAlign: "center" },
-  badge: { position: "absolute", top: -7, right: -10, backgroundColor: ACCENT, color: ACCENT_ON },
+  label: { maxWidth: "100%", paddingHorizontal: 2, fontSize: 11, fontWeight: "700", lineHeight: 18, textAlign: "center" },
+  badge: { position: "absolute", top: -6, right: -8, minWidth: 16, paddingHorizontal: 4, fontSize: 10, fontWeight: "700", backgroundColor: ACCENT, color: ACCENT_ON },
 });
 
 export default function TabsLayout() {
@@ -86,16 +86,24 @@ export default function TabsLayout() {
         options={{
           title: t("الرئيسية", "Home"),
           tabBarIcon: ({ color, size }) => (
-            <MaterialCommunityIcons name="home-variant" color={color} size={size} />
+            <MaterialCommunityIcons name="home-outline" color={color} size={size} />
           ),
         }}
       />
-      <Tabs.Screen name="orders" options={{ href: null }} />
+      <Tabs.Screen
+        name="orders"
+        options={{
+          title: t("طلباتي", "Orders"),
+          tabBarIcon: ({ color, size }) => (
+            <MaterialCommunityIcons name="clipboard-list-outline" color={color} size={size} />
+          ),
+        }}
+      />
       <Tabs.Screen
         name="basket"
         options={{
           title: t("السلة", "Cart"),
-          tabBarBadge: count > 0 ? count : undefined,
+          tabBarBadge: count > 99 ? "99+" : count > 0 ? count : undefined,
           tabBarBadgeStyle: { backgroundColor: theme.colors.secondary, color: theme.colors.onSecondary },
           tabBarIcon: ({ color, size }) => (
             <MaterialCommunityIcons name="shopping-outline" color={color} size={size} />
