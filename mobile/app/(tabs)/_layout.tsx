@@ -12,10 +12,9 @@ type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>["tabBar"]>
 const visibleTabs = ["home", "orders", "basket", "wallet", "profile"];
 
 function FloatingTabBar({ state, descriptors, navigation }: TabBarProps) {
-  const theme = useTheme();
   const insets = useSafeAreaInsets();
   return (
-    <View style={[styles.footer, { backgroundColor: theme.colors.background, paddingBottom: insets.bottom + 12, paddingLeft: Math.max(insets.left, 16), paddingRight: Math.max(insets.right, 16) }]}>
+    <View style={[styles.footer, { paddingBottom: insets.bottom + 12, paddingLeft: Math.max(insets.left, 16), paddingRight: Math.max(insets.right, 16) }]}>
       <View style={styles.bar}>
         {visibleTabs.map((name) => {
           const route = state.routes.find((item) => item.name === name);

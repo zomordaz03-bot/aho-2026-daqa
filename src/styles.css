@@ -85,6 +85,7 @@
   --nav-surface: #292929;
   --nav-muted: #A8A8A8;
   --nav-outline: #FFFFFF0F;
+  --nav-on-active: #FFFFFF;
   --nav-shadow: 0 6px 24px oklch(0 0 0 / 18%);
 }
 
@@ -138,7 +139,7 @@
 .aho-bottom-nav-item { color: var(--nav-muted); transition: background-color 180ms ease, color 180ms ease; }
 .aho-bottom-nav-item:hover { color: var(--brand-foreground); }
 .aho-bottom-nav-item:focus-visible { outline: 2px solid var(--brand-accent); outline-offset: 2px; }
-.aho-bottom-nav-active { background: var(--brand); color: var(--brand-foreground); }
+.aho-bottom-nav-active { background: var(--brand); color: var(--nav-on-active); }
 @media (prefers-reduced-motion: reduce) { .aho-bottom-nav-item { transition: none; } }
 
 .promo-backdrop { animation: promo-fade 250ms ease-out both; }

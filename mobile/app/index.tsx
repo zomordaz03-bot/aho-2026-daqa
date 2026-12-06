@@ -1,6 +1,13 @@
 import { Redirect } from "expo-router";
+import { auth } from "@/lib/api";
+import { onboardingDestination } from "@/lib/onboarding";
+import { KEYS, storage } from "@/lib/storage";
 
-/** The video cover plays first, then the retained illustrated introduction. */
+/** The video cover plays first; returning customers skip the introduction. */
 export default function Splash() {
-  return <Redirect href="/onboarding" />;
+  const destination = onboardingDestination(
+    storage.getBoolean(KEYS.onboarded) === true,
+    auth.isAuthenticated,
+  );
+  return <Redirect href={destination} />;
 }

@@ -25,7 +25,11 @@ export default function Onboarding() {
     storage.set(KEYS.onboarded, true);
     router.replace(auth.isAuthenticated ? "/(tabs)/home" : "/(auth)/login");
   };
-  const next = () => (last ? finish() : setIndex(index + 1));
+  const next = () => {
+    const current = indexRef.current;
+    if (current === ONBOARDING_SLIDES.length - 1) finish();
+    else setIndex(current + 1);
+  };
 
   // Swipe between slides (RTL: swiping left goes back, right goes forward).
   const swipe = useMemo(
@@ -43,11 +47,17 @@ export default function Onboarding() {
 
   return (
     <View style={styles.root} {...swipe.panHandlers}>
-      <Animated.View key={slide.id} entering={FadeIn.duration(600)} exiting={FadeOut.duration(300)} style={StyleSheet.absoluteFill}>
+      <Animated.View
+        key={slide.id}
+        entering={FadeIn.duration(600)}
+        exiting={FadeOut.duration(300)}
+        style={StyleSheet.absoluteFill}
+        pointerEvents="none"
+      >
         <AppImage uri={slide.image} style={StyleSheet.absoluteFill} contentFit="contain" priority="high" accessibilityLabel={slide.title} />
       </Animated.View>
       <View style={styles.shade} pointerEvents="none" />
-      <SafeAreaView edges={["top"]} style={{ position: "absolute", top: 0, start: 8 }}>
+      <SafeAreaView edges={["top"]} style={styles.back}>
         <BackButton color={colors.onPrimary} onPress={() => index > 0 ? setIndex(index - 1) : finish()} />
       </SafeAreaView>
 
@@ -76,7 +86,8 @@ export default function Onboarding() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: BRAND },
   shade: { position: "absolute", left: 0, right: 0, bottom: 0, height: "40%", backgroundColor: "rgba(0,0,0,0.35)" },
-  bottom: { position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: 24, paddingBottom: 24 },
+  back: { position: "absolute", top: 0, start: 8, zIndex: 50, elevation: 12 },
+  bottom: { position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: 24, paddingBottom: 24, zIndex: 50, elevation: 12 },
   dots: { flexDirection: "row", justifyContent: "flex-end", gap: 10, marginBottom: 32 },
   dot: { width: 14, height: 14, borderRadius: 7, backgroundColor: "rgba(255,255,255,0.45)" },
   dotActive: { width: 32, backgroundColor: "#fff" },

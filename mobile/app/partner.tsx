@@ -6,10 +6,10 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { MaterialCommunityIcons } from "@/components/Icon";
 import { ACCENT, BRAND, BRAND_CONTAINER } from "@/lib/theme";
+import { PARTNER_REQUEST_URL } from "@/lib/connection-config";
 
-// Native partner sign-up form. Sent to the website server, which stores it and
-// emails support — the customer never sees a web page or link.
-const ENDPOINT = "https://aho-server.online/api/public/partner";
+// Native partner sign-up goes to the official backend merchant inbox.
+const ENDPOINT = PARTNER_REQUEST_URL;
 
 const TYPES = [
   { value: "market", label: "ماركت / بقالة", icon: "cart-outline" },

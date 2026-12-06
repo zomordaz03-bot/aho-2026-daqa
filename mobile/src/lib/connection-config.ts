@@ -9,4 +9,5 @@ function trustedUrl(value: string | undefined, fallback: string, hosts: string[]
   } catch { return fallback; }
 }
 export const OFFICIAL_API_URL = trustedUrl(extra?.apiUrl, PRODUCTION_API_URL, ["www.aho-eg.com", "aho-eg.com"]);
+export const PARTNER_REQUEST_URL = `${OFFICIAL_API_URL}/public/partner`;
 export const WEB_BRIDGE_URL = trustedUrl(extra?.mapsProxyUrl, "https://aho-server.online", ["aho-server.online", "aho-2026-daqa.lovable.app"]);
