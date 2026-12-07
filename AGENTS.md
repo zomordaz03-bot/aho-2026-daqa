@@ -10,6 +10,7 @@
 <!-- LOVABLE:END -->
 
 ## Mobile app (mobile/) rules
+- Both address forms use shared/address-write for PUT updates; the official backend rejects PATCH with 405, while default selection uses POST /default.
 - Native typography uses bundled static Cairo faces through the existing text adapter and Paper font variants; load them before first render and preserve icon fonts to avoid offline/font-weight differences.
 - Home tab presses replace filters with shared mainHomeSearch defaults on both clients; native listeners reset the mounted Home list even when that tab is already focused.
 - CI rules live in scripts/AGENTS.md.

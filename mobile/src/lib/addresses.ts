@@ -3,6 +3,7 @@ import { queryOptions } from "@tanstack/react-query";
 import { api } from "./api";
 import { KEYS, getJSON, setJSON, storage, onAccountChange } from "./storage";
 import type { Address } from "./types";
+import { addressUpdateRequest } from "../../../shared/address-write";
 
 export type AddressInput = {
   label?: string;
@@ -74,8 +75,10 @@ export function useSelectedAddress(list: Address[] | undefined) {
 export const addressesApi = {
   create: (input: AddressInput) =>
     api<Address>("/customer/addresses", { method: "POST", body: JSON.stringify(input) }),
-  update: (id: string, input: AddressInput) =>
-    api<Address>(`/customer/addresses/${id}`, { method: "PATCH", body: JSON.stringify(input) }),
+  update: (id: string, input: AddressInput) => {
+    const request = addressUpdateRequest(id, input);
+    return api<Address>(request.path, request.options);
+  },
   remove: (id: string) => api<void>(`/customer/addresses/${id}`, { method: "DELETE" }),
   setDefault: (id: string) => api<Address>(`/customer/addresses/${id}/default`, { method: "POST" }),
 };

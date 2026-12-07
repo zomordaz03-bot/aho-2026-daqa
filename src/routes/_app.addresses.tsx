@@ -66,9 +66,8 @@ function AddressesPage() {
 
   const setDefault = useMutation({
     mutationFn: (id: string) =>
-      api(`/customer/addresses/${id}`, {
-        method: "PATCH",
-        body: JSON.stringify({ isDefault: true }),
+      api(`/customer/addresses/${id}/default`, {
+        method: "POST",
       }),
     onSuccess: () => {
       toast.success("تم تعيين العنوان الافتراضي");

@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
+import { addressUpdateRequest } from "../../shared/address-write";
 import type { Address, Zone } from "@/lib/types";
 import { zoneIdOf } from "@/lib/delivery";
 import {
@@ -88,9 +89,11 @@ export function AddressForm({ address, onDone, onCancel }: Props) {
     mutationFn: () => {
       if (!selectedZone) throw new Error("اختار منطقة من مناطق الخدمة المتاحة");
       if (!coords) throw new Error("محتاجين نحدد موقع المنطقة — جرّب زرار «استخدم موقعي الحالي»");
-      const body = JSON.stringify({ ...form, lat: coords.lat, lng: coords.lng });
+      const input = { ...form, lat: coords.lat, lng: coords.lng };
+      const request = address ? addressUpdateRequest(address._id, input) : null;
+      const body = JSON.stringify(input);
       return address
-        ? api<Address>(`/customer/addresses/${address._id}`, { method: "PATCH", body })
+        && request ? api<Address>(request.path, request.options)
         : api<Address>("/customer/addresses", { method: "POST", body });
     },
     onSuccess: async (saved) => {
