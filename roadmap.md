@@ -1,4 +1,7 @@
 # AHO mobile — match website
+## Address pin saving and new workspace (7 December 2026)
+- [ ] Diagnose address edit HTTP 405 and correct the supported save request on both clients.
+- [ ] Connect Mapbox fresh in the new workspace; previous workspace connections are invalid.
 ## تحسين الخرائط (7 ديسمبر 2026)
 - [x] ربط Mapbox وإنشاء تصميمين عربيين فاتح/داكن؛ صور Retina 512px لكل مربع 256px، حفظ HTTP خاص لأسبوع وذاكرة/قرص على الموبايل، تحميل حلقة محيطة بثلاثة طلبات متوازية ومفاتيح صور ثابتة أثناء السحب، وإلغاء التحويل إلى OSM. 248 اختبار موبايل و7 خرائط/حماية نجحت. صور الجمالية العربية رجعت 200 وفُحصت بصريًا؛ مسار التطبيق مع حساب فحص معزول وخدمة Mapbox الحقيقية رجع 200 وصورة وprivate,max-age=604800. الوصول الفعلي بجلسة عميل والسرعة على iPhone/Android لم يُختبرا؛ يلزم نشر الموقع وبناء نسخة جديدة. الحفظ قد يُحذف لو الجهاز احتاج مساحة، والمنطقة غير المحملة تحتاج الإنترنت، واستهلاك Mapbox حسب خطة الحساب وليس مضمونًا بلا تكلفة.
 ## توحيد نوافذ التأكيد (7 ديسمبر 2026)
