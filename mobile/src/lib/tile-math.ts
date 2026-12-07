@@ -70,6 +70,13 @@ export function visibleTiles(origin: Px, width: number, height: number, zoom: nu
   return out;
 }
 
+/** One surrounding ring, excluding visible tiles; no adjacent zoom downloads. */
+export function surroundingTiles(origin: Px, width: number, height: number, zoom: number) {
+  const visible = new Set(visibleTiles(origin, width, height, zoom).map(t => `${t.x}/${t.y}`));
+  return visibleTiles({ x: origin.x - TILE, y: origin.y - TILE }, width + 2 * TILE, height + 2 * TILE, zoom)
+    .filter(t => !visible.has(`${t.x}/${t.y}`));
+}
+
 /** Straight-line distance in km (haversine). */
 export function distanceKm(a: LatLng, b: LatLng): number {
   const R = 6371;

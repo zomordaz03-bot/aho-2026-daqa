@@ -1,7 +1,8 @@
 import { memo, useEffect, useMemo, useRef, useState } from "react";
-import { I18nManager, Image, Text, PanResponder, Platform, Pressable, StyleSheet, View, type LayoutChangeEvent } from "react-native";
+import { I18nManager, Text, PanResponder, Platform, Pressable, StyleSheet, View, type LayoutChangeEvent } from "react-native";
+import { Image } from "expo-image";
 import { MaterialCommunityIcons } from "@/components/Icon";
-import { tileUrlTemplate, mapHeaders, publicTileUrl, PUBLIC_TILE_HEADERS } from "@/lib/maps";
+import { tileUrlTemplate, mapHeaders } from "@/lib/maps";
 import Svg, { Path, Circle, Rect } from "react-native-svg";
 import type { Zone } from "@/lib/types";
 import { isOpenZone } from "@/lib/service-coverage";
@@ -15,6 +16,7 @@ import {
   project,
   unproject,
   visibleTiles,
+  surroundingTiles,
   type LatLng,
   type Px,
 } from "@/lib/tile-math";
@@ -169,6 +171,24 @@ function TileMapBase({
   const origin = centerPx ? { x: centerPx.x - drag.dx - width / 2, y: centerPx.y - drag.dy - height / 2 } : null;
   const template = tileUrlTemplate(dark);
   const tiles = origin && width ? visibleTiles(origin, width, height, zoom) : [];
+  const prefetchKey = centerPx ? `${zoom}/${Math.floor(centerPx.x / TILE)}/${Math.floor(centerPx.y / TILE)}/${width}/${height}/${dark}` : "";
+  useEffect(() => {
+    if (!centerPx || !width) return;
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      const around = surroundingTiles({ x: centerPx.x - width / 2, y: centerPx.y - height / 2 }, width, height, zoom);
+      void (async () => {
+        // Three at a time, after visible images have had time to start.
+        for (let i = 0; i < around.length && !cancelled; i += 3) {
+          await Promise.all(around.slice(i, i + 3).map(t => Image.prefetch(
+            template.replace("{z}", String(zoom)).replace("{x}", String(t.x)).replace("{y}", String(t.y)),
+            { cachePolicy: "memory-disk", headers: mapHeaders() },
+          ).catch(() => false)));
+        }
+      })();
+    }, 350);
+    return () => { cancelled = true; clearTimeout(timer); };
+  }, [prefetchKey]);
   const toScreen = (p: LatLng) => {
     const w = project(p, zoom);
     return { x: w.x - (origin?.x ?? 0), y: w.y - (origin?.y ?? 0) };
@@ -193,14 +213,13 @@ function TileMapBase({
 
   return (
     <View style={[styles.root, { height, backgroundColor: dark ? "#1f2937" : "#e5e7eb" }]} onLayout={onLayout} {...responder.panHandlers}>
-      <Text pointerEvents="none" style={styles.attribution}>© OpenStreetMap</Text>
+      <Text pointerEvents="none" style={styles.attribution}>© Mapbox © OpenStreetMap</Text>
       {/* Layout is forced LTR so map pixels are never mirrored by the RTL UI. */}
       <View style={[StyleSheet.absoluteFill, { direction: "ltr", transform: [{ scale: pinch }] }]} pointerEvents="none">
         {tiles.map((t) => (
           <MapTile
-            key={`${zoom}/${t.x}/${t.y}/${t.left}`}
+            key={`${zoom}/${t.x}/${t.y}/${dark}`}
             uri={template.replace("{z}", String(zoom)).replace("{x}", String(t.x)).replace("{y}", String(t.y))}
-            fallbackUri={publicTileUrl(zoom, t.x, t.y)}
             style={{ position: "absolute", [X_KEY]: t.left, top: t.top, width: TILE, height: TILE }}
           />
         ))}
@@ -286,15 +305,16 @@ const styles = StyleSheet.create({
 });
 
 
-/** AHO tile first; if that tile is refused or unreachable, the public street map keeps the picker usable. */
-function MapTile({ uri, fallbackUri, style }: { uri: string; fallbackUri: string; style: object }) {
-  const [failed, setFailed] = useState(false);
+/** Keep the same provider and reuse decoded/disk images while panning. */
+function MapTile({ uri, style }: { uri: string; style: object }) {
   return (
     <Image
-      source={failed ? { uri: fallbackUri, headers: PUBLIC_TILE_HEADERS } : { uri, headers: mapHeaders() }}
-      onError={() => setFailed(true)}
+      source={{ uri, headers: mapHeaders() }}
       style={style}
-      fadeDuration={0}
+      cachePolicy="memory-disk"
+      recyclingKey={uri}
+      contentFit="fill"
+      transition={0}
     />
   );
 }
