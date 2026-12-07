@@ -4,7 +4,6 @@ import { z } from "zod";
 
 const TTL_MINUTES = 10;
 const MAX_ATTEMPTS = 5;
-const RESEND_COOLDOWN_SECONDS = 45;
 
 const json = (data: unknown, status = 200) =>
   Response.json(data, { status, headers: { "cache-control": "no-store" } });
@@ -47,26 +46,6 @@ export const Route = createFileRoute("/api/auth/otp")({
         const purpose = parsed.data.purpose;
 
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-
-        const { data: last } = await supabaseAdmin
-          .from("email_otps")
-          .select("created_at")
-          .eq("email", email)
-          .eq("purpose", purpose)
-          .order("created_at", { ascending: false })
-          .limit(1)
-          .maybeSingle();
-
-        if (last?.created_at) {
-          const elapsed = (Date.now() - new Date(last.created_at).getTime()) / 1000;
-          if (elapsed < RESEND_COOLDOWN_SECONDS) {
-            // Same response as a fresh send so callers can't learn recent activity.
-            return json({
-              ok: true,
-              data: { expiresInMinutes: TTL_MINUTES, requestId: crypto.randomUUID() },
-            });
-          }
-        }
 
         const code = generateCode();
         const codeHash = await hashCode(email, code);
