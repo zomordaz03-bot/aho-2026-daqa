@@ -218,3 +218,10 @@
 - [x] Correct double-reversed native bottom tabs for fixed right-to-left order; preview shows Home on the right.
 - [x] Add room for Arabic login glyphs; Home resets all filters and list position on both clients, including a repeated tap.
 - [x] 246 mobile tests pass; preview restaurant/market → Home and login appearance checked at 360/414/1280px without page errors. Native appearance on physical iPhone/Android remains unverified and requires a fresh binary; no APK was rebuilt in this request.
+
+## Test APK 2.2.12 (7 December 2026)
+- [x] Prepare latest customer source in a clean temporary staging folder; set version 2.2.12 / Android versionCode 36 without changing iOS buildNumber.
+- [x] Run mobile regression tests: 249 pass / 0 fail in the clean staging environment.
+- [ ] Build a release-mode APK with the original AHO upload key — background Gradle build started; APK not yet delivered.
+- [ ] Verify package/version, signature parity with previous APK, bundled Cairo/video assets and archive integrity; deliver the APK for physical-device checks.
+- [ ] Verify pin saving, native tab direction and maps on a physical Android phone — requires the user's device; delivery availability remains controlled by the official backend.
