@@ -28,8 +28,7 @@ import { api } from "@/lib/api";
 import { usePrefs } from "@/lib/prefs";
 import { ACCENT } from "@/lib/theme";
 
-import { SUPPORT_PHONE, SUPPORT_CALL_URL, SUPPORT_WHATSAPP_URL } from "@/lib/support-contact";
-const EMAIL = "support@aho-eg.com";
+import { SUPPORT_PHONE, SUPPORT_CALL_URL, SUPPORT_EMAIL, SUPPORT_EMAIL_URL, SUPPORT_WHATSAPP_URL } from "@/lib/support-contact";
 
 type Topic = "order" | "payment" | "other";
 
@@ -116,9 +115,9 @@ export default function Contact() {
               <Divider />
               <List.Item
                 title={t("البريد الإلكتروني", "Email")}
-                description={EMAIL}
+                description={SUPPORT_EMAIL}
                 left={(p) => <List.Icon {...p} icon="email-outline" />}
-                onPress={() => Linking.openURL(`mailto:${EMAIL}`)}
+                onPress={() => Linking.openURL(SUPPORT_EMAIL_URL)}
               />
             </Card.Content>
           </Card>

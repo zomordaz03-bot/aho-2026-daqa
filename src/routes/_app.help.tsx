@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
 import { ChevronDown, MessageCircle, Phone, Mail } from "lucide-react";
-import { SUPPORT_CALL_URL, SUPPORT_WHATSAPP_URL } from "@/lib/support-contact";
+import { SUPPORT_CALL_URL, SUPPORT_EMAIL_URL, SUPPORT_WHATSAPP_URL } from "@/lib/support-contact";
 
 export const Route = createFileRoute("/_app/help")({
   head: () => ({
@@ -71,7 +71,7 @@ function HelpPage() {
             <span className="text-[11px] font-bold">اتصال</span>
           </a>
           <a
-            href="mailto:support@aho.app"
+            href={SUPPORT_EMAIL_URL}
             className="flex flex-col items-center gap-1.5 rounded-2xl border border-border bg-card p-3 text-center"
           >
             <Mail className="h-5 w-5 text-[var(--brand)]" />

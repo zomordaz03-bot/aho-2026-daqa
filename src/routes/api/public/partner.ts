@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
+import { SUPPORT_EMAIL } from "@/lib/support-contact";
 
 // Partner sign-up from the mobile app. Stores the request and emails support.
 const TYPES = ["market", "restaurant", "pharmacy", "cafe", "bakery", "other"] as const;
@@ -48,7 +49,7 @@ export const Route = createFileRoute("/api/public/partner")({
           const { sendEmail } = await import("@/lib/resend.server");
           const r = (k: string, v?: string) => (v ? `<tr><td style="padding:8px;color:#64748b;white-space:nowrap">${k}</td><td style="padding:8px;font-weight:bold">${esc(v)}</td></tr>` : "");
           await sendEmail({
-            to: "support@aho-eg.com",
+            to: SUPPORT_EMAIL,
             subject: `طلب انضمام شريك جديد — ${d.name} (${TYPE_AR[d.businessType]})`,
             html: `<!doctype html><html lang="ar" dir="rtl"><body style="margin:0;background:#ffffff;font-family:Tahoma,Arial,sans-serif;color:#0f172a">
 <div style="max-width:520px;margin:0 auto;padding:28px 22px">

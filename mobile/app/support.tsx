@@ -5,8 +5,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { usePrefs } from "@/lib/prefs";
 
-import { SUPPORT_CALL_URL, SUPPORT_WHATSAPP_URL } from "@/lib/support-contact";
-const EMAIL = "support@aho-eg.com";
+import { SUPPORT_CALL_URL, SUPPORT_EMAIL, SUPPORT_EMAIL_URL, SUPPORT_WHATSAPP_URL } from "@/lib/support-contact";
 
 const FAQ = [
   {
@@ -112,9 +111,9 @@ export default function Support() {
         <Card mode="outlined" style={styles.card}>
           <List.Item
             title={t("راسلنا بالبريد", "Email us")}
-            description={EMAIL}
+            description={SUPPORT_EMAIL}
             left={(p) => <List.Icon {...p} icon="email-outline" />}
-            onPress={() => open(`mailto:${EMAIL}`)}
+            onPress={() => open(SUPPORT_EMAIL_URL)}
           />
           <Divider />
           <List.Item
