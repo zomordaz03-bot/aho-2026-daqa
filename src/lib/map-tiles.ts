@@ -8,3 +8,5 @@ export function tileCoordinates(zRaw: string, xRaw: string, yRaw: string) {
   return Number.isInteger(x) && x >= 0 && x < max && Number.isInteger(y) && y >= 0 && y < max
     ? { z, x, y, retina: yRaw.endsWith("@2x") } : null;
 }
+/** Published Arabic-label styles in the linked Mapbox account. */
+export const MAP_TILE_STYLES = { streets: "aho2026/cmxcsuf3k00qr01s85i9577se", dark: "aho2026/cmxcsumm600rk01qq57lqg7q3" } as const;

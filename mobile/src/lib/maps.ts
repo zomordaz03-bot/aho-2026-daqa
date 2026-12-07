@@ -12,16 +12,10 @@ export const MAPS_PROXY_URL = WEB_BRIDGE_URL;
 
 export type LatLng = { lat: number; lng: number };
 
-/** Raster tile template consumed by react-native-maps <UrlTile />. */
+/** Raster tile template consumed by the built-in TileMap. */
 export function tileUrlTemplate(dark = false) {
-  return `${MAPS_PROXY_URL}/api/public/maps/tiles/{z}/{x}/{y}@2x?style=${dark ? "dark" : "streets"}`;
+  return `${MAPS_PROXY_URL}/api/public/maps/tiles/{z}/{x}/{y}@2x?style=${dark ? "dark" : "streets"}&v=ar1`;
 }
-
-/** Public street tiles used only when an AHO tile cannot load. */
-export function publicTileUrl(z: number, x: number, y: number) {
-  return `https://tile.openstreetmap.org/${z}/${x}/${y}.png`;
-}
-export const PUBLIC_TILE_HEADERS = { "User-Agent": "AHO-Customer/2 (+https://www.aho-eg.com)" };
 
 export interface DirectionsResult {
   distanceKm: number;

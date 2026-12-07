@@ -51,3 +51,4 @@
 - Inner mobile screens share BrandAppbar (blue + yellow underline) so top bars stay uniform.
 
 - Customer confirmation dialogs share native AppDialog/ConfirmDialog and web Dialog/AlertDialog framing with bounded scrolling, RTL and theme colours; Paper roundness is a scale factor, not a pixel radius, to prevent pill-shaped confirmations.
+- Map tiles use linked Mapbox gateway Arabic raster styles at 256 logical pixels/@2x, authenticated private week-long HTTP caching and native memory-disk images; prefetch only one surrounding ring with bounded concurrency, never OSM fallback, to preserve detail without duplicated downloads or public credential-backed access.

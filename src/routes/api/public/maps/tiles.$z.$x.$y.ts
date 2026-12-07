@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { customerSession } from "@/lib/customer-session";
-import { TILE_CACHE_CONTROL, tileCoordinates } from "@/lib/map-tiles";
+import { TILE_CACHE_CONTROL, tileCoordinates, MAP_TILE_STYLES } from "@/lib/map-tiles";
 
 /**
  * Mapbox raster tile proxy.
@@ -20,9 +20,9 @@ export const Route = createFileRoute("/api/public/maps/tiles/$z/$x/$y")({
         const { z, x, y, retina } = coords;
 
         const url = new URL(new URL(request.url).search, "https://api.mapbox.com");
-        const style = url.searchParams.get("style") === "dark" ? "dark-v11" : "streets-v12";
+        const style = url.searchParams.get("style") === "dark" ? MAP_TILE_STYLES.dark : MAP_TILE_STYLES.streets;
 
-        const upstream = `https://connector-gateway.lovable.dev/mapbox/styles/v1/mapbox/${style}/tiles/256/${z}/${x}/${y}${
+        const upstream = `https://connector-gateway.lovable.dev/mapbox/styles/v1/${style}/tiles/256/${z}/${x}/${y}${
           retina ? "@2x" : ""
         }`;
 

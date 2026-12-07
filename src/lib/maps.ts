@@ -7,7 +7,7 @@ export interface LatLng {
 
 /** Same-origin raster tile template served by our Mapbox proxy. */
 export function tileTemplate(theme: "light" | "dark" = "light") {
-  return `/api/public/maps/tiles/{z}/{x}/{y}@2x?style=${theme === "dark" ? "dark" : "streets"}`;
+  return `/api/public/maps/tiles/{z}/{x}/{y}@2x?style=${theme === "dark" ? "dark" : "streets"}&v=ar1`;
 }
 
 export interface DirectionsResult {
