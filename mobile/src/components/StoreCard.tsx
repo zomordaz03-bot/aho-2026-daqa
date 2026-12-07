@@ -8,7 +8,7 @@ import { AppImage } from "./AppImage";
 import { storePhoto } from "@/lib/pharmacy-images";
 import { formatEGP } from "@/lib/format";
 import { favorites, useFavorites } from "@/lib/favorites";
-import { ACCENT, shadow } from "@/lib/theme";
+import { ACCENT, radius, shadow } from "@/lib/theme";
 import type { Store } from "@/lib/types";
 
 const FALLBACK =
@@ -135,7 +135,7 @@ export function StoreCardCompact({ store, onPress }: { store: Store; onPress: ()
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: 24, borderWidth: 1, overflow: "hidden", marginBottom: 16, ...shadow.card },
+  card: { borderRadius: radius.lg, borderWidth: 1, overflow: "hidden", marginBottom: 16, ...shadow.card },
   coverWrap: { height: 176 },
   cover: { ...StyleSheet.absoluteFillObject, backgroundColor: "#e2e8f0" },
   scrim: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(0,0,0,0.22)" },
@@ -158,13 +158,13 @@ const styles = StyleSheet.create({
   logoSm: { position: "absolute", bottom: 8, end: 8, width: 40, height: 40, borderRadius: 20, borderWidth: 2 },
   body: { padding: 16, paddingTop: 28 },
   titleRow: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 8 },
-  name: { fontSize: 16, fontWeight: "700", textAlign: "left" },
+  name: { fontSize: 16, lineHeight: 28, fontWeight: "700", textAlign: "left" },
   desc: { fontSize: 12, marginTop: 2, textAlign: "left" },
   rating: { flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 4 },
   ratingText: { fontSize: 12, fontWeight: "700" },
   meta: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 12, flexWrap: "wrap" },
   metaText: { fontSize: 12 },
   dot: { width: 4, height: 4, borderRadius: 2 },
-  compact: { width: 224, borderRadius: 16, borderWidth: 1, overflow: "hidden", ...shadow.card },
+  compact: { width: 224, borderRadius: radius.lg, borderWidth: 1, overflow: "hidden", ...shadow.card },
   compactName: { flex: 1, fontSize: 14, fontWeight: "700", textAlign: "left" },
 });

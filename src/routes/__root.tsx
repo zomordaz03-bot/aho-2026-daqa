@@ -102,16 +102,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         name: "twitter:description",
         content: "AHO — اطلب من المطاعم والصيدليات والبقالة وكل ما يخص البيت، توصيل سريع وآمن.",
       },
-      {
-        property: "og:image",
-        content:
-          "https://aho-server.online/og-image.png",
-      },
-      {
-        name: "twitter:image",
-        content:
-          "https://aho-server.online/og-image.png",
-      },
     ],
     links: [
       { rel: "stylesheet", href: appCss },

@@ -100,7 +100,13 @@ export default function RootLayout() {
     migrateLegacySecrets();
     applyDirection();
     // Icons are a font: load it before the first frame or every icon is blank.
-    Font.loadAsync(ExpoMaterialCommunityIcons.font)
+    Font.loadAsync({
+      ...ExpoMaterialCommunityIcons.font,
+      Cairo_400Regular: require("../assets/fonts/Cairo_400Regular.ttf"),
+      Cairo_600SemiBold: require("../assets/fonts/Cairo_600SemiBold.ttf"),
+      Cairo_700Bold: require("../assets/fonts/Cairo_700Bold.ttf"),
+      Cairo_800ExtraBold: require("../assets/fonts/Cairo_800ExtraBold.ttf"),
+    })
       .catch(() => {})
       .finally(() => {
         setReady(true);

@@ -14,7 +14,7 @@ export function StoreCard({ store }: { store: Store }) {
   const isFav = favs.stores.some((s) => s.id === store._id);
 
   return (
-    <div className="group relative overflow-hidden rounded-3xl border border-border bg-card shadow-sm transition hover:shadow-lg">
+    <div className="group relative overflow-hidden rounded-lg border border-border bg-card shadow-sm transition hover:shadow-lg">
       <Link
         to="/store/$id"
         params={{ id: store._id }}
@@ -96,7 +96,7 @@ export function StoreGridSkeleton({ count = 6 }: { count?: number }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {Array.from({ length: count }).map((_, i) => (
-        <div key={i} className="overflow-hidden rounded-3xl border border-border bg-card">
+        <div key={i} className="overflow-hidden rounded-lg border border-border bg-card">
           <div className="h-36 w-full animate-pulse bg-muted" />
           <div className="space-y-2 p-3.5">
             <div className="h-4 w-2/3 animate-pulse rounded bg-muted" />

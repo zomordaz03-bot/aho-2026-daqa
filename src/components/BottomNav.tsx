@@ -1,6 +1,7 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import { Home, ShoppingBag, ClipboardList, CircleUserRound, Wallet } from "lucide-react";
 import { useCart, cartCount } from "@/lib/cart";
+import { mainHomeSearch } from "../../shared/home-navigation";
 
 const tabs: ReadonlyArray<{
   to: "/home" | "/orders" | "/cart" | "/wallet" | "/profile";
@@ -34,6 +35,8 @@ export function BottomNav() {
             <li key={t.to}>
               <Link
                 to={t.to}
+                search={t.to === "/home" ? mainHomeSearch() : undefined}
+                onClick={t.to === "/home" ? () => window.scrollTo({ top: 0, behavior: "instant" }) : undefined}
                 aria-current={active ? "page" : undefined}
                 className={`aho-bottom-nav-item relative flex h-[66px] w-full min-w-0 flex-col items-center justify-center gap-1 rounded-full text-[11px] font-bold leading-[18px] ${active ? "aho-bottom-nav-active" : ""}`}
               >

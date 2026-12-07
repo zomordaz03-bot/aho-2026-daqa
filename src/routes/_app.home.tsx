@@ -466,7 +466,7 @@ function StoreCard({ s, onOpen }: { s: Store; onOpen: () => void }) {
   return (
     <button
       onClick={onOpen}
-      className="group relative block w-full overflow-hidden rounded-3xl bg-card border border-border text-start shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-[var(--brand)]/40 hover:shadow-[0_18px_40px_-18px_color-mix(in_oklab,var(--brand)_60%,transparent)]"
+      className="group relative block w-full overflow-hidden rounded-lg bg-card border border-border text-start shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-brand/40 hover:shadow-brand"
     >
       <div className="relative h-44 overflow-hidden sm:h-52">
         <StoreCover s={s} />

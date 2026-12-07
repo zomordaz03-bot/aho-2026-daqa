@@ -1,4 +1,5 @@
 import { configureFonts, MD3DarkTheme, MD3LightTheme, type MD3Theme } from "react-native-paper";
+import { cairoFace } from "./typography";
 
 import { BRAND, ACCENT, BRAND_ON, ACCENT_ON, BRAND_CONTAINER, BRAND_CONTAINER_ON, ACCENT_CONTAINER, ACCENT_CONTAINER_ON } from "./brand-colors";
 export { BRAND, ACCENT, BRAND_ON, ACCENT_ON, BRAND_CONTAINER, BRAND_CONTAINER_ON, ACCENT_CONTAINER, ACCENT_CONTAINER_ON, brandTint } from "./brand-colors";
@@ -36,7 +37,7 @@ export const TAP_MIN = 44;
  * height, so titles/labels get a weight bump over the MD3 defaults.
  */
 const base = MD3LightTheme.fonts;
-const fonts = configureFonts({
+const weightedFonts = configureFonts({
   config: {
     displaySmall: { ...base.displaySmall, fontWeight: "800" },
     headlineMedium: { ...base.headlineMedium, fontWeight: "800" },
@@ -49,6 +50,14 @@ const fonts = configureFonts({
     bodyMedium: { ...base.bodyMedium, lineHeight: 22 },
     bodySmall: { ...base.bodySmall, lineHeight: 19 },
   },
+});
+const fonts = configureFonts({
+  config: Object.fromEntries(Object.entries(weightedFonts).map(([key, value]) => [key, {
+    ...value,
+    fontFamily: cairoFace(value.fontWeight),
+    fontWeight: "normal",
+    letterSpacing: 0,
+  }])),
 });
 
 export const lightTheme: MD3Theme = {

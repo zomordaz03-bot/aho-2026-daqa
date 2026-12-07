@@ -10,6 +10,8 @@
 <!-- LOVABLE:END -->
 
 ## Mobile app (mobile/) rules
+- Native typography uses bundled static Cairo faces through the existing text adapter and Paper font variants; load them before first render and preserve icon fonts to avoid offline/font-weight differences.
+- Home tab presses replace filters with shared mainHomeSearch defaults on both clients; native listeners reset the mounted Home list even when that tab is already focused.
 - CI rules live in scripts/AGENTS.md.
 - More mobile rules live in mobile/AGENTS.md.
 - Image URL quality upgrades use image-quality only for known CDN contracts; signed/backend URLs remain intact to avoid breaking access.

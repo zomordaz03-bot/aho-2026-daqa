@@ -1,6 +1,8 @@
 import { Tabs } from "expo-router";
 import type { ComponentProps } from "react";
-import { StyleSheet, View } from "react-native";
+import { I18nManager, StyleSheet, View } from "react-native";
+import { fixedTabRow } from "@/lib/typography";
+import { notifyHomePress } from "@/lib/home-navigation";
 import { MaterialCommunityIcons } from "@/components/Icon";
 import { Badge, Text, TouchableRipple, useTheme } from "react-native-paper";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -15,7 +17,7 @@ function FloatingTabBar({ state, descriptors, navigation }: TabBarProps) {
   const insets = useSafeAreaInsets();
   return (
     <View style={[styles.footer, { paddingBottom: insets.bottom + 12, paddingLeft: Math.max(insets.left, 16), paddingRight: Math.max(insets.right, 16) }]}>
-      <View style={styles.bar}>
+      <View style={[styles.bar, { flexDirection: fixedTabRow(I18nManager.isRTL) }]}>
         {visibleTabs.map((name) => {
           const route = state.routes.find((item) => item.name === name);
           if (!route) return null;
@@ -34,7 +36,9 @@ function FloatingTabBar({ state, descriptors, navigation }: TabBarProps) {
               style={[styles.tab, focused && styles.active]}
               onPress={() => {
                 const event = navigation.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
-                if (!focused && !event.defaultPrevented) navigation.navigate(route.name, route.params);
+                if (event.defaultPrevented) return;
+                if (route.name === "home") notifyHomePress();
+                if (!focused || route.name === "home") navigation.navigate(route.name, route.params);
               }}
               onLongPress={() => navigation.emit({ type: "tabLongPress", target: route.key })}
             >
@@ -55,7 +59,7 @@ function FloatingTabBar({ state, descriptors, navigation }: TabBarProps) {
 
 const styles = StyleSheet.create({
   footer: { paddingHorizontal: 16, paddingTop: 8 },
-  bar: { flexDirection: "row-reverse", gap: 2, alignSelf: "center", width: "100%", maxWidth: 448, height: 80, borderRadius: 999, padding: 6, flexShrink: 0, backgroundColor: NAV_COLORS.surface, borderWidth: 1, borderColor: NAV_COLORS.outline, shadowColor: NAV_COLORS.shadow, shadowOpacity: 0.18, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 6 },
+  bar: { gap: 2, alignSelf: "center", width: "100%", maxWidth: 448, height: 80, borderRadius: 999, padding: 6, flexShrink: 0, backgroundColor: NAV_COLORS.surface, borderWidth: 1, borderColor: NAV_COLORS.outline, shadowColor: NAV_COLORS.shadow, shadowOpacity: 0.18, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 6 },
   tab: { flex: 1, minWidth: 0, height: 66, borderRadius: 999, overflow: "hidden" },
   active: { backgroundColor: NAV_COLORS.active },
   content: { flex: 1, alignItems: "center", justifyContent: "center", gap: 4 },

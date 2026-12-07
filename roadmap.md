@@ -205,3 +205,9 @@
 
 ## Test APK 2.2.11 (7 December 2026)
 - [ ] Build signed test APK v2.2.11 (versionCode 35) with onboarding touch fix, floating bottom bar and role-mismatch message; verify signature/16KB and deliver to Files.
+
+## Customer visual polish and Home navigation (7 December 2026)
+- [x] Embed licensed static Cairo typography and align main store cards to 16px corners, preserving commerce logic.
+- [x] Correct double-reversed native bottom tabs for fixed right-to-left order; preview shows Home on the right.
+- [x] Add room for Arabic login glyphs; Home resets all filters and list position on both clients, including a repeated tap.
+- [x] 246 mobile tests pass; preview restaurant/market → Home and login appearance checked at 360/414/1280px without page errors. Native appearance on physical iPhone/Android remains unverified and requires a fresh binary; no APK was rebuilt in this request.

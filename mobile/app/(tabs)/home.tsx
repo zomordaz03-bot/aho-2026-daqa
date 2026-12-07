@@ -4,6 +4,7 @@ import { useTheme } from "react-native-paper";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { useIsFocused } from "@react-navigation/native";
+import { mainHomeSearch, subscribeHomePress } from "@/lib/home-navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { MaterialCommunityIcons } from "@/components/Icon";
 import { meQuery, storesQuery } from "@/lib/queries";
@@ -79,11 +80,14 @@ export default function Home() {
   const pinned = managedFeatured.map((f, i) => stores.find((s) => s._id === f.storeId) ?? featuredDetails[i]?.data?.store).filter((x): x is Store => !!x);
   const featuredRow = pinned.length ? pinned : featured;
   const open = (s: Store) => router.push(`/store/${s._id}`);
-  const clearFilters = () => {
-    setType("all");
-    setCategory("");
-    setOpenOnly(false);
-  };
+  const clearFilters = useCallback(() => {
+    const defaults = mainHomeSearch();
+    setType(defaults.type);
+    setCategory(defaults.category);
+    setOpenOnly(defaults.open);
+    storeList.current?.scrollToOffset({ offset: 0, animated: false });
+  }, []);
+  useEffect(() => subscribeHomePress(clearFilters), [clearFilters]);
 
   const header = (
     <View>

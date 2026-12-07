@@ -1,9 +1,20 @@
 import React, { useSyncExternalStore } from "react";
-import { Alert, Share, Text, TextInput } from "react-native";
+import { Alert, Share, StyleSheet, Text, TextInput } from "react-native";
+import { cairoFace } from "./typography";
 import { getLanguage, subscribePrefs, type Language } from "./prefs";
 import { ARABIC_LETTER, tr } from "./translate-core";
 
 export { tr, trHtml, registerNames, ARABIC_LETTER } from "./translate-core";
+
+function withTypography(props: any) {
+  const style = StyleSheet.flatten(props?.style) ?? {};
+  // Preserve icon fonts and any intentionally specified custom typeface.
+  if (style.fontFamily && !style.fontFamily.startsWith("Cairo_")) return props;
+  const family = style.fontWeight && style.fontWeight !== "normal"
+    ? cairoFace(style.fontWeight)
+    : style.fontFamily ?? cairoFace();
+  return { ...props, style: [props?.style, { fontFamily: family, fontWeight: "normal", letterSpacing: 0 }] };
+}
 
 function trChildren(children: React.ReactNode, lang: Language): React.ReactNode {
   if (typeof children === "string") return tr(children, lang);
@@ -32,7 +43,7 @@ export function installLiveTranslation() {
       if (lang === "en" && props?.children != null && props?.nativeID !== "order-chat-original") {
         props = { ...props, children: trChildren(props.children, lang) };
       }
-      return orig(props, ref);
+      return orig(withTypography(props), ref);
     };
     (T as any).__tr = true;
   }
@@ -44,7 +55,7 @@ export function installLiveTranslation() {
       if (lang === "en" && typeof props?.placeholder === "string") {
         props = { ...props, placeholder: tr(props.placeholder, lang) };
       }
-      return orig(props, ref);
+      return orig(withTypography(props), ref);
     };
     (I as any).__tr = true;
   }

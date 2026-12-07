@@ -112,7 +112,7 @@ export default function Login() {
             </View>
             <Button mode="text" onPress={() => router.push("/(auth)/forgot-password")} textColor={C.text} style={styles.forgot} labelStyle={styles.forgotLabel}>نسيت كلمة المرور؟</Button>
             {error && <Text style={styles.error}>{error}</Text>}
-            <Button mode="contained" icon="arrow-left" onPress={submit} loading={loading} disabled={loading} buttonColor={BRAND} textColor={BRAND_ON} style={styles.submit} contentStyle={{ height: typing ? 44 : Math.max(44, 54 * layout.scale), flexDirection: "row-reverse" }} labelStyle={styles.submitLabel}>{loading ? "جارٍ الدخول..." : "تسجيل الدخول"}</Button>
+            <Button mode="contained" icon="arrow-left" onPress={submit} loading={loading} disabled={loading} buttonColor={BRAND} textColor={BRAND_ON} style={styles.submit} contentStyle={{ minHeight: typing ? 48 : Math.max(52, 54 * layout.scale), flexDirection: "row-reverse" }} labelStyle={styles.submitLabel}>{loading ? "جارٍ الدخول..." : "تسجيل الدخول"}</Button>
             {layout.showRegister && (
               <View
                 style={[
@@ -141,7 +141,7 @@ const styles = StyleSheet.create({
   sloganAr: { color: BRAND_ON, fontSize: 15, lineHeight: 24, textAlign: "center", fontWeight: "700" },
   brandLine: { width: 48, height: 3, borderRadius: 1, backgroundColor: ACCENT },
   body: { flex: 1, justifyContent: "center", paddingHorizontal: 24, width: "100%", backgroundColor: C.surface, borderTopLeftRadius: 32, borderTopRightRadius: 32 },
-  h2: { fontSize: 28, lineHeight: 36, fontWeight: "800", color: C.text, textAlign: "right" },
+  h2: { fontSize: 28, lineHeight: 48, paddingVertical: 4, flexShrink: 0, includeFontPadding: true, fontWeight: "800", color: C.text, textAlign: "right" },
   sub: { fontSize: 14, color: C.muted, textAlign: "right", lineHeight: 22 },
   label: { fontSize: 14, lineHeight: 20, color: C.text, textAlign: "right", marginBottom: 6 },
   field: { flexDirection: "row-reverse", alignItems: "center", gap: 10, borderRadius: 16, borderWidth: 1.5, borderColor: C.outline, backgroundColor: C.field, paddingHorizontal: 14 },
@@ -150,11 +150,11 @@ const styles = StyleSheet.create({
   forgot: { alignSelf: "flex-start", marginLeft: -8 },
   forgotLabel: { fontSize: 13, marginHorizontal: 8, marginVertical: 7 },
   submit: { borderRadius: 16, elevation: 5, shadowColor: BRAND, shadowOpacity: 0.25, shadowRadius: 12, shadowOffset: { width: 0, height: 6 } },
-  submitLabel: { fontSize: 18, fontWeight: "700" },
+  submitLabel: { fontSize: 18, lineHeight: 30, marginVertical: 8, includeFontPadding: true, fontWeight: "700" },
   registerSection: {},
   divider: { flexDirection: "row", alignItems: "center", gap: 12 },
   dividerLine: { flex: 1, height: 1, backgroundColor: C.field },
   registerPrompt: { color: C.muted, fontSize: 14, textAlign: "center", lineHeight: 22 },
   registerButton: { borderRadius: 16, borderWidth: 1.5, borderColor: C.text },
-  registerLabel: { fontSize: 16, fontWeight: "700" },
+  registerLabel: { fontSize: 16, lineHeight: 28, marginVertical: 8, includeFontPadding: true, fontWeight: "700" },
 });
