@@ -5,8 +5,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { usePrefs } from "@/lib/prefs";
 
-const PHONE = "+201286600608";
-const WHATSAPP = "https://wa.me/201286600608";
+import { SUPPORT_CALL_URL, SUPPORT_WHATSAPP_URL } from "@/lib/support-contact";
 const EMAIL = "support@aho-eg.com";
 
 const FAQ = [
@@ -81,10 +80,10 @@ export default function Support() {
               )}
             </Text>
             <View style={styles.actions}>
-              <Button mode="contained" icon="phone" onPress={() => open(`tel:${PHONE}`)}>
+              <Button mode="contained" icon="phone" onPress={() => open(SUPPORT_CALL_URL)}>
                 {t("اتصل بنا", "Call us")}
               </Button>
-              <Button mode="contained-tonal" icon="whatsapp" onPress={() => open(WHATSAPP)}>
+              <Button mode="contained-tonal" icon="whatsapp" onPress={() => open(SUPPORT_WHATSAPP_URL)}>
                 {t("واتساب", "WhatsApp")}
               </Button>
             </View>

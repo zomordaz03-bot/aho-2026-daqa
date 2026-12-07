@@ -28,8 +28,7 @@ import { api } from "@/lib/api";
 import { usePrefs } from "@/lib/prefs";
 import { ACCENT } from "@/lib/theme";
 
-const PHONE = "+201286600608";
-const WHATSAPP = "https://wa.me/201286600608";
+import { SUPPORT_PHONE, SUPPORT_CALL_URL, SUPPORT_WHATSAPP_URL } from "@/lib/support-contact";
 const EMAIL = "support@aho-eg.com";
 
 type Topic = "order" | "payment" | "other";
@@ -103,16 +102,16 @@ export default function Contact() {
             <Card.Content style={{ paddingHorizontal: 0 }}>
               <List.Item
                 title={t("واتساب", "WhatsApp")}
-                description={PHONE}
+                description={SUPPORT_PHONE}
                 left={(p) => <List.Icon {...p} icon="whatsapp" />}
-                onPress={() => Linking.openURL(WHATSAPP)}
+                onPress={() => Linking.openURL(SUPPORT_WHATSAPP_URL)}
               />
               <Divider />
               <List.Item
                 title={t("اتصال هاتفي", "Call us")}
-                description={PHONE}
+                description={SUPPORT_PHONE}
                 left={(p) => <List.Icon {...p} icon="phone" />}
-                onPress={() => Linking.openURL(`tel:${PHONE}`)}
+                onPress={() => Linking.openURL(SUPPORT_CALL_URL)}
               />
               <Divider />
               <List.Item

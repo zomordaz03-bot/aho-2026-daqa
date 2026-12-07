@@ -1,0 +1,1 @@
+export { SUPPORT_PHONE, SUPPORT_PHONE_INTERNATIONAL, SUPPORT_CALL_URL, SUPPORT_WHATSAPP_URL } from "../../../shared/support-contact";

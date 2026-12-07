@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
 import { ChevronDown, MessageCircle, Phone, Mail } from "lucide-react";
+import { SUPPORT_CALL_URL, SUPPORT_WHATSAPP_URL } from "@/lib/support-contact";
 
 export const Route = createFileRoute("/_app/help")({
   head: () => ({
@@ -56,14 +57,14 @@ function HelpPage() {
       <div className="px-5">
         <div className="grid grid-cols-3 gap-2">
           <a
-            href="https://wa.me/201000000000"
+            href={SUPPORT_WHATSAPP_URL}
             className="flex flex-col items-center gap-1.5 rounded-2xl border border-border bg-card p-3 text-center"
           >
             <MessageCircle className="h-5 w-5 text-[var(--brand)]" />
             <span className="text-[11px] font-bold">واتساب</span>
           </a>
           <a
-            href="tel:+201000000000"
+            href={SUPPORT_CALL_URL}
             className="flex flex-col items-center gap-1.5 rounded-2xl border border-border bg-card p-3 text-center"
           >
             <Phone className="h-5 w-5 text-[var(--brand)]" />
