@@ -1,5 +1,6 @@
 // English patterns for Arabic UI strings built with runtime values; {0}, {1}… are the inserted values.
 export const EN_TEMPLATES: Record<string, string> = {
+ "متأكد إنك عايز تحذف «{0}»؟": "Are you sure you want to delete “{0}”?",
  "رجعنا {0} لمحفظة AHO Pay مقابل «{1}». تقدر تطلب بيها أو تسحبها.": "We returned {0} to your AHO Pay wallet for “{1}”. You can order with it or withdraw it.",
  "هيرجع {0} لمحفظة AHO Pay مقابل «{1}» بمجرد التأكيد.": "{0} will return to your AHO Pay wallet for “{1}” once confirmed.",
  "«{0}» مش متوفر": "“{0}” is unavailable",

@@ -62,7 +62,8 @@ const fonts = configureFonts({
 
 export const lightTheme: MD3Theme = {
   ...MD3LightTheme,
-  roundness: radius.md,
+  // Paper multiplies this value; it is not a pixel radius.
+  roundness: 4,
   fonts,
   colors: {
     ...MD3LightTheme.colors,
@@ -94,7 +95,7 @@ export const lightTheme: MD3Theme = {
 
 export const darkTheme: MD3Theme = {
   ...MD3DarkTheme,
-  roundness: radius.md,
+  roundness: 4,
   fonts,
   colors: {
     ...MD3DarkTheme.colors,

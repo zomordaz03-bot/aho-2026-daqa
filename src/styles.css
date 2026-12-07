@@ -33,6 +33,7 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-dialog-backdrop: var(--dialog-backdrop);
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
   --color-brand-accent: var(--brand-accent);
@@ -41,6 +42,7 @@
 
 :root {
   --radius: 1rem;
+  --dialog-backdrop: oklch(0 0 0 / 50%);
 
   /* AHO: uploaded royal-blue house and orange-gold parcel identity. */
   --brand: #003CDD;

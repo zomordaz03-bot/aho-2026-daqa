@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Alert, ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { Button, useTheme } from "react-native-paper";
 import { useRouter } from "expo-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -16,6 +16,7 @@ import { formatEGP } from "@/lib/format";
 import { addressesQuery, useSelectedAddress } from "@/lib/addresses";
 import { ACCENT, ACCENT_ON, BRAND, BRAND_ON, brandTint } from "@/lib/theme";
 import type { Address } from "@/lib/types";
+import { ConfirmDialog } from "@/components/AppDialog";
 
 // Mirrors the website cart: brand header, item cards, delivery address,
 // group-order entry, promo code, summary and a full-width checkout button.
@@ -37,6 +38,7 @@ export default function BasketTab() {
   const [code, setCode] = useState("");
   const [coupon, setCoupon] = useState<CouponResult | null>(null);
   const [promoError, setPromoError] = useState<string | null>(null);
+  const [confirmClear, setConfirmClear] = useState(false);
 
   useEffect(() => { setCoupon(null); setPromoError(null); setCode(""); }, [state.storeId]);
 
@@ -72,6 +74,9 @@ export default function BasketTab() {
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
       {header}
+      <ConfirmDialog visible={confirmClear} title="تفريغ السلة؟" body="هنشيل أصناف المتجر ده بس."
+        cancelLabel="إلغاء" confirmLabel="تفريغ" onDismiss={() => setConfirmClear(false)}
+        onConfirm={() => { setConfirmClear(false); cart.clear(); }} />
       <ScrollView contentContainerStyle={{ paddingBottom: 24, width: "100%", maxWidth: 720, alignSelf: "center" }} keyboardShouldPersistTaps="handled">
         <View style={[styles.storeHeading, { borderBottomColor: c.outlineVariant }]}>
           <View style={[styles.storeIcon, { backgroundColor: c.primaryContainer }]}><MaterialCommunityIcons name="storefront-outline" size={24} color={c.primary} /></View>
@@ -79,7 +84,7 @@ export default function BasketTab() {
             <Text numberOfLines={2} style={{ color: c.onSurface, fontSize: 18, fontWeight: "800" }}>{state.storeName ?? "المتجر"}</Text>
             <Text style={{ color: c.onSurfaceVariant, marginTop: 4 }}>{cartCount(state)} قطعة</Text>
           </View>
-          <Button compact textColor={c.error} onPress={() => Alert.alert("تفريغ السلة؟", "هنشيل أصناف المتجر ده بس.", [{ text: "إلغاء", style: "cancel" }, { text: "تفريغ", style: "destructive", onPress: () => cart.clear() }])}>تفريغ</Button>
+          <Button compact textColor={c.error} onPress={() => setConfirmClear(true)}>تفريغ</Button>
         </View>
 
         {multiStore && (

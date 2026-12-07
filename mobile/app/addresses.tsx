@@ -6,7 +6,6 @@ import {
   Button,
   Card,
   Chip,
-  Dialog,
   IconButton,
   Portal,
   Snackbar,
@@ -21,6 +20,7 @@ import { zonesQuery } from "@/lib/queries";
 import { EmptyState, ErrorState, Skeleton } from "@/components/States";
 import type { Address } from "@/lib/types";
 import { BackButton } from "@/components/BackButton";
+import { ConfirmDialog } from "@/components/AppDialog";
 
 
 export default function Addresses() {
@@ -147,23 +147,11 @@ export default function Addresses() {
       )}
 
       <Portal>
-        <Dialog visible={Boolean(confirmDelete)} onDismiss={() => setConfirmDelete(null)}>
-          <Dialog.Title>حذف العنوان</Dialog.Title>
-          <Dialog.Content>
-            <Text>متأكد إنك عايز تحذف «{confirmDelete?.label || confirmDelete?.line1}»؟</Text>
-          </Dialog.Content>
-          <Dialog.Actions>
-            <Button onPress={() => setConfirmDelete(null)}>تراجع</Button>
-            <Button
-              textColor={theme.colors.error}
-              loading={remove.isPending}
-              disabled={remove.isPending}
-              onPress={() => confirmDelete && remove.mutate(confirmDelete._id)}
-            >
-              حذف
-            </Button>
-          </Dialog.Actions>
-        </Dialog>
+        <ConfirmDialog visible={Boolean(confirmDelete)} title="حذف العنوان"
+          body={`متأكد إنك عايز تحذف «${confirmDelete?.label || confirmDelete?.line1 || ""}»؟`}
+          cancelLabel="تراجع" confirmLabel="حذف" loading={remove.isPending}
+          onDismiss={() => setConfirmDelete(null)}
+          onConfirm={() => { if (confirmDelete) remove.mutate(confirmDelete._id); }} />
       </Portal>
 
       <Snackbar visible={Boolean(toast)} onDismiss={() => setToast(null)} duration={2500}>

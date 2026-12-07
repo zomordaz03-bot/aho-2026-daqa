@@ -5,6 +5,8 @@ import { toast } from "sonner";
 import { api, ApiError } from "@/lib/api";
 import type { Address, Zone } from "@/lib/types";
 import { PageHeader } from "@/components/PageHeader";
+import { Button } from "@/components/ui/button";
+import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel } from "@/components/ui/alert-dialog";
 import { AddressForm } from "@/components/AddressForm";
 import { EmptyState, ErrorState } from "@/components/Skeletons";
 import { resolveZones } from "@/lib/zones";
@@ -36,6 +38,7 @@ function AddressesPage() {
   const qc = useQueryClient();
   const [editing, setEditing] = useState<Address | null>(null);
   const [adding, setAdding] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState<Address | null>(null);
 
   const zonesQ = useQuery({
     queryKey: ["zones"],
@@ -54,6 +57,7 @@ function AddressesPage() {
   const remove = useMutation({
     mutationFn: (id: string) => api(`/customer/addresses/${id}`, { method: "DELETE" }),
     onSuccess: () => {
+      setConfirmDelete(null);
       toast.success("تم حذف العنوان");
       void qc.invalidateQueries({ queryKey: ["me"] });
     },
@@ -81,6 +85,20 @@ function AddressesPage() {
 
   return (
     <div className="pb-10">
+      <AlertDialog open={Boolean(confirmDelete)} onOpenChange={(open) => { if (!open) setConfirmDelete(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>حذف العنوان</AlertDialogTitle>
+            <AlertDialogDescription>متأكد إنك عايز تحذف «{confirmDelete?.label || confirmDelete?.line1}»؟</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>تراجع</AlertDialogCancel>
+            <Button variant="destructive" disabled={remove.isPending} onClick={() => { if (confirmDelete) remove.mutate(confirmDelete._id); }}>
+              {remove.isPending && <Loader2 className="h-4 w-4 animate-spin" />} حذف
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
       <PageHeader
         title="عناوين التوصيل"
         subtitle="التوصيل داخل مناطق الخدمة المتاحة"
@@ -180,9 +198,7 @@ function AddressesPage() {
                   <button
                     aria-label="حذف"
                     disabled={remove.isPending}
-                    onClick={() => {
-                      if (confirm("تأكيد حذف العنوان؟")) remove.mutate(a._id);
-                    }}
+                    onClick={() => setConfirmDelete(a)}
                     className="rounded-full bg-destructive/10 p-2 text-destructive disabled:opacity-50"
                   >
                     {remove.isPending ? (

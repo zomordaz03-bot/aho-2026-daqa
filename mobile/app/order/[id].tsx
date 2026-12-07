@@ -7,7 +7,6 @@ import {
   Banner,
   Button,
   Card,
-  Dialog,
   Divider,
   Portal,
   Snackbar,
@@ -38,6 +37,7 @@ import { FlashSale } from "@/components/FlashSale";
 import { SectionTitle, StatusCard, UpdatesSheet } from "@/components/OrderTracking";
 import { CANCEL_REASONS } from "@/lib/cancel-reasons";
 import { orderPaymentRequest } from "@/lib/native-security";
+import { AppDialog as Dialog } from "@/components/AppDialog";
 
 /** Delivery pipeline shown as a vertical timeline. */
 const STEPS: { status: OrderStatus; icon: string }[] = [
@@ -873,7 +873,7 @@ const styles = StyleSheet.create({
   line: { width: 2, flex: 1, minHeight: 18 },
   row: { flexDirection: "row", alignItems: "center", gap: 8 },
   dialog: { borderRadius: 24, maxWidth: 440, overflow: "hidden" },
-  dialogHead: { alignItems: "center", gap: 6, paddingHorizontal: 24, paddingTop: 2, paddingBottom: 14 },
+  dialogHead: { alignItems: "center", gap: 6, paddingHorizontal: 24, paddingTop: 24, paddingBottom: 14 },
   dialogBadge: {
     width: 46,
     height: 46,

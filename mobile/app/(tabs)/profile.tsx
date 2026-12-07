@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { AppDialog, ConfirmDialog } from "@/components/AppDialog";
 import { ActivityIndicator, Linking, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { Button, Snackbar, useTheme } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -155,22 +156,8 @@ export default function Profile() {
       {editName && <EditName current={user?.name || ""} onClose={() => setEditName(false)} onSaved={() => setToast("تم حفظ الاسم بنجاح")} />}
       {deleting && <DeleteAccount onClose={() => setDeleting(false)} onDeleted={logout} />}
 
-      <Modal visible={confirmLogout} transparent animationType="fade" onRequestClose={() => setConfirmLogout(false)}>
-        <View style={styles.backdrop}>
-          <View style={[styles.dialog, { backgroundColor: c.surface }]}>
-            <Text style={{ fontSize: 17, fontWeight: "800", color: c.onSurface, textAlign: "left" }}>تسجيل الخروج</Text>
-            <Text style={{ marginTop: 8, color: c.onSurfaceVariant, textAlign: "left" }}>متأكد إنك عايز تخرج من حسابك؟</Text>
-            <View style={{ flexDirection: "row", gap: 8, marginTop: 20 }}>
-              <Pressable onPress={() => setConfirmLogout(false)} style={[styles.outlineBtn, { borderColor: c.outlineVariant }]}>
-                <Text style={{ fontWeight: "700", color: c.onSurface }}>إلغاء</Text>
-              </Pressable>
-              <Pressable onPress={logout} style={[styles.primaryBtn, { flex: 1, backgroundColor: c.error }]}>
-                <Text style={styles.primaryText}>خروج</Text>
-              </Pressable>
-            </View>
-          </View>
-        </View>
-      </Modal>
+      <ConfirmDialog visible={confirmLogout} title="تسجيل الخروج" body="متأكد إنك عايز تخرج من حسابك؟"
+        cancelLabel="إلغاء" confirmLabel="خروج" onDismiss={() => setConfirmLogout(false)} onConfirm={logout} />
 
       <Snackbar visible={!!toast} onDismiss={() => setToast(null)} duration={3000}>{toast ?? ""}</Snackbar>
     </View>
@@ -237,9 +224,8 @@ function DeleteAccount({ onClose, onDeleted }: { onClose: () => void; onDeleted:
     onSuccess: onDeleted,
   });
   return (
-    <Modal visible transparent animationType="fade" onRequestClose={onClose}>
-      <View style={styles.backdrop}>
-        <View style={[styles.dialog, { backgroundColor: c.surface, alignItems: "center" }]}>
+    <AppDialog visible onDismiss={onClose} dismissable={!remove.isPending}>
+        <AppDialog.Content style={{ paddingTop: 24, alignItems: "center" }}>
           <MaterialCommunityIcons name="trash-can-outline" size={32} color={c.error} />
           <Text style={{ marginTop: 12, fontSize: 16, fontWeight: "900", color: c.onSurface }}>متأكد إنك عايز تحذف حسابك؟</Text>
           <Text style={{ marginTop: 6, fontSize: 12, color: c.onSurfaceVariant, textAlign: "center" }}>هيتم حذف بياناتك وعناوينك وسلة مشترياتك نهائيًا، والخطوة دي مش ممكن التراجع عنها.</Text>
@@ -265,9 +251,8 @@ function DeleteAccount({ onClose, onDeleted }: { onClose: () => void; onDeleted:
           <Pressable onPress={onClose} disabled={remove.isPending} style={[styles.outlineBtn, { alignSelf: "stretch", marginTop: 8, borderColor: c.outlineVariant }]}>
             <Text style={{ fontWeight: "700", color: c.onSurfaceVariant }}>إلغاء</Text>
           </Pressable>
-        </View>
-      </View>
-    </Modal>
+        </AppDialog.Content>
+    </AppDialog>
   );
 }
 
@@ -286,7 +271,6 @@ const styles = StyleSheet.create({
   outlineDanger: { height: 48, borderRadius: 16, borderWidth: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
   softDanger: { height: 48, borderRadius: 16, backgroundColor: "rgba(220,38,38,0.1)", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
   backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.5)", alignItems: "center", justifyContent: "center", padding: 24 },
-  dialog: { width: "100%", maxWidth: 400, borderRadius: 24, padding: 20 },
   sheet: { width: "100%", borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, paddingBottom: 32 },
   input: { marginTop: 12, height: 48, borderRadius: 16, borderWidth: 1, paddingHorizontal: 14, fontSize: 14, textAlign: "right" },
   primaryBtn: { height: 48, borderRadius: 12, backgroundColor: BRAND, alignItems: "center", justifyContent: "center", paddingHorizontal: 20 },
