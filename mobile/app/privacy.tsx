@@ -66,11 +66,11 @@ const SECTIONS: LegalSection[] = [
   {
     ar: {
       h: "حقوقك",
-      b: "لك الحق تطّلع على بياناتك، تصححها، أو تسحب موافقتك. للتواصل: privacy@aho.app",
+      b: "لك الحق تطّلع على بياناتك، تصححها، أو تسحب موافقتك. للتواصل: support@aho-eg.com",
     },
     en: {
       h: "Your rights",
-      b: "You may access, correct, or withdraw consent for your data at any time. Contact: privacy@aho.app",
+      b: "You may access, correct, or withdraw consent for your data at any time. Contact: support@aho-eg.com",
     },
   },
 ];

@@ -983,7 +983,7 @@ export const EN: Record<string, string> = {
  "لسه مستنيين تأكيد البوابة… لو دفعت استنى ثواني وجرّب تاني": "Still waiting for gateway confirmation… if you paid, wait a few seconds and try again",
  "لسه مضافش أصناف": "No items added yet",
  "لقد وفّرت": "You saved",
- "لك الحق تطّلع على بياناتك، تصححها، أو تسحب موافقتك. للتواصل: privacy@aho.app": "You can access your data, correct it, or withdraw consent. Contact: privacy@aho.app",
+ "لك الحق تطّلع على بياناتك، تصححها، أو تسحب موافقتك. للتواصل: support@aho-eg.com": "You can access your data, correct it, or withdraw consent. Contact: support@aho-eg.com",
  "للأسف الطلب اتلغى.": "Sorry, the order was canceled.",
  "للسلة": "to cart",
  "للطلب الجماعي": "for group order",
