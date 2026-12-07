@@ -225,3 +225,6 @@
 - [ ] Build a release-mode APK with the original AHO upload key — background Gradle build started; APK not yet delivered.
 - [ ] Verify package/version, signature parity with previous APK, bundled Cairo/video assets and archive integrity; deliver the APK for physical-device checks.
 - [ ] Verify pin saving, native tab direction and maps on a physical Android phone — requires the user's device; delivery availability remains controlled by the official backend.
+
+## Mapbox workspace move (7 December 2026)
+- [ ] Recheck and connect Mapbox in the current workspace at the user's request; do not rely on an earlier workspace connection.
