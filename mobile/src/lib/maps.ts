@@ -1,5 +1,11 @@
 import { api, auth } from "./api";
 import { WEB_BRIDGE_URL } from "./connection-config";
+import { addressSearchParams, type AddressSuggestion } from "../../../shared/address-search";
+
+export async function searchAddresses(query: string, point: LatLng | null, signal: AbortSignal): Promise<AddressSuggestion[]> {
+  const body = await api<{ suggestions: AddressSuggestion[] }>(`/api/public/maps/search?${addressSearchParams(query, point)}`, { destination: "bridge", signal });
+  return body.suggestions;
+}
 
 /**
  * Maps layer for the native app.

@@ -228,3 +228,8 @@
 
 ## Mapbox workspace move (7 December 2026)
 - [x] Rechecked Mapbox after the workspace move: no connection was available; linked a fresh Mapbox connection successfully in this workspace.
+
+## Mapbox address autocomplete (7 December 2026)
+- [ ] Add authenticated Egyptian address search through the linked Mapbox connection.
+- [ ] Add suggestions to native and preview address forms, retaining server-owned service areas and manual entry.
+- [ ] Verify search, selection, stale-response protection and existing address regressions; new native search needs a fresh APK.

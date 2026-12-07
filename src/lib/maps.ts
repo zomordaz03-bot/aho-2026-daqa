@@ -1,4 +1,12 @@
 /** Shared map helpers. The Mapbox token lives server-side only. */
+import { addressSearchParams, type AddressSuggestion } from "../../shared/address-search";
+
+export async function searchAddresses(query: string, point: LatLng | null, signal: AbortSignal): Promise<AddressSuggestion[]> {
+  const response = await fetch(`/api/public/maps/search?${addressSearchParams(query, point)}`, { headers: mapHeaders(), signal, cache: "no-store" });
+  if (!response.ok) throw new Error("Address search unavailable");
+  const body = await response.json() as { suggestions: AddressSuggestion[] };
+  return body.suggestions;
+}
 
 export interface LatLng {
   lat: number;

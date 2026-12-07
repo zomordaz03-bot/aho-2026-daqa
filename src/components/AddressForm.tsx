@@ -11,6 +11,7 @@ import {
 import { getStoredLocation, nearestZoneId } from "@/lib/geolocation";
 
 import { useState } from "react";
+import { AddressSearch } from "@/components/AddressSearch";
 
 interface Props {
   /** when provided, the form edits this address instead of creating a new one */
@@ -110,6 +111,10 @@ export function AddressForm({ address, onDone, onCancel }: Props) {
   return (
     <div className="mt-3 bg-card border border-[var(--brand)]/30 rounded-2xl p-4 space-y-3">
       <p className="text-sm font-bold">{address ? "تعديل العنوان" : "عنوان توصيل جديد"}</p>
+      <AddressSearch point={coords} onSelect={(result) => {
+        setPinned({ lat: result.lat, lng: result.lng });
+        setForm((previous) => ({ ...previous, line1: result.label }));
+      }} />
       <input
         placeholder="مسمى العنوان (المنزل، العمل)"
         value={form.label}

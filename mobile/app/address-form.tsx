@@ -6,6 +6,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import LocationPicker from "@/components/LocationPicker";
+import AddressSearch from "@/components/AddressSearch";
 import { MaterialCommunityIcons } from "@/components/Icon";
 import AreaPicker from "@/components/AreaPicker";
 import { sameGovernorate } from "@/lib/egypt-governorates";
@@ -201,6 +202,17 @@ export default function AddressForm() {
 
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+          <AddressSearch point={typeof form.lat === "number" && typeof form.lng === "number" ? { lat: form.lat, lng: form.lng } : null} onSelect={(result) => {
+            geoSeq.current++;
+            manualLine.current = true;
+            manualZone.current = false;
+            setLocating(false);
+            const point = { lat: result.lat, lng: result.lng };
+            const zone = zoneAtPoint(point, allZones);
+            if (zone?.governorateAr) setGov(zone.governorateAr);
+            setForm((previous) => ({ ...previous, ...point, line1: result.label, zoneId: zone?._id ?? "" }));
+            setJump(point);
+          }} />
           <Text style={styles.label}>المكان على الخريطة</Text>
           <Text style={hintStyle}>حرّك الدبوس على الخريطة، أو اكتب العنوان يدويًا تحت</Text>
           <LocationPicker

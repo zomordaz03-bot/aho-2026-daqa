@@ -1,5 +1,10 @@
 // English translations of the app's Arabic UI strings (regenerate with the translation script).
 export const EN: Record<string, string> = {
+ "ابحث عن شارع أو مكان": "Search for a street or place",
+ "مسح البحث": "Clear search",
+ "جاري البحث": "Searching",
+ "مفيش نتائج، جرّب اسم شارع أو مكان تاني": "No results. Try another street or place",
+ "تعذر البحث عن المكان": "Could not search for the place",
  "اكتب بياناتك مرة تانية لإكمال التسجيل": "Enter your details again to complete registration",
  "انتظر 45 ثانية قبل إعادة الإرسال": "Wait 45 seconds before resending",
  "نفسك في إيه النهارده؟": "What are you craving today?",
