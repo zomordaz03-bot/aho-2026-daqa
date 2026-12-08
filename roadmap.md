@@ -1,4 +1,7 @@
 # AHO mobile — match website
+## Category photos and latest workspace move (8 December 2026)
+- [ ] Replace the four main category illustrations with sharp realistic cutouts and unframed layouts on web/native, preserving category navigation.
+- [ ] Connect Mapbox in the newly moved workspace; the earlier connection no longer applies.
 ## Launch promotion and workspace connection (8 December 2026)
 - [x] Show the launch promotion over Home with glitter, immediate close and automatic dismissal after five seconds; preserve real content and startup video. Nine timing/content tests pass; real-store preview popup closes automatically at 414px and manually at 826px without runtime errors. Native device display requires a new binary; the translation suite cannot run here because react-native dependencies are absent.
 - [x] Connect Mapbox fresh in the current workspace; earlier connections do not apply. Connection tool confirmed linked gateway credentials; no separate official-backend configuration changed.
