@@ -15,6 +15,7 @@
 - Home tab presses replace filters with shared mainHomeSearch defaults on both clients; native listeners reset the mounted Home list even when that tab is already focused.
 - CI rules live in scripts/AGENTS.md.
 - More mobile rules live in mobile/AGENTS.md.
+- Customer store-share HTTPS hosts must match native Android intent filters and iOS Associated Domains, including www; OS association files and signing identities remain the official host owner's release responsibility.
 - Image URL quality upgrades use image-quality only for known CDN contracts; signed/backend URLs remain intact to avoid breaking access.
 - Maps use the built-in `TileMap` (raster tiles via the web maps proxy), never `react-native-maps` — the native SDK crashes Android without a Google Maps key.
 - Icons import `MaterialCommunityIcons` from `@/components/Icon`, not `@expo/vector-icons` — it falls back to the natively embedded font so icons never render blank.

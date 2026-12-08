@@ -244,3 +244,7 @@
 - [x] Add authenticated Egyptian address search through the linked Mapbox connection (live Arabic search for دمياط returned 5 real places).
 - [x] Add suggestions to native and preview address forms; choosing a result moves the pin and fills the address, while service areas stay server-owned.
 - [x] 8 web + 9 mobile search/translation/map tests pass; preview build OK. Signed-in browser click-through not run; native search needs a fresh APK.
+
+## Store sharing app-only handoff (8 December 2026)
+- [x] Add the exact www.aho-eg.com share host to Android verified links and iOS Associated Domains, with regression tests.
+- [ ] Official aho-eg.com owner must replace store web pages with app/store handoff and supply valid Apple association plus App Store URL; Android Play signing verification and fresh installed Android/iPhone release checks are required. This project cannot deploy changes to that external website.

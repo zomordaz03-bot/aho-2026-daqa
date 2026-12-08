@@ -35,6 +35,7 @@
       },
       "associatedDomains": [
         "applinks:aho-eg.com",
+        "applinks:www.aho-eg.com",
         "applinks:aho-server.online"
       ]
     },
@@ -82,6 +83,10 @@
             {
               "scheme": "https",
               "host": "aho-eg.com"
+            },
+            {
+              "scheme": "https",
+              "host": "www.aho-eg.com"
             },
             {
               "scheme": "https",
