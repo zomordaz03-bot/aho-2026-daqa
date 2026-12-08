@@ -25,8 +25,18 @@ const STAGE: Partial<Record<OrderStatus, [string, string]>> = {
   delivered: ["تم التوصيل في الوقت المحدد 🙌", "استمتع بطلبك!"],
 };
 
-export function stageText(status: OrderStatus, rider?: string): [string, string] {
-  const [t, s] = STAGE[status] ?? ["جاري متابعة طلبك", ""];
+/** Self-pickup orders have no driver, so no stage may mention one. */
+const PICKUP_STAGE: Partial<Record<OrderStatus, [string, string]>> = {
+  ready: ["طلبك جاهز للاستلام", "تعالى الفرع وقول كود الاستلام للكاشير"],
+  assigned: ["طلبك جاهز للاستلام", "تعالى الفرع وقول كود الاستلام للكاشير"],
+  picked_up: ["استلمت طلبك من الفرع", "بالهنا والشفا!"],
+  on_the_way: ["استلمت طلبك من الفرع", "بالهنا والشفا!"],
+  arrived: ["استلمت طلبك من الفرع", "بالهنا والشفا!"],
+  delivered: ["استلمت طلبك من الفرع 🙌", "بالهنا والشفا!"],
+};
+
+export function stageText(status: OrderStatus, rider?: string, pickup = false): [string, string] {
+  const [t, s] = (pickup ? PICKUP_STAGE[status] : undefined) ?? STAGE[status] ?? ["جاري متابعة طلبك", ""];
   return [t, rider ? s.replace("الكابتن", rider) : s];
 }
 
@@ -69,8 +79,10 @@ export function StatusCard({
   etaMinutes,
   logo,
   riderName,
+  pickup = false,
   onOpenUpdates,
 }: {
+  pickup?: boolean;
   status: OrderStatus;
   cancelled: boolean;
   etaMinutes?: number | null;
@@ -80,14 +92,14 @@ export function StatusCard({
 }) {
   const c = useTheme().colors;
   const delivered = status === "delivered";
-  const [title, sub] = cancelled ? ["الطلب اتلغى", "لو اتخصم منك فلوس هترجع لمحفظتك"] : stageText(status, riderName);
+  const [title, sub] = cancelled ? ["الطلب اتلغى", "لو اتخصم منك فلوس هترجع لمحفظتك"] : stageText(status, riderName, pickup);
   const heading = cancelled
     ? "تم إلغاء الطلب"
     : delivered
       ? title
       : etaMinutes != null
-        ? `يصل خلال ${Math.max(1, etaMinutes)} - ${Math.max(1, etaMinutes) + 10} دقيقة`
-        : "بنحسب وقت الوصول";
+        ? pickup ? `جاهز خلال ${Math.max(1, etaMinutes)} - ${Math.max(1, etaMinutes) + 10} دقيقة` : `يصل خلال ${Math.max(1, etaMinutes)} - ${Math.max(1, etaMinutes) + 10} دقيقة`
+        : pickup ? "بنحسب وقت التجهيز" : "بنحسب وقت الوصول";
   return (
     <Pressable onPress={onOpenUpdates} accessibilityRole="button" accessibilityLabel="آخر تحديثات طلبك" style={[s.card, { backgroundColor: c.surface }, shadow.card]}>
       <View style={s.cardTop}>
@@ -121,6 +133,13 @@ const TIMELINE: { status: OrderStatus; label: (store: string) => string }[] = [
   { status: "picked_up", label: (st) => `الكابتن استلم الطلب من ${st}` },
   { status: "on_the_way", label: () => "الطلب في الطريق" },
   { status: "delivered", label: () => "الكابتن سلّم طلبك" },
+];
+const PICKUP_TIMELINE: typeof TIMELINE = [
+  { status: "pending", label: () => "استلمنا الطلب" },
+  { status: "accepted", label: (st) => `${st} أكّد طلبك` },
+  { status: "preparing", label: () => "جاري تجهيز طلبك" },
+  { status: "ready", label: () => "طلبك جاهز للاستلام من الفرع" },
+  { status: "delivered", label: (st) => `استلمت طلبك من ${st}` },
 ];
 const RANK: Record<string, number> = { pending: 0, accepted: 1, preparing: 3, ready: 3, assigned: 2, picked_up: 4, on_the_way: 5, arrived: 5, delivered: 6 };
 

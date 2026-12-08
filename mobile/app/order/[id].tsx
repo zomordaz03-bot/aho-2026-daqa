@@ -191,6 +191,7 @@ export default function OrderDetails() {
       etaMinutes={etaMinutes}
       logo={storeObj?.logo}
       riderName={order.rider?.name}
+      pickup={order.fulfillment === "pickup"}
       onOpenUpdates={() => setUpdatesOpen(true)}
     />
   );
@@ -387,7 +388,7 @@ export default function OrderDetails() {
               onPress={() => !confirmPayment.isPending && !pendingPayment && confirmPayment.mutate()}
             />
           )}
-          {order.status === "delivered" && <LinkRow label="قيّم الطلب والكابتن" onPress={() => router.push(`/review/${order._id}`)} />}
+          {order.status === "delivered" && <LinkRow label={order.fulfillment === "pickup" ? "قيّم الطلب" : "قيّم الطلب والكابتن"} onPress={() => router.push(`/review/${order._id}`)} />}
           {canCancel && (
             <LinkRow
               danger
@@ -408,7 +409,11 @@ export default function OrderDetails() {
           )}
           {!canCancel && !cancelled && order.status !== "delivered" && (
             <Text variant="bodySmall" style={{ textAlign: "center", color: theme.colors.onSurfaceVariant }}>
-              مش هينفع تلغي الطلب بعد ما الكابتن استلمه — كلّم الدعم لو محتاج مساعدة.
+              {order.fulfillment === "pickup"
+                ? "مش هينفع تلغي الطلب بعد ما المتجر جهّزه للاستلام — كلّم الدعم لو محتاج مساعدة."
+                : ["picked_up", "on_the_way", "arrived"].includes(order.status)
+                  ? "مش هينفع تلغي الطلب بعد ما الكابتن استلمه — كلّم الدعم لو محتاج مساعدة."
+                  : "مش هينفع تلغي الطلب بعد ما المتجر جهّزه — كلّم الدعم لو محتاج مساعدة."}
             </Text>
           )}
         </View>
