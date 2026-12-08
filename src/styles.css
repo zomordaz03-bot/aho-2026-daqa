@@ -84,10 +84,11 @@
   --login-ring: color-mix(in srgb, var(--login-surface) 8%, transparent);
   --login-warm-ring: color-mix(in srgb, var(--brand-accent) 19%, transparent);
   --login-shadow: 0 10px 24px color-mix(in srgb, var(--brand) 24%, transparent);
-  --nav-surface: #292929;
-  --nav-muted: #A8A8A8;
+  --nav-surface: var(--brand);
+  --nav-muted: var(--brand-foreground);
   --nav-outline: #FFFFFF0F;
-  --nav-on-active: #FFFFFF;
+  --nav-active: var(--brand-accent);
+  --nav-on-active: var(--brand-accent-foreground);
   --nav-shadow: 0 6px 24px oklch(0 0 0 / 18%);
 }
 
@@ -141,7 +142,8 @@
 .aho-bottom-nav-item { color: var(--nav-muted); transition: background-color 180ms ease, color 180ms ease; }
 .aho-bottom-nav-item:hover { color: var(--brand-foreground); }
 .aho-bottom-nav-item:focus-visible { outline: 2px solid var(--brand-accent); outline-offset: 2px; }
-.aho-bottom-nav-active { background: var(--brand); color: var(--nav-on-active); }
+.aho-bottom-nav-active { background: var(--nav-active); color: var(--nav-on-active); }
+.aho-bottom-nav-active:hover { color: var(--nav-on-active); }
 @media (prefers-reduced-motion: reduce) { .aho-bottom-nav-item { transition: none; } }
 
 .promo-backdrop { animation: promo-fade 250ms ease-out both; }
