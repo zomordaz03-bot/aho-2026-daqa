@@ -1,4 +1,7 @@
 # AHO mobile — match website
+## Unified backend document and workspace connection (8 December 2026, 10:22 UTC)
+- [ ] Review all earlier backend requests against the uploaded unified v3 document; deliver one corrected, versioned Markdown with evidence-qualified completion states and missing requirements.
+- [ ] Connect Mapbox fresh after the latest workspace move; previous workspace connections are invalid.
 ## Category photos and latest workspace move (8 December 2026)
 - [x] Replace the four main category illustrations with sharp realistic transparent cutouts and unframed layouts on web/native, preserving category navigation. Real preview filters and category destination pass at 320/414/826px with loaded 1024px images, no overflow or runtime errors; Home navigation test passes. Native display requires a new APK/iOS build.
 - [x] Connect Mapbox in the newly moved workspace; the earlier connection no longer applies. Tool confirmed fresh gateway linkage; external official backend settings were not changed.
