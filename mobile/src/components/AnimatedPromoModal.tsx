@@ -48,7 +48,7 @@ export function AnimatedPromoModal({ image, title, onClose, onNext, onOrder, ind
   }, [image, active, reduce, enter, fall, pulse]);
   return <Modal visible transparent animationType="none" onRequestClose={onClose} statusBarTranslucent>
     <View accessibilityViewIsModal style={[styles.backdrop, { backgroundColor: c.backdrop, paddingTop: insets.top + 12, paddingBottom: insets.bottom + 12 }]}>
-      {!reduce && active && <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={StyleSheet.absoluteFill}>
+      {!reduce && active && <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[StyleSheet.absoluteFill, { zIndex: 2 }]}>
         {PIECES.map((piece, i) => <Animated.View key={i} style={[styles.piece, { left: `${piece.x}%`, backgroundColor: piece.color, opacity: fall.interpolate({ inputRange: [0, .04, .85, 1], outputRange: [0, .8, .65, 0] }), transform: [
           { translateY: fall.interpolate({ inputRange: [0, 1], outputRange: [-80 - piece.delay, height + 100] }) },
           { translateX: fall.interpolate({ inputRange: [0, 1], outputRange: [0, piece.drift] }) },

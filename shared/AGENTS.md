@@ -1,2 +1,3 @@
 - Native standard/quick checkout and web checkout use the shared availability gate and refresh the official item quote before writes, so rejected or pending quotes cannot initiate an order or payment; zone-ID differences alone are not coverage proof, and prescription-only orders retain the existing human-review contract.
 - Web and native customer support import the shared support-contact constants so displayed numbers, the support email, call links, WhatsApp links and mail links cannot drift between platforms.
+- Launch promotion timing lives in launch-promotion and is cancelled on dismissal/unmount; native launch eligibility is Home-only so promotions cannot interrupt authentication or deep links.

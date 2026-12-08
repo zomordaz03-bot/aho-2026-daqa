@@ -1,24 +1,32 @@
 import { useEffect, useState } from "react";
-import { useRouter } from "expo-router";
+import { usePathname, useRouter } from "expo-router";
 import { AnimatedPromoModal } from "./AnimatedPromoModal";
 import { useAppContent } from "@/lib/app-content";
 import { createLaunchAdGate, type ContentItem } from "@/lib/app-content-contract";
+import { isPromotionHome, schedulePromotionClose } from "../../../shared/launch-promotion";
 
 // Shown once per app launch, right after the intro video, when the dashboard has ads.
 const launchGate = createLaunchAdGate();
 
 export function LaunchAds({ videoDone }: { videoDone: boolean }) {
   const router = useRouter();
+  const pathname = usePathname();
   const ads = useAppContent("launch_ad").filter((a) => a.image);
   const [index, setIndex] = useState<number | null>(null);
   const [openingAds, setOpeningAds] = useState<ContentItem[]>([]);
 
   useEffect(() => {
-    if (launchGate.claim(videoDone, ads.length)) {
+    if (launchGate.claim(videoDone && isPromotionHome(pathname), ads.length)) {
       setOpeningAds(ads);
       setIndex(0);
     }
-  }, [videoDone, ads]);
+  }, [videoDone, ads, pathname]);
+
+  useEffect(() => {
+    if (index === null) return;
+    if (!isPromotionHome(pathname)) { setIndex(null); return; }
+    return schedulePromotionClose(() => setIndex(null));
+  }, [index, pathname]);
 
   if (index === null || !openingAds[index]) return null;
   const ad = openingAds[index];
