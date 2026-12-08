@@ -169,10 +169,10 @@ export default function Home() {
             <Pressable key={section.id} accessibilityRole="button" accessibilityLabel={section.name}
               accessibilityState={{ selected: type === section.type }} onPress={() => setType(type === section.type ? "all" : section.type)}
               style={styles.sectionItem}>
-              <View style={[styles.sectionPicture, { borderColor: type === section.type ? BRAND : c.outlineVariant }]}>
+              <View style={styles.sectionPicture}>
                 <Image source={section.image} contentFit="contain" cachePolicy="memory-disk" style={StyleSheet.absoluteFill} />
               </View>
-              <Text numberOfLines={1} style={[styles.catLabel, { color: type === section.type ? BRAND : c.onSurface }]}>{section.name}</Text>
+              <Text numberOfLines={1} style={[styles.sectionLabel, { color: type === section.type ? BRAND : c.onSurface, borderBottomColor: type === section.type ? ACCENT : "transparent" }]}>{section.name}</Text>
             </Pressable>
           ))}
           <Chip active={type === "all"} onPress={() => setType("all")} label="الكل" icon="view-grid-outline" />
@@ -397,8 +397,9 @@ const styles = StyleSheet.create({
   badgeText: { color: "#fff", fontSize: 10, fontWeight: "900" },
   search: { marginHorizontal: 16, marginBottom: 12, height: 48, borderRadius: 16, borderWidth: 1, flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, ...shadow.card },
   chips: { gap: 12, paddingHorizontal: 16, paddingBottom: 12, alignItems: "center" },
-  sectionItem: { width: 88, alignItems: "center", gap: 7 },
-  sectionPicture: { width: 88, height: 88, borderWidth: 2, borderRadius: 8, overflow: "hidden" },
+  sectionItem: { width: 104, alignItems: "center", gap: 4 },
+  sectionPicture: { width: 104, height: 104 },
+  sectionLabel: { width: "100%", fontSize: 14, fontWeight: "700", lineHeight: 28, textAlign: "center", borderBottomWidth: 2, paddingBottom: 4 },
   chip: { flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 999, borderWidth: 1, paddingHorizontal: 14, paddingVertical: 8 },
   chipText: { fontSize: 12, fontWeight: "700", paddingHorizontal: 2, includeFontPadding: false },
   chipEmoji: { fontSize: 13 },

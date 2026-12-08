@@ -1,7 +1,7 @@
-import restaurants from "@/assets/sections/restaurants.webp.asset.json";
-import market from "@/assets/sections/market.webp.asset.json";
-import pharmacy from "@/assets/sections/pharmacy.webp.asset.json";
-import cafe from "@/assets/sections/cafe.webp.asset.json";
+import restaurants from "@/assets/sections/restaurants-photo.webp.asset.json";
+import market from "@/assets/sections/market-photo.webp.asset.json";
+import pharmacy from "@/assets/sections/pharmacy-photo.webp.asset.json";
+import cafe from "@/assets/sections/cafe-photo.webp.asset.json";
 import other from "@/assets/sections/other.webp.asset.json";
 import all from "@/assets/sections/all.webp.asset.json";
 

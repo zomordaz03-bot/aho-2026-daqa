@@ -34,10 +34,10 @@ function CategoriesPage() {
             key={c.id}
             to="/restaurants"
             search={{ q: "", type: c.type, category: "", open: false }}
-            className="group flex flex-col items-center gap-2 rounded-lg border border-border bg-card pb-4 shadow-sm transition hover:shadow-lg"
+            className="group flex flex-col items-center gap-2 pb-4"
           >
-            <img src={c.image} alt="" className="aspect-square w-full rounded-t-lg object-contain" />
-            <span className="text-sm font-black text-foreground">{c.name}</span>
+            <img src={c.image} alt="" className="aspect-square w-full object-contain" />
+            <span className="text-base font-bold leading-8 text-foreground">{c.name}</span>
             <span className="text-[11px] font-semibold text-muted-foreground">{c.nameEn}</span>
           </Link>
           </Button>

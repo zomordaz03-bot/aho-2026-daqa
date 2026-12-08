@@ -267,10 +267,10 @@ function HomePage() {
                 key={t.value}
                 onClick={() => setType(active ? "all" : t.value)}
                 aria-pressed={active}
-                className="h-auto w-[88px] shrink-0 flex-col gap-2 whitespace-normal p-0 hover:bg-transparent"
+                className="h-auto w-[104px] shrink-0 flex-col gap-1 whitespace-normal p-0 hover:bg-transparent"
               >
-                <img src={t.image} alt="" className={`h-[88px] w-[88px] rounded-lg border-2 object-contain ${active ? "border-primary" : "border-border"}`} />
-                <span className={`text-xs font-bold ${active ? "text-primary" : "text-foreground"}`}>{t.label}</span>
+                <img src={t.image} alt="" className="h-[104px] w-[104px] object-contain" />
+                <span className={`w-full border-b-2 pb-1 text-center text-sm font-bold leading-7 ${active ? "border-accent text-primary" : "border-transparent text-foreground"}`}>{t.label}</span>
               </Button>
             );
           })}

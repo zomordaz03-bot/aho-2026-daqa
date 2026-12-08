@@ -32,11 +32,11 @@ export default function Categories() {
         </Text>
 
         <View style={[styles.grid, { gap }]}>
-          {MAIN_SECTIONS.map((c, i) => (
+          {MAIN_SECTIONS.map((c) => (
             <View key={c.id} >
               <Card
-                mode="outlined"
-                style={{ width: cardWidth, borderRadius: 18 }}
+                mode="contained"
+                style={{ width: cardWidth, backgroundColor: theme.colors.background, borderRadius: 8 }}
                 onPress={() =>
                   router.push({
                     pathname: "/restaurants",
@@ -47,9 +47,9 @@ export default function Categories() {
                   })
                 }
               >
-                <Image source={c.image} cachePolicy="memory-disk" style={{ width: "100%", aspectRatio: 1, borderTopLeftRadius: 18, borderTopRightRadius: 18 }} contentFit="contain" transition={150} />
+                <Image source={c.image} cachePolicy="memory-disk" style={{ width: "100%", aspectRatio: 1 }} contentFit="contain" transition={150} />
                 <Card.Content style={styles.cardContent}>
-                  <Text variant="titleMedium" style={{ fontWeight: "900", textAlign: "center" }}>
+                  <Text variant="titleMedium" style={{ fontWeight: "700", lineHeight: 30, textAlign: "center" }}>
                     {language === "ar" ? c.name : c.nameEn}
                   </Text>
                 </Card.Content>

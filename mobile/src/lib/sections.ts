@@ -3,10 +3,10 @@
  * Section names follow the official order: مطاعم - ماركت - صيدليات - كافيهات - أخرى.
  */
 export const MAIN_SECTIONS = [
-  { id: "restaurant", type: "restaurant", name: "مطاعم", nameEn: "Restaurants", image: require("../../assets/categories/restaurants-3d.webp") },
-  { id: "grocery", type: "grocery", name: "ماركت", nameEn: "Market", image: require("../../assets/categories/market-3d.webp") },
-  { id: "pharmacy", type: "pharmacy", name: "صيدليات", nameEn: "Pharmacies", image: require("../../assets/categories/pharmacy-3d.webp") },
-  { id: "coffee", type: "coffee", name: "كافيهات", nameEn: "Cafés", image: require("../../assets/categories/cafe-3d.webp") },
+  { id: "restaurant", type: "restaurant", name: "مطاعم", nameEn: "Restaurants", image: require("../../assets/categories/restaurants-photo.webp") },
+  { id: "grocery", type: "grocery", name: "ماركت", nameEn: "Market", image: require("../../assets/categories/market-photo.webp") },
+  { id: "pharmacy", type: "pharmacy", name: "صيدليات", nameEn: "Pharmacies", image: require("../../assets/categories/pharmacy-photo.webp") },
+  { id: "coffee", type: "coffee", name: "كافيهات", nameEn: "Cafés", image: require("../../assets/categories/cafe-photo.webp") },
   { id: "other", type: "other", name: "أخرى", nameEn: "Other", image: require("../../assets/categories/other-3d.webp") },
 ] as const;
 
