@@ -222,7 +222,7 @@
 ## Test APK 2.2.12 (7 December 2026)
 - [x] Prepare latest customer source in a clean temporary staging folder; set version 2.2.12 / Android versionCode 36 without changing iOS buildNumber.
 - [x] Run mobile regression tests: 249 pass / 0 fail in the clean staging environment.
-- [ ] Build a release-mode APK with the original AHO upload key — background Gradle build started; APK not yet delivered.
+- [ ] Rebuild APK 2.2.12: Gradle build succeeded but the sandbox restart wiped the build folder and Android tools before delivery; needs a fresh rebuild (will include address search).
 - [ ] Verify package/version, signature parity with previous APK, bundled Cairo/video assets and archive integrity; deliver the APK for physical-device checks.
 - [ ] Verify pin saving, native tab direction and maps on a physical Android phone — requires the user's device; delivery availability remains controlled by the official backend.
 
@@ -230,6 +230,6 @@
 - [x] Rechecked Mapbox after the workspace move: no connection was available; linked a fresh Mapbox connection successfully in this workspace.
 
 ## Mapbox address autocomplete (7 December 2026)
-- [ ] Add authenticated Egyptian address search through the linked Mapbox connection.
-- [ ] Add suggestions to native and preview address forms, retaining server-owned service areas and manual entry.
-- [ ] Verify search, selection, stale-response protection and existing address regressions; new native search needs a fresh APK.
+- [x] Add authenticated Egyptian address search through the linked Mapbox connection (live Arabic search for دمياط returned 5 real places).
+- [x] Add suggestions to native and preview address forms; choosing a result moves the pin and fills the address, while service areas stay server-owned.
+- [x] 8 web + 9 mobile search/translation/map tests pass; preview build OK. Signed-in browser click-through not run; native search needs a fresh APK.
