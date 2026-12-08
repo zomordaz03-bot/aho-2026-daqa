@@ -1,4 +1,7 @@
 # AHO mobile — match website
+## Launch promotion and workspace connection (8 December 2026)
+- [ ] Show the launch promotion over Home with glitter, immediate close and automatic dismissal after five seconds; preserve real content and startup video.
+- [ ] Connect Mapbox fresh in the current workspace; earlier connections do not apply.
 ## Address pin saving and new workspace (7 December 2026)
 - [x] Official address endpoint rejects PATCH with 405; PUT reaches authentication (401 signed out). Both forms now share PUT updates with unchanged coordinates; web default selection uses the documented POST /default. Six mobile coverage/save tests and one web contract test pass; isolated preview edit/save/reload passes without page errors. Real customer save and native pin movement remain unverified; existing APKs require a new build.
 - [x] Connected Mapbox fresh in the new workspace with gateway credentials; Arabic streets design read returned HTTP 200. Previous workspace connections are invalid.
