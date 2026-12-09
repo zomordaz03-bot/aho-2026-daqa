@@ -3,6 +3,7 @@ import { cairoFace } from "./typography";
 
 import { BRAND, ACCENT, BRAND_ON, ACCENT_ON, BRAND_CONTAINER, BRAND_CONTAINER_ON, ACCENT_CONTAINER, ACCENT_CONTAINER_ON } from "./brand-colors";
 export { BRAND, ACCENT, BRAND_ON, ACCENT_ON, BRAND_CONTAINER, BRAND_CONTAINER_ON, ACCENT_CONTAINER, ACCENT_CONTAINER_ON, brandTint } from "./brand-colors";
+import { elevation, radii, semanticColors, space, TAP_TARGET } from "./design-tokens";
 
 /** Destructive actions (cancel, delete) use one red everywhere — never the theme default. */
 export const DANGER = "#DC2626";
@@ -11,26 +12,26 @@ export const SERVICE_CLOSED = DANGER;
 
 /** 4pt spacing scale — every screen uses these instead of magic numbers. */
 export const spacing = {
-  xs: 4,
-  sm: 8,
-  md: 12,
-  lg: 16,
-  xl: 24,
-  xxl: 32,
+  xs: space.xs,
+  sm: space.sm,
+  md: space.md,
+  lg: space.lg,
+  xl: space.xl,
+  xxl: space.xxl,
 } as const;
 
 /** Corner radii: cards/sheets stay visually consistent across screens. */
 export const radius = {
   sm: 8,
-  md: 12,
-  lg: 16,
-  xl: 20,
-  pill: 999,
+  md: radii.button,
+  lg: radii.card,
+  xl: radii.sheet,
+  pill: radii.pill,
 } as const;
 
 /** Minimum touch target (WCAG 2.5.5 / Apple HIG). */
 export const HIT_SLOP = { top: 8, bottom: 8, left: 8, right: 8 } as const;
-export const TAP_MIN = 44;
+export const TAP_MIN = TAP_TARGET;
 
 /**
  * Arabic reads better with slightly heavier headings and a touch more line
@@ -79,8 +80,8 @@ export const lightTheme: MD3Theme = {
     onTertiary: BRAND_ON,
     tertiaryContainer: BRAND_CONTAINER,
     onTertiaryContainer: BRAND_CONTAINER_ON,
-    background: "#F8FAFC",
-    surface: "#FFFFFF",
+    background: semanticColors(false).screenBg,
+    surface: semanticColors(false).cardBg,
     surfaceVariant: "#EEF2F7",
     onSurfaceVariant: "#475569",
     outline: "#CBD5E1",
@@ -125,11 +126,6 @@ export const darkTheme: MD3Theme = {
 
 /** Consistent elevation for custom (non-Paper) surfaces. */
 export const shadow = {
-  card: {
-    shadowColor: "#0F172A",
-    shadowOpacity: 0.08,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 2,
-  },
+  card: elevation.card,
+  floating: elevation.floating,
 } as const;

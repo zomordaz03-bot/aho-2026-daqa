@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { totalCount, useAllBaskets } from "@/lib/cart";
 import { usePrefs } from "@/lib/prefs";
 import { ACCENT, ACCENT_ON, BRAND, BRAND_ON } from "@/lib/brand-colors";
+import { elevation, iconSize, radii, space, TAP_TARGET, typeScale } from "@/lib/design-tokens";
 import { TAB_BAR_GAP, TAB_BAR_HEIGHT } from "@/lib/tab-bar-space";
 
 type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>["tabBar"]>>[0];
@@ -30,7 +31,7 @@ function FloatingTabBar({ state, descriptors, navigation }: TabBarProps) {
           const { options } = descriptor;
           const focused = state.routes[state.index]?.key === route.key;
           const isHome = route.name === "home";
-          const color = isHome ? BRAND_ON : focused ? BRAND : c.onSurfaceVariant;
+          const color = isHome ? BRAND_ON : focused ? c.primary : c.onSurfaceVariant;
           const onPress = () => {
             const event = navigation.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
             if (event.defaultPrevented) return;
@@ -49,12 +50,12 @@ function FloatingTabBar({ state, descriptors, navigation }: TabBarProps) {
             >
               {isHome ? (
                 <View style={[styles.home, focused && styles.homeActive]}>
-                  {options.tabBarIcon?.({ focused, color, size: 26 })}
+                  {options.tabBarIcon?.({ focused, color, size: iconSize.nav })}
                 </View>
               ) : (
                 <View style={styles.content}>
                   <View>
-                    {options.tabBarIcon?.({ focused, color, size: 24 })}
+                    {options.tabBarIcon?.({ focused, color, size: iconSize.nav })}
                     {options.tabBarBadge != null && <Badge size={16} style={styles.badge}>{options.tabBarBadge}</Badge>}
                   </View>
                   <Text numberOfLines={1} style={[styles.label, { color }]}>{options.title ?? route.name}</Text>
@@ -70,13 +71,13 @@ function FloatingTabBar({ state, descriptors, navigation }: TabBarProps) {
 
 const styles = StyleSheet.create({
   footer: { position: "absolute", left: 0, right: 0, bottom: 0, backgroundColor: "transparent" },
-  bar: { alignSelf: "center", width: "100%", maxWidth: 448, height: TAB_BAR_HEIGHT - 8, borderRadius: 999, paddingHorizontal: 6, borderWidth: StyleSheet.hairlineWidth, alignItems: "center", shadowColor: "#000", shadowOpacity: 0.12, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 8 },
-  tab: { flex: 1, minWidth: 0, height: "100%", alignItems: "center", justifyContent: "center" },
+  bar: { alignSelf: "center", width: "100%", maxWidth: 448, height: TAB_BAR_HEIGHT - 8, borderRadius: radii.pill, paddingHorizontal: space.sm, borderWidth: StyleSheet.hairlineWidth, alignItems: "center", ...elevation.floating },
+  tab: { flex: 1, minWidth: TAP_TARGET, height: "100%", alignItems: "center", justifyContent: "center" },
   content: { alignItems: "center", justifyContent: "center", gap: 2 },
-  home: { width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: BRAND, borderWidth: 2, borderColor: "transparent", shadowColor: BRAND, shadowOpacity: 0.28, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 4 },
+  home: { width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: BRAND, borderWidth: 2, borderColor: "transparent", ...elevation.floating },
   homeActive: { borderColor: ACCENT },
-  label: { maxWidth: "100%", paddingHorizontal: 2, fontSize: 11, fontWeight: "700", lineHeight: 16, textAlign: "center" },
-  badge: { position: "absolute", top: -6, right: -10, minWidth: 16, paddingHorizontal: 4, fontSize: 10, fontWeight: "700", backgroundColor: ACCENT, color: ACCENT_ON },
+  label: { ...typeScale.caption, maxWidth: "100%", paddingHorizontal: 2, textAlign: "center" },
+  badge: { position: "absolute", top: -6, right: -10, minWidth: 16, paddingHorizontal: space.xs, fontSize: 10, fontWeight: "700", backgroundColor: ACCENT, color: ACCENT_ON },
 });
 
 export default function TabsLayout() {

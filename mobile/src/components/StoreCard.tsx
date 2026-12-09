@@ -5,11 +5,14 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "react-native-paper";
 import { MaterialCommunityIcons } from "@/components/Icon";
 import { AppImage } from "./AppImage";
+import { PressableScale } from "./PressableScale";
 import { storePhoto } from "@/lib/pharmacy-images";
 import { arabicDigits, formatEGP, ratingLabel } from "@/lib/format";
 import { storePlaceholder } from "@/lib/store-placeholder";
 import { favorites, useFavorites } from "@/lib/favorites";
-import { ACCENT, radius, shadow } from "@/lib/theme";
+import { usePrefs } from "@/lib/prefs";
+import { ACCENT } from "@/lib/theme";
+import { elevation, iconSize, radii, semanticColors, space, TAP_TARGET, textStartAlign, typeScale } from "@/lib/design-tokens";
 import type { Store } from "@/lib/types";
 
 /** Real photo when the server has one; otherwise a clear per-type icon, never a generic café photo. */
@@ -31,98 +34,99 @@ function hasCover(store: Store) {
   return !!photo.uri || "bundledFallback" in photo;
 }
 
-function FavButton({ store, size = 36 }: { store: Store; size?: number }) {
+function FavButton({ store }: { store: Store }) {
   const c = useTheme().colors;
   const favs = useFavorites();
   const isFav = favs.stores.includes(store._id);
   return (
     <Pressable
       onPress={() => favorites.toggleStore(store._id)}
-      hitSlop={8}
+      accessibilityRole="button"
       accessibilityLabel={isFav ? `إزالة ${store.name} من المفضلة` : `حفظ ${store.name} في المفضلة`}
-      style={[styles.fav, { width: size, height: size, borderRadius: size / 2, backgroundColor: c.surface }]}
+      style={styles.favHit}
     >
-      <MaterialCommunityIcons name={isFav ? "heart" : "heart-outline"} size={size / 2} color={isFav ? ACCENT : c.primary} />
+      <View style={[styles.favCircle, { backgroundColor: c.surface }]}>
+        <MaterialCommunityIcons
+          name={isFav ? "heart" : "heart-outline"}
+          size={iconSize.inline}
+          color={isFav ? ACCENT : c.onSurfaceVariant}
+        />
+      </View>
     </Pressable>
   );
 }
 
-function RatingBadge({ rating, small = false }: { rating?: number; small?: boolean }) {
-  const c = useTheme().colors;
-  const label = ratingLabel(rating);
+function StatusBadge({ label, bg, color }: { label: string; bg: string; color: string }) {
   return (
-    <View style={[styles.rating, small && styles.ratingSm, { backgroundColor: label ? c.surfaceVariant : "#E6F6EC" }]}>
-      {label && <MaterialCommunityIcons name="star" size={small ? 12 : 14} color={ACCENT} />}
-      <Text style={[styles.ratingText, small && { fontSize: 11 }, { color: label ? c.onSurface : "#1F8A4C" }]}>{label ?? "جديد"}</Text>
+    <View style={[styles.badge, { backgroundColor: bg }]}>
+      <Text numberOfLines={1} style={[styles.badgeText, { color }]}>{label}</Text>
     </View>
   );
 }
 
-/** Mirrors the website's home store card: cover, round logo, rating pill, meta row. */
+/** Unified home store card: 16:9 cover, 44px overlapping logo, unified badges, single meta row. */
 function StoreCardBase({ store, onPress }: { store: Store; onPress: () => void }) {
   const qc = useQueryClient();
   const theme = useTheme();
+  const { language } = usePrefs();
   const eta = store.etaMinutes ?? 30;
   const c = theme.colors;
+  const status = semanticColors(theme.dark);
+  const align = textStartAlign(language);
+  const rating = ratingLabel(store.rating);
 
   return (
-    <Pressable
+    <PressableScale
       onPress={onPress}
       onPressIn={() => { void qc.prefetchQuery(storeQuery(store._id)); }}
       accessibilityRole="button"
-      accessibilityLabel={`${store.name}. التوصيل خلال ${eta} دقيقة. رسوم التوصيل ${formatEGP(store.deliveryFee)}${store.isOpen ? "" : ". مغلق الآن"}`}
-      style={({ pressed }) => [
+      accessibilityLabel={`${store.name}. التوصيل خلال ${eta} دقيقة. رسوم التوصيل ${formatEGP(store.deliveryFee)}${store.isOpen ? "" : ". مغلق"}`}
+      style={[
         styles.card,
-        { backgroundColor: c.surface, borderColor: c.outlineVariant, transform: [{ scale: pressed ? 0.98 : 1 }] },
+        { backgroundColor: c.surface, borderColor: c.outlineVariant },
         !store.isOpen && styles.dim,
       ]}
     >
       <View style={styles.coverWrap}>
-        <StoreArt store={store} style={styles.cover} iconSize={56} />
-        {hasCover(store) && <View style={styles.scrim} pointerEvents="none" />}
+        <View style={[styles.coverClip, { backgroundColor: c.surfaceVariant }]}>
+          <StoreArt store={store} style={StyleSheet.absoluteFill} iconSize={48} />
+          {hasCover(store) && <View style={styles.scrim} pointerEvents="none" />}
+        </View>
         <FavButton store={store} />
-        {!store.isOpen && (
-          <View style={styles.closed}>
-            <Text style={styles.closedText}>مغلق الآن</Text>
-          </View>
-        )}
-        {store.isOpen && store.deliveryFee === 0 && (
-          <View style={styles.free}>
-            <MaterialCommunityIcons name="moped" size={12} color="#fff" />
-            <Text style={styles.freeText}>توصيل مجاني</Text>
-          </View>
-        )}
-        <StoreArt store={store} logo style={[styles.logo, { borderColor: c.surface, backgroundColor: c.surface }]} iconSize={26} />
+        <View style={styles.badges} pointerEvents="none">
+          {!store.isOpen && <StatusBadge label="مغلق" bg={status.closedBg} color={status.closedText} />}
+          {store.isOpen && store.deliveryFee === 0 && <StatusBadge label="توصيل مجاني" bg={status.successBg} color={status.successText} />}
+          {!rating && <StatusBadge label="جديد" bg={status.successBg} color={status.successText} />}
+        </View>
+        <View style={[styles.logoWrap, { borderColor: c.surface, backgroundColor: c.surface }]}>
+          <StoreArt store={store} logo style={styles.logoImg} iconSize={20} />
+        </View>
       </View>
       <View style={styles.body}>
-        <View style={styles.titleRow}>
-          <View style={{ flex: 1, minWidth: 0 }}>
-            <Text numberOfLines={1} style={[styles.name, { color: c.onSurface }]}>{store.name}</Text>
-            {!!store.description && (
-              <Text numberOfLines={1} style={[styles.desc, { color: c.onSurfaceVariant }]}>{store.description}</Text>
-            )}
-          </View>
-          <RatingBadge rating={store.rating} />
-        </View>
+        <Text numberOfLines={1} style={[styles.name, { color: c.onSurface, textAlign: align }]}>{store.name}</Text>
+        {!!store.description && (
+          <Text numberOfLines={1} style={[styles.desc, { color: c.onSurfaceVariant, textAlign: align }]}>{store.description}</Text>
+        )}
         <View style={styles.meta}>
-          <MaterialCommunityIcons name="clock-outline" size={14} color={c.onSurfaceVariant} />
-          <Text style={[styles.metaText, { color: c.onSurfaceVariant }]}>{arabicDigits(eta)} د</Text>
-          <View style={[styles.dot, { backgroundColor: c.outline }]} />
+          <MaterialCommunityIcons name="clock-outline" size={iconSize.inline} color={c.onSurfaceVariant} />
+          <Text numberOfLines={1} style={[styles.metaText, { color: c.onSurfaceVariant }]}>{arabicDigits(eta)} د</Text>
+          <Text style={[styles.sep, { color: c.outline }]}>·</Text>
+          <MaterialCommunityIcons name="moped-outline" size={iconSize.inline} color={store.deliveryFee === 0 ? status.successText : c.onSurfaceVariant} />
           {store.deliveryFee === 0 ? (
-            <Text style={[styles.metaText, styles.freeMeta]}>توصيل مجاني</Text>
+            <Text numberOfLines={1} style={[styles.metaText, { color: status.successText }]}>توصيل مجاني</Text>
           ) : (
-            <Text style={[styles.metaText, { color: c.onSurfaceVariant }]}>توصيل {formatEGP(store.deliveryFee)}</Text>
+            <Text numberOfLines={1} style={[styles.metaText, { color: c.onSurfaceVariant }]}>{formatEGP(store.deliveryFee)}</Text>
           )}
-          {typeof store.minOrder === "number" && store.minOrder > 0 && (
+          {rating && (
             <>
-              <View style={[styles.dot, { backgroundColor: c.outline }]} />
-              <Text style={[styles.metaText, { color: c.onSurfaceVariant }]}>حد أدنى {formatEGP(store.minOrder)}</Text>
+              <Text style={[styles.sep, { color: c.outline }]}>·</Text>
+              <MaterialCommunityIcons name="star-outline" size={iconSize.inline} color={c.onSurfaceVariant} />
+              <Text numberOfLines={1} style={[styles.metaText, { color: c.onSurfaceVariant }]}>{rating}</Text>
             </>
           )}
-          <MaterialCommunityIcons name="chevron-left" size={18} color={c.primary} style={{ marginStart: "auto" }} />
         </View>
       </View>
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -131,81 +135,123 @@ export const StoreCard = memo(StoreCardBase);
 /** Small horizontal card used in the "featured" row, like the website. */
 export function StoreCardCompact({ store, onPress }: { store: Store; onPress: () => void }) {
   const qc = useQueryClient();
-  const c = useTheme().colors;
+  const theme = useTheme();
+  const c = theme.colors;
+  const { language } = usePrefs();
+  const status = semanticColors(theme.dark);
+  const align = textStartAlign(language);
+  const rating = ratingLabel(store.rating);
+
   return (
-    <Pressable
+    <PressableScale
       onPress={onPress}
       onPressIn={() => { void qc.prefetchQuery(storeQuery(store._id)); }}
       accessibilityRole="button"
-      accessibilityLabel={`${store.name}${store.isOpen ? "" : ". مغلق الآن"}`}
-      style={({ pressed }) => [
+      accessibilityLabel={`${store.name}${store.isOpen ? "" : ". مغلق"}`}
+      style={[
         styles.compact,
-        { backgroundColor: c.surface, borderColor: c.outlineVariant, transform: [{ scale: pressed ? 0.97 : 1 }] },
+        { backgroundColor: c.surface, borderColor: c.outlineVariant },
         !store.isOpen && styles.dim,
       ]}
     >
-      <View style={{ height: 112 }}>
-        <StoreArt store={store} style={StyleSheet.absoluteFill} iconSize={40} />
-        {hasCover(store) && <View style={styles.scrim} pointerEvents="none" />}
-        <FavButton store={store} size={32} />
-        {!store.isOpen && (
-          <View style={styles.closedSm}>
-            <Text style={styles.closedText}>مغلق الآن</Text>
-          </View>
-        )}
-        <StoreArt store={store} logo style={[styles.logoSm, { borderColor: c.surface, backgroundColor: c.surface }]} iconSize={18} />
-      </View>
-      <View style={{ padding: 12 }}>
-        <View style={styles.titleRow}>
-          <Text numberOfLines={1} style={[styles.compactName, { color: c.onSurface }]}>{store.name}</Text>
-          <RatingBadge rating={store.rating} small />
+      <View style={styles.coverWrap}>
+        <View style={[styles.coverClip, { backgroundColor: c.surfaceVariant }]}>
+          <StoreArt store={store} style={StyleSheet.absoluteFill} iconSize={36} />
+          {hasCover(store) && <View style={styles.scrim} pointerEvents="none" />}
         </View>
-        <View style={[styles.meta, { marginTop: 8 }]}>
-          <MaterialCommunityIcons name="clock-outline" size={12} color={c.onSurfaceVariant} />
-          <Text style={{ fontSize: 11, color: c.onSurfaceVariant }}>
-            {arabicDigits(store.etaMinutes ?? 30)} د · </Text>
-          {store.deliveryFee === 0
-            ? <Text style={[{ fontSize: 11 }, styles.freeMeta]}>توصيل مجاني</Text>
-            : <Text style={{ fontSize: 11, color: c.onSurfaceVariant }}>{formatEGP(store.deliveryFee)}</Text>}
+        <FavButton store={store} />
+        <View style={styles.badges} pointerEvents="none">
+          {!store.isOpen && <StatusBadge label="مغلق" bg={status.closedBg} color={status.closedText} />}
+          {store.isOpen && store.deliveryFee === 0 && <StatusBadge label="توصيل مجاني" bg={status.successBg} color={status.successText} />}
+          {!rating && <StatusBadge label="جديد" bg={status.successBg} color={status.successText} />}
+        </View>
+        <View style={[styles.logoWrap, { borderColor: c.surface, backgroundColor: c.surface }]}>
+          <StoreArt store={store} logo style={styles.logoImg} iconSize={20} />
         </View>
       </View>
-    </Pressable>
+      <View style={styles.compactBody}>
+        <Text numberOfLines={1} style={[styles.name, { color: c.onSurface, textAlign: align }]}>{store.name}</Text>
+        <View style={[styles.meta, { marginTop: space.xs }]}>
+          <MaterialCommunityIcons name="clock-outline" size={iconSize.inline} color={c.onSurfaceVariant} />
+          <Text numberOfLines={1} style={[styles.metaText, { color: c.onSurfaceVariant }]}>{arabicDigits(store.etaMinutes ?? 30)} د</Text>
+          <Text style={[styles.sep, { color: c.outline }]}>·</Text>
+          {store.deliveryFee === 0 ? (
+            <Text numberOfLines={1} style={[styles.metaText, { color: status.successText }]}>توصيل مجاني</Text>
+          ) : (
+            <Text numberOfLines={1} style={[styles.metaText, { color: c.onSurfaceVariant }]}>{formatEGP(store.deliveryFee)}</Text>
+          )}
+          {rating && (
+            <>
+              <Text style={[styles.sep, { color: c.outline }]}>·</Text>
+              <MaterialCommunityIcons name="star-outline" size={iconSize.inline} color={c.onSurfaceVariant} />
+              <Text numberOfLines={1} style={[styles.metaText, { color: c.onSurfaceVariant }]}>{rating}</Text>
+            </>
+          )}
+        </View>
+      </View>
+    </PressableScale>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: radius.lg, borderWidth: 1, overflow: "hidden", marginBottom: 16, ...shadow.card },
-  coverWrap: { height: 176 },
-  cover: { ...StyleSheet.absoluteFillObject, backgroundColor: "#e2e8f0" },
-  scrim: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(0,0,0,0.22)" },
-  fav: {
+  card: { borderRadius: radii.card, borderWidth: 1, overflow: "hidden", marginBottom: space.lg, ...elevation.card },
+  compact: { width: 248, borderRadius: radii.card, borderWidth: 1, overflow: "hidden", ...elevation.card },
+  coverWrap: { aspectRatio: 16 / 9, width: "100%", zIndex: 2 },
+  coverClip: { ...StyleSheet.absoluteFillObject, overflow: "hidden" },
+  scrim: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(0,0,0,0.16)" },
+  favHit: {
     position: "absolute",
-    top: 12,
-    start: 12,
-    zIndex: 2,
+    top: space.xs,
+    start: space.xs,
+    width: TAP_TARGET,
+    height: TAP_TARGET,
+    zIndex: 3,
     alignItems: "center",
     justifyContent: "center",
-    opacity: 0.92,
   },
-  closed: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(0,0,0,0.45)" },
-  closedText: { backgroundColor: "#DC2626", color: "#fff", fontWeight: "900", fontSize: 12, paddingHorizontal: 12, paddingVertical: 4, borderRadius: 999, overflow: "hidden" },
-  free: { position: "absolute", bottom: 12, start: 12, flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: "rgba(16,185,129,0.95)", borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
+  favCircle: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    alignItems: "center",
+    justifyContent: "center",
+    opacity: 0.94,
+    ...elevation.card,
+  },
+  badges: {
+    position: "absolute",
+    top: space.md,
+    end: space.md,
+    zIndex: 3,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.xs,
+  },
+  badge: {
+    borderRadius: radii.badge,
+    paddingHorizontal: space.sm,
+    paddingVertical: space.xs,
+  },
+  badgeText: { ...typeScale.caption },
   dim: { opacity: 0.72 },
-  freeMeta: { color: "#1F8A4C", fontWeight: "700" },
-  closedSm: { position: "absolute", top: 10, end: 10, zIndex: 2 },
-  freeText: { color: "#fff", fontSize: 11, fontWeight: "700" },
-  logo: { position: "absolute", bottom: -24, end: 16, width: 64, height: 64, borderRadius: 32, borderWidth: 4 },
-  logoSm: { position: "absolute", bottom: 8, end: 8, width: 40, height: 40, borderRadius: 20, borderWidth: 2 },
-  body: { padding: 16, paddingTop: 28 },
-  titleRow: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 8 },
-  name: { fontSize: 16, lineHeight: 28, fontWeight: "700", textAlign: "left" },
-  desc: { fontSize: 12, marginTop: 2, textAlign: "left" },
-  rating: { flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 4 },
-  ratingSm: { paddingHorizontal: 6, paddingVertical: 2 },
-  ratingText: { fontSize: 12, fontWeight: "700" },
-  meta: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 12, flexWrap: "wrap" },
-  metaText: { fontSize: 12 },
-  dot: { width: 4, height: 4, borderRadius: 2 },
-  compact: { width: 224, borderRadius: radius.lg, borderWidth: 1, overflow: "hidden", ...shadow.card },
-  compactName: { flex: 1, fontSize: 14, fontWeight: "700", textAlign: "left" },
+  logoWrap: {
+    position: "absolute",
+    bottom: -22,
+    end: space.lg,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    borderWidth: 2,
+    overflow: "hidden",
+    zIndex: 3,
+    ...elevation.card,
+  },
+  logoImg: { width: "100%", height: "100%" },
+  body: { padding: space.lg, paddingTop: space.xl },
+  compactBody: { padding: space.md, paddingTop: space.xl },
+  name: { ...typeScale.storeName },
+  desc: { ...typeScale.caption, marginTop: space.xs },
+  meta: { flexDirection: "row", alignItems: "center", gap: space.xs, marginTop: space.sm, flexWrap: "nowrap" },
+  metaText: { ...typeScale.caption },
+  sep: { ...typeScale.caption },
 });

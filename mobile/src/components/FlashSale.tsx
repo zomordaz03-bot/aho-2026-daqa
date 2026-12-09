@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useTheme } from "react-native-paper";
 import { useRouter } from "expo-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useIsFocused } from "@react-navigation/native";
@@ -7,12 +8,15 @@ import { storeQuery } from "@/lib/queries";
 import { MaterialCommunityIcons } from "@/components/Icon";
 import { productPhoto } from "@/lib/pharmacy-images";
 import { AppImage } from "@/components/AppImage";
+import { PressableScale } from "@/components/PressableScale";
 import { Skeleton } from "@/components/States";
 import { fetchFlashDeals, nextDeadline, type FlashDeal } from "@/lib/flash";
 import { formatEGP } from "@/lib/format";
 import { cart, useAllBaskets } from "@/lib/cart";
 import type { Product } from "@/lib/types";
-import { ACCENT, ACCENT_CONTAINER, ACCENT_ON, BRAND } from "@/lib/theme";
+import { ACCENT, ACCENT_ON, BRAND } from "@/lib/theme";
+import { elevation, iconSize, radii, space, TAP_TARGET, textStartAlign, typeScale } from "@/lib/design-tokens";
+import { usePrefs } from "@/lib/prefs";
 import { useAppContent } from "@/lib/app-content";
 import { contentFlashDeals } from "@/lib/app-content-contract";
 
@@ -42,6 +46,10 @@ export function FlashSale({ storeIds }: { storeIds: string[] }) {
   const router = useRouter();
   const qc = useQueryClient();
   const focused = useIsFocused();
+  const theme = useTheme();
+  const c = theme.colors;
+  const { language } = usePrefs();
+  const align = textStartAlign(language);
   const managed = contentFlashDeals(useAppContent("flash_deal"));
   const ids = storeIds.filter(Boolean).slice(0, 3);
   const q = useQuery({
@@ -59,33 +67,30 @@ export function FlashSale({ storeIds }: { storeIds: string[] }) {
   if (!managed.length && (!ids.length || q.isError || (!q.isLoading && deals.length === 0))) return null;
 
   return (
-    <View style={styles.wrap}>
+    <View style={[styles.wrap, { backgroundColor: c.secondaryContainer }]}>
       <View style={styles.head}>
-        <View style={styles.zap}>
-          <Text style={{ color: "#fff", fontWeight: "900", fontSize: 13 }}>AHO</Text>
-        </View>
         <View style={{ flex: 1 }}>
           <View style={[styles.row, { gap: 4 }]}>
-            <Text style={styles.title} numberOfLines={1}>عروض النهارده</Text>
-            <MaterialCommunityIcons name="lightning-bolt" size={24} color={ACCENT} />
+            <Text style={[styles.title, { color: c.onSurface, textAlign: align }]} numberOfLines={1}>عروض النهارده</Text>
+            <MaterialCommunityIcons name="lightning-bolt-outline" size={iconSize.nav} color={ACCENT} />
           </View>
-          <Text style={styles.sub}>
-            عروض لفترة محدودة{countdown && !managed.length && <> · <Text style={styles.hl}>{countdown[0]}:{countdown[1]}:{countdown[2]}</Text></>}
+          <Text style={[styles.sub, { color: c.onSurfaceVariant, textAlign: align }]}>
+            عروض لفترة محدودة{countdown && !managed.length && <> · <Text style={[styles.hl, { color: c.onSecondaryContainer }]}>{countdown[0]}:{countdown[1]}:{countdown[2]}</Text></>}
           </Text>
         </View>
         <Pressable
           onPress={() => router.push({ pathname: "/flash-sale", params: { stores: ids.join(",") } } as never)}
-          hitSlop={10}
-          style={({ pressed }) => [styles.arrow, pressed && { opacity: 0.6 }]}
+          style={({ pressed }) => [styles.allBtn, pressed && { opacity: 0.6 }]}
           accessibilityRole="button"
           accessibilityLabel="عرض كل عروض Flash Sale"
         >
-          <MaterialCommunityIcons name="arrow-left" size={22} color="#0F172A" />
+          <Text style={[typeScale.caption, { color: c.primary }]}>الكل</Text>
+          <MaterialCommunityIcons name="chevron-left" size={iconSize.inline} color={c.primary} />
         </Pressable>
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.list}>
         {q.isLoading && !managed.length
-          ? [0, 1, 2].map((i) => <Skeleton key={i} width={150} height={220} radius={16} />)
+          ? [0, 1, 2].map((i) => <Skeleton key={i} width={150} height={220} radius={radii.card} />)
           : deals.map((d) => <DealCard key={`${d.storeId}-${d.id}`} deal={d} />)}
       </ScrollView>
     </View>
@@ -96,49 +101,51 @@ export function DealCard({ deal }: { deal: FlashDeal }) {
   const router = useRouter();
   const qc = useQueryClient();
   const baskets = useAllBaskets();
+  const c = useTheme().colors;
+  const { language } = usePrefs();
+  const align = textStartAlign(language);
   const qty = baskets.baskets.find((b) => b.storeId === deal.storeId)?.lines.filter((l) => l.productId === deal.id).reduce((n, l) => n + l.quantity, 0) ?? 0;
   const add = () => {
     if (!deal.storeId) return;
     cart.add({ _id: deal.storeId, name: deal.storeName || "المتجر" } as never, { _id: deal.id, name: deal.title, price: deal.price, image: deal.image } as Product);
   };
   return (
-    <Pressable
+    <PressableScale
       onPressIn={() => { if (deal.storeId) void qc.prefetchQuery(storeQuery(deal.storeId)); }}
       onPress={() => deal.storeId && router.push(`/store/${deal.storeId}`)}
       style={styles.card}
       accessibilityRole="button"
       accessibilityLabel={`${deal.title} ${formatEGP(deal.price)}`}
     >
-      <View style={styles.imgBox}>
+      <View style={[styles.imgBox, { backgroundColor: c.surface }]}>
         <AppImage {...productPhoto({ name: deal.title, image: deal.image })} fallback={FALLBACK} style={styles.img} contentFit="contain" />
         {deal.discount > 0 && <Text style={styles.badge}>وفّر {deal.discount}%</Text>}
-        {!deal.id.startsWith("cms-") && <Pressable onPress={add} hitSlop={6} style={[styles.plus, qty > 0 && { backgroundColor: BRAND }]} accessibilityRole="button" accessibilityLabel={`أضف ${deal.title} للسلة`}>
-          {qty > 0 ? <Text style={{ color: "#fff", fontWeight: "900", fontSize: 16 }}>{qty}</Text> : <MaterialCommunityIcons name="plus" size={24} color={BRAND} />}
+        {!deal.id.startsWith("cms-") && <Pressable onPress={add} style={[styles.plus, { backgroundColor: qty > 0 ? BRAND : c.surface }]} accessibilityRole="button" accessibilityLabel={`أضف ${deal.title} للسلة`}>
+          {qty > 0 ? <Text style={[typeScale.body, { color: "#fff" }]}>{qty}</Text> : <MaterialCommunityIcons name="plus" size={iconSize.inline} color={c.primary} />}
         </Pressable>}
       </View>
-      <Text numberOfLines={2} style={styles.name}>{deal.title}</Text>
-      <Text style={styles.price}><Text style={styles.hl}>{formatEGP(deal.price)}</Text></Text>
-      {deal.oldPrice > deal.price && <Text style={styles.old}>{formatEGP(deal.oldPrice)}</Text>}
-    </Pressable>
+      <Text numberOfLines={2} style={[styles.name, { color: c.onSurface, textAlign: align }]}>{deal.title}</Text>
+      <Text style={[styles.price, { color: c.onSurface, textAlign: align }]}>{formatEGP(deal.price)}</Text>
+      {deal.oldPrice > deal.price && <Text style={[styles.old, { color: c.onSurfaceVariant, textAlign: align }]}>{formatEGP(deal.oldPrice)}</Text>}
+    </PressableScale>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { marginTop: 8, backgroundColor: ACCENT_CONTAINER, paddingVertical: 16 },
-  head: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 16 },
+  wrap: { marginTop: space.section, paddingVertical: space.lg },
+  head: { flexDirection: "row", alignItems: "center", gap: space.md, paddingHorizontal: space.screen },
   row: { flexDirection: "row", alignItems: "center" },
-  zap: { width: 48, height: 48, borderRadius: 12, backgroundColor: BRAND, alignItems: "center", justifyContent: "center" },
-  title: { color: "#0F172A", fontSize: 24, fontWeight: "900" },
-  sub: { color: "#334155", fontSize: 13, textAlign: "left" },
-  hl: { backgroundColor: ACCENT_CONTAINER, fontWeight: "800", color: ACCENT_ON },
-  arrow: { width: 46, height: 46, borderRadius: 23, backgroundColor: "#fff", alignItems: "center", justifyContent: "center" },
-  list: { gap: 12, paddingHorizontal: 16, paddingTop: 14 },
+  title: { ...typeScale.sectionTitle },
+  sub: { ...typeScale.caption },
+  hl: { ...typeScale.caption },
+  allBtn: { minHeight: TAP_TARGET, flexDirection: "row", alignItems: "center", gap: space.xs, paddingHorizontal: space.sm, borderRadius: radii.button },
+  list: { gap: space.md, paddingHorizontal: space.screen, paddingTop: space.md },
   card: { width: 150 },
-  imgBox: { width: 150, height: 150, borderRadius: 16, backgroundColor: "#fff", overflow: "hidden", alignItems: "center", justifyContent: "center" },
+  imgBox: { width: 150, height: 150, borderRadius: radii.card, overflow: "hidden", alignItems: "center", justifyContent: "center", ...elevation.card },
   img: { width: 130, height: 120 },
-  badge: { position: "absolute", top: 8, end: 8, backgroundColor: ACCENT, color: "#0F172A", fontSize: 12, fontWeight: "900", paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, overflow: "hidden" },
-  plus: { position: "absolute", bottom: 8, start: 8, width: 40, height: 40, borderRadius: 20, backgroundColor: "#fff", alignItems: "center", justifyContent: "center", elevation: 3, shadowColor: "#000", shadowOpacity: 0.12, shadowRadius: 4, shadowOffset: { width: 0, height: 2 } },
-  name: { marginTop: 8, fontSize: 14, fontWeight: "700", color: "#0F172A", textAlign: "left", lineHeight: 20 },
-  price: { marginTop: 4, fontSize: 15, fontWeight: "900", color: "#0F172A", textAlign: "left" },
-  old: { fontSize: 12, color: "#64748B", textDecorationLine: "line-through", textAlign: "left" },
+  badge: { position: "absolute", top: space.sm, end: space.sm, backgroundColor: ACCENT, color: ACCENT_ON, ...typeScale.caption, paddingHorizontal: space.sm, paddingVertical: space.xs, borderRadius: radii.badge, overflow: "hidden" },
+  plus: { position: "absolute", bottom: space.xs, start: space.xs, width: TAP_TARGET, height: TAP_TARGET, borderRadius: 22, alignItems: "center", justifyContent: "center", ...elevation.card },
+  name: { marginTop: space.sm, ...typeScale.body },
+  price: { marginTop: space.xs, ...typeScale.body },
+  old: { ...typeScale.caption, textDecorationLine: "line-through" },
 });
