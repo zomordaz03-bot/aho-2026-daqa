@@ -300,16 +300,19 @@ export default function OrderDetails() {
                 <RNText style={{ fontSize: 14, color: theme.colors.onSurfaceVariant, textAlign: "left" }}>
                   {order.status === "delivered" ? "شكرًا إنك طلبت من AHO!" : "هيوصلّك طلبك النهارده!"}
                 </RNText>
+                {!!order.rider.phone && (
+                  <RNText selectable style={{ fontSize: 14, fontWeight: "700", color: theme.colors.onSurface, textAlign: "left", writingDirection: "ltr" }}>{order.rider.phone}</RNText>
+                )}
               </View>
               {!!order.rider.phone && (
-                <>
-                  <Pressable onPress={() => Linking.openURL(`tel:${order.rider?.phone}`)} style={[styles.roundBtn, { borderColor: theme.colors.outlineVariant }]} accessibilityRole="button" accessibilityLabel="اتصل بالكابتن">
-                    <MaterialCommunityIcons name="phone-outline" size={20} color={theme.colors.onSurface} />
-                  </Pressable>
-                  <Pressable onPress={() => Linking.openURL(`sms:${order.rider?.phone}`)} style={[styles.roundBtn, { borderColor: theme.colors.outlineVariant }]} accessibilityRole="button" accessibilityLabel="راسل الكابتن">
-                    <MaterialCommunityIcons name="message-outline" size={20} color={theme.colors.onSurface} />
-                  </Pressable>
-                </>
+                <Pressable onPress={() => Linking.openURL(`tel:${order.rider?.phone}`)} style={[styles.roundBtn, { borderColor: theme.colors.outlineVariant }]} accessibilityRole="button" accessibilityLabel="اتصل بالكابتن">
+                  <MaterialCommunityIcons name="phone-outline" size={20} color={theme.colors.onSurface} />
+                </Pressable>
+              )}
+              {order.fulfillment !== "pickup" && (
+                <Pressable onPress={() => router.push(`/order-chat/${order._id}?with=rider`)} style={[styles.roundBtn, { borderColor: theme.colors.outlineVariant }]} accessibilityRole="button" accessibilityLabel="راسل الكابتن">
+                  <MaterialCommunityIcons name="message-text-outline" size={20} color={theme.colors.onSurface} />
+                </Pressable>
               )}
             </View>
           )}

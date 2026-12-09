@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { BrandAppbar } from "@/components/BrandAppbar";
+import { referralShareMessage } from "../../shared/app-download";
 import { Share, StyleSheet, View } from "react-native";
 import {
   Appbar,
@@ -34,7 +35,6 @@ export default function Referral() {
 
   const data = summary.data;
   const myCode = data?.code ?? "AHO";
-  const shareUrl = data?.shareUrl ?? `https://aho-eg.com/?ref=${myCode}`;
 
   const redeem = useMutation({
     mutationFn: (value: string) => referralRepo.redeem(value),
@@ -59,10 +59,7 @@ export default function Referral() {
 
   const share = () =>
     Share.share({
-      message: t(
-        `حمّل AHO واستخدم كود الدعوة ${myCode} وهتاخد خصم على أول طلب: ${shareUrl}`,
-        `Download AHO and use my referral code ${myCode} for a discount on your first order: ${shareUrl}`,
-      ),
+      message: referralShareMessage(myCode, language === "ar" ? "ar" : "en"),
     }).catch(() => {});
 
   return (

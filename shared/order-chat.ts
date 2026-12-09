@@ -3,7 +3,7 @@ export const CHAT_MESSAGE_LIMIT = 2000;
 export type ChatMessage = {
   id: string;
   orderId: string;
-  sender: "customer" | "merchant";
+  sender: "customer" | "merchant" | "rider";
   text: string;
   createdAt: string;
   readAt: string | null;
@@ -23,12 +23,20 @@ export type OrderChat = {
 export function canWriteOrderChat(status: string, receivedByStore: boolean) {
   return receivedByStore && ["pending", "accepted", "preparing", "ready", "assigned"].includes(status);
 }
-export function chatWritable(chat: OrderChat) {
-  return chat.canSend && canWriteOrderChat(chat.orderStatus, chat.receivedByStore);
+/** Who the customer talks to: the order's store, or the courier assigned to it. */
+export type ChatChannel = "store" | "rider";
+/** Courier chat opens once a courier is assigned and closes at delivery. */
+export const RIDER_CHAT_STATUSES = ["assigned", "picked_up", "on_the_way", "arrived"];
+export function canWriteRiderChat(status: string) {
+  return RIDER_CHAT_STATUSES.includes(status);
 }
-export function chatPath(orderId: string) {
+export function chatWritable(chat: OrderChat, channel: ChatChannel = "store") {
+  if (!chat.canSend) return false;
+  return channel === "rider" ? canWriteRiderChat(chat.orderStatus) : canWriteOrderChat(chat.orderStatus, chat.receivedByStore);
+}
+export function chatPath(orderId: string, channel: ChatChannel = "store") {
   if (!/^[A-Za-z0-9_-]{1,64}$/.test(orderId)) throw new Error("Invalid order ID");
-  return `/customer/orders/${orderId}/chat`;
+  return `/customer/orders/${orderId}/${channel === "rider" ? "rider-chat" : "chat"}`;
 }
 export function chatMessageInput(text: string, clientMessageId: string) {
   const trimmed = text.trim();
@@ -44,12 +52,13 @@ export function mergeChatMessages(...pages: ChatMessage[][]): ChatMessage[] {
   return [...byId.values()].sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id));
 }
 export type ChatTransport = <T>(path: string, options?: { method?: string; body?: string; headers?: Record<string, string> }) => Promise<T>;
-export function createOrderChatRepository(request: ChatTransport) {
+export function createOrderChatRepository(request: ChatTransport, channel: ChatChannel = "store") {
+  const chatPath_ = (orderId: string) => chatPath(orderId, channel);
   return {
     async get(orderId: string, before?: string): Promise<OrderChat> {
       const query = new URLSearchParams({ limit: "40" });
       if (before) query.set("before", before);
-      const chat = await request<OrderChat>(`${chatPath(orderId)}?${query}`);
+      const chat = await request<OrderChat>(`${chatPath_(orderId)}?${query}`);
       if (chat.orderId !== orderId || !Array.isArray(chat.messages) || chat.messages.some(m => m.orderId !== orderId)) {
         throw new Error("Invalid chat response");
       }
@@ -57,7 +66,7 @@ export function createOrderChatRepository(request: ChatTransport) {
     },
     async send(orderId: string, text: string, clientMessageId: string) {
       const input = chatMessageInput(text, clientMessageId);
-      const message = await request<ChatMessage>(chatPath(orderId), {
+      const message = await request<ChatMessage>(chatPath_(orderId), {
         method: "POST", body: JSON.stringify(input), headers: { "Idempotency-Key": clientMessageId },
       });
       if (!message.id || message.orderId !== orderId || message.clientMessageId !== clientMessageId || message.sender !== "customer") {
@@ -66,7 +75,7 @@ export function createOrderChatRepository(request: ChatTransport) {
       return message;
     },
     read(orderId: string, lastMessageId: string) {
-      return request<void>(`${chatPath(orderId)}/read`, { method: "POST", body: JSON.stringify({ lastMessageId }) });
+      return request<void>(`${chatPath_(orderId)}/read`, { method: "POST", body: JSON.stringify({ lastMessageId }) });
     },
   };
 }

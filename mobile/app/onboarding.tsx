@@ -57,6 +57,8 @@ export default function Onboarding() {
         <AppImage uri={slide.image} style={StyleSheet.absoluteFill} contentFit="contain" priority="high" accessibilityLabel={slide.title} />
       </Animated.View>
       <View style={styles.shade} pointerEvents="none" />
+      {/* Tapping anywhere on the welcome posters skips them, like the تخطي button. */}
+      <Pressable onPress={finish} style={StyleSheet.absoluteFill} accessibilityRole="button" accessibilityLabel="تخطي شاشة الترحيب" />
       <SafeAreaView edges={["top"]} style={styles.back}>
         <BackButton color={colors.onPrimary} onPress={() => index > 0 ? setIndex(index - 1) : finish()} />
       </SafeAreaView>
@@ -74,7 +76,7 @@ export default function Onboarding() {
           <Pressable onPress={next} style={styles.primary} accessibilityRole="button">
             <Text style={styles.primaryText}>{last ? "إبدأ الآن" : "التالي"}</Text>
           </Pressable>
-          <Pressable onPress={finish} style={styles.skip} accessibilityRole="button" accessibilityLabel="تخطي شاشة الترحيب">
+          <Pressable onPress={finish} style={styles.skip} accessibilityRole="button" accessibilityLabel="تخطي">
             <Text style={styles.skipText}>تخطي</Text>
           </Pressable>
         </View>

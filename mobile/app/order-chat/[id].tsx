@@ -10,24 +10,27 @@ import { BackButton } from "@/components/BackButton";
 import { ApiError, useAuthed } from "@/lib/api";
 import { accountOwner } from "@/lib/storage";
 import { usePrefs } from "@/lib/prefs";
-import { orderChatRepo, chatWritable, canWriteOrderChat, CHAT_MESSAGE_LIMIT, mergeChatMessages, type ChatMessage } from "@/lib/order-chat";
+import { orderChatRepo, riderChatRepo, chatWritable, canWriteOrderChat, canWriteRiderChat, CHAT_MESSAGE_LIMIT, mergeChatMessages, type ChatMessage, type ChatChannel } from "@/lib/order-chat";
 
 export default function OrderChatScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, with: peer } = useLocalSearchParams<{ id: string; with?: string }>();
+  const channel: ChatChannel = peer === "rider" ? "rider" : "store";
   const authed = useAuthed();
   const router = useRouter();
   const { colors } = useTheme();
   const { language, t } = usePrefs();
   return <SafeAreaView edges={["bottom"]} style={{ flex: 1, backgroundColor: colors.background }}>
-    <BrandAppbar><BackButton color={colors.onPrimary} /><Appbar.Content title={t("محادثة الطلب", "Order conversation")} /></BrandAppbar>
-    {authed && id ? <Conversation key={`${accountOwner()}:${id}`} orderId={id} /> : <View style={{ padding: 24, gap: 16 }}>
+    <BrandAppbar><BackButton color={colors.onPrimary} /><Appbar.Content title={channel === "rider" ? t("محادثة الكابتن", "Driver conversation") : t("محادثة الطلب", "Order conversation")} /></BrandAppbar>
+    {authed && id ? <Conversation key={`${accountOwner()}:${channel}:${id}`} orderId={id} channel={channel} /> : <View style={{ padding: 24, gap: 16 }}>
       <Text>سجل دخولك لعرض المحادثة</Text>
-      <Button mode="contained" onPress={() => router.push({ pathname: "/(auth)/login", params: { redirect: `/order-chat/${id}` } })}>تسجيل الدخول</Button>
+      <Button mode="contained" onPress={() => router.push({ pathname: "/(auth)/login", params: { redirect: channel === "rider" ? `/order-chat/${id}?with=rider` : `/order-chat/${id}` } })}>تسجيل الدخول</Button>
     </View>}
   </SafeAreaView>;
 }
 
-function Conversation({ orderId }: { orderId: string }) {
+function Conversation({ orderId, channel }: { orderId: string; channel: ChatChannel }) {
+  const repo = channel === "rider" ? riderChatRepo : orderChatRepo;
+  const rider = channel === "rider";
   const { colors } = useTheme();
   const { language, t } = usePrefs();
   const [foreground, setForeground] = useState(AppState.currentState === "active");
@@ -46,11 +49,12 @@ function Conversation({ orderId }: { orderId: string }) {
     return () => sub.remove();
   }, []);
   const query = useQuery({
-    queryKey: ["order-chat", accountOwner(), orderId], queryFn: () => orderChatRepo.get(orderId),
+    queryKey: ["order-chat", channel, accountOwner(), orderId], queryFn: () => repo.get(orderId),
     enabled: foreground && focused, retry: false, staleTime: 0, gcTime: 0,
     refetchInterval: q => {
       if (!foreground || !focused || (q.state.error instanceof ApiError && [401, 403, 404, 501].includes(q.state.error.status))) return false;
       const data = q.state.data;
+      if (rider) return data && !canWriteRiderChat(data.orderStatus) && data.orderStatus !== "ready" ? false : 4000;
       return data?.receivedByStore && !canWriteOrderChat(data.orderStatus, true) ? false : 4000;
     },
     refetchIntervalInBackground: false,
@@ -58,16 +62,16 @@ function Conversation({ orderId }: { orderId: string }) {
   const chat = query.data;
   useEffect(() => { if (chat) setOlder(previous => mergeChatMessages(previous, chat.messages)); }, [chat]);
   const messages = mergeChatMessages(older, chat?.messages ?? []);
-  const latestMerchant = [...messages].reverse().find(m => m.sender === "merchant");
+  const latestMerchant = [...messages].reverse().find(m => m.sender !== "customer");
   useEffect(() => {
     if (!foreground || !focused || !latestMerchant || lastRead.current === latestMerchant.id) return;
     const messageId = latestMerchant.id;
     lastRead.current = messageId;
-    void orderChatRepo.read(orderId, messageId).catch(() => { if (lastRead.current === messageId) lastRead.current = null; });
+    void repo.read(orderId, messageId).catch(() => { if (lastRead.current === messageId) lastRead.current = null; });
   }, [foreground, focused, latestMerchant?.id, query.dataUpdatedAt, orderId]);
-  const writable = !!chat && chatWritable(chat) && !query.isError && foreground && focused;
+  const writable = !!chat && chatWritable(chat, channel) && !query.isError && foreground && focused;
   const send = useMutation({
-    mutationFn: async (input: { text: string; id: string }) => orderChatRepo.send(orderId, input.text, input.id),
+    mutationFn: async (input: { text: string; id: string }) => repo.send(orderId, input.text, input.id),
     retry: false,
     onSuccess: (message, input) => {
       setOlder(previous => mergeChatMessages(previous, [message]));
@@ -78,7 +82,7 @@ function Conversation({ orderId }: { orderId: string }) {
     onError: () => { setError("تعذر إرسال الرسالة، حاول تاني."); void query.refetch(); },
   });
   const history = useMutation({
-    mutationFn: (before: string) => orderChatRepo.get(orderId, before),
+    mutationFn: (before: string) => repo.get(orderId, before),
     onSuccess: page => { setOlder(previous => mergeChatMessages(page.messages, previous)); setCursor(page.nextCursor); setError(null); },
     onError: () => setError("تعذر تحميل الرسائل السابقة"),
   });
@@ -92,7 +96,7 @@ function Conversation({ orderId }: { orderId: string }) {
   const unavailable = query.error instanceof ApiError && [404, 501].includes(query.error.status);
   return <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={{ flex: 1 }}>
     <View style={{ paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1, borderColor: colors.outlineVariant, gap: 4 }}>
-      <NativeText nativeID="order-chat-original" style={{ color: colors.onSurface, fontSize: 16, fontWeight: "700" }}>{chat?.storeName ?? t("المتجر", "Store")}</NativeText>
+      <NativeText nativeID="order-chat-original" style={{ color: colors.onSurface, fontSize: 16, fontWeight: "700" }}>{rider ? t("كابتن الطلب", "Order driver") : chat?.storeName ?? t("المتجر", "Store")}</NativeText>
       <Text style={{ color: colors.onSurfaceVariant }}>{`#${orderId.slice(-10)}`}</Text>
     </View>
     <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={{ padding: 16, gap: 14 }} keyboardShouldPersistTaps="handled"
@@ -116,9 +120,9 @@ function Conversation({ orderId }: { orderId: string }) {
       </View>)}
     </ScrollView>
     {error && <Text style={{ paddingHorizontal: 16, paddingBottom: 8, color: colors.error }} accessibilityRole="alert">{error}</Text>}
-    {chat && !chatWritable(chat) && <Text style={{ padding: 16, color: colors.onSurfaceVariant }}>{chat.receivedByStore ? "المحادثة للقراءة فقط" : "في انتظار وصول الطلب للمتجر"}</Text>}
+    {chat && !chatWritable(chat, channel) && <Text style={{ padding: 16, color: colors.onSurfaceVariant }}>{rider ? (canWriteRiderChat(chat.orderStatus) ? "المحادثة للقراءة فقط" : ["delivered", "cancelled"].includes(chat.orderStatus) ? "المحادثة للقراءة فقط" : "المحادثة هتتفتح أول ما كابتن يستلم طلبك") : chat.receivedByStore ? "المحادثة للقراءة فقط" : "في انتظار وصول الطلب للمتجر"}</Text>}
     <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 8, padding: 12, borderTopWidth: 1, borderColor: colors.outlineVariant, backgroundColor: colors.surface }}>
-      <TextInput mode="outlined" multiline value={draft} onChangeText={setDraft} placeholder={t("اكتب رسالتك للمتجر", "Write your message to the store")} maxLength={CHAT_MESSAGE_LIMIT} disabled={!writable || send.isPending} style={{ flex: 1, maxHeight: 128 }} />
+      <TextInput mode="outlined" multiline value={draft} onChangeText={setDraft} placeholder={rider ? t("اكتب رسالتك للكابتن", "Write your message to the driver") : t("اكتب رسالتك للمتجر", "Write your message to the store")} maxLength={CHAT_MESSAGE_LIMIT} disabled={!writable || send.isPending} style={{ flex: 1, maxHeight: 128 }} />
       <IconButton icon="send" mode="contained" accessibilityLabel={t("إرسال الرسالة", "Send message")} disabled={!writable || !draft.trim() || send.isPending} loading={send.isPending} onPress={submit} />
     </View>
   </KeyboardAvoidingView>;

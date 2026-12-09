@@ -40,3 +40,15 @@ describe("order conversation rules", () => {
   });
   test("cold-launch back returns to the corresponding order", () => expect(backFallback("/order-chat/order_1")).toBe("/order/order_1"));
 });
+import { chatPath, canWriteRiderChat } from "../../shared/order-chat";
+describe("driver chat", () => {
+  test("uses its own conversation, separate from the store chat", () => {
+    expect(chatPath("order_1", "rider")).toBe("/customer/orders/order_1/rider-chat");
+    expect(chatPath("order_1")).toBe("/customer/orders/order_1/chat");
+  });
+  test("opens once a driver is assigned and closes at delivery", () => {
+    expect(canWriteRiderChat("ready")).toBe(false);
+    for (const s of ["assigned", "picked_up", "on_the_way", "arrived"]) expect(canWriteRiderChat(s)).toBe(true);
+    expect(canWriteRiderChat("delivered")).toBe(false);
+  });
+});
