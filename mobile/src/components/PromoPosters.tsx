@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { FlatList, Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
+import { FlatList, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { useTheme } from "react-native-paper";
 import { useIsFocused } from "@react-navigation/native";
 import { AppImage } from "@/components/AppImage";
 import { POSTERS as BUILT_IN } from "@/lib/promo";
@@ -11,8 +12,12 @@ import { storeQuery } from "@/lib/queries";
 import { AnimatedPromoModal } from "./AnimatedPromoModal";
 
 /** Home poster row (dashboard-managed) — story-style portrait posters with a full-screen viewer, like the website. */
-export function PromoPosters() {
+/** Built-in posters that stand for a home section open that section; others are not tappable. */
+const POSTER_SECTION: Record<string, string> = { food: "restaurant", market: "grocery", pharmacy: "pharmacy" };
+
+export function PromoPosters({ onSection }: { onSection?: (type: string) => void }) {
   const router = useRouter();
+  const c = useTheme().colors;
   const qc = useQueryClient();
   const [open, setOpen] = useState<number | null>(null);
   // Dashboard posters replace the built-in set as soon as any are published.
@@ -20,7 +25,7 @@ export function PromoPosters() {
   const POSTERS = managed.length ? managed : BUILT_IN.map((p) => ({ ...p, storeId: null }));
   const selected = open === null ? undefined : POSTERS[open];
   const { width } = useWindowDimensions();
-  const cardW = Math.min(220, Math.round(width * 0.46));
+  const cardW = Math.round(width * 0.75);
   const step = cardW + 12;
   const list = useRef<FlatList<(typeof POSTERS)[number]>>(null);
   const [index, setIndex] = useState(0);
@@ -42,6 +47,7 @@ export function PromoPosters() {
 
   return (
     <View style={{ marginTop: 20 }}>
+      <Text style={[styles.title, { color: c.onSurface }]}>اكتشف مع أهو</Text>
       <FlatList
         ref={list}
         horizontal
@@ -53,11 +59,19 @@ export function PromoPosters() {
         decelerationRate="fast"
         getItemLayout={(_, i) => ({ length: step, offset: step * i, index: i })}
         onScrollBeginDrag={() => setPaused(true)}
-        onMomentumScrollEnd={(e) => { setIndex(Math.round(Math.abs(e.nativeEvent.contentOffset.x) / step)); setPaused(false); }}
+        snapToAlignment="start"
+        disableIntervalMomentum
+        onMomentumScrollEnd={(e) => { setIndex(Math.min(POSTERS.length - 1, Math.max(0, Math.round(Math.abs(e.nativeEvent.contentOffset.x) / step)))); setPaused(false); }}
         renderItem={({ item: p, index: i }) => (
-          <Pressable onPressIn={() => { if (p.storeId) void qc.prefetchQuery(storeQuery(p.storeId)); }} onPress={() => p.storeId ? router.push(`/store/${p.storeId}`) : setOpen(i)} accessibilityRole="button" accessibilityLabel={p.label} style={[styles.card, { width: cardW }]}>
-            <AppImage uri={p.src} bundledFallback={require("../../assets/categories/market.jpg")} style={StyleSheet.absoluteFill} contentFit="contain" recyclingKey={p.id} decorative />
-          </Pressable>
+          (() => {
+            const section = POSTER_SECTION[p.id];
+            const action = p.storeId ? () => router.push(`/store/${p.storeId}`) : section && onSection ? () => onSection(section) : undefined;
+            return (
+              <Pressable disabled={!action} onPressIn={() => { if (p.storeId) void qc.prefetchQuery(storeQuery(p.storeId)); }} onPress={action} accessibilityRole={action ? "button" : "image"} accessibilityLabel={p.label} style={[styles.card, { width: cardW }]}>
+                <AppImage uri={p.src} bundledFallback={require("../../assets/categories/market.jpg")} style={StyleSheet.absoluteFill} contentFit="cover" recyclingKey={p.id} decorative />
+              </Pressable>
+            );
+          })()
         )}
       />
       {POSTERS.length > 1 && (
@@ -74,8 +88,8 @@ export function PromoPosters() {
 }
 
 const styles = StyleSheet.create({
-  title: { fontSize: 16, fontWeight: "900", paddingHorizontal: 16, marginBottom: 12, textAlign: "left" },
-  dots: { flexDirection: "row", justifyContent: "center", gap: 6, marginTop: 4 },
+  title: { fontSize: 18, fontWeight: "700", paddingHorizontal: 16, marginBottom: 12, textAlign: "left" },
+  dots: { flexDirection: "row", justifyContent: "center", gap: 6, marginTop: 8 },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: brandTint(0.25) },
   dotOn: { width: 18, backgroundColor: BRAND },
   row: { gap: 12, paddingHorizontal: 16, paddingBottom: 8 },
@@ -83,10 +97,7 @@ const styles = StyleSheet.create({
     aspectRatio: 9 / 16,
     borderRadius: 16,
     overflow: "hidden",
-    borderWidth: 2,
-    borderColor: brandTint(0.2),
-    backgroundColor: BRAND,
-    elevation: 3,
+    backgroundColor: brandTint(0.08),
   },
   viewer: { flex: 1, backgroundColor: "rgba(17,24,39,0.92)", alignItems: "center", justifyContent: "center", padding: 16 },
   full: { width: "100%", height: "100%", borderRadius: 16 },

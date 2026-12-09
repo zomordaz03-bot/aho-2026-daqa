@@ -104,7 +104,7 @@ export default function Home() {
           <Text style={[styles.sub, { color: c.onSurfaceVariant }]}>إيه اللي تحب تطلبه دلوقتي؟</Text>
         </View>
       )}
-      {!activeFilter && <PromoPosters />}
+      {!activeFilter && <PromoPosters onSection={(t) => { setType(t); storeList.current?.scrollToOffset({ offset: 0, animated: true }); }} />}
       {!activeFilter && <FlashSale storeIds={stores.map((s) => s._id)} />}
 
       {!activeFilter && featuredRow.length > 0 && (
