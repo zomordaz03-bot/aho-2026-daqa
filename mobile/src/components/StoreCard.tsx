@@ -74,6 +74,7 @@ function StoreCardBase({ store, onPress }: { store: Store; onPress: () => void }
       style={({ pressed }) => [
         styles.card,
         { backgroundColor: c.surface, borderColor: c.outlineVariant, transform: [{ scale: pressed ? 0.98 : 1 }] },
+        !store.isOpen && styles.dim,
       ]}
     >
       <View style={styles.coverWrap}>
@@ -107,7 +108,11 @@ function StoreCardBase({ store, onPress }: { store: Store; onPress: () => void }
           <MaterialCommunityIcons name="clock-outline" size={14} color={c.onSurfaceVariant} />
           <Text style={[styles.metaText, { color: c.onSurfaceVariant }]}>{arabicDigits(eta)} د</Text>
           <View style={[styles.dot, { backgroundColor: c.outline }]} />
-          <Text style={[styles.metaText, { color: c.onSurfaceVariant }]}>توصيل {formatEGP(store.deliveryFee)}</Text>
+          {store.deliveryFee === 0 ? (
+            <Text style={[styles.metaText, styles.freeMeta]}>توصيل مجاني</Text>
+          ) : (
+            <Text style={[styles.metaText, { color: c.onSurfaceVariant }]}>توصيل {formatEGP(store.deliveryFee)}</Text>
+          )}
           {typeof store.minOrder === "number" && store.minOrder > 0 && (
             <>
               <View style={[styles.dot, { backgroundColor: c.outline }]} />
@@ -132,16 +137,22 @@ export function StoreCardCompact({ store, onPress }: { store: Store; onPress: ()
       onPress={onPress}
       onPressIn={() => { void qc.prefetchQuery(storeQuery(store._id)); }}
       accessibilityRole="button"
-      accessibilityLabel={store.name}
+      accessibilityLabel={`${store.name}${store.isOpen ? "" : ". مغلق الآن"}`}
       style={({ pressed }) => [
         styles.compact,
         { backgroundColor: c.surface, borderColor: c.outlineVariant, transform: [{ scale: pressed ? 0.97 : 1 }] },
+        !store.isOpen && styles.dim,
       ]}
     >
       <View style={{ height: 112 }}>
         <StoreArt store={store} style={StyleSheet.absoluteFill} iconSize={40} />
         {hasCover(store) && <View style={styles.scrim} pointerEvents="none" />}
         <FavButton store={store} size={32} />
+        {!store.isOpen && (
+          <View style={styles.closedSm}>
+            <Text style={styles.closedText}>مغلق الآن</Text>
+          </View>
+        )}
         <StoreArt store={store} logo style={[styles.logoSm, { borderColor: c.surface, backgroundColor: c.surface }]} iconSize={18} />
       </View>
       <View style={{ padding: 12 }}>
@@ -152,8 +163,10 @@ export function StoreCardCompact({ store, onPress }: { store: Store; onPress: ()
         <View style={[styles.meta, { marginTop: 8 }]}>
           <MaterialCommunityIcons name="clock-outline" size={12} color={c.onSurfaceVariant} />
           <Text style={{ fontSize: 11, color: c.onSurfaceVariant }}>
-            {arabicDigits(store.etaMinutes ?? 30)} د · {formatEGP(store.deliveryFee)}
-          </Text>
+            {arabicDigits(store.etaMinutes ?? 30)} د · </Text>
+          {store.deliveryFee === 0
+            ? <Text style={[{ fontSize: 11 }, styles.freeMeta]}>توصيل مجاني</Text>
+            : <Text style={{ fontSize: 11, color: c.onSurfaceVariant }}>{formatEGP(store.deliveryFee)}</Text>}
         </View>
       </View>
     </Pressable>
@@ -177,6 +190,9 @@ const styles = StyleSheet.create({
   closed: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(0,0,0,0.45)" },
   closedText: { backgroundColor: "#DC2626", color: "#fff", fontWeight: "900", fontSize: 12, paddingHorizontal: 12, paddingVertical: 4, borderRadius: 999, overflow: "hidden" },
   free: { position: "absolute", bottom: 12, start: 12, flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: "rgba(16,185,129,0.95)", borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
+  dim: { opacity: 0.72 },
+  freeMeta: { color: "#1F8A4C", fontWeight: "700" },
+  closedSm: { position: "absolute", top: 10, end: 10, zIndex: 2 },
   freeText: { color: "#fff", fontSize: 11, fontWeight: "700" },
   logo: { position: "absolute", bottom: -24, end: 16, width: 64, height: 64, borderRadius: 32, borderWidth: 4 },
   logoSm: { position: "absolute", bottom: 8, end: 8, width: 40, height: 40, borderRadius: 20, borderWidth: 2 },

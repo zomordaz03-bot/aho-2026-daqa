@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { Animated, FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useTheme } from "react-native-paper";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
@@ -71,13 +71,14 @@ export default function Home() {
   const stores = useMemo(() => {
     const origin = address && Number.isFinite(address.lat) ? address : detected ?? zone;
     const list = sortStoresByNearest(query.data ?? [], origin, zoneId);
-    return openOnly ? list.filter((s) => s.isOpen) : list;
+    // Open stores first; the nearest-first order is kept within each group (stable sort).
+    const ordered = [...list].sort((a, b) => Number(b.isOpen) - Number(a.isOpen));
+    return openOnly ? ordered.filter((s) => s.isOpen) : ordered;
   }, [query.data, openOnly, address, detected, zone, zoneId]);
 
   // Top rated: only stores with real ratings, highest first; hidden when none are rated.
   const topRated = useMemo(() => stores.filter((s) => typeof s.rating === "number" && s.rating > 0).sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0)).slice(0, 8), [stores]);
   const activeFilter = type !== "all" || !!category || openOnly;
-  const featured = stores.slice(0, 5);
   // Featured row is chosen from the content dashboard; nearby stores fill in until then.
   const managedFeatured = useAppContent("featured_store");
   const featuredDetails = useQueries({ queries: managedFeatured.map((f) => ({
@@ -85,7 +86,8 @@ export default function Home() {
     enabled: focused && !!f.storeId && !stores.some((s) => s._id === f.storeId),
   })) });
   const pinned = managedFeatured.map((f, i) => stores.find((s) => s._id === f.storeId) ?? featuredDetails[i]?.data?.store).filter((x): x is Store => !!x);
-  const featuredRow = pinned.length ? pinned : featured;
+  // Only dashboard-picked stores: repeating the nearby list right under it adds nothing.
+  const featuredRow = pinned;
   const open = (s: Store) => router.push(`/store/${s._id}`);
   const clearFilters = useCallback(() => {
     const defaults = mainHomeSearch();
@@ -96,17 +98,67 @@ export default function Home() {
   }, []);
   useEffect(() => subscribeHomePress(clearFilters), [clearFilters]);
 
+  // Collapsing header: the address bar slides away while scrolling down and returns on scroll up;
+  // the search box stays pinned. Native-driver transform only, so scrolling never stutters.
+  const scrollY = useRef(new Animated.Value(0)).current;
+  const [barH, setBarH] = useState(0);
+  const [topH, setTopH] = useState(0);
+  const clampedY = useMemo(() => Animated.diffClamp(scrollY, 0, Math.max(1, barH)), [scrollY, barH]);
+  const topShift = clampedY.interpolate({ inputRange: [0, Math.max(1, barH)], outputRange: [0, -Math.max(1, barH)], extrapolate: "clamp" });
+  const barFade = clampedY.interpolate({ inputRange: [0, Math.max(1, barH)], outputRange: [1, 0], extrapolate: "clamp" });
+  const onScroll = useMemo(() => Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: true }), [scrollY]);
+  const refresh = () => {
+    void query.refetch();
+    void queryClient.invalidateQueries({ queryKey: ["app-content"] });
+    if (me.isSuccess) void notes.refetch();
+  };
+  const outOfArea = !activeFilter;
+
   const header = (
     <View>
+      {/* Filter chips */}
+      <View>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
+          {MAIN_SECTIONS.map((section) => (
+            <Pressable key={section.id} accessibilityRole="button" accessibilityLabel={section.name}
+              accessibilityState={{ selected: type === section.type }} onPress={() => setType(type === section.type ? "all" : section.type)}
+              style={styles.sectionItem}>
+              <View style={[styles.sectionPicture, { backgroundColor: c.surfaceVariant, borderColor: type === section.type ? ACCENT : c.outlineVariant }]}>
+                <Image source={section.image} contentFit="contain" cachePolicy="memory-disk" style={styles.sectionImage} />
+              </View>
+              <Text numberOfLines={1} style={[styles.sectionLabel, { color: type === section.type ? BRAND : c.onSurface, borderBottomColor: type === section.type ? ACCENT : "transparent" }]}>{section.name}</Text>
+            </Pressable>
+          ))}
+          <Chip active={type === "all"} onPress={() => setType("all")} label="الكل" icon="view-grid-outline" />
+          <Chip active={openOnly} activeColor={ACCENT} onPress={() => setOpenOnly((v) => !v)} label="المفتوح فقط" icon="tune-variant" />
+        </ScrollView>
+      </View>
+
+      {activeFilter && (
+        <View style={[styles.row, { paddingHorizontal: 16, paddingBottom: 4, flexWrap: "wrap", gap: 8 }]}>
+          <Pressable onPress={clearFilters} accessibilityRole="button">
+            <Text style={{ color: BRAND, fontSize: 11, fontWeight: "700", textDecorationLine: "underline" }}>مسح الكل</Text>
+          </Pressable>
+        </View>
+      )}
+
       {!activeFilter && (
         <View style={styles.greeting}>
           <Text style={[styles.h1, { color: c.onSurface }]}>أهلاً {me.data?.name || "بيك"} 👋</Text>
           <Text style={[styles.sub, { color: c.onSurfaceVariant }]}>إيه اللي تحب تطلبه دلوقتي؟</Text>
         </View>
       )}
-      {!activeFilter && <PromoPosters onSection={(t) => { setType(t); storeList.current?.scrollToOffset({ offset: 0, animated: true }); }} />}
       {!activeFilter && <FlashSale storeIds={stores.map((s) => s._id)} />}
 
+      <Section
+        title={activeFilter ? `النتائج (${query.isLoading ? "..." : arabicDigits(stores.length)})` : "قريب منك"}
+        subtitle={activeFilter ? "متاجر مطابقة لبحثك" : "متاجر يمكن أن تصلك بسرعة"}
+      />
+    </View>
+  );
+
+  const footer = query.isLoading || query.isError ? null : (
+    <View>
       {!activeFilter && featuredRow.length > 0 && (
         <Section title="مميز عندنا">
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingHorizontal: 16, paddingBottom: 8 }}>
@@ -127,17 +179,16 @@ export default function Home() {
         </Section>
       )}
 
-      <Section
-        title={activeFilter ? `النتائج (${query.isLoading ? "..." : arabicDigits(stores.length)})` : "قريب منك"}
-        subtitle={activeFilter ? "متاجر مطابقة لبحثك" : "متاجر يمكن أن تصلك بسرعة"}
-      />
+      {!activeFilter && <PromoPosters onSection={(t) => { setType(t); storeList.current?.scrollToOffset({ offset: 0, animated: true }); }} />}
+      <HomeDiscovery stores={query.data ?? []} category={category} onCategory={(id) => { setCategory(id); storeList.current?.scrollToOffset({ offset: 0, animated: true }); }} />
     </View>
   );
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: c.background }} edges={[]}>
+      <Animated.View onLayout={(e) => setTopH(e.nativeEvent.layout.height)} style={[styles.top, { backgroundColor: c.background, transform: [{ translateY: topShift }] }]}>
       {/* App bar: same AHO blue brand header as every other screen */}
-      <View style={[styles.appBar, { paddingTop: insets.top + 8 }]}>
+      <Animated.View onLayout={(e) => setBarH(e.nativeEvent.layout.height)} style={[styles.appBar, { paddingTop: insets.top + 8, opacity: barFade }]}>
         <View style={styles.addrWrap}>
           <View style={[styles.logoWrap, shadow.card]}>
             <Image source={require("../../assets/logo-tight.png")} style={{ width: 48, height: 48 }} contentFit="cover" accessibilityLabel="AHO" />
@@ -167,9 +218,9 @@ export default function Home() {
             {hasUnread && <View style={styles.unreadDot} />}
           </Pressable>
         </View>
-      </View>
+      </Animated.View>
 
-      {/* Search */}
+      {/* Search: stays pinned at the top while the address bar slides away */}
       <View style={{ paddingHorizontal: 16, paddingTop: 12, marginBottom: 12 }}>
       <Pressable
         onPress={() => router.push("/(tabs)/search")}
@@ -180,38 +231,12 @@ export default function Home() {
         <Text style={{ color: c.onSurfaceVariant, fontSize: 14, flex: 1, textAlign: "left" }}>ابحث عن متجر أو قسم...</Text>
       </Pressable>
       </View>
+      </Animated.View>
 
-      {/* Filter chips */}
-      <View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
-          {MAIN_SECTIONS.map((section) => (
-            <Pressable key={section.id} accessibilityRole="button" accessibilityLabel={section.name}
-              accessibilityState={{ selected: type === section.type }} onPress={() => setType(type === section.type ? "all" : section.type)}
-              style={styles.sectionItem}>
-              <View style={[styles.sectionPicture, { backgroundColor: c.surfaceVariant, borderColor: type === section.type ? ACCENT : c.outlineVariant }]}>
-                <Image source={section.image} contentFit="contain" cachePolicy="memory-disk" style={styles.sectionImage} />
-              </View>
-              <Text numberOfLines={1} style={[styles.sectionLabel, { color: type === section.type ? BRAND : c.onSurface, borderBottomColor: type === section.type ? ACCENT : "transparent" }]}>{section.name}</Text>
-            </Pressable>
-          ))}
-          <Chip active={type === "all"} onPress={() => setType("all")} label="الكل" icon="view-grid-outline" />
-          <Chip active={openOnly} activeColor={ACCENT} onPress={() => setOpenOnly((v) => !v)} label="المفتوح فقط" icon="tune-variant" />
-        </ScrollView>
-      </View>
-
-      {activeFilter && (
-        <View style={[styles.row, { paddingHorizontal: 16, paddingBottom: 4, flexWrap: "wrap", gap: 8 }]}>
-          <Pressable onPress={clearFilters} accessibilityRole="button">
-            <Text style={{ color: BRAND, fontSize: 11, fontWeight: "700", textDecorationLine: "underline" }}>مسح الكل</Text>
-          </Pressable>
-        </View>
-      )}
-
-      {query.isError ? (
-        <ErrorState error={query.error} onRetry={() => query.refetch()} />
-      ) : (
-        <FlatList
-          ref={storeList}
+        <Animated.FlatList
+          ref={storeList as never}
+          onScroll={onScroll}
+          scrollEventThrottle={16}
           key={storeColumns}
           numColumns={storeColumns}
           columnWrapperStyle={storeColumns > 1 ? { gap: 12, paddingHorizontal: 16 } : undefined}
@@ -219,19 +244,21 @@ export default function Home() {
           initialNumToRender={4}
           maxToRenderPerBatch={6}
           windowSize={7}
-          data={query.isLoading ? [] : stores}
+          data={query.isLoading || query.isError ? [] : stores}
           keyExtractor={(s) => s._id}
           ListHeaderComponent={header}
-          ListFooterComponent={query.isLoading ? null : <HomeDiscovery stores={query.data ?? []} category={category} onCategory={(id) => { setCategory(id); storeList.current?.scrollToOffset({ offset: 0, animated: true }); }} />}
-          contentContainerStyle={[{ paddingBottom: tabSpace }, storeColumns > 1 && { alignSelf: "center", width: "100%", maxWidth: 1200 }]}
-          refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={() => { void query.refetch(); void queryClient.invalidateQueries({ queryKey: ["app-content"] }); }} colors={[BRAND]} />}
-          renderItem={({ item }) => (
+          ListFooterComponent={footer}
+          contentContainerStyle={[{ paddingTop: topH, paddingBottom: tabSpace }, storeColumns > 1 && { alignSelf: "center", width: "100%", maxWidth: 1200 }]}
+          refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={refresh} colors={[BRAND]} tintColor={BRAND} progressViewOffset={topH} />}
+          renderItem={({ item }: { item: Store }) => (
             <View style={storeColumns > 1 ? { flex: 1 } : { paddingHorizontal: 16 }}>
               <StoreCard store={item} onPress={() => open(item)} />
             </View>
           )}
           ListEmptyComponent={
-            query.isLoading ? (
+            query.isError ? (
+              <ErrorState error={query.error} onRetry={() => query.refetch()} />
+            ) : query.isLoading ? (
               <View style={{ paddingHorizontal: 16, gap: 4 }}>
                 <StoreCardSkeleton />
                 <StoreCardSkeleton />
@@ -239,15 +266,14 @@ export default function Home() {
               </View>
             ) : (
               <EmptyState
-                title={activeFilter ? "لا توجد نتائج مطابقة" : "لا توجد متاجر متاحة"}
-                body={activeFilter ? "جرّب كلمة بحث أخرى أو غيّر التصنيف." : `لا توجد متاجر${zone ? ` في ${zone.nameAr}` : ""} حالياً.`}
-                actionLabel={activeFilter ? "مسح الفلاتر" : undefined}
-                onAction={activeFilter ? clearFilters : undefined}
+                title={outOfArea ? "لسه مش بنوصّل لمنطقتك" : "لا توجد نتائج مطابقة"}
+                body={outOfArea ? "تقدر تختار عنوان تاني أو تستلم طلبك من الفرع." : "جرّب كلمة بحث أخرى أو غيّر التصنيف."}
+                actionLabel={outOfArea ? "غيّر العنوان" : "مسح الفلاتر"}
+                onAction={outOfArea ? () => router.push("/addresses") : clearFilters}
               />
             )
           }
         />
-      )}
     </SafeAreaView>
   );
 }
@@ -407,6 +433,7 @@ function HeroCarousel({ stores, onOpenStore, active }: { stores: Store[]; onOpen
 }
 
 const styles = StyleSheet.create({
+  top: { position: "absolute", top: 0, left: 0, right: 0, zIndex: 10 },
   row: { flexDirection: "row", alignItems: "center", gap: 4 },
   appBar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12, backgroundColor: BRAND, borderBottomWidth: 3, borderBottomColor: ACCENT },
   addrWrap: { flex: 1, flexDirection: "row", alignItems: "center", gap: 12, minWidth: 0 },

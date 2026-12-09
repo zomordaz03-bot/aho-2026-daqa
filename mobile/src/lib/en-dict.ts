@@ -1,5 +1,8 @@
 // English translations of the app's Arabic UI strings (regenerate with the translation script).
 export const EN: Record<string, string> = {
+ "لسه مش بنوصّل لمنطقتك": "We don't deliver to your area yet",
+ "تقدر تختار عنوان تاني أو تستلم طلبك من الفرع.": "You can choose another address or pick up your order from the branch.",
+ "غيّر العنوان": "Change address",
  "ابحث عن شارع أو مكان": "Search for a street or place",
  "مسح البحث": "Clear search",
  "جاري البحث": "Searching",
