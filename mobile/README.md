@@ -4,7 +4,7 @@
 
 - **Android package**: `com.mohamedessa.aho`
 - **iOS bundle**: `com.aho.mohamedessa`
-- **الإصدار**: 2.1.6
+- **الإصدار**: 2.2.12 (versionCode 36)
 
 ## المعمارية
 
