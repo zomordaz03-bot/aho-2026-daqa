@@ -124,6 +124,12 @@ function StoreCardBase({ store, onPress }: { store: Store; onPress: () => void }
               <Text numberOfLines={1} style={[styles.metaText, { color: c.onSurfaceVariant }]}>{rating}</Text>
             </>
           )}
+          {(store.minOrder ?? 0) > 0 && (
+            <>
+              <Text style={[styles.sep, { color: c.outline }]}>·</Text>
+              <Text numberOfLines={1} style={[styles.metaText, { color: c.onSurfaceVariant }]}>{`حد أدنى ${formatEGP(store.minOrder)}`}</Text>
+            </>
+          )}
         </View>
       </View>
     </PressableScale>
@@ -185,6 +191,12 @@ export function StoreCardCompact({ store, onPress }: { store: Store; onPress: ()
               <Text style={[styles.sep, { color: c.outline }]}>·</Text>
               <MaterialCommunityIcons name="star-outline" size={iconSize.inline} color={c.onSurfaceVariant} />
               <Text numberOfLines={1} style={[styles.metaText, { color: c.onSurfaceVariant }]}>{rating}</Text>
+            </>
+          )}
+          {(store.minOrder ?? 0) > 0 && (
+            <>
+              <Text style={[styles.sep, { color: c.outline }]}>·</Text>
+              <Text numberOfLines={1} style={[styles.metaText, { color: c.onSurfaceVariant }]}>{`حد أدنى ${formatEGP(store.minOrder)}`}</Text>
             </>
           )}
         </View>

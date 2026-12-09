@@ -24,6 +24,7 @@ import { elevation, iconSize, radii, space, TAP_TARGET, textStartAlign, typeScal
 import { usePrefs } from "@/lib/prefs";
 import type { Store, Zone } from "@/lib/types";
 import { useTabBarSpace } from "@/lib/tab-bar-space";
+import { HomeStrips } from "@/components/home/HomeStrips";
 import { isUnread, notificationsQuery } from "@/lib/notifications-api";
 import { arabicDigits } from "@/lib/format";
 import { Image } from "expo-image";
@@ -153,6 +154,7 @@ export default function Home() {
           <Text style={[styles.sub, { color: c.onSurfaceVariant, textAlign: align }]}>إيه اللي تحب تطلبه دلوقتي؟</Text>
         </View>
       )}
+      {!activeFilter && <HomeStrips />}
       {!activeFilter && <FlashSale storeIds={stores.map((s) => s._id)} />}
 
       <Section

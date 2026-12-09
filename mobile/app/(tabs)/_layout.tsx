@@ -11,6 +11,7 @@ import { usePrefs } from "@/lib/prefs";
 import { ACCENT, ACCENT_ON, BRAND, BRAND_ON } from "@/lib/brand-colors";
 import { elevation, iconSize, radii, space, TAP_TARGET, typeScale } from "@/lib/design-tokens";
 import { TAB_BAR_GAP, TAB_BAR_HEIGHT } from "@/lib/tab-bar-space";
+import { LiveOrderStrip } from "@/components/home/LiveOrderStrip";
 
 type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>["tabBar"]>>[0];
 // Visual order from the start edge; Home always sits in the exact middle in Arabic and English.
@@ -22,6 +23,7 @@ function FloatingTabBar({ state, descriptors, navigation }: TabBarProps) {
   return (
     // Transparent, absolutely positioned: content scrolls visibly behind the pill.
     <View pointerEvents="box-none" style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 8) + TAB_BAR_GAP, paddingLeft: Math.max(insets.left, 16), paddingRight: Math.max(insets.right, 16) }]}>
+      <LiveOrderStrip />
       <View style={[styles.bar, { backgroundColor: c.surface, borderColor: c.outlineVariant, flexDirection: fixedTabRow(I18nManager.isRTL) }]}>
         {visibleTabs.map((name) => {
           const route = state.routes.find((item) => item.name === name);
