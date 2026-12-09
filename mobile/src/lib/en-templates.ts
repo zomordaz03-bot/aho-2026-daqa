@@ -80,5 +80,7 @@ export const EN_TEMPLATES: Record<string, string> = {
  "خصم عميل جديد ({0}%)": "New customer discount ({0}%)",
  "الكود لازم يكون {0} أرقام": "The code must be {0} digits",
  "التعليق أطول من {0} حرف": "Comment is longer than {0} characters",
- "الملاحظات أطول من {0} حرف": "Notes are longer than {0} characters"
+ "الملاحظات أطول من {0} حرف": "Notes are longer than {0} characters",
+ "استلمت طلبك من {0}": "You picked up your order from {0}",
+ "جاهز خلال {0} - {1} دقيقة": "Ready in {0} - {1} min",
 };

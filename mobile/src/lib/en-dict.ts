@@ -1296,4 +1296,13 @@ export const EN: Record<string, string> = {
  "شيله من الطلب": "Remove from order",
  "كلّم المتجر": "Message the store",
  "طلبك بيتبعت دلوقتي…": "Your order is being sent…",
+ "استلمت طلبك من الفرع 🙌": "You picked up your order from the branch 🙌",
+ "استلمت طلبك من الفرع": "You picked up your order from the branch",
+ "بالهنا والشفا!": "Enjoy your meal!",
+ "بنحسب وقت التجهيز": "Calculating preparation time",
+ "تعالى الفرع وقول كود الاستلام للكاشير": "Come to the branch and tell the cashier your pickup code",
+ "طلبك جاهز للاستلام من الفرع": "Your order is ready for pickup at the branch",
+ "طلبك جاهز للاستلام": "Your order is ready for pickup",
+ "مش هينفع تلغي الطلب بعد ما المتجر جهّزه للاستلام — كلّم الدعم لو محتاج مساعدة.": "You can't cancel once the store has prepared your order for pickup — contact support if you need help.",
+ "مش هينفع تلغي الطلب بعد ما المتجر جهّزه — كلّم الدعم لو محتاج مساعدة.": "You can't cancel once the store has prepared your order — contact support if you need help.",
 };

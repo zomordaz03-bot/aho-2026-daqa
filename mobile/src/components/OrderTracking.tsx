@@ -141,12 +141,14 @@ const PICKUP_TIMELINE: typeof TIMELINE = [
   { status: "ready", label: () => "طلبك جاهز للاستلام من الفرع" },
   { status: "delivered", label: (st) => `استلمت طلبك من ${st}` },
 ];
+const PICKUP_RANK: Record<string, number> = { pending: 0, accepted: 1, preparing: 2, ready: 3, assigned: 3, picked_up: 4, on_the_way: 4, arrived: 4, delivered: 4 };
 const RANK: Record<string, number> = { pending: 0, accepted: 1, preparing: 3, ready: 3, assigned: 2, picked_up: 4, on_the_way: 5, arrived: 5, delivered: 6 };
 
 /** Bottom sheet "إليك آخر تحديثات طلبك" with a vertical timeline. */
-export function UpdatesSheet({ visible, onClose, status, storeName, createdAt }: { visible: boolean; onClose: () => void; status: OrderStatus; storeName: string; createdAt?: string }) {
+export function UpdatesSheet({ visible, onClose, status, storeName, createdAt, pickup = false }: { visible: boolean; onClose: () => void; status: OrderStatus; storeName: string; createdAt?: string; pickup?: boolean }) {
+  const steps = pickup ? PICKUP_TIMELINE : TIMELINE;
   const c = useTheme().colors;
-  const cur = RANK[status] ?? 0;
+  const cur = (pickup ? PICKUP_RANK : RANK)[status] ?? 0;
   const time = createdAt ? new Date(createdAt).toLocaleTimeString("ar-EG", { hour: "numeric", minute: "2-digit" }) : "";
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
@@ -157,7 +159,7 @@ export function UpdatesSheet({ visible, onClose, status, storeName, createdAt }:
           <MaterialCommunityIcons name="close" size={20} color={c.onSurface} />
         </Pressable>
         <Text style={[s.sheetTitle, { color: c.onSurface }]}>إليك آخر تحديثات طلبك</Text>
-        {TIMELINE.map((t, i) => {
+        {steps.map((t, i) => {
           const done = i < cur || (i === cur && status === "delivered");
           const active = i === cur && status !== "delivered";
           const next = i === cur + 1;
@@ -167,7 +169,7 @@ export function UpdatesSheet({ visible, onClose, status, storeName, createdAt }:
                 <View style={[s.tlDot, done ? { backgroundColor: BRAND, borderColor: BRAND } : active || next ? { borderColor: c.onSurface, borderWidth: 2 } : { borderColor: c.outlineVariant, width: 10, height: 10 }]}>
                   {done && <MaterialCommunityIcons name="check" size={13} color="#fff" />}
                 </View>
-                {i < TIMELINE.length - 1 && <View style={[s.tlLine, { backgroundColor: done ? BRAND : c.outlineVariant }]} />}
+                {i < steps.length - 1 && <View style={[s.tlLine, { backgroundColor: done ? BRAND : c.outlineVariant }]} />}
               </View>
               <Text style={[s.tlText, { color: done || active || next ? c.onSurface : c.onSurfaceVariant, fontWeight: done || active ? "800" : next ? "700" : "500" }]}>{t.label(storeName)}</Text>
               {i === 0 && !!time && <Text style={{ color: c.onSurfaceVariant, fontSize: 13 }}>{time}</Text>}

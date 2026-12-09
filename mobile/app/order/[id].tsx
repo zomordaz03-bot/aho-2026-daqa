@@ -515,7 +515,7 @@ export default function OrderDetails() {
         </Dialog>
       </Portal>
 
-      <UpdatesSheet visible={updatesOpen} onClose={() => setUpdatesOpen(false)} status={order.status} storeName={storeName} createdAt={order.createdAt} />
+      <UpdatesSheet visible={updatesOpen} onClose={() => setUpdatesOpen(false)} status={order.status} storeName={storeName} createdAt={order.createdAt} pickup={order.fulfillment === "pickup"} />
 
       <Snackbar visible={!!toast} onDismiss={() => setToast(null)} duration={3500}>
         {toast ?? ""}
