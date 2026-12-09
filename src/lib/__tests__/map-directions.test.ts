@@ -1,0 +1,50 @@
+import { afterEach, expect, it, vi } from "vitest";
+vi.mock("@tanstack/react-router", () => ({ createFileRoute: () => (config: unknown) => config }));
+vi.mock("@/lib/customer-session", () => ({ customerSession: vi.fn(async () => ({ user: { id: "test" }, status: 200 })) }));
+import { Route } from "../../routes/api/public/maps/directions";
+type Handler = (input: { request: Request }) => Promise<Response>;
+const get = (Route as unknown as { server: { handlers: { GET: Handler } } }).server.handlers.GET;
+const request = new Request("https://app.test/api/public/maps/directions?from=31.23,30.04&to=31.25,30.06");
+const routeBody = { routes: [{ distance: 4200, duration: 600, geometry: { coordinates: [[31.23, 30.04], [31.25, 30.06]] } }] };
+const json = () => new Response(JSON.stringify(routeBody), { headers: { "content-type": "application/json" } });
+afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
+
+it("directions go through the connector gateway with the linked Mapbox key", async () => {
+  vi.stubEnv("MAPBOX_API_KEY", "test-key");
+  vi.stubEnv("LOVABLE_API_KEY", "test-gateway");
+  const fetch = vi.fn(async (_url: string, _init?: RequestInit) => json());
+  vi.stubGlobal("fetch", fetch);
+  const res = await get({ request });
+  expect(res.status).toBe(200);
+  expect(fetch.mock.calls[0]?.[0]).toBe("https://connector-gateway.lovable.dev/mapbox/directions/v5/mapbox/driving/31.23,30.04;31.25,30.06?geometries=geojson&overview=full&language=ar");
+  expect(fetch.mock.calls[0]?.[1]?.headers).toEqual({ Authorization: "Bearer test-gateway", "X-Connection-Api-Key": "test-key" });
+  const body = await res.json() as { distanceKm: number; etaMinutes: number };
+  expect(body.distanceKm).toBe(4.2);
+  expect(body.etaMinutes).toBe(10);
+});
+
+it("a refused gateway call falls back to the public router instead of failing", async () => {
+  vi.stubEnv("MAPBOX_API_KEY", "test-key");
+  vi.stubEnv("LOVABLE_API_KEY", "test-gateway");
+  const fetch = vi.fn(async (url: string, _init?: RequestInit) =>
+    url.startsWith("https://connector-gateway") ? new Response("nope", { status: 403 }) : json(),
+  );
+  vi.stubGlobal("fetch", fetch);
+  const res = await get({ request });
+  expect(res.status).toBe(200);
+  expect(fetch.mock.calls.map((call) => String(call[0]).split("?")[0])).toEqual([
+    "https://connector-gateway.lovable.dev/mapbox/directions/v5/mapbox/driving/31.23,30.04;31.25,30.06",
+    "https://router.project-osrm.org/route/v1/driving/31.23,30.04;31.25,30.06",
+  ]);
+});
+
+it("missing gateway credentials use the public router and never a bare Mapbox call", async () => {
+  vi.stubEnv("MAPBOX_API_KEY", "");
+  vi.stubEnv("LOVABLE_API_KEY", "");
+  const fetch = vi.fn(async (_url: string, _init?: RequestInit) => json());
+  vi.stubGlobal("fetch", fetch);
+  const res = await get({ request });
+  expect(res.status).toBe(200);
+  expect(fetch).toHaveBeenCalledTimes(1);
+  expect(String(fetch.mock.calls[0]?.[0]).startsWith("https://api.mapbox.com")).toBe(false);
+});

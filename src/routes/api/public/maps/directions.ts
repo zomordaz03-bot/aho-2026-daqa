@@ -31,17 +31,23 @@ export const Route = createFileRoute("/api/public/maps/directions")({
           return Response.json({ error: "إحداثيات غير صالحة" }, { status: 400 });
         }
 
-        const token = process.env["MAPBOX_ACCESS_TOKEN"] ?? "";
+        const key = process.env["MAPBOX_API_KEY"], gateway = process.env["LOVABLE_API_KEY"];
         const { from, to, profile = "driving" } = parsed.data;
         const path = `${from[0]},${from[1]};${to[0]},${to[1]}`;
         const upstream =
-          `https://api.mapbox.com/directions/v5/mapbox/${profile}/${path}` +
-          `?geometries=geojson&overview=full&language=ar&access_token=${encodeURIComponent(token)}`;
+          `https://connector-gateway.lovable.dev/mapbox/directions/v5/mapbox/${profile}/${path}` +
+          `?geometries=geojson&overview=full&language=ar`;
 
         try {
-          let res = token ? await fetch(upstream, { signal: AbortSignal.timeout(15000), redirect: "error" }) : null;
+          let res = key && gateway
+            ? await fetch(upstream, {
+                headers: { Authorization: `Bearer ${gateway}`, "X-Connection-Api-Key": key },
+                signal: AbortSignal.timeout(15000),
+                redirect: "manual",
+              })
+            : null;
           if (!res || !res.ok) {
-            // Token missing the directions scope: fall back to public OSRM so
+            // Gateway missing or refusing: fall back to public OSRM so
             // the courier still gets a street route instead of a straight line.
             res = await fetch(
               `https://router.project-osrm.org/route/v1/${profile === "cycling" ? "bike" : "driving"}/${path}` +
