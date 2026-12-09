@@ -1,3 +1,6 @@
+## Mobile home presentation (9 December 2026)
+- [ ] Refresh native Home and five-tab navigation only; preserve orders/payment/auth/API behavior and version.
+- [ ] Verify rating/number/fallback/real-offer presentation rules and run all existing mobile tests; report native-device verification limits.
 # AHO mobile — match website
 ## Unified backend document and workspace connection (8 December 2026, 10:22 UTC)
 - [x] Delivered one Arabic unified v4 Markdown in Files: all 51 original requirements preserved, 13 omissions restored, 64 unique tracker entries, evidence-qualified statuses and corrected support/OTP/chat/address/liquidity contracts. Document integrity and credential-pattern checks passed; no official backend writes or new live acceptance tests performed.
