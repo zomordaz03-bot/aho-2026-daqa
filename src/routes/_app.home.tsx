@@ -186,6 +186,15 @@ function HomePage() {
 
   const activeFilter = q.trim().length > 0 || type !== "all" || !!category || openOnly;
   const featured = filtered.slice(0, 5);
+  // Only stores with real ratings, highest first; the row hides itself when none are rated.
+  const topRated = useMemo(
+    () =>
+      filtered
+        .filter((s) => typeof s.rating === "number" && s.rating > 0)
+        .sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0))
+        .slice(0, 8),
+    [filtered],
+  );
   const showSkeleton = stores.isLoading || (stores.isPending && !stores.data);
   const searching = stores.isFetching && !showSkeleton;
 
@@ -320,7 +329,6 @@ function HomePage() {
 
       {/* Hero carousel: عروض + متاجر */}
       {!activeFilter && <HeroCarousel stores={featured} onOpenStore={openStore} />}
-      {!activeFilter && <PromoPosters />}
 
       {/* فلاش سيل */}
       {!activeFilter && <FlashSale stores={featured.length ? featured : filtered} />}
@@ -330,19 +338,6 @@ function HomePage() {
 
       {/* إذن الإشعارات */}
       <NotifyPermissionPrompt />
-
-      {/* Featured horizontal */}
-      {!activeFilter && (showSkeleton || featured.length > 0) && (
-        <Section title="مطاعم مميزة" subtitle="اختيارات AHO لك">
-          <div className="scrollbar-hide flex gap-3 overflow-x-auto px-4 pb-2">
-            {showSkeleton
-              ? [0, 1, 2].map((i) => <StoreCardCompactSkeleton key={i} />)
-              : featured.map((s) => (
-                  <StoreCardCompact key={s._id} s={s} onOpen={() => openStore(s)} />
-                ))}
-          </div>
-        </Section>
-      )}
 
       {/* All / Filtered */}
       <Section
@@ -396,6 +391,33 @@ function HomePage() {
             filtered.map((s) => <StoreCard key={s._id} s={s} onOpen={() => openStore(s)} />)}
         </div>
       </Section>
+
+      {/* مميز عندنا: right after the nearby list */}
+      {!activeFilter && (showSkeleton || featured.length > 0) && (
+        <Section title="مميز عندنا" subtitle="اختيارات AHO لك">
+          <div className="scrollbar-hide flex gap-3 overflow-x-auto px-4 pb-2">
+            {showSkeleton
+              ? [0, 1, 2].map((i) => <StoreCardCompactSkeleton key={i} />)
+              : featured.map((s) => (
+                  <StoreCardCompact key={s._id} s={s} onOpen={() => openStore(s)} />
+                ))}
+          </div>
+        </Section>
+      )}
+
+      {/* الأعلى تقييمًا: only stores with real ratings, highest first */}
+      {!activeFilter && topRated.length > 0 && (
+        <Section title="الأعلى تقييمًا" subtitle="أعلى التقييمات عند عملائنا">
+          <div className="scrollbar-hide flex gap-3 overflow-x-auto px-4 pb-2">
+            {topRated.map((s) => (
+              <StoreCardCompact key={s._id} s={s} onOpen={() => openStore(s)} />
+            ))}
+          </div>
+        </Section>
+      )}
+
+      {/* اكتشف مع أهو */}
+      {!activeFilter && <PromoPosters />}
 
       <HomeDiscovery stores={stores.data?.items ?? []} category={category} onCategory={(id) => { void setCategory(id); window.scrollTo({ top: 0, behavior: "instant" }); }} />
 
