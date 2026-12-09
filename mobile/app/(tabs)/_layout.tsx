@@ -1,23 +1,27 @@
 import { Tabs } from "expo-router";
 import type { ComponentProps } from "react";
-import { I18nManager, StyleSheet, View } from "react-native";
+import { I18nManager, Pressable, StyleSheet, View } from "react-native";
 import { fixedTabRow } from "@/lib/typography";
 import { notifyHomePress } from "@/lib/home-navigation";
 import { MaterialCommunityIcons } from "@/components/Icon";
-import { Badge, Text, TouchableRipple, useTheme } from "react-native-paper";
+import { Badge, Text, useTheme } from "react-native-paper";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { totalCount, useAllBaskets } from "@/lib/cart";
 import { usePrefs } from "@/lib/prefs";
-import { NAV_COLORS, ACCENT, ACCENT_ON } from "@/lib/brand-colors";
+import { ACCENT, ACCENT_ON, BRAND, BRAND_ON } from "@/lib/brand-colors";
+import { TAB_BAR_GAP, TAB_BAR_HEIGHT } from "@/lib/tab-bar-space";
 
 type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>["tabBar"]>>[0];
-const visibleTabs = ["home", "orders", "basket", "wallet", "profile"];
+// Visual order from the start edge; Home always sits in the exact middle in Arabic and English.
+export const visibleTabs = ["profile", "wallet", "home", "basket", "search"];
 
 function FloatingTabBar({ state, descriptors, navigation }: TabBarProps) {
   const insets = useSafeAreaInsets();
+  const c = useTheme().colors;
   return (
-    <View style={[styles.footer, { paddingBottom: insets.bottom + 12, paddingLeft: Math.max(insets.left, 16), paddingRight: Math.max(insets.right, 16) }]}>
-      <View style={[styles.bar, { flexDirection: fixedTabRow(I18nManager.isRTL) }]}>
+    // Transparent, absolutely positioned: content scrolls visibly behind the pill.
+    <View pointerEvents="box-none" style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 8) + TAB_BAR_GAP, paddingLeft: Math.max(insets.left, 16), paddingRight: Math.max(insets.right, 16) }]}>
+      <View style={[styles.bar, { backgroundColor: c.surface, borderColor: c.outlineVariant, flexDirection: fixedTabRow(I18nManager.isRTL) }]}>
         {visibleTabs.map((name) => {
           const route = state.routes.find((item) => item.name === name);
           if (!route) return null;
@@ -25,31 +29,38 @@ function FloatingTabBar({ state, descriptors, navigation }: TabBarProps) {
           if (!descriptor) return null;
           const { options } = descriptor;
           const focused = state.routes[state.index]?.key === route.key;
-          const color = focused ? NAV_COLORS.onActive : NAV_COLORS.muted;
+          const isHome = route.name === "home";
+          const color = isHome ? BRAND_ON : focused ? BRAND : c.onSurfaceVariant;
+          const onPress = () => {
+            const event = navigation.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
+            if (event.defaultPrevented) return;
+            if (isHome) notifyHomePress();
+            if (!focused || isHome) navigation.navigate(route.name, route.params);
+          };
           return (
-            <TouchableRipple
+            <Pressable
               key={route.key}
               accessibilityRole="tab"
               accessibilityState={{ selected: focused }}
               accessibilityLabel={options.title ?? route.name}
-              borderless
-              style={[styles.tab, focused && styles.active]}
-              onPress={() => {
-                const event = navigation.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
-                if (event.defaultPrevented) return;
-                if (route.name === "home") notifyHomePress();
-                if (!focused || route.name === "home") navigation.navigate(route.name, route.params);
-              }}
+              style={styles.tab}
+              onPress={onPress}
               onLongPress={() => navigation.emit({ type: "tabLongPress", target: route.key })}
             >
-              <View style={styles.content}>
-                <View>
-                  {options.tabBarIcon?.({ focused, color, size: 24 })}
-                  {options.tabBarBadge != null && <Badge size={16} style={styles.badge}>{options.tabBarBadge}</Badge>}
+              {isHome ? (
+                <View style={[styles.home, { borderColor: c.surface }, focused && styles.homeActive]}>
+                  {options.tabBarIcon?.({ focused, color, size: 28 })}
                 </View>
-                <Text numberOfLines={1} style={[styles.label, { color }]}>{options.title ?? route.name}</Text>
-              </View>
-            </TouchableRipple>
+              ) : (
+                <View style={styles.content}>
+                  <View>
+                    {options.tabBarIcon?.({ focused, color, size: 24 })}
+                    {options.tabBarBadge != null && <Badge size={16} style={styles.badge}>{options.tabBarBadge}</Badge>}
+                  </View>
+                  <Text numberOfLines={1} style={[styles.label, { color }]}>{options.title ?? route.name}</Text>
+                </View>
+              )}
+            </Pressable>
           );
         })}
       </View>
@@ -58,13 +69,14 @@ function FloatingTabBar({ state, descriptors, navigation }: TabBarProps) {
 }
 
 const styles = StyleSheet.create({
-  footer: { paddingHorizontal: 16, paddingTop: 8 },
-  bar: { gap: 2, alignSelf: "center", width: "100%", maxWidth: 448, height: 80, borderRadius: 999, padding: 6, flexShrink: 0, backgroundColor: NAV_COLORS.surface, borderWidth: 1, borderColor: NAV_COLORS.outline, shadowColor: NAV_COLORS.shadow, shadowOpacity: 0.18, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 6 },
-  tab: { flex: 1, minWidth: 0, height: 66, borderRadius: 999, overflow: "hidden" },
-  active: { backgroundColor: NAV_COLORS.active },
-  content: { flex: 1, alignItems: "center", justifyContent: "center", gap: 4 },
-  label: { maxWidth: "100%", paddingHorizontal: 2, fontSize: 11, fontWeight: "700", lineHeight: 18, textAlign: "center" },
-  badge: { position: "absolute", top: -6, right: -8, minWidth: 16, paddingHorizontal: 4, fontSize: 10, fontWeight: "700", backgroundColor: ACCENT, color: ACCENT_ON },
+  footer: { position: "absolute", left: 0, right: 0, bottom: 0, backgroundColor: "transparent" },
+  bar: { alignSelf: "center", width: "100%", maxWidth: 448, height: TAB_BAR_HEIGHT - 8, borderRadius: 999, paddingHorizontal: 6, borderWidth: StyleSheet.hairlineWidth, alignItems: "center", shadowColor: "#000", shadowOpacity: 0.12, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 8 },
+  tab: { flex: 1, minWidth: 0, height: "100%", alignItems: "center", justifyContent: "center" },
+  content: { alignItems: "center", justifyContent: "center", gap: 2 },
+  home: { width: 60, height: 60, borderRadius: 30, marginTop: -22, alignItems: "center", justifyContent: "center", backgroundColor: BRAND, borderWidth: 4, shadowColor: BRAND, shadowOpacity: 0.35, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 10 },
+  homeActive: { borderBottomColor: ACCENT },
+  label: { maxWidth: "100%", paddingHorizontal: 2, fontSize: 11, fontWeight: "700", lineHeight: 16, textAlign: "center" },
+  badge: { position: "absolute", top: -6, right: -10, minWidth: 16, paddingHorizontal: 4, fontSize: 10, fontWeight: "700", backgroundColor: ACCENT, color: ACCENT_ON },
 });
 
 export default function TabsLayout() {
@@ -89,16 +101,7 @@ export default function TabsLayout() {
         options={{
           title: t("الرئيسية", "Home"),
           tabBarIcon: ({ color, size }) => (
-            <MaterialCommunityIcons name="home-outline" color={color} size={size} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="orders"
-        options={{
-          title: t("طلباتي", "Orders"),
-          tabBarIcon: ({ color, size }) => (
-            <MaterialCommunityIcons name="clipboard-list-outline" color={color} size={size} />
+            <MaterialCommunityIcons name="home-variant" color={color} size={size} />
           ),
         }}
       />
@@ -131,7 +134,16 @@ export default function TabsLayout() {
           ),
         }}
       />
-      <Tabs.Screen name="search" options={{ href: null }} />
+      <Tabs.Screen
+        name="search"
+        options={{
+          title: t("البحث", "Search"),
+          tabBarIcon: ({ color, size }) => (
+            <MaterialCommunityIcons name="magnify" color={color} size={size} />
+          ),
+        }}
+      />
+      <Tabs.Screen name="orders" options={{ href: null, title: t("طلباتي", "Orders") }} />
     </Tabs>
   );
 }

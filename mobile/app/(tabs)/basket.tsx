@@ -1,3 +1,4 @@
+import { useTabBarSpace } from "@/lib/tab-bar-space";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { Button, useTheme } from "react-native-paper";
@@ -26,6 +27,7 @@ const GREEN = "#059669";
 
 
 export default function BasketTab() {
+  const tabSpace = useTabBarSpace();
   const c = useTheme().colors;
   const router = useRouter();
   const state = useCart();
@@ -283,7 +285,7 @@ export default function BasketTab() {
         </View>
 
       </ScrollView>
-      <View style={[styles.checkoutBar, { backgroundColor: BRAND, borderTopColor: ACCENT, borderTopWidth: 3 }]}>
+      <View style={[styles.checkoutBar, { backgroundColor: BRAND, borderTopColor: ACCENT, borderTopWidth: 3, paddingBottom: tabSpace }]}>
         <View style={styles.checkoutInner}>
           <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", gap: 8 }}>
             <Text style={{ color: BRAND_ON }}>إجمالي المتجر</Text>

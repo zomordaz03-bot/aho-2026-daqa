@@ -6,20 +6,62 @@ import { useTheme } from "react-native-paper";
 import { MaterialCommunityIcons } from "@/components/Icon";
 import { AppImage } from "./AppImage";
 import { storePhoto } from "@/lib/pharmacy-images";
-import { formatEGP } from "@/lib/format";
+import { arabicDigits, formatEGP, ratingLabel } from "@/lib/format";
+import { storePlaceholder } from "@/lib/store-placeholder";
 import { favorites, useFavorites } from "@/lib/favorites";
 import { ACCENT, radius, shadow } from "@/lib/theme";
 import type { Store } from "@/lib/types";
 
-const FALLBACK =
-  "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=800&q=70";
+/** Real photo when the server has one; otherwise a clear per-type icon, never a generic café photo. */
+function StoreArt({ store, logo = false, style, iconSize }: { store: Store; logo?: boolean; style: object; iconSize: number }) {
+  const photo = storePhoto(store, logo);
+  if (photo.uri || "bundledFallback" in photo) {
+    return <AppImage {...photo} style={style} recyclingKey={logo ? undefined : store._id} decorative />;
+  }
+  const p = storePlaceholder(store.type, store.name);
+  return (
+    <View style={[style, { backgroundColor: p.tint, alignItems: "center", justifyContent: "center" }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <MaterialCommunityIcons name={p.icon as never} size={iconSize} color={p.color} />
+    </View>
+  );
+}
+
+function hasCover(store: Store) {
+  const photo = storePhoto(store);
+  return !!photo.uri || "bundledFallback" in photo;
+}
+
+function FavButton({ store, size = 36 }: { store: Store; size?: number }) {
+  const c = useTheme().colors;
+  const favs = useFavorites();
+  const isFav = favs.stores.includes(store._id);
+  return (
+    <Pressable
+      onPress={() => favorites.toggleStore(store._id)}
+      hitSlop={8}
+      accessibilityLabel={isFav ? `إزالة ${store.name} من المفضلة` : `حفظ ${store.name} في المفضلة`}
+      style={[styles.fav, { width: size, height: size, borderRadius: size / 2, backgroundColor: c.surface }]}
+    >
+      <MaterialCommunityIcons name={isFav ? "heart" : "heart-outline"} size={size / 2} color={isFav ? ACCENT : c.primary} />
+    </Pressable>
+  );
+}
+
+function RatingBadge({ rating, small = false }: { rating?: number; small?: boolean }) {
+  const c = useTheme().colors;
+  const label = ratingLabel(rating);
+  return (
+    <View style={[styles.rating, small && styles.ratingSm, { backgroundColor: label ? c.surfaceVariant : "#E6F6EC" }]}>
+      {label && <MaterialCommunityIcons name="star" size={small ? 12 : 14} color={ACCENT} />}
+      <Text style={[styles.ratingText, small && { fontSize: 11 }, { color: label ? c.onSurface : "#1F8A4C" }]}>{label ?? "جديد"}</Text>
+    </View>
+  );
+}
 
 /** Mirrors the website's home store card: cover, round logo, rating pill, meta row. */
 function StoreCardBase({ store, onPress }: { store: Store; onPress: () => void }) {
   const qc = useQueryClient();
   const theme = useTheme();
-  const favs = useFavorites();
-  const isFav = favs.stores.includes(store._id);
   const eta = store.etaMinutes ?? 30;
   const c = theme.colors;
 
@@ -35,16 +77,9 @@ function StoreCardBase({ store, onPress }: { store: Store; onPress: () => void }
       ]}
     >
       <View style={styles.coverWrap}>
-        <AppImage {...storePhoto(store)} fallback={FALLBACK} style={styles.cover} recyclingKey={store._id} decorative />
-        <View style={styles.scrim} pointerEvents="none" />
-        <Pressable
-          onPress={() => favorites.toggleStore(store._id)}
-          hitSlop={8}
-          accessibilityLabel={isFav ? `إزالة ${store.name} من المفضلة` : `حفظ ${store.name} في المفضلة`}
-          style={[styles.fav, { backgroundColor: c.surface }]}
-        >
-          <MaterialCommunityIcons name={isFav ? "heart" : "heart-outline"} size={18} color={isFav ? ACCENT : c.primary} />
-        </Pressable>
+        <StoreArt store={store} style={styles.cover} iconSize={56} />
+        {hasCover(store) && <View style={styles.scrim} pointerEvents="none" />}
+        <FavButton store={store} />
         {!store.isOpen && (
           <View style={styles.closed}>
             <Text style={styles.closedText}>مغلق الآن</Text>
@@ -56,7 +91,7 @@ function StoreCardBase({ store, onPress }: { store: Store; onPress: () => void }
             <Text style={styles.freeText}>توصيل مجاني</Text>
           </View>
         )}
-        <AppImage {...storePhoto(store, true)} fallback={FALLBACK} style={[styles.logo, { borderColor: c.surface, backgroundColor: c.surface }]} decorative />
+        <StoreArt store={store} logo style={[styles.logo, { borderColor: c.surface, backgroundColor: c.surface }]} iconSize={26} />
       </View>
       <View style={styles.body}>
         <View style={styles.titleRow}>
@@ -66,16 +101,11 @@ function StoreCardBase({ store, onPress }: { store: Store; onPress: () => void }
               <Text numberOfLines={1} style={[styles.desc, { color: c.onSurfaceVariant }]}>{store.description}</Text>
             )}
           </View>
-          {typeof store.rating === "number" && (
-            <View style={[styles.rating, { backgroundColor: c.surfaceVariant }]}>
-              <MaterialCommunityIcons name="star" size={14} color={ACCENT} />
-              <Text style={[styles.ratingText, { color: c.onSurface }]}>{store.rating.toFixed(1)}</Text>
-            </View>
-          )}
+          <RatingBadge rating={store.rating} />
         </View>
         <View style={styles.meta}>
           <MaterialCommunityIcons name="clock-outline" size={14} color={c.onSurfaceVariant} />
-          <Text style={[styles.metaText, { color: c.onSurfaceVariant }]}>{eta} د</Text>
+          <Text style={[styles.metaText, { color: c.onSurfaceVariant }]}>{arabicDigits(eta)} د</Text>
           <View style={[styles.dot, { backgroundColor: c.outline }]} />
           <Text style={[styles.metaText, { color: c.onSurfaceVariant }]}>توصيل {formatEGP(store.deliveryFee)}</Text>
           {typeof store.minOrder === "number" && store.minOrder > 0 && (
@@ -109,24 +139,20 @@ export function StoreCardCompact({ store, onPress }: { store: Store; onPress: ()
       ]}
     >
       <View style={{ height: 112 }}>
-        <AppImage {...storePhoto(store)} fallback={FALLBACK} style={StyleSheet.absoluteFill} recyclingKey={store._id} decorative />
-        <View style={styles.scrim} pointerEvents="none" />
-        <AppImage {...storePhoto(store, true)} fallback={FALLBACK} style={[styles.logoSm, { borderColor: c.surface, backgroundColor: c.surface }]} decorative />
+        <StoreArt store={store} style={StyleSheet.absoluteFill} iconSize={40} />
+        {hasCover(store) && <View style={styles.scrim} pointerEvents="none" />}
+        <FavButton store={store} size={32} />
+        <StoreArt store={store} logo style={[styles.logoSm, { borderColor: c.surface, backgroundColor: c.surface }]} iconSize={18} />
       </View>
       <View style={{ padding: 12 }}>
         <View style={styles.titleRow}>
           <Text numberOfLines={1} style={[styles.compactName, { color: c.onSurface }]}>{store.name}</Text>
-          {typeof store.rating === "number" && (
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 2 }}>
-              <MaterialCommunityIcons name="star" size={12} color={ACCENT} />
-              <Text style={{ fontSize: 12, fontWeight: "600", color: c.onSurface }}>{store.rating.toFixed(1)}</Text>
-            </View>
-          )}
+          <RatingBadge rating={store.rating} small />
         </View>
         <View style={[styles.meta, { marginTop: 8 }]}>
           <MaterialCommunityIcons name="clock-outline" size={12} color={c.onSurfaceVariant} />
           <Text style={{ fontSize: 11, color: c.onSurfaceVariant }}>
-            {store.etaMinutes ?? 30} د · {formatEGP(store.deliveryFee)}
+            {arabicDigits(store.etaMinutes ?? 30)} د · {formatEGP(store.deliveryFee)}
           </Text>
         </View>
       </View>
@@ -143,9 +169,7 @@ const styles = StyleSheet.create({
     position: "absolute",
     top: 12,
     start: 12,
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    zIndex: 2,
     alignItems: "center",
     justifyContent: "center",
     opacity: 0.92,
@@ -161,6 +185,7 @@ const styles = StyleSheet.create({
   name: { fontSize: 16, lineHeight: 28, fontWeight: "700", textAlign: "left" },
   desc: { fontSize: 12, marginTop: 2, textAlign: "left" },
   rating: { flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 4 },
+  ratingSm: { paddingHorizontal: 6, paddingVertical: 2 },
   ratingText: { fontSize: 12, fontWeight: "700" },
   meta: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 12, flexWrap: "wrap" },
   metaText: { fontSize: 12 },

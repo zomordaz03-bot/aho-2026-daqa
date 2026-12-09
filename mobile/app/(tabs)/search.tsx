@@ -1,3 +1,4 @@
+import { useTabBarSpace } from "@/lib/tab-bar-space";
 import { useEffect, useMemo, useState } from "react";
 import { FlatList, StyleSheet, View } from "react-native";
 import { Chip, List, Searchbar, Text } from "react-native-paper";
@@ -13,6 +14,7 @@ import { DataList } from "@/components/DataList";
 import { BackButton } from "@/components/BackButton";
 
 export default function Search() {
+  const tabSpace = useTabBarSpace();
   const router = useRouter();
   const { t } = usePrefs();
   const [q, setQ] = useState("");
@@ -73,7 +75,7 @@ export default function Search() {
       <DataList
         data={stores}
         keyExtractor={(s) => s._id}
-        contentContainerStyle={styles.list}
+        contentContainerStyle={[styles.list, { paddingBottom: tabSpace }]}
         keyboardShouldPersistTaps="handled"
         renderItem={({ item }) => (
           <StoreCard store={item} onPress={() => router.push(`/store/${item._id}`)} />

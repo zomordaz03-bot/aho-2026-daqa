@@ -1,3 +1,4 @@
+import { useTabBarSpace } from "@/lib/tab-bar-space";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, AppState, Linking, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { Snackbar, useTheme } from "react-native-paper";
@@ -27,6 +28,7 @@ const STATUS_LABEL = { completed: "مكتملة", pending: "قيد التنفي�
 
 // Same sections as the website AHO Pay page.
 export default function Wallet() {
+  const tabSpace = useTabBarSpace();
   const c = useTheme().colors;
   const router = useRouter();
   const qc = useQueryClient();
@@ -56,7 +58,7 @@ export default function Wallet() {
     <View style={{ flex: 1, backgroundColor: c.background }}>
       <BasketHeader title="AHO Pay" subtitle="محفظتك ورصيدك" />
 
-      <ScrollView ref={scroll} contentContainerStyle={{ paddingBottom: 120 }} refreshControl={<RefreshControl refreshing={wallet.isRefetching || txs.isRefetching} onRefresh={refresh} />}>
+      <ScrollView ref={scroll} contentContainerStyle={{ paddingBottom: tabSpace }} refreshControl={<RefreshControl refreshing={wallet.isRefetching || txs.isRefetching} onRefresh={refresh} />}>
         {/* Balance */}
         <View style={styles.balance}>
           <View style={[styles.bubble, { bottom: -24, left: -24, width: 128, height: 128 }]} />

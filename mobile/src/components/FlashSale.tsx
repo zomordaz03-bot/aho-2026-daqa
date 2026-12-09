@@ -66,7 +66,7 @@ export function FlashSale({ storeIds }: { storeIds: string[] }) {
         </View>
         <View style={{ flex: 1 }}>
           <View style={[styles.row, { gap: 4 }]}>
-            <Text style={styles.title} numberOfLines={1}>عروض سريعة</Text>
+            <Text style={styles.title} numberOfLines={1}>عروض النهارده</Text>
             <MaterialCommunityIcons name="lightning-bolt" size={24} color={ACCENT} />
           </View>
           <Text style={styles.sub}>

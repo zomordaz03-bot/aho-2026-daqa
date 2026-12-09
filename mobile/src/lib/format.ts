@@ -1,10 +1,25 @@
-/** Formats piasters to Egyptian pounds. */
+/**
+ * Arabic-Indic digits for the Arabic UI ("٤٫٠٠"); the live English translator
+ * converts them back to Latin digits, so English screens show "4.00".
+ */
+export function arabicDigits(value: string | number): string {
+  return String(value)
+    .replace(/[0-9]/g, (d) => String.fromCharCode(0x0660 + Number(d)))
+    .replace(/\./g, "٫")
+    .replace(/,/g, "٬");
+}
+
+/** Formats piasters to Egyptian pounds, e.g. "٤٫٠٠ ج.م" (engine-independent, unlike toLocaleString). */
 export function formatEGP(piasters: number | undefined | null): string {
   const value = (piasters ?? 0) / 100;
-  return `${value.toLocaleString("ar-EG", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })} ج.م`;
+  const [whole, frac] = Math.abs(value).toFixed(2).split(".");
+  const grouped = (whole ?? "0").replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return `${value < 0 ? "-" : ""}${arabicDigits(`${grouped}.${frac}`)} ج.م`;
+}
+
+/** Store rating label: "جديد" until a store has real ratings, never "0.0". */
+export function ratingLabel(rating: number | undefined | null): string | null {
+  return typeof rating === "number" && Number.isFinite(rating) && rating > 0 ? arabicDigits(rating.toFixed(1)) : null;
 }
 
 export function formatDate(iso: string): string {

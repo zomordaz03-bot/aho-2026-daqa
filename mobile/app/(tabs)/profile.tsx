@@ -1,3 +1,4 @@
+import { useTabBarSpace } from "@/lib/tab-bar-space";
 import { useState } from "react";
 import { AppDialog, ConfirmDialog } from "@/components/AppDialog";
 import { ActivityIndicator, Linking, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
@@ -21,6 +22,7 @@ type Row = { icon: string; label: string; go: () => void; badge?: string; traili
 
 // Same layout and menu as the website "حسابي" page, plus the account details card.
 export default function Profile() {
+  const tabSpace = useTabBarSpace();
   const c = useTheme().colors;
   const router = useRouter();
   const qc = useQueryClient();
@@ -82,7 +84,7 @@ export default function Profile() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
-      <ScrollView contentContainerStyle={{ paddingBottom: 120 }}>
+      <ScrollView contentContainerStyle={{ paddingBottom: tabSpace }}>
         {/* Header — like the website */}
         <SafeAreaView edges={["top"]} style={{ backgroundColor: BRAND }}>
           <View style={[styles.header, { borderBottomWidth: 3, borderBottomColor: ACCENT }]}>

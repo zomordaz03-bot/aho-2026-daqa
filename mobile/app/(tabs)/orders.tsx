@@ -1,3 +1,4 @@
+import { useTabBarSpace } from "@/lib/tab-bar-space";
 import { useMemo } from "react";
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "react-native-paper";
@@ -42,6 +43,7 @@ function expectedText(o: Order): string | null {
 }
 
 export default function Orders() {
+  const tabSpace = useTabBarSpace();
   const c = useTheme().colors;
   const router = useRouter();
   const authed = useAuthed();
@@ -75,7 +77,7 @@ export default function Orders() {
         <FlatList
           data={orders}
           keyExtractor={(o) => o._id}
-          contentContainerStyle={styles.list}
+          contentContainerStyle={[styles.list, { paddingBottom: tabSpace }]}
           refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={() => query.refetch()} />}
           renderItem={({ item: o, index }) => {
             const store = typeof o.storeId === "object" ? o.storeId : null;
