@@ -55,3 +55,4 @@
 - Customer confirmation dialogs share native AppDialog/ConfirmDialog and web Dialog/AlertDialog framing with bounded scrolling, RTL and theme colours; Paper roundness is a scale factor, not a pixel radius, to prevent pill-shaped confirmations.
 - Map tiles use linked Mapbox gateway Arabic raster styles at 256 logical pixels/@2x, authenticated private week-long HTTP caching and native memory-disk images; prefetch only one surrounding ring with bounded concurrency, never OSM fallback, to preserve detail without duplicated downloads or public credential-backed access.
 - Address autocomplete shares a cancellable memory-only search hook; authenticated Mapbox search never grants delivery coverage, because only official zones authorise delivery.
+- App download and invite links come from shared/app-download.ts so every share uses the same official store listing.

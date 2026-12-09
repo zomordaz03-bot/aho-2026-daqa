@@ -248,3 +248,11 @@
 ## Store sharing app-only handoff (8 December 2026)
 - [x] Add the exact www.aho-eg.com share host to Android verified links and iOS Associated Domains, with regression tests.
 - [ ] Official aho-eg.com owner must replace store web pages with app/store handoff and supply valid Apple association plus App Store URL; Android Play signing verification and fresh installed Android/iPhone release checks are required. This project cannot deploy changes to that external website.
+
+## 9 Dec requests
+- [x] Driver chat screen + driver phone on order (waits on backend `/customer/orders/:id/rider-chat` and customer phone in rider app)
+- [x] Invite share = Play Store link + referral code
+- [x] Tap anywhere on welcome posters skips
+- [x] Bottom bar: user chose to leave unchanged
+- [ ] Pickup order shown "ملغي": server returned cancelled — backend to check (add to next backend file when user asks)
+- [x] Mapbox linked in new workspace

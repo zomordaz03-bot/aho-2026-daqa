@@ -1305,4 +1305,8 @@ export const EN: Record<string, string> = {
  "طلبك جاهز للاستلام": "Your order is ready for pickup",
  "مش هينفع تلغي الطلب بعد ما المتجر جهّزه للاستلام — كلّم الدعم لو محتاج مساعدة.": "You can't cancel once the store has prepared your order for pickup — contact support if you need help.",
  "مش هينفع تلغي الطلب بعد ما المتجر جهّزه — كلّم الدعم لو محتاج مساعدة.": "You can't cancel once the store has prepared your order — contact support if you need help.",
+ "محادثة الكابتن": "Driver conversation",
+ "كابتن الطلب": "Order driver",
+ "المحادثة هتتفتح أول ما كابتن يستلم طلبك": "The conversation opens once a driver takes your order",
+ "اكتب رسالتك للكابتن": "Write your message to the driver",
 };
