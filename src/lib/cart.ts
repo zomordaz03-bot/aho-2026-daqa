@@ -56,11 +56,12 @@ function load(): CartState {
 }
 
 function persist() {
+  const updatedAt = Date.now();
+  state = { ...state, updatedAt };
   if (typeof window === "undefined") return;
-  state.updatedAt = Date.now();
   localStorage.setItem(KEY, JSON.stringify({ ...state, prescription: undefined }));
   // write-through to the server so the cart survives logout / device change
-  pushRemoteCart({ storeId: state.storeId, items: state.items, updatedAt: state.updatedAt });
+  pushRemoteCart({ storeId: state.storeId, items: state.items, updatedAt });
 }
 
 /** Pulls the server cart and keeps whichever copy is newer. */
@@ -106,6 +107,7 @@ function subscribe(l: () => void) {
 function getSnapshot() {
   return state;
 }
+export const getCartSnapshot = getSnapshot;
 function getServerSnapshot(): CartState {
   return { storeId: null, items: [] };
 }
@@ -158,12 +160,18 @@ export const cartActions = {
   ) {
     const before: CartState = { ...state, items: [...state.items] };
     let replaced = false;
+    let nextStoreId = state.storeId;
+    let nextItems = state.items;
+    let nextPrescription = state.prescription;
     // If switching stores, clear cart
     if (state.storeId && state.storeId !== storeId) {
-      state = { storeId, items: [] };
+      nextStoreId = storeId;
+      nextItems = [];
+      nextPrescription = undefined;
       replaced = true;
     } else if (!state.storeId) {
-      state = { storeId, items: [] };
+      nextStoreId = storeId;
+      nextItems = [];
     }
     const newItem: CartItem = {
       productId: product._id,
@@ -176,24 +184,29 @@ export const cartActions = {
       extraPrice,
     };
     const key = keyFor(newItem);
-    const idx = state.items.findIndex((i) => keyFor(i) === key);
+    const idx = nextItems.findIndex((i) => keyFor(i) === key);
     if (idx >= 0) {
+      const existing = nextItems[idx]!;
       lastAdd = {
         key,
         quantity,
-        previousQuantity: state.items[idx].quantity,
+        previousQuantity: existing.quantity,
         storeSnapshot: replaced ? before : null,
       };
-      state.items[idx] = {
-        ...state.items[idx],
-        quantity: state.items[idx].quantity + quantity,
-      };
+      nextItems = nextItems.map((it, i) =>
+        i === idx ? { ...it, quantity: it.quantity + quantity } : it,
+      );
     } else {
       lastAdd = { key, quantity, previousQuantity: null, storeSnapshot: replaced ? before : null };
-      state.items = [...state.items, newItem];
+      nextItems = [...nextItems, newItem];
     }
-    state.lastAddedKey = key;
-    state.lastAddedAt = Date.now();
+    state = {
+      storeId: nextStoreId,
+      items: nextItems,
+      prescription: nextPrescription,
+      lastAddedKey: key,
+      lastAddedAt: Date.now(),
+    };
     persist();
     emit();
   },
@@ -236,12 +249,15 @@ export const cartActions = {
     return keyFor(item);
   },
   updateQty(index: number, quantity: number) {
-    if (quantity <= 0) {
-      state.items = state.items.filter((_, i) => i !== index);
-    } else {
-      state.items = state.items.map((it, i) => (i === index ? { ...it, quantity } : it));
-    }
-    if (state.items.length === 0 && !state.prescription) state.storeId = null;
+    const items =
+      quantity <= 0
+        ? state.items.filter((_, i) => i !== index)
+        : state.items.map((it, i) => (i === index ? { ...it, quantity } : it));
+    state = {
+      ...state,
+      items,
+      storeId: items.length === 0 && !state.prescription ? null : state.storeId,
+    };
     persist();
     emit();
   },
