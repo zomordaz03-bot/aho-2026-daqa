@@ -44,8 +44,8 @@ export function BottomNav() {
                 className="flex w-full min-w-0 flex-col items-center justify-center gap-0.5"
               >
                 {isHome ? (
-                  <span className={`-mt-7 flex h-[60px] w-[60px] items-center justify-center rounded-full border-4 border-card bg-primary text-primary-foreground shadow-[0_4px_12px_rgba(30,64,175,0.4)] ${active ? "ring-2 ring-brand-accent" : ""}`}>
-                    <Icon className="h-7 w-7" strokeWidth={2.2} />
+                  <span className={`flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-[0_3px_10px_rgba(30,64,175,0.3)] ${active ? "ring-2 ring-brand-accent ring-offset-2 ring-offset-card" : ""}`}>
+                    <Icon className="h-6 w-6" strokeWidth={2.2} />
                   </span>
                 ) : (
                   <>

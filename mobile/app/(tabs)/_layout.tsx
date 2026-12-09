@@ -48,8 +48,8 @@ function FloatingTabBar({ state, descriptors, navigation }: TabBarProps) {
               onLongPress={() => navigation.emit({ type: "tabLongPress", target: route.key })}
             >
               {isHome ? (
-                <View style={[styles.home, { borderColor: c.surface }, focused && styles.homeActive]}>
-                  {options.tabBarIcon?.({ focused, color, size: 28 })}
+                <View style={[styles.home, focused && styles.homeActive]}>
+                  {options.tabBarIcon?.({ focused, color, size: 26 })}
                 </View>
               ) : (
                 <View style={styles.content}>
@@ -73,8 +73,8 @@ const styles = StyleSheet.create({
   bar: { alignSelf: "center", width: "100%", maxWidth: 448, height: TAB_BAR_HEIGHT - 8, borderRadius: 999, paddingHorizontal: 6, borderWidth: StyleSheet.hairlineWidth, alignItems: "center", shadowColor: "#000", shadowOpacity: 0.12, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 8 },
   tab: { flex: 1, minWidth: 0, height: "100%", alignItems: "center", justifyContent: "center" },
   content: { alignItems: "center", justifyContent: "center", gap: 2 },
-  home: { width: 60, height: 60, borderRadius: 30, marginTop: -22, alignItems: "center", justifyContent: "center", backgroundColor: BRAND, borderWidth: 4, shadowColor: BRAND, shadowOpacity: 0.35, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 10 },
-  homeActive: { borderBottomColor: ACCENT },
+  home: { width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: BRAND, borderWidth: 2, borderColor: "transparent", shadowColor: BRAND, shadowOpacity: 0.28, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 4 },
+  homeActive: { borderColor: ACCENT },
   label: { maxWidth: "100%", paddingHorizontal: 2, fontSize: 11, fontWeight: "700", lineHeight: 16, textAlign: "center" },
   badge: { position: "absolute", top: -6, right: -10, minWidth: 16, paddingHorizontal: 4, fontSize: 10, fontWeight: "700", backgroundColor: ACCENT, color: ACCENT_ON },
 });
