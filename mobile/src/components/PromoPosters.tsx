@@ -10,7 +10,7 @@ import { useRouter } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { storeQuery } from "@/lib/queries";
 
-/** Home poster row (dashboard-managed) — story-style portrait posters with a full-screen viewer, like the website. */
+/** Home poster row; dashboard-managed artwork replaces the built-in set when published. */
 /** Built-in posters that stand for a home section open that section; others are not tappable. */
 const POSTER_SECTION: Record<string, string> = { food: "restaurant", market: "grocery", pharmacy: "pharmacy" };
 
@@ -65,7 +65,7 @@ export function PromoPosters({ onSection }: { onSection?: (type: string) => void
             const action = p.storeId ? () => router.push(`/store/${p.storeId}`) : section && onSection ? () => onSection(section) : undefined;
             return (
               <Pressable disabled={!action} onPressIn={() => { if (p.storeId) void qc.prefetchQuery(storeQuery(p.storeId)); }} onPress={action} accessibilityRole={action ? "button" : "image"} accessibilityLabel={p.label} style={[styles.card, { width: cardW }]}>
-                <AppImage uri={p.src} bundledFallback={require("../../assets/categories/market.jpg")} style={StyleSheet.absoluteFill} contentFit="contain" recyclingKey={p.id} decorative />
+                <AppImage uri={p.src} bundledFallback={require("../../assets/categories/market.jpg")} style={[StyleSheet.absoluteFill, styles.artwork]} contentFit="contain" recyclingKey={p.id} decorative />
               </Pressable>
             );
           })()
@@ -89,6 +89,7 @@ const styles = StyleSheet.create({
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: brandTint(0.25) },
   dotOn: { width: 18, backgroundColor: BRAND },
   row: { gap: 12, paddingHorizontal: 16, paddingBottom: 8 },
+  artwork: { transform: [{ scale: 1.04 }] },
   card: {
     aspectRatio: 4 / 5,
     borderRadius: 16,

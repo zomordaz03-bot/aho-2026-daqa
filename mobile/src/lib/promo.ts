@@ -21,7 +21,6 @@ export const PROMO = {
 export const POSTERS = [
   { id: "allinone", src: PROMO.p78, label: "كل طلبات البيت" },
   { id: "food", src: PROMO.p73, label: "جعان؟" },
-  { id: "offers", src: PROMO.p74, label: "عروض" },
   { id: "market", src: PROMO.p72, label: "البقالة" },
   { id: "pharmacy", src: PROMO.p71, label: "الصيدلية" },
   { id: "arrived", src: PROMO.p68, label: "طلبك وصل" },
