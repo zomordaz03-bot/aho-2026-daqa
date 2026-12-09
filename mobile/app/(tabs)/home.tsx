@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { BackHandler, FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useTheme } from "react-native-paper";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
@@ -20,7 +20,9 @@ import { FlashSale } from "@/components/FlashSale";
 import { EmptyState, ErrorState, StoreCardSkeleton } from "@/components/States";
 import { ACCENT, BRAND, BRAND_ON, shadow } from "@/lib/theme";
 import type { Store, Zone } from "@/lib/types";
-import { BackButton } from "@/components/BackButton";
+import { useTabBarSpace } from "@/lib/tab-bar-space";
+import { isUnread, notificationsQuery } from "@/lib/notifications-api";
+import { arabicDigits } from "@/lib/format";
 import { Image } from "expo-image";
 import { MAIN_SECTIONS } from "@/lib/sections";
 import { useAppContent } from "@/lib/app-content";
@@ -55,7 +57,10 @@ export default function Home() {
   const [openOnly, setOpenOnly] = useState(false);
 
   const insets = useSafeAreaInsets();
+  const tabSpace = useTabBarSpace();
   const me = useQuery(meQuery());
+  const notes = useQuery({ ...notificationsQuery(), enabled: me.isSuccess });
+  const hasUnread = (notes.data ?? []).some(isUnread);
   const addresses = useQuery({ ...addressesQuery(), enabled: me.isSuccess });
   const { address } = useSelectedAddress(addresses.data);
   const detected = useDetectedLocation();
@@ -69,6 +74,8 @@ export default function Home() {
     return openOnly ? list.filter((s) => s.isOpen) : list;
   }, [query.data, openOnly, address, detected, zone, zoneId]);
 
+  // Top rated: only stores with real ratings, highest first; hidden when none are rated.
+  const topRated = useMemo(() => stores.filter((s) => typeof s.rating === "number" && s.rating > 0).sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0)).slice(0, 8), [stores]);
   const activeFilter = type !== "all" || !!category || openOnly;
   const featured = stores.slice(0, 5);
   // Featured row is chosen from the content dashboard; nearby stores fill in until then.
@@ -101,17 +108,27 @@ export default function Home() {
       {!activeFilter && <FlashSale storeIds={stores.map((s) => s._id)} />}
 
       {!activeFilter && featuredRow.length > 0 && (
-        <View style={{ marginTop: 20 }}>
+        <Section title="مميز عندنا">
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingHorizontal: 16, paddingBottom: 8 }}>
             {featuredRow.map((s) => (
               <StoreCardCompact key={s._id} store={s} onPress={() => open(s)} />
             ))}
           </ScrollView>
-        </View>
+        </Section>
+      )}
+
+      {!activeFilter && topRated.length > 0 && (
+        <Section title="الأعلى تقييمًا">
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingHorizontal: 16, paddingBottom: 8 }}>
+            {topRated.map((s) => (
+              <StoreCardCompact key={s._id} store={s} onPress={() => open(s)} />
+            ))}
+          </ScrollView>
+        </Section>
       )}
 
       <Section
-        title={activeFilter ? `النتائج (${query.isLoading ? "..." : stores.length})` : "القريب منك"}
+        title={activeFilter ? `النتائج (${query.isLoading ? "..." : arabicDigits(stores.length)})` : "قريب منك"}
         subtitle={activeFilter ? "متاجر مطابقة لبحثك" : "متاجر يمكن أن تصلك بسرعة"}
       />
     </View>
@@ -145,13 +162,15 @@ export default function Home() {
           </View>
         </View>
         <View style={styles.row}>
-          <SquareButton icon="bell-outline" label="الإشعارات" onPress={() => router.push("/notifications")} />
+          <Pressable onPress={() => router.push("/notifications")} hitSlop={10} accessibilityRole="button" accessibilityLabel={hasUnread ? "الإشعارات، فيه إشعارات جديدة" : "الإشعارات"} style={styles.bell}>
+            <MaterialCommunityIcons name="bell-outline" size={22} color={BRAND_ON} />
+            {hasUnread && <View style={styles.unreadDot} />}
+          </Pressable>
         </View>
       </View>
 
       {/* Search */}
-      <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 8, marginBottom: 12 }}>
-      <BackButton onPress={() => BackHandler.exitApp()} />
+      <View style={{ paddingHorizontal: 16, paddingTop: 12, marginBottom: 12 }}>
       <Pressable
         onPress={() => router.push("/(tabs)/search")}
         accessibilityRole="search"
@@ -169,8 +188,8 @@ export default function Home() {
             <Pressable key={section.id} accessibilityRole="button" accessibilityLabel={section.name}
               accessibilityState={{ selected: type === section.type }} onPress={() => setType(type === section.type ? "all" : section.type)}
               style={styles.sectionItem}>
-              <View style={styles.sectionPicture}>
-                <Image source={section.image} contentFit="contain" cachePolicy="memory-disk" style={StyleSheet.absoluteFill} />
+              <View style={[styles.sectionPicture, { backgroundColor: c.surfaceVariant, borderColor: type === section.type ? ACCENT : c.outlineVariant }]}>
+                <Image source={section.image} contentFit="contain" cachePolicy="memory-disk" style={styles.sectionImage} />
               </View>
               <Text numberOfLines={1} style={[styles.sectionLabel, { color: type === section.type ? BRAND : c.onSurface, borderBottomColor: type === section.type ? ACCENT : "transparent" }]}>{section.name}</Text>
             </Pressable>
@@ -204,7 +223,7 @@ export default function Home() {
           keyExtractor={(s) => s._id}
           ListHeaderComponent={header}
           ListFooterComponent={query.isLoading ? null : <HomeDiscovery stores={query.data ?? []} category={category} onCategory={(id) => { setCategory(id); storeList.current?.scrollToOffset({ offset: 0, animated: true }); }} />}
-          contentContainerStyle={[{ paddingBottom: 80 }, storeColumns > 1 && { alignSelf: "center", width: "100%", maxWidth: 1200 }]}
+          contentContainerStyle={[{ paddingBottom: tabSpace }, storeColumns > 1 && { alignSelf: "center", width: "100%", maxWidth: 1200 }]}
           refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={() => { void query.refetch(); void queryClient.invalidateQueries({ queryKey: ["app-content"] }); }} colors={[BRAND]} />}
           renderItem={({ item }) => (
             <View style={storeColumns > 1 ? { flex: 1 } : { paddingHorizontal: 16 }}>
@@ -267,16 +286,18 @@ function Chip({ label, active, onPress, icon, emoji, activeColor = BRAND }: { la
 function Section({ title, subtitle, onAll, children }: { title: string; subtitle?: string; onAll?: () => void; children?: ReactNode }) {
   const c = useTheme().colors;
   return (
-    <View style={{ marginTop: 24 }}>
+    <View style={{ marginTop: 20 }}>
       <View style={styles.sectionHead}>
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={[styles.sectionTitle, { color: c.onSurface }]}>{title}</Text>
           {subtitle && <Text style={[styles.sectionSub, { color: c.onSurfaceVariant }]}>{subtitle}</Text>}
         </View>
-        <Pressable onPress={onAll} style={styles.row} disabled={!onAll}>
-          <Text style={{ color: BRAND, fontSize: 12, fontWeight: "700" }}>الكل</Text>
-          <MaterialCommunityIcons name="chevron-left" size={16} color={BRAND} />
-        </Pressable>
+        {onAll && (
+          <Pressable onPress={onAll} style={styles.row}>
+            <Text style={{ color: BRAND, fontSize: 12, fontWeight: "700" }}>الكل</Text>
+            <MaterialCommunityIcons name="chevron-left" size={16} color={BRAND} />
+          </Pressable>
+        )}
       </View>
       {children}
     </View>
@@ -397,9 +418,12 @@ const styles = StyleSheet.create({
   badgeText: { color: "#fff", fontSize: 10, fontWeight: "900" },
   search: { marginHorizontal: 16, marginBottom: 12, height: 48, borderRadius: 16, borderWidth: 1, flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, ...shadow.card },
   chips: { gap: 12, paddingHorizontal: 16, paddingBottom: 12, alignItems: "center" },
-  sectionItem: { width: 104, alignItems: "center", gap: 4 },
-  sectionPicture: { width: 104, height: 104 },
-  sectionLabel: { width: "100%", fontSize: 14, fontWeight: "700", lineHeight: 28, textAlign: "center", borderBottomWidth: 2, paddingBottom: 4 },
+  sectionItem: { width: 92, alignItems: "center", gap: 6 },
+  sectionPicture: { width: 92, height: 92, borderRadius: 20, borderWidth: 1, alignItems: "center", justifyContent: "center", overflow: "hidden" },
+  sectionImage: { width: 72, height: 72 },
+  bell: { width: 36, height: 36, alignItems: "center", justifyContent: "center" },
+  unreadDot: { position: "absolute", top: 6, end: 7, width: 9, height: 9, borderRadius: 5, backgroundColor: "#E53935", borderWidth: 1.5, borderColor: BRAND },
+  sectionLabel: { width: "100%", fontSize: 12, fontWeight: "700", lineHeight: 28, textAlign: "center", borderBottomWidth: 2, paddingBottom: 4 },
   chip: { flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 999, borderWidth: 1, paddingHorizontal: 14, paddingVertical: 8 },
   chipText: { fontSize: 12, fontWeight: "700", paddingHorizontal: 2, includeFontPadding: false },
   chipEmoji: { fontSize: 13 },
