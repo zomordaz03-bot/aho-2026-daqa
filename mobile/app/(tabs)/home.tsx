@@ -483,8 +483,4 @@ const styles = StyleSheet.create({
   sectionTitle: { ...typeScale.sectionTitle },
   sectionSub: { ...typeScale.caption, marginTop: 2 },
   allBtn: { minHeight: TAP_TARGET, flexDirection: "row", alignItems: "center", gap: space.xs, paddingHorizontal: space.sm, borderRadius: radii.button },
-  catRow: { gap: 16, paddingHorizontal: 16, paddingBottom: 4 },
-  catItem: { width: 96, alignItems: "center", gap: 8 },
-  catCircle: { width: 96, height: 96, borderRadius: 20, borderWidth: 3, overflow: "hidden", ...shadow.card },
-  catLabel: { fontSize: 13, fontWeight: "800", alignSelf: "stretch", textAlign: "center", paddingHorizontal: 2 },
 });
