@@ -1,11 +1,11 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { Home, ShoppingBag, Search, CircleUserRound, Wallet } from "lucide-react";
+import { Home, ShoppingBag, ReceiptText, CircleUserRound, Wallet } from "lucide-react";
 import { useCart, cartCount } from "@/lib/cart";
 import { mainHomeSearch } from "../../shared/home-navigation";
 
 // Same order as the mobile app (from the start edge): Home always sits in the exact middle.
 const tabs: ReadonlyArray<{
-  to: "/home" | "/search" | "/cart" | "/wallet" | "/profile";
+  to: "/home" | "/orders" | "/cart" | "/wallet" | "/profile";
   label: string;
   icon: typeof Home;
   isCart?: boolean;
@@ -14,7 +14,7 @@ const tabs: ReadonlyArray<{
   { to: "/wallet", label: "AHO Pay", icon: Wallet },
   { to: "/home", label: "الرئيسية", icon: Home },
   { to: "/cart", label: "السلة", icon: ShoppingBag, isCart: true },
-  { to: "/search", label: "البحث", icon: Search },
+  { to: "/orders", label: "طلباتي", icon: ReceiptText },
 ];
 
 export function BottomNav() {
@@ -37,7 +37,7 @@ export function BottomNav() {
             <li key={t.to} className="flex h-full min-w-0 items-center justify-center">
               <Link
                 to={t.to}
-                search={isHome ? mainHomeSearch() : t.to === "/search" ? {} : undefined}
+                search={isHome ? mainHomeSearch() : undefined}
                 onClick={isHome ? () => window.scrollTo({ top: 0, behavior: "instant" }) : undefined}
                 aria-current={active ? "page" : undefined}
                 aria-label={t.label}

@@ -1,3 +1,7 @@
+## Bottom bar: orders instead of search (10 December 2026)
+- [x] Replace the search tab with طلباتي in the floating bottom bar on mobile and preview, keeping search reachable from the Home search box and leaving orders/payment/auth logic untouched.
+- [x] Mobile tests: 267/267; web tests: 137/137; preview build OK. Signed-in preview check opened /orders from the bar and showed the real order. Native device appearance needs a new binary.
+
 ## Five tab headers (10 December 2026)
 - [x] Apply the existing identity blue to the five mobile tab headers and matching preview headers, preserving search, navigation and all business logic.
 - [x] Mobile tests: 267/267; web tests: 137/137; preview build OK. All five preview header backgrounds verified at 390px and 1440px without horizontal overflow, using a read-only account fixture. Native device appearance needs a new binary.

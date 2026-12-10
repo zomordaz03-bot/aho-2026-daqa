@@ -16,7 +16,7 @@ import { OpenBasketStrip } from "@/components/home/HomeStrips";
 
 type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>["tabBar"]>>[0];
 // Visual order from the start edge; Home always sits in the exact middle in Arabic and English.
-export const visibleTabs = ["profile", "wallet", "home", "basket", "search"];
+export const visibleTabs = ["profile", "wallet", "home", "basket", "orders"];
 
 function FloatingTabBar({ state, descriptors, navigation }: TabBarProps) {
   const insets = useSafeAreaInsets();
@@ -139,16 +139,17 @@ export default function TabsLayout() {
           ),
         }}
       />
+      {/* البحث يفضل شغال من صندوق البحث في الرئيسية، لكن مش في الشريط. */}
+      <Tabs.Screen name="search" options={{ href: null, title: t("البحث", "Search") }} />
       <Tabs.Screen
-        name="search"
+        name="orders"
         options={{
-          title: t("البحث", "Search"),
+          title: t("طلباتي", "Orders"),
           tabBarIcon: ({ color, size }) => (
-            <MaterialCommunityIcons name="magnify" color={color} size={size} />
+            <MaterialCommunityIcons name="clipboard-list-outline" color={color} size={size} />
           ),
         }}
       />
-      <Tabs.Screen name="orders" options={{ href: null, title: t("طلباتي", "Orders") }} />
     </Tabs>
   );
 }
