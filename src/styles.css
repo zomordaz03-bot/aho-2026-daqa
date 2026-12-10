@@ -228,3 +228,9 @@
   .login-reference-divider { margin-bottom: 6px; }
   .login-reference-help { height: 24px; margin-top: 2px; }
 }
+
+@keyframes store-sheet-pop { 0% { opacity: 0; transform: translateY(24px) scale(.9); } 70% { opacity: 1; transform: translateY(-4px) scale(1.02); } 100% { opacity: 1; transform: none; } }
+@keyframes store-float { 0% { opacity: 0; transform: translate3d(0, 120%, 0) scale(.6) rotate(-12deg); } 15% { opacity: 1; } 70% { opacity: .9; } 100% { opacity: 0; transform: translate3d(18px, -260%, 0) scale(1.05) rotate(14deg); } }
+@utility store-sheet-pop { animation: store-sheet-pop .45s cubic-bezier(.2,.9,.3,1.2) both; }
+@utility store-float { bottom: -20%; opacity: 0; animation: store-float 6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .store-float, .store-sheet-pop { animation: none; } .store-float { display: none; } }

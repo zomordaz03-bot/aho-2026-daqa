@@ -1,5 +1,8 @@
 import { Link } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { storeQueryOptions } from "@/lib/stores";
+import { smartProductImage } from "@/lib/images";
 import { Star, Clock, Bike, MapPin, Store as StoreIcon, X, Share2 } from "lucide-react";
 import type { Store, Zone } from "@/lib/types";
 import { formatEGP } from "@/lib/format";
@@ -27,23 +30,33 @@ export function StoreDetailsSheet({
     };
   }, [store, onClose]);
 
+  const menu = useQuery({ ...storeQueryOptions(store?._id ?? ""), enabled: !!store });
+  // Real product photos from this store's menu float across the cover.
+  const floating = useMemo(() => {
+    const items = Object.values(menu.data?.menu ?? {}).flat();
+    return items
+      .map((p) => ({ id: p._id, src: smartProductImage(p) as string | undefined }))
+      .filter((p): p is { id: string; src: string } => typeof p.src === "string" && p.src.length > 0)
+      .slice(0, 8);
+  }, [menu.data]);
+
   if (!store) return null;
 
   const area = zoneName(store);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <button
         aria-label="إغلاق"
         onClick={onClose}
-        className="absolute inset-0 bg-black/50 backdrop-blur-[2px]"
+        className="absolute inset-0 bg-black/55 backdrop-blur-sm animate-in fade-in duration-300"
       />
       <div
         role="dialog"
         aria-modal="true"
-        className="relative w-full max-w-md animate-in slide-in-from-bottom duration-200 overflow-hidden rounded-t-3xl bg-card shadow-brand"
+        className="relative w-full max-w-md store-sheet-pop overflow-hidden rounded-3xl bg-card shadow-brand"
       >
-        <div className="relative h-40">
+        <div className="relative h-44">
           {store.cover ? (
             <img src={store.cover} alt={store.name} className="h-full w-full object-cover" />
           ) : (
@@ -51,7 +64,25 @@ export function StoreDetailsSheet({
               <StoreIcon className="h-10 w-10" />
             </div>
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+          <div className="absolute inset-0 bg-linear-to-t from-black/60 to-transparent" />
+          {floating.length > 0 && (
+            <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+              {floating.map((p, i) => (
+                <img
+                  key={p.id}
+                  src={p.src}
+                  alt=""
+                  loading="lazy"
+                  className="store-float absolute h-14 w-14 rounded-2xl border-2 border-white/80 bg-white object-cover shadow-lg"
+                  style={{
+                    left: `${8 + ((i * 23) % 80)}%`,
+                    animationDelay: `${i * 0.7}s`,
+                    animationDuration: `${5 + (i % 3)}s`,
+                  }}
+                />
+              ))}
+            </div>
+          )}
           <button
             onClick={onClose}
             aria-label="إغلاق"
