@@ -83,4 +83,10 @@ export const EN_TEMPLATES: Record<string, string> = {
  "الملاحظات أطول من {0} حرف": "Notes are longer than {0} characters",
  "استلمت طلبك من {0}": "You picked up your order from {0}",
  "جاهز خلال {0} - {1} دقيقة": "Ready in {0} - {1} min",
+ "عندك سلة من {0} · {1} أصناف": "You have a basket from {0} · {1} items",
+ "+ {0} سلال تانية": "+ {0} other baskets",
+ "أصناف مش متاحة دلوقتي: {0}": "Items unavailable now: {0}",
+ "أسعار اتغيرت: {0}": "Prices changed: {0}",
+ "طلب شغال دلوقتي: {0}": "Active order now: {0}",
+ "{0}خلال {1} د": "{0}in {1} min",
 };
