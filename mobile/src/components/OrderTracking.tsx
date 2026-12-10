@@ -4,6 +4,7 @@ import { MaterialCommunityIcons } from "@/components/Icon";
 import { AppImage } from "@/components/AppImage";
 import { ACCENT, BRAND, shadow, brandTint } from "@/lib/theme";
 import type { OrderStatus } from "@/lib/types";
+import { dirIcon } from "@/lib/direction";
 
 /** Four-stop journey: received → store → on the road → delivered. */
 export function orderPhase(status: OrderStatus): number {
@@ -119,7 +120,7 @@ export function StatusCard({
           <Text style={[s.stage, { color: c.onSurface }]}>{delivered ? sub : title}</Text>
           {!delivered && !!sub && <Text style={[s.sub, { color: c.onSurfaceVariant }]}>{sub}</Text>}
         </View>
-        <MaterialCommunityIcons name="chevron-left" size={26} color={c.onSurface} />
+        <MaterialCommunityIcons name={dirIcon("chevron-left")} size={26} color={c.onSurface} />
       </View>
     </Pressable>
   );

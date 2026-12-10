@@ -51,7 +51,7 @@ export function Field(props: {
           keyboardType={props.keyboard ?? "default"}
           autoCapitalize="none"
           autoCorrect={false}
-          style={[s.input, { textAlign: props.ltr ? "left" : "right", writingDirection: props.ltr ? "ltr" : "rtl" }]}
+          style={[s.input, { textAlign: "left", writingDirection: props.ltr ? "ltr" : undefined }]}
         />
         {props.secure && (
           <Pressable onPress={() => setHidden((v) => !v)} hitSlop={10}>
@@ -94,9 +94,9 @@ const s = StyleSheet.create({
     backgroundColor: C.card, borderRadius: 24, borderWidth: 1, borderColor: C.border, padding: 22,
     elevation: 4, shadowColor: BRAND, shadowOpacity: 0.12, shadowRadius: 18, shadowOffset: { width: 0, height: 8 },
   },
-  label: { fontSize: 12, fontWeight: "700", color: C.muted, marginBottom: 6, textAlign: "right" },
+  label: { fontSize: 12, fontWeight: "700", color: C.muted, marginBottom: 6, textAlign: "left" },
   inputWrap: {
-    flexDirection: "row-reverse", alignItems: "center", gap: 8, height: 50, borderRadius: 14,
+    flexDirection: "row", alignItems: "center", gap: 8, height: 50, borderRadius: 14,
     borderWidth: 1, borderColor: C.border, backgroundColor: C.input, paddingHorizontal: 12,
   },
   input: { flex: 1, fontSize: 15, color: C.text, paddingVertical: 0 },

@@ -11,6 +11,7 @@ import { productPhoto, storePhoto } from "@/lib/pharmacy-images";
 import { formatEGP } from "@/lib/format";
 import { usePrefs } from "@/lib/prefs";
 import { kioskGroups } from "../../../shared/kiosk-catalogue";
+import { dirIcon } from "@/lib/direction";
 
 export function KioskCatalogue(props: ComponentProps<typeof MarketCatalogue>) {
   const { store, products, visible, categories, search, category } = props;
@@ -34,7 +35,7 @@ export function KioskCatalogue(props: ComponentProps<typeof MarketCatalogue>) {
       })}</View></View>}
       {(category || search) && <Button onPress={props.onReset}>{t("عرض الكل", "View all")}</Button>}
     </>} ListEmptyComponent={<Text style={styles.info}>{t("لا توجد منتجات مطابقة لبحثك.", "No matching products.")}</Text>}
-      renderItem={({ item: group }) => <View style={styles.section}><View style={styles.heading}><Text variant="titleLarge" style={styles.title}>{group.name}</Text>{!category && <Button onPress={() => props.onCategory(group.name)} icon="chevron-left">{t("عرض الكل", "View all")}</Button>}</View>
+      renderItem={({ item: group }) => <View style={styles.section}><View style={styles.heading}><Text variant="titleLarge" style={styles.title}>{group.name}</Text>{!category && <Button onPress={() => props.onCategory(group.name)} icon={dirIcon("chevron-left")}>{t("عرض الكل", "View all")}</Button>}</View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.products}>{group.items.map(p => <View key={p._id} style={styles.product}>
           <View style={[styles.image, { backgroundColor: c.surfaceVariant }]}><TouchableRipple onPress={() => props.onOpen(p)} accessibilityRole="button" accessibilityLabel={p.name} style={styles.image}><AppImage {...productPhoto(p, store)} contentFit="contain" style={styles.pack} accessibilityLabel={p.name} /></TouchableRipple><IconButton mode="contained" icon="plus" containerColor={c.primary} iconColor={c.onPrimary} style={[styles.plus, { borderColor: c.surface }]} disabled={!store.isOpen || p.isAvailable === false} accessibilityLabel={`${t("أضف للسلة", "Add to basket")} ${p.name}`} onPress={() => props.onAdd(p)} /></View>
           <Text variant="titleLarge" style={styles.price}>{formatEGP(p.price)}</Text><Text variant="bodyLarge" onPress={() => props.onOpen(p)}>{p.name}</Text>

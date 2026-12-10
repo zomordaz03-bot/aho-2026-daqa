@@ -75,8 +75,8 @@ export default function Register() {
 
 const styles = StyleSheet.create({
   wrap: { padding: 20, paddingBottom: 40, width: "100%", maxWidth: 480, alignSelf: "center" },
-  header: { flexDirection: "row-reverse", justifyContent: "space-between", alignItems: "center", marginBottom: 12 },
-  h1: { fontSize: 24, fontWeight: "900", color: C.text, textAlign: "right" },
-  sub: { fontSize: 13, color: C.muted, textAlign: "right", marginTop: 6, marginBottom: 18 },
-  row: { flexDirection: "row-reverse", justifyContent: "center", alignItems: "center", marginTop: 4 },
+  header: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 },
+  h1: { fontSize: 24, fontWeight: "900", color: C.text, textAlign: "left" },
+  sub: { fontSize: 13, color: C.muted, textAlign: "left", marginTop: 6, marginBottom: 18 },
+  row: { flexDirection: "row", justifyContent: "center", alignItems: "center", marginTop: 4 },
 });

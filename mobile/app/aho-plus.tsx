@@ -102,7 +102,7 @@ export default function AhoPlus() {
             </View>
             <View style={[styles.card, { backgroundColor: c.surface }]}>
               <Text style={[styles.price, { color: c.onSurface }]}>{price.intro} ج.م <Text style={{ fontSize: 14 }}>{unit}</Text></Text>
-              <Text style={{ color: c.onSurfaceVariant, textAlign: "right", marginTop: 4 }}>
+              <Text style={{ color: c.onSurfaceVariant, textAlign: "left", marginTop: 4 }}>
                 يشمل {PLUS_TRIAL_DAYS} أيام إضافية، والتجديد بـ {price.then} ج.م {unit}
               </Text>
             </View>
@@ -116,8 +116,8 @@ export default function AhoPlus() {
                 <MaterialCommunityIcons name={b.icon} size={22} color={BRAND} />
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={{ fontWeight: "800", color: c.onSurface, textAlign: "right" }}>{b.title}</Text>
-                <Text style={{ color: c.onSurfaceVariant, textAlign: "right", marginTop: 2 }}>{b.body}</Text>
+                <Text style={{ fontWeight: "800", color: c.onSurface, textAlign: "left" }}>{b.title}</Text>
+                <Text style={{ color: c.onSurfaceVariant, textAlign: "left", marginTop: 2 }}>{b.body}</Text>
               </View>
             </View>
           ))}
@@ -128,7 +128,7 @@ export default function AhoPlus() {
           {HOW.map((h) => (
             <View key={h.text} style={[styles.benefit, { paddingVertical: 6 }]}>
               <MaterialCommunityIcons name={h.icon} size={20} color={ACCENT} />
-              <Text style={{ flex: 1, color: c.onSurfaceVariant, textAlign: "right" }}>{h.text}</Text>
+              <Text style={{ flex: 1, color: c.onSurfaceVariant, textAlign: "left" }}>{h.text}</Text>
             </View>
           ))}
         </View>
@@ -167,10 +167,10 @@ const styles = StyleSheet.create({
   heroTitle: { color: "#fff", fontSize: 22, fontWeight: "900", marginTop: 8, textAlign: "center" },
   heroSub: { color: BRAND_CONTAINER, fontSize: 14, marginTop: 6, textAlign: "center" },
   card: { marginHorizontal: 16, marginTop: 14, borderRadius: 16, padding: 16, elevation: 1 },
-  cardTitle: { fontSize: 16, fontWeight: "900", textAlign: "right" },
+  cardTitle: { fontSize: 16, fontWeight: "900", textAlign: "left" },
   segment: { flexDirection: "row", marginHorizontal: 16, marginTop: 14, borderRadius: 12, padding: 4 },
   segItem: { flex: 1, alignItems: "center", paddingVertical: 10, borderRadius: 10 },
-  price: { fontSize: 28, fontWeight: "900", textAlign: "right" },
+  price: { fontSize: 28, fontWeight: "900", textAlign: "left" },
   benefit: { flexDirection: "row", gap: 12, alignItems: "center", paddingVertical: 10 },
   benefitIcon: { width: 42, height: 42, borderRadius: 21, backgroundColor: BRAND_CONTAINER, alignItems: "center", justifyContent: "center" },
   outlineBtn: { marginTop: 16, borderWidth: 1.5, borderRadius: 12, paddingVertical: 12, alignItems: "center" },

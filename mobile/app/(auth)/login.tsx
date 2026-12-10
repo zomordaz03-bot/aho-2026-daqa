@@ -24,6 +24,7 @@ import { loginLayout } from "@/lib/auth-layout";
 import { takePushRoute } from "@/lib/deep-links";
 import { EMAIL_RE, clearPendingAuth } from "@/lib/otp";
 import { BackButton } from "@/components/BackButton";
+import { dirIcon } from "@/lib/direction";
 
 /** Same flow as the website: email + password, without a login OTP. */
 export default function Login() {
@@ -112,7 +113,7 @@ export default function Login() {
             </View>
             <Button mode="text" onPress={() => router.push("/(auth)/forgot-password")} textColor={C.text} style={styles.forgot} labelStyle={styles.forgotLabel}>نسيت كلمة المرور؟</Button>
             {error && <Text style={styles.error}>{error}</Text>}
-            <Button mode="contained" icon="arrow-left" onPress={submit} loading={loading} disabled={loading} buttonColor={BRAND} textColor={BRAND_ON} style={styles.submit} contentStyle={{ minHeight: typing ? 48 : Math.max(52, 54 * layout.scale), flexDirection: "row-reverse" }} labelStyle={styles.submitLabel}>{loading ? "جارٍ الدخول..." : "تسجيل الدخول"}</Button>
+            <Button mode="contained" icon={dirIcon("arrow-left")} onPress={submit} loading={loading} disabled={loading} buttonColor={BRAND} textColor={BRAND_ON} style={styles.submit} contentStyle={{ minHeight: typing ? 48 : Math.max(52, 54 * layout.scale), flexDirection: "row-reverse" }} labelStyle={styles.submitLabel}>{loading ? "جارٍ الدخول..." : "تسجيل الدخول"}</Button>
             {layout.showRegister && (
               <View
                 style={[
@@ -133,7 +134,7 @@ export default function Login() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, flexDirection: "column" },
-  backBtn: { position: "absolute", right: 16, top: 8, zIndex: 2, backgroundColor: C.back, borderRadius: 28 },
+  backBtn: { position: "absolute", start: 16, top: 8, zIndex: 2, backgroundColor: C.back, borderRadius: 28 },
   hero: { paddingHorizontal: 24, alignItems: "center", justifyContent: "center", overflow: "hidden" },
   orbit: { position: "absolute", borderWidth: 1, borderColor: C.ring, borderRadius: 500, top: 12 },
   innerOrbit: { borderColor: C.warmRing, top: 90 },
@@ -141,12 +142,12 @@ const styles = StyleSheet.create({
   sloganAr: { color: BRAND_ON, fontSize: 15, lineHeight: 24, textAlign: "center", fontWeight: "700" },
   brandLine: { width: 48, height: 3, borderRadius: 1, backgroundColor: ACCENT },
   body: { flex: 1, justifyContent: "center", paddingHorizontal: 24, width: "100%", backgroundColor: C.surface, borderTopLeftRadius: 32, borderTopRightRadius: 32 },
-  h2: { fontSize: 28, lineHeight: 48, paddingVertical: 4, flexShrink: 0, includeFontPadding: true, fontWeight: "800", color: C.text, textAlign: "right" },
-  sub: { fontSize: 14, color: C.muted, textAlign: "right", lineHeight: 22 },
-  label: { fontSize: 14, lineHeight: 20, color: C.text, textAlign: "right", marginBottom: 6 },
-  field: { flexDirection: "row-reverse", alignItems: "center", gap: 10, borderRadius: 16, borderWidth: 1.5, borderColor: C.outline, backgroundColor: C.field, paddingHorizontal: 14 },
-  input: { flex: 1, minWidth: 0, color: C.text, fontSize: 16, textAlign: "right", writingDirection: "ltr", paddingVertical: 0 },
-  error: { color: C.danger, fontSize: 13, textAlign: "right", marginBottom: 4 },
+  h2: { fontSize: 28, lineHeight: 48, paddingVertical: 4, flexShrink: 0, includeFontPadding: true, fontWeight: "800", color: C.text, textAlign: "left" },
+  sub: { fontSize: 14, color: C.muted, textAlign: "left", lineHeight: 22 },
+  label: { fontSize: 14, lineHeight: 20, color: C.text, textAlign: "left", marginBottom: 6 },
+  field: { flexDirection: "row", alignItems: "center", gap: 10, borderRadius: 16, borderWidth: 1.5, borderColor: C.outline, backgroundColor: C.field, paddingHorizontal: 14 },
+  input: { flex: 1, minWidth: 0, color: C.text, fontSize: 16, textAlign: "left", writingDirection: "ltr", paddingVertical: 0 },
+  error: { color: C.danger, fontSize: 13, textAlign: "left", marginBottom: 4 },
   forgot: { alignSelf: "flex-start", marginLeft: -8 },
   forgotLabel: { fontSize: 13, marginHorizontal: 8, marginVertical: 7 },
   submit: { borderRadius: 16, elevation: 5, shadowColor: BRAND, shadowOpacity: 0.25, shadowRadius: 12, shadowOffset: { width: 0, height: 6 } },

@@ -7,6 +7,7 @@ import { LIVE_STRIP_GAP, LIVE_STRIP_HEIGHT, useLiveOrders } from "@/lib/live-str
 import { arabicDigits } from "@/lib/format";
 import { ACCENT, ACCENT_ON } from "@/lib/brand-colors";
 import { elevation, iconSize, radii, space, typeScale } from "@/lib/design-tokens";
+import { dirIcon } from "@/lib/direction";
 
 /** "طلب شغال دلوقتي" pinned just above the floating tab bar on every tab screen. */
 export function LiveOrderStrip() {
@@ -34,7 +35,7 @@ export function LiveOrderStrip() {
       {orders.length > 1 && (
         <View style={styles.more}><Text style={styles.moreText}>{`+${arabicDigits(orders.length - 1)}`}</Text></View>
       )}
-      <MaterialCommunityIcons name="chevron-left" size={iconSize.nav} color={c.onPrimary} />
+      <MaterialCommunityIcons name={dirIcon("chevron-left")} size={iconSize.nav} color={c.onPrimary} />
     </Pressable>
   );
 }

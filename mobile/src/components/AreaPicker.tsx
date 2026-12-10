@@ -6,6 +6,7 @@ import { MaterialCommunityIcons } from "@/components/Icon";
 import { serviceGovernorates, normAr, sameGovernorate, type Governorate } from "@/lib/egypt-governorates";
 import { ACCENT, BRAND, brandTint } from "@/lib/theme";
 import type { Zone } from "@/lib/types";
+import { dirIcon } from "@/lib/direction";
 
 type Props = {
   zones: Zone[];
@@ -95,7 +96,7 @@ export default function AreaPicker({ zones, governorate, zoneId, onGovernorate, 
         <SafeAreaView style={{ flex: 1, backgroundColor: c.background }} edges={["top", "bottom"]}>
           <View style={styles.sheetHead}>
             <Pressable onPress={close} hitSlop={12} accessibilityLabel="رجوع" accessibilityRole="button">
-              <MaterialCommunityIcons name="arrow-right" size={24} color={c.onSurface} />
+              <MaterialCommunityIcons name={dirIcon("arrow-right")} size={24} color={c.onSurface} />
             </Pressable>
             <Text style={{ fontSize: 18, fontWeight: "800", flex: 1 }}>
               {open === "gov" ? "اختار المحافظة" : `مناطق ${governorate ?? ""}`}

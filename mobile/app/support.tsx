@@ -6,6 +6,7 @@ import { useRouter } from "expo-router";
 import { usePrefs } from "@/lib/prefs";
 
 import { SUPPORT_CALL_URL, SUPPORT_EMAIL, SUPPORT_EMAIL_URL, SUPPORT_WHATSAPP_URL } from "@/lib/support-contact";
+import { dirIcon } from "@/lib/direction";
 
 const FAQ = [
   {
@@ -57,7 +58,7 @@ export default function Support() {
   return (
     <SafeAreaView style={{ flex: 1 }} edges={[]}>
       <BrandAppbar>
-        <Appbar.Action icon="arrow-right" accessibilityLabel="رجوع"
+        <Appbar.Action icon={dirIcon("arrow-right")} accessibilityLabel="رجوع"
           onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/profile"))}
         />
         <Appbar.Content title={t("المساعدة والدعم", "Help & support")} />

@@ -25,6 +25,7 @@ import { BigTitle, FeesSheet, PageHeader, SavedStrip } from "@/components/Checko
 import { TERMS_URL } from "@/lib/legal";
 import { ACCENT, BRAND, shadow, brandTint } from "@/lib/theme";
 import type { Order } from "@/lib/types";
+import { dirIcon } from "@/lib/direction";
 
 // Same sections and order as the website checkout: brand header, address,
 // items recap, payment method, notes, tip, summary and the confirm button.
@@ -350,7 +351,7 @@ export default function Checkout() {
               <Text style={{ fontSize: 14, fontWeight: "700", color: c.onSurface }}>اطلب مع أصحابك</Text>
               <Text style={{ fontSize: 12, color: c.onSurfaceVariant, marginTop: 2 }}>ابدأ طلب جماعي وكل واحد يضيف أصنافه</Text>
             </View>
-            <MaterialCommunityIcons name="chevron-left" size={20} color={c.onSurfaceVariant} />
+            <MaterialCommunityIcons name={dirIcon("chevron-left")} size={20} color={c.onSurfaceVariant} />
           </Pressable>
         </View>
 
@@ -667,8 +668,8 @@ const styles = StyleSheet.create({
   optionActive: { borderColor: BRAND, borderWidth: 2, backgroundColor: brandTint(0.05) },
   box: { borderRadius: 16, borderWidth: 1 },
   recapRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, padding: 12 },
-  textarea: { minHeight: 70, borderRadius: 12, borderWidth: 1, padding: 12, fontSize: 14, textAlignVertical: "top", textAlign: "right" },
-  input: { height: 44, borderRadius: 12, borderWidth: 1, paddingHorizontal: 12, fontSize: 14, textAlign: "right" },
+  textarea: { minHeight: 70, borderRadius: 12, borderWidth: 1, padding: 12, fontSize: 14, textAlignVertical: "top", textAlign: "left" },
+  input: { height: 44, borderRadius: 12, borderWidth: 1, paddingHorizontal: 12, fontSize: 14, textAlign: "left" },
   switch: { flexDirection: "row", gap: 6, borderRadius: 16, borderWidth: 1, padding: 6 },
   switchBtn: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, borderRadius: 12, paddingVertical: 12 },
   freeBadge: { position: "absolute", top: -8, start: 6, backgroundColor: "#10B981", color: "#fff", fontSize: 10, fontWeight: "900", paddingHorizontal: 6, paddingVertical: 2, borderRadius: 99, overflow: "hidden" },

@@ -6,6 +6,7 @@ import { useRouter } from "expo-router";
 import { Image } from "expo-image";
 import { MAIN_SECTIONS } from "@/lib/sections";
 import { usePrefs } from "@/lib/prefs";
+import { dirIcon } from "@/lib/direction";
 
 export default function Categories() {
   const theme = useTheme();
@@ -19,7 +20,7 @@ export default function Categories() {
   return (
     <SafeAreaView style={{ flex: 1 }} edges={[]}>
       <BrandAppbar>
-        <Appbar.Action icon="arrow-right" accessibilityLabel="رجوع"
+        <Appbar.Action icon={dirIcon("arrow-right")} accessibilityLabel="رجوع"
           onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/home"))}
         />
         <Appbar.Content title={t("الأقسام", "Categories")} />

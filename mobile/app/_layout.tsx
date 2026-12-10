@@ -29,7 +29,7 @@ import { pruneCache } from "@/lib/cache";
 import { syncFavorites } from "@/lib/favorites";
 import { startActionQueue } from "@/lib/action-queue";
 import { migrateLegacySecrets } from "@/lib/secure-storage";
-import { applyDirection } from "@/lib/prefs";
+import { ensureStartupDirection } from "@/lib/direction";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { installCrashReporter } from "@/lib/crash-reporter";
 import { installAndroidTextFix } from "@/lib/text-fix";
@@ -98,7 +98,7 @@ export default function RootLayout() {
     // Blocking work only: tokens must be readable and the direction correct
     // before the first frame. Everything else runs after the UI is on screen.
     migrateLegacySecrets();
-    applyDirection();
+    ensureStartupDirection();
     // Icons are a font: load it before the first frame or every icon is blank.
     Font.loadAsync({
       ...ExpoMaterialCommunityIcons.font,

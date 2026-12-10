@@ -14,8 +14,3 @@ export function cairoFace(weight?: string | number) {
   if (numeric >= 500) return CAIRO.semibold;
   return CAIRO.regular;
 }
-
-export function fixedTabRow(nativeRTL: boolean): "row" | "row-reverse" {
-  // Yoga already reverses a row in native RTL; reversing twice puts Home left.
-  return nativeRTL ? "row" : "row-reverse";
-}

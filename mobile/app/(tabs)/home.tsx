@@ -32,6 +32,7 @@ import { MAIN_SECTIONS } from "@/lib/sections";
 import { useAppContent } from "@/lib/app-content";
 import { storeQuery } from "@/lib/queries";
 import { useQueries } from "@tanstack/react-query";
+import { dirIcon } from "@/lib/direction";
 
 // Same filters, categories and banners as the website home page.
 const TYPE_OPTIONS = [
@@ -334,7 +335,7 @@ function Section({ title, subtitle, onAll, children }: { title: string; subtitle
         {onAll && (
           <Pressable onPress={onAll} accessibilityRole="button" style={styles.allBtn}>
             <Text style={[typeScale.caption, { color: c.primary }]}>الكل</Text>
-            <MaterialCommunityIcons name="chevron-left" size={iconSize.inline} color={c.primary} />
+            <MaterialCommunityIcons name={dirIcon("chevron-left")} size={iconSize.inline} color={c.primary} />
           </Pressable>
         )}
       </View>

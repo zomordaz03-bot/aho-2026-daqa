@@ -187,7 +187,7 @@ export default function StoreScreen() {
             onChangeText={setSearch}
             placeholder="ابحث داخل قائمة المتجر..."
             placeholderTextColor={c.onSurfaceVariant}
-            style={{ flex: 1, fontSize: 14, color: c.onSurface, textAlign: "right" }}
+            style={{ flex: 1, fontSize: 14, color: c.onSurface, textAlign: "left" }}
             accessibilityLabel="ابحث داخل قائمة المتجر"
           />
         </View>

@@ -16,6 +16,7 @@ import { ACCENT, BRAND, BRAND_ON } from "@/lib/theme";
 import { elevation, iconSize, radii, space, TAP_TARGET, textStartAlign, typeScale } from "@/lib/design-tokens";
 import { usePrefs } from "@/lib/prefs";
 import type { Store } from "@/lib/types";
+import { dirIcon } from "@/lib/direction";
 
 type HomeOffer = { id: string; title: string; image: string; storeId: string; storeName: string | null; price: number | null; oldPrice: number | null };
 
@@ -58,7 +59,7 @@ export function HomeDiscovery({ stores, category, onCategory }: { stores: Store[
       <Text style={[styles.heading, { color: c.onSurface, textAlign: align }]}>نفسك في إيه النهارده؟</Text>
       <Pressable onPress={() => router.push("/categories")} accessibilityRole="button" style={styles.allBtn}>
         <Text style={[typeScale.caption, { color: c.primary }]}>الكل</Text>
-        <MaterialCommunityIcons name="chevron-left" size={iconSize.inline} color={c.primary} />
+        <MaterialCommunityIcons name={dirIcon("chevron-left")} size={iconSize.inline} color={c.primary} />
       </Pressable>
     </View>
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
@@ -72,7 +73,7 @@ export function HomeDiscovery({ stores, category, onCategory }: { stores: Store[
       {offers.length > 6 ? (
         <Pressable onPress={() => setAll(v => !v)} accessibilityRole="button" style={styles.allBtn}>
           <Text style={[typeScale.caption, { color: c.primary }]}>{all ? "عرض أقل" : "الكل"}</Text>
-          <MaterialCommunityIcons name="chevron-left" size={iconSize.inline} color={c.primary} />
+          <MaterialCommunityIcons name={dirIcon("chevron-left")} size={iconSize.inline} color={c.primary} />
         </Pressable>
       ) : (
         <MaterialCommunityIcons name="tag-outline" size={iconSize.nav} color={c.onSurfaceVariant} />

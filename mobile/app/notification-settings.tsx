@@ -8,6 +8,7 @@ import { usePrefs } from "@/lib/prefs";
 import { manualSteps, usePushPermission } from "@/lib/push-permission";
 import { useNotifyStages } from "@/lib/notify-prefs";
 import { ACCENT } from "@/lib/theme";
+import { dirIcon } from "@/lib/direction";
 
 /**
  * Explains the notification permission state and — when the OS refuses to
@@ -42,7 +43,7 @@ export default function NotificationSettings() {
   return (
     <SafeAreaView style={{ flex: 1 }} edges={[]}>
       <BrandAppbar>
-        <Appbar.Action icon="arrow-right" accessibilityLabel="رجوع"
+        <Appbar.Action icon={dirIcon("arrow-right")} accessibilityLabel="رجوع"
           onPress={() => (router.canGoBack() ? router.back() : router.replace("/settings"))}
         />
         <Appbar.Content title={t("الإشعارات", "Notifications")} />
