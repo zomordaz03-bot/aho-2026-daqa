@@ -19,7 +19,7 @@ import { PromoPosters } from "@/components/PromoPosters";
 import { HomeDiscovery } from "@/components/HomeDiscovery";
 import { FlashSale } from "@/components/FlashSale";
 import { EmptyState, ErrorState, StoreCardSkeleton } from "@/components/States";
-import { ACCENT, BRAND, BRAND_ON } from "@/lib/theme";
+import { ACCENT, BRAND, BRAND_ON, shadow } from "@/lib/theme";
 import { elevation, iconSize, radii, space, TAP_TARGET, textStartAlign, typeScale } from "@/lib/design-tokens";
 import { usePrefs } from "@/lib/prefs";
 import type { Store, Zone } from "@/lib/types";

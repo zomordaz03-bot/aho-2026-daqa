@@ -70,7 +70,8 @@ export async function completeRegistration(code: string): Promise<AuthTokens | u
   try {
     const result = await api("/auth/register", {
       method: "POST", authenticated: false, retry: false,
-      body: JSON.stringify({ name: draft.name, email: draft.email, phone: draft.phone, password: draft.password, code }),
+      // client: "mobile" gives the new session the mobile idle policy (365 days), same as password login.
+      body: JSON.stringify({ name: draft.name, email: draft.email, phone: draft.phone, password: draft.password, code, client: "mobile" }),
     });
     if (generation !== epoch) throw new Error("اكتب بياناتك مرة تانية لإكمال التسجيل");
     const tokens = extractTokens(result);

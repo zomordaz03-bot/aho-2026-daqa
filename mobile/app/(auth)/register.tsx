@@ -8,6 +8,7 @@ import { BackButton } from "@/components/BackButton";
 import { EMAIL_RE } from "@/lib/otp";
 import { getRegistrationDraft, requestRegistrationCode, registrationError } from "@/lib/registration";
 import { validNewPassword } from "@/lib/native-security";
+import { validatePhone } from "@/lib/validation";
 import { C, Card, ErrorText, Field, LinkText, LogoBox, PrimaryButton } from "@/components/AuthUI";
 
 export default function Register() {
@@ -27,7 +28,8 @@ export default function Register() {
     const p = phone.trim();
     if (name.trim().length < 2) return setError("اكتب اسمك بالكامل");
     if (!EMAIL_RE.test(e)) return setError("البريد الإلكتروني غير صحيح. مثال: name@example.com");
-    if (!/^(01\d{9}|\+201\d{9})$/.test(p)) return setError("رقم الهاتف غير صحيح. مثال: 01012345678");
+    // Same prefixes the backend accepts (010/011/012/015), so a bad number fails here, not after the email code.
+    if (validatePhone(p)) return setError("رقم الهاتف غير صحيح. مثال: 01012345678");
     if (!validNewPassword(password)) return setError("الباسورد لازم يكون 8 حروف على الأقل");
     if (password !== confirm) return setError("كلمتا المرور غير متطابقتين");
     setLoading(true);
