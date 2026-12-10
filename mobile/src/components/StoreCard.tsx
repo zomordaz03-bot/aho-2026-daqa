@@ -11,7 +11,7 @@ import { arabicDigits, formatEGP, ratingLabel } from "@/lib/format";
 import { storePlaceholder } from "@/lib/store-placeholder";
 import { favorites, useFavorites } from "@/lib/favorites";
 import { usePrefs } from "@/lib/prefs";
-import { ACCENT } from "@/lib/theme";
+import { ACCENT, ACCENT_CONTAINER, ACCENT_CONTAINER_ON, BRAND, BRAND_CONTAINER } from "@/lib/theme";
 import { elevation, iconSize, radii, semanticColors, space, TAP_TARGET, textStartAlign, typeScale } from "@/lib/design-tokens";
 import type { Store } from "@/lib/types";
 
@@ -95,8 +95,8 @@ function StoreCardBase({ store, onPress }: { store: Store; onPress: () => void }
         <FavButton store={store} />
         <View style={styles.badges} pointerEvents="none">
           {!store.isOpen && <StatusBadge label="مغلق" bg={status.closedBg} color={status.closedText} />}
-          {store.isOpen && store.deliveryFee === 0 && <StatusBadge label="توصيل مجاني" bg={status.successBg} color={status.successText} />}
-          {!rating && <StatusBadge label="جديد" bg={status.successBg} color={status.successText} />}
+          {store.isOpen && store.deliveryFee === 0 && <StatusBadge label="توصيل مجاني" bg={BRAND_CONTAINER} color={BRAND} />}
+          {!rating && <StatusBadge label="جديد" bg={ACCENT_CONTAINER} color={ACCENT_CONTAINER_ON} />}
         </View>
         <View style={[styles.logoWrap, { borderColor: c.surface, backgroundColor: c.surface }]}>
           <StoreArt store={store} logo style={styles.logoImg} iconSize={20} />
@@ -111,17 +111,19 @@ function StoreCardBase({ store, onPress }: { store: Store; onPress: () => void }
           <MaterialCommunityIcons name="clock-outline" size={iconSize.inline} color={c.onSurfaceVariant} />
           <Text numberOfLines={1} style={[styles.metaText, { color: c.onSurfaceVariant }]}>{arabicDigits(eta)} د</Text>
           <Text style={[styles.sep, { color: c.outline }]}>·</Text>
-          <MaterialCommunityIcons name="moped-outline" size={iconSize.inline} color={store.deliveryFee === 0 ? status.successText : c.onSurfaceVariant} />
+          <MaterialCommunityIcons name="moped-outline" size={iconSize.inline} color={store.deliveryFee === 0 ? c.primary : c.onSurfaceVariant} />
           {store.deliveryFee === 0 ? (
-            <Text numberOfLines={1} style={[styles.metaText, { color: status.successText }]}>توصيل مجاني</Text>
+            <Text numberOfLines={1} style={[styles.metaText, { color: c.primary, fontWeight: "700" }]}>توصيل مجاني</Text>
           ) : (
             <Text numberOfLines={1} style={[styles.metaText, { color: c.onSurfaceVariant }]}>{formatEGP(store.deliveryFee)}</Text>
           )}
           {rating && (
             <>
               <Text style={[styles.sep, { color: c.outline }]}>·</Text>
-              <MaterialCommunityIcons name="star-outline" size={iconSize.inline} color={c.onSurfaceVariant} />
-              <Text numberOfLines={1} style={[styles.metaText, { color: c.onSurfaceVariant }]}>{rating}</Text>
+              <View style={styles.rateBadge}>
+                <MaterialCommunityIcons name="star" size={iconSize.inline} color={ACCENT} />
+                <Text numberOfLines={1} style={[styles.metaText, { color: ACCENT_CONTAINER_ON, fontWeight: "700" }]}>{rating}</Text>
+              </View>
             </>
           )}
           {(store.minOrder ?? 0) > 0 && (
@@ -168,8 +170,8 @@ export function StoreCardCompact({ store, onPress }: { store: Store; onPress: ()
         <FavButton store={store} />
         <View style={styles.badges} pointerEvents="none">
           {!store.isOpen && <StatusBadge label="مغلق" bg={status.closedBg} color={status.closedText} />}
-          {store.isOpen && store.deliveryFee === 0 && <StatusBadge label="توصيل مجاني" bg={status.successBg} color={status.successText} />}
-          {!rating && <StatusBadge label="جديد" bg={status.successBg} color={status.successText} />}
+          {store.isOpen && store.deliveryFee === 0 && <StatusBadge label="توصيل مجاني" bg={BRAND_CONTAINER} color={BRAND} />}
+          {!rating && <StatusBadge label="جديد" bg={ACCENT_CONTAINER} color={ACCENT_CONTAINER_ON} />}
         </View>
         <View style={[styles.logoWrap, { borderColor: c.surface, backgroundColor: c.surface }]}>
           <StoreArt store={store} logo style={styles.logoImg} iconSize={20} />
@@ -182,15 +184,17 @@ export function StoreCardCompact({ store, onPress }: { store: Store; onPress: ()
           <Text numberOfLines={1} style={[styles.metaText, { color: c.onSurfaceVariant }]}>{arabicDigits(store.etaMinutes ?? 30)} د</Text>
           <Text style={[styles.sep, { color: c.outline }]}>·</Text>
           {store.deliveryFee === 0 ? (
-            <Text numberOfLines={1} style={[styles.metaText, { color: status.successText }]}>توصيل مجاني</Text>
+            <Text numberOfLines={1} style={[styles.metaText, { color: c.primary, fontWeight: "700" }]}>توصيل مجاني</Text>
           ) : (
             <Text numberOfLines={1} style={[styles.metaText, { color: c.onSurfaceVariant }]}>{formatEGP(store.deliveryFee)}</Text>
           )}
           {rating && (
             <>
               <Text style={[styles.sep, { color: c.outline }]}>·</Text>
-              <MaterialCommunityIcons name="star-outline" size={iconSize.inline} color={c.onSurfaceVariant} />
-              <Text numberOfLines={1} style={[styles.metaText, { color: c.onSurfaceVariant }]}>{rating}</Text>
+              <View style={styles.rateBadge}>
+                <MaterialCommunityIcons name="star" size={iconSize.inline} color={ACCENT} />
+                <Text numberOfLines={1} style={[styles.metaText, { color: ACCENT_CONTAINER_ON, fontWeight: "700" }]}>{rating}</Text>
+              </View>
             </>
           )}
           {(store.minOrder ?? 0) > 0 && (
@@ -206,6 +210,7 @@ export function StoreCardCompact({ store, onPress }: { store: Store; onPress: ()
 }
 
 const styles = StyleSheet.create({
+  rateBadge: { flexDirection: "row", alignItems: "center", gap: 2, paddingHorizontal: 6, paddingVertical: 1, borderRadius: radii.badge, backgroundColor: ACCENT_CONTAINER },
   card: { borderRadius: radii.card, borderWidth: 1, overflow: "hidden", marginBottom: space.lg, ...elevation.card },
   compact: { width: 248, borderRadius: radii.card, borderWidth: 1, overflow: "hidden", ...elevation.card },
   coverWrap: { aspectRatio: 16 / 9, width: "100%", zIndex: 2 },

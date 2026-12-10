@@ -1,3 +1,4 @@
+import { brandWash } from "./brand-colors";
 import { I18nManager } from "react-native";
 import { CAIRO } from "./typography";
 
@@ -81,11 +82,11 @@ export function semanticColors(dark: boolean) {
         errorText: "#F87171",
       }
     : {
-        screenBg: "#F6F7F9",
+        screenBg: brandWash(0.035),
         cardBg: "#FFFFFF",
         successBg: "#E8F7EE",
         successText: "#15803D",
-        closedBg: "#EEF0F3",
+        closedBg: brandWash(0.07),
         closedText: "#475569",
         errorBg: "#FEE2E2",
         errorText: "#DC2626",

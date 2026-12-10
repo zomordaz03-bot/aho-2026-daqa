@@ -1,8 +1,8 @@
 import { configureFonts, MD3DarkTheme, MD3LightTheme, type MD3Theme } from "react-native-paper";
 import { cairoFace } from "./typography";
 
-import { BRAND, ACCENT, BRAND_ON, ACCENT_ON, BRAND_CONTAINER, BRAND_CONTAINER_ON, ACCENT_CONTAINER, ACCENT_CONTAINER_ON } from "./brand-colors";
-export { BRAND, ACCENT, BRAND_ON, ACCENT_ON, BRAND_CONTAINER, BRAND_CONTAINER_ON, ACCENT_CONTAINER, ACCENT_CONTAINER_ON, brandTint } from "./brand-colors";
+import { BRAND, ACCENT, BRAND_ON, ACCENT_ON, BRAND_CONTAINER, BRAND_CONTAINER_ON, ACCENT_CONTAINER, ACCENT_CONTAINER_ON, brandWash } from "./brand-colors";
+export { BRAND, ACCENT, BRAND_ON, ACCENT_ON, BRAND_CONTAINER, BRAND_CONTAINER_ON, ACCENT_CONTAINER, ACCENT_CONTAINER_ON, brandTint, brandWash } from "./brand-colors";
 import { elevation, radii, semanticColors, space, TAP_TARGET } from "./design-tokens";
 
 /** Destructive actions (cancel, delete) use one red everywhere — never the theme default. */
@@ -82,11 +82,12 @@ export const lightTheme: MD3Theme = {
     onTertiaryContainer: BRAND_CONTAINER_ON,
     background: semanticColors(false).screenBg,
     surface: semanticColors(false).cardBg,
-    surfaceVariant: "#EEF2F7",
+    surfaceVariant: brandWash(0.06),
     onSurfaceVariant: "#475569",
-    outline: "#CBD5E1",
-    outlineVariant: "#E2E8F0",
+    outline: brandWash(0.22),
+    outlineVariant: brandWash(0.1),
     error: DANGER,
+    elevation: { ...MD3LightTheme.colors.elevation, level1: brandWash(0.02), level2: brandWash(0.035), level3: brandWash(0.05) },
     // Elevated surfaces (dialogs, menus) are tinted with surfaceTint, not primary.
     // Left at Paper's purple default it made every dialog lavender — keep it AHO blue.
     // @ts-expect-error Paper reads surfaceTint at runtime; missing from MD3Colors typings.

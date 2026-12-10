@@ -37,3 +37,10 @@ export function brandTint(opacity: number): string {
   const alpha = Math.round(Math.max(0, Math.min(1, opacity)) * 255).toString(16).padStart(2, "0");
   return `${BRAND}${alpha}`;
 }
+/** Opaque brand wash over white (same blue, no new hue) for surfaces that cannot be translucent. */
+export function brandWash(amount: number): string {
+  const a = Math.max(0, Math.min(1, amount));
+  const hex = BRAND.slice(1);
+  const mix = (i: number) => Math.round(255 + (parseInt(hex.slice(i, i + 2), 16) - 255) * a).toString(16).padStart(2, "0");
+  return `#${mix(0)}${mix(2)}${mix(4)}`.toUpperCase();
+}
