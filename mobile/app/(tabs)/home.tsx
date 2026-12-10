@@ -63,7 +63,7 @@ export default function Home() {
   const [openOnly, setOpenOnly] = useState(false);
 
   const insets = useSafeAreaInsets();
-  const tabSpace = useTabBarSpace();
+  const tabSpace = useTabBarSpace(true);
   const me = useQuery(meQuery());
   const notes = useQuery({ ...notificationsQuery(), enabled: me.isSuccess });
   const hasUnread = (notes.data ?? []).some(isUnread);

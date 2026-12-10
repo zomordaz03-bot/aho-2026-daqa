@@ -7,7 +7,7 @@ import { MaterialCommunityIcons } from "@/components/Icon";
 import { ConfirmDialog } from "@/components/AppDialog";
 import { cart, useAllBaskets } from "@/lib/cart";
 import { latestDelivered, openBasketSummary, orderStore, planReorder, type ReorderPlan } from "@/lib/home-strips";
-import { useLiveOrders } from "@/lib/live-strip";
+import { LIVE_STRIP_GAP, LIVE_STRIP_HEIGHT, useLiveOrders } from "@/lib/live-strip";
 import { meQuery, ordersQuery, storeProductsQuery } from "@/lib/queries";
 import { arabicDigits, formatEGP } from "@/lib/format";
 import { elevation, iconSize, radii, space, TAP_TARGET, typeScale } from "@/lib/design-tokens";
@@ -29,7 +29,8 @@ function OpenBasket() {
   const router = useRouter();
   const c = useTheme().colors;
   const s = openBasketSummary(all.baskets);
-  if (!s) return null;
+  // No live order: the basket is pinned above the tab bar instead (OpenBasketStrip).
+  if (!s || !live) return null;
   const go = () => {
     if (s.basket.storeId) cart.setActive(s.basket.storeId);
     router.push("/(tabs)/basket");
@@ -45,6 +46,33 @@ function OpenBasket() {
       </View>
       <Button mode="contained" compact onPress={go} contentStyle={{ minHeight: TAP_TARGET }}>كمّل الطلب</Button>
     </View>
+  );
+}
+
+/** Open basket pinned just above the floating tab bar on Home, only when no live order strip is showing. */
+export function OpenBasketStrip() {
+  const all = useAllBaskets();
+  const live = useLiveOrders().length > 0;
+  const router = useRouter();
+  const c = useTheme().colors;
+  const s = openBasketSummary(all.baskets);
+  if (!s || live) return null;
+  const go = () => {
+    if (s.basket.storeId) cart.setActive(s.basket.storeId);
+    router.push("/(tabs)/basket");
+  };
+  return (
+    <Pressable onPress={go} accessibilityRole="button" style={[styles.strip, { backgroundColor: c.surface, borderColor: c.primary }]}>
+      <MaterialCommunityIcons name="basket-outline" size={iconSize.nav} color={c.primary} />
+      <View style={{ flex: 1 }}>
+        <Text numberOfLines={1} style={[styles.title, { color: c.onSurface }]}>
+          {`عندك سلة من ${s.basket.storeName ?? "متجر"} · ${arabicDigits(s.count)} أصناف`}
+        </Text>
+        {s.others > 0 && <Text numberOfLines={1} style={[styles.sub, { color: c.onSurfaceVariant }]}>{`+ ${arabicDigits(s.others)} سلال تانية`}</Text>}
+      </View>
+      <Text style={[styles.title, { color: c.primary }]}>كمّل الطلب</Text>
+      <MaterialCommunityIcons name="chevron-left" size={iconSize.nav} color={c.primary} />
+    </Pressable>
   );
 }
 
@@ -111,6 +139,7 @@ function ReorderCard() {
 
 const styles = StyleSheet.create({
   card: { flexDirection: "row", alignItems: "center", gap: space.md, padding: space.md, borderRadius: radii.card, borderWidth: StyleSheet.hairlineWidth, borderColor: "transparent", ...elevation.card },
+  strip: { alignSelf: "center", width: "100%", maxWidth: 448, height: LIVE_STRIP_HEIGHT, marginBottom: LIVE_STRIP_GAP, borderRadius: radii.card, borderWidth: 1, paddingHorizontal: space.md, flexDirection: "row", alignItems: "center", gap: space.sm, ...elevation.floating },
   logo: { width: 44, height: 44, borderRadius: 22 },
   title: { ...typeScale.body, fontFamily: typeScale.storeName.fontFamily },
   sub: { ...typeScale.caption },
