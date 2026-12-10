@@ -150,11 +150,11 @@ export default function BasketTab() {
                 <View style={{ marginTop: 8, flexDirection: "row", flexWrap: "wrap", gap: 8, alignItems: "center", justifyContent: "space-between" }}>
                   <View style={[styles.qty, { backgroundColor: c.secondaryContainer }]}>
                     <Pressable onPress={() => cart.setQuantity(line.key, line.quantity - 1)} style={styles.qtyBtn} accessibilityLabel="تقليل">
-                      <MaterialCommunityIcons name="minus" size={14} color={c.onSurface} />
+                      <MaterialCommunityIcons name="minus" size={14} color={BRAND} />
                     </Pressable>
                     <Text style={{ width: 24, textAlign: "center", fontSize: 14, fontWeight: "700", color: c.onSurface }}>{line.quantity}</Text>
                     <Pressable onPress={() => cart.setQuantity(line.key, line.quantity + 1)} style={styles.qtyBtn} accessibilityLabel="زيادة">
-                      <MaterialCommunityIcons name="plus" size={14} color={c.onSurface} />
+                      <MaterialCommunityIcons name="plus" size={14} color={BRAND} />
                     </Pressable>
                   </View>
                   <Text style={{ fontSize: 14, fontWeight: "700", color: BRAND }}>{formatEGP(line.price * line.quantity)}</Text>

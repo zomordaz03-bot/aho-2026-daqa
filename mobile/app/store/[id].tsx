@@ -464,11 +464,11 @@ function ProductSheet({
         <View style={[styles.sheetFooter, { borderColor: c.outlineVariant }]}>
           <View style={[styles.qty, { backgroundColor: c.surfaceVariant }]}>
             <Pressable onPress={() => setQty((q) => q + 1)} style={styles.qtyBtn} accessibilityLabel="زيادة">
-              <MaterialCommunityIcons name="plus" size={18} color={c.onSurface} />
+              <MaterialCommunityIcons name="plus" size={18} color={BRAND} />
             </Pressable>
             <Text style={{ minWidth: 24, textAlign: "center", fontWeight: "900", color: c.onSurface }}>{qty}</Text>
             <Pressable onPress={() => setQty((q) => Math.max(1, q - 1))} style={styles.qtyBtn} accessibilityLabel="تقليل">
-              <MaterialCommunityIcons name="minus" size={18} color={c.onSurface} />
+              <MaterialCommunityIcons name="minus" size={18} color={BRAND} />
             </Pressable>
           </View>
           <Pressable

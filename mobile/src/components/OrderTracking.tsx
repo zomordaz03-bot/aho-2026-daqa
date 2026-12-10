@@ -166,7 +166,7 @@ export function UpdatesSheet({ visible, onClose, status, storeName, createdAt, p
           return (
             <View key={t.status} style={s.tlRow}>
               <View style={s.tlCol}>
-                <View style={[s.tlDot, done ? { backgroundColor: BRAND, borderColor: BRAND } : active || next ? { borderColor: c.onSurface, borderWidth: 2 } : { borderColor: c.outlineVariant, width: 10, height: 10 }]}>
+                <View style={[s.tlDot, done ? { backgroundColor: BRAND, borderColor: BRAND } : active ? { borderColor: ACCENT, borderWidth: 3 } : next ? { borderColor: c.onSurface, borderWidth: 2 } : { borderColor: c.outlineVariant, width: 10, height: 10 }]}>
                   {done && <MaterialCommunityIcons name="check" size={13} color="#fff" />}
                 </View>
                 {i < steps.length - 1 && <View style={[s.tlLine, { backgroundColor: done ? BRAND : c.outlineVariant }]} />}

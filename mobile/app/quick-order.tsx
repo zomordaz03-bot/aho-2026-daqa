@@ -139,7 +139,7 @@ export default function QuickOrder() {
                 </View>
                 <View style={[styles.qty, { backgroundColor: c.surfaceVariant }]}>
                   <Pressable onPress={() => cart.setQuantity(l.key, l.quantity + 1)} style={styles.qtyBtn} accessibilityLabel={`زيادة ${l.name}`}>
-                    <MaterialCommunityIcons name="plus" size={16} color={c.onSurface} />
+                    <MaterialCommunityIcons name="plus" size={16} color={BRAND} />
                   </Pressable>
                   <Text style={{ minWidth: 22, textAlign: "center", fontWeight: "900", color: c.onSurface }}>{l.quantity}</Text>
                   <Pressable onPress={() => cart.setQuantity(l.key, l.quantity - 1)} style={styles.qtyBtn} accessibilityLabel={`تقليل ${l.name}`}>
