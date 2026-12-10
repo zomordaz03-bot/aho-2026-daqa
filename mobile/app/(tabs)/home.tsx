@@ -109,7 +109,10 @@ export default function Home() {
   const scrollY = useRef(new Animated.Value(0)).current;
   const [barH, setBarH] = useState(0);
   const [topH, setTopH] = useState(0);
-  const clampedY = useMemo(() => Animated.diffClamp(scrollY, 0, Math.max(1, barH)), [scrollY, barH]);
+  // iOS reports negative offsets during bounce, pull-to-refresh and the launch refresh spinner. diffClamp
+  // ignores the dip below 0 but counts the return to 0 as scrolling down, which left the bar hidden at the top.
+  const positiveY = useMemo(() => scrollY.interpolate({ inputRange: [0, 1], outputRange: [0, 1], extrapolateLeft: "clamp" }), [scrollY]);
+  const clampedY = useMemo(() => Animated.diffClamp(positiveY, 0, Math.max(1, barH)), [positiveY, barH]);
   const topShift = clampedY.interpolate({ inputRange: [0, Math.max(1, barH)], outputRange: [0, -Math.max(1, barH)], extrapolate: "clamp" });
   const barFade = clampedY.interpolate({ inputRange: [0, Math.max(1, barH)], outputRange: [1, 0], extrapolate: "clamp" });
   const onScroll = useMemo(() => Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: true }), [scrollY]);

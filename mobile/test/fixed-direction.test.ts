@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import config from "../app.json";
-const { forceStartupDirection } = require("../plugins/withFixedDirection");
+const { forceStartupDirection, forceIosStartupDirection } = require("../plugins/withFixedDirection");
 
 test("clean native builds enable fixed direction plugin", () => {
   expect(config.expo.plugins).toContain("./plugins/withFixedDirection");
@@ -17,3 +17,10 @@ for (const language of ["kt", "java"]) {
     expect(forceStartupDirection(result, language)).toBe(result);
   });
 }
+test("iOS forces RTL before React Native starts so first launch is never LTR", () => {
+  const source = '#import "AppDelegate.h"\n\n@implementation AppDelegate\n- (BOOL)application {\n  return [super application:application didFinishLaunchingWithOptions:launchOptions];\n}\n';
+  const result: string = forceIosStartupDirection(source, "objcpp");
+  expect(result).toContain("#import <React/RCTI18nUtil.h>");
+  expect(result.indexOf("forceRTL:YES")).toBeLessThan(result.indexOf("return [super application"));
+  expect(forceIosStartupDirection(result, "objcpp")).toBe(result);
+});

@@ -18,6 +18,7 @@ import { addressesQuery, useSelectedAddress } from "@/lib/addresses";
 import { ACCENT, ACCENT_ON, BRAND, BRAND_ON, brandTint } from "@/lib/theme";
 import type { Address } from "@/lib/types";
 import { ConfirmDialog } from "@/components/AppDialog";
+import { useBasketQuote } from "@/lib/order-quote";
 
 // Mirrors the website cart: brand header, item cards, delivery address,
 // group-order entry, promo code, summary and a full-width checkout button.
@@ -45,9 +46,11 @@ export default function BasketTab() {
   useEffect(() => { setCoupon(null); setPromoError(null); setCode(""); }, [state.storeId]);
 
   const subtotal = cartSubtotal(state);
-  const delivery = state.lines.length ? state.deliveryFee : 0;
-  const discount = coupon?.discount ?? 0;
-  const total = Math.max(0, subtotal + delivery - discount);
+  // Same server quote as checkout, so the basket never shows a different price.
+  const priced = useBasketQuote(state, coupon?.code, coupon?.discount ?? 0);
+  const delivery = priced.delivery;
+  const discount = priced.discount;
+  const total = priced.total;
 
   const applyCoupon = useMutation({
     mutationFn: (value: string) =>
@@ -272,8 +275,8 @@ export default function BasketTab() {
         {/* Summary */}
         <View style={styles.section}>
           <View style={[styles.summary, { backgroundColor: c.surface, borderColor: c.secondary, borderTopWidth: 4 }]}>
-            <Row label="الإجمالي الفرعي" value={formatEGP(subtotal)} />
-            {discount > 0 && <Row label={`خصم (${coupon?.code})`} value={`- ${formatEGP(discount)}`} color={GREEN} bold />}
+            <Row label="الإجمالي الفرعي" value={formatEGP(priced.subtotal)} />
+            {discount > 0 && <Row label={coupon ? `خصم (${coupon.code})` : "خصم العروض"} value={`- ${formatEGP(discount)}`} color={GREEN} bold />}
             <Row label="رسوم التوصيل" value={formatEGP(delivery)} />
             <View style={{ height: 1, backgroundColor: c.outlineVariant, marginVertical: 4 }} />
             <View style={{ flexDirection: "row", justifyContent: "space-between" }}>

@@ -10,7 +10,7 @@ import { storePhoto, productPhoto } from "@/lib/pharmacy-images";
 import { storeQuery, storeRatingQuery, findCachedStore } from "@/lib/queries";
 import { formatEGP } from "@/lib/format";
 import { ErrorState } from "@/components/States";
-import { cart, cartCount, cartSubtotal, useCart } from "@/lib/cart";
+import { cart, cartCount, useCart } from "@/lib/cart";
 import { favorites, useFavorites } from "@/lib/favorites";
 import type { Product, ProductOption, Store } from "@/lib/types";
 import { ACCENT, BRAND, shadow, ACCENT_CONTAINER, ACCENT_CONTAINER_ON, brandTint } from "@/lib/theme";
@@ -19,6 +19,7 @@ import { MarketCatalogue } from "@/components/MarketCatalogue";
 import { KioskCatalogue } from "@/components/KioskCatalogue";
 import { isAhoKiosk } from "../../../shared/kiosk-catalogue";
 import { BackButton } from "@/components/BackButton";
+import { useBasketQuote } from "@/lib/order-quote";
 
 // Same layout as the website store page: cover, overlapping info card,
 // search + category chips + sort/availability filters, product cards, cart bar.
@@ -36,6 +37,8 @@ export default function StoreScreen() {
   const c = useTheme().colors;
   const insets = useSafeAreaInsets();
   const cartState = useCart();
+  // Same server price as the basket and checkout.
+  const priced = useBasketQuote(cartState);
   const favs = useFavorites();
   const qc = useQueryClient();
   const query = useQuery(storeQuery(String(id)));
@@ -82,7 +85,8 @@ export default function StoreScreen() {
   const withStoreCheck = (fn: () => void) => fn();
 
   const quickAdd = (p: Product) => {
-    if (!store || p.isAvailable === false) return;
+    // Closed stores can be browsed but not ordered from; the server would reject it at checkout.
+    if (!store || store.isOpen === false || p.isAvailable === false) return;
     if ((p.options || []).some((o) => o.required)) {
       setSelected(p);
       return;
@@ -282,7 +286,7 @@ export default function StoreScreen() {
               <Text style={{ color: "#fff", fontWeight: "900", fontSize: 14 }}>طلب سريع</Text>
               <Text style={{ color: "rgba(255,255,255,0.85)", fontSize: 11 }}>يُرسل فورًا · كاش عند الاستلام</Text>
             </View>
-            <Text style={{ color: "#fff", fontWeight: "900" }}>{formatEGP(cartSubtotal(cartState) + cartState.deliveryFee)}</Text>
+            <Text style={{ color: "#fff", fontWeight: "900" }}>{formatEGP(priced.total)}</Text>
           </Pressable>
           <Pressable
             onPress={() => router.push("/cart")}
@@ -341,6 +345,7 @@ function Pill({ label, active, onPress }: { label: string; active: boolean; onPr
 function ProductCard({ product: p, store, onOpen, onAdd }: { product: Product; store: Store; onOpen: () => void; onAdd: () => void }) {
   const c = useTheme().colors;
   const unavailable = p.isAvailable === false;
+  const closed = store.isOpen === false;
   return (
     <Pressable
       onPress={onOpen}
@@ -368,9 +373,9 @@ function ProductCard({ product: p, store, onOpen, onAdd }: { product: Product; s
         )}
         <View style={{ marginTop: 12, flexDirection: "row", alignItems: "center", justifyContent: "space-between", alignSelf: "stretch" }}>
           <Text style={{ fontSize: 14, fontWeight: "900", color: BRAND }}>{formatEGP(p.price)}</Text>
-          <Pressable onPress={onAdd} disabled={unavailable} style={[styles.addBtn, shadow.card]} accessibilityRole="button" accessibilityLabel={`أضف ${p.name} للسلة`}>
-            <MaterialCommunityIcons name="plus" size={14} color="#fff" />
-            <Text style={{ color: "#fff", fontSize: 11, fontWeight: "900" }}>أضف للسلة</Text>
+          <Pressable onPress={onAdd} disabled={unavailable || closed} style={[styles.addBtn, shadow.card, (unavailable || closed) && { opacity: 0.5 }]} accessibilityRole="button" accessibilityState={{ disabled: unavailable || closed }} accessibilityLabel={closed ? "المتجر مغلق" : `أضف ${p.name} للسلة`}>
+            {!closed && <MaterialCommunityIcons name="plus" size={14} color="#fff" />}
+            <Text style={{ color: "#fff", fontSize: 11, fontWeight: "900" }}>{closed ? "المتجر مغلق" : "أضف للسلة"}</Text>
           </Pressable>
         </View>
       </View>
