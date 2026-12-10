@@ -10,6 +10,7 @@ import { plusApi, PLUS_PRICES } from "@/lib/plus";
 import { newPaymentRef } from "@/lib/checkout-total";
 import { formatEGP } from "@/lib/format";
 import { BRAND, brandTint } from "@/lib/theme";
+import { ACCENT, ACCENT_ON } from "@/lib/brand-colors";
 import { BigTitle, PageHeader } from "@/components/CheckoutUI";
 
 type Stage = "choose" | "opening" | "waiting" | "failed";
@@ -183,7 +184,7 @@ export default function Payment() {
           accessibilityRole="button"
         >
           {stage === "opening" ? (
-            <ActivityIndicator color="#fff" />
+            <ActivityIndicator color={ACCENT_ON} />
           ) : (
             <Text style={styles.primaryText}>
               {stage === "waiting" || stage === "failed" ? "افتح صفحة الدفع تاني" : `ادفع الآن · ${formatEGP(amount)}`}
@@ -218,7 +219,7 @@ const styles = StyleSheet.create({
   option: { flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 16, borderWidth: 1, padding: 12 },
   optionActive: { borderColor: BRAND, borderWidth: 2, backgroundColor: brandTint(0.05) },
   note: { flexDirection: "row", alignItems: "center", gap: 8, borderRadius: 14, borderWidth: 1, padding: 12 },
-  primary: { height: 56, borderRadius: 16, backgroundColor: BRAND, alignItems: "center", justifyContent: "center", marginTop: 6 },
-  primaryText: { color: "#fff", fontSize: 15, fontWeight: "800" },
+  primary: { height: 56, borderRadius: 16, backgroundColor: ACCENT, alignItems: "center", justifyContent: "center", marginTop: 6 },
+  primaryText: { color: ACCENT_ON, fontSize: 15, fontWeight: "800" },
   outline: { height: 48, borderRadius: 14, borderWidth: 1, alignItems: "center", justifyContent: "center" },
 });

@@ -12,6 +12,7 @@ import { meQuery, ordersQuery, storeProductsQuery } from "@/lib/queries";
 import { arabicDigits, formatEGP } from "@/lib/format";
 import { elevation, iconSize, radii, space, TAP_TARGET, typeScale } from "@/lib/design-tokens";
 import type { Store } from "@/lib/types";
+import { ACCENT, ACCENT_ON } from "@/lib/brand-colors";
 
 /** Home-only cards: "اطلب تاني" and the open basket (pinned strip only when no live order). */
 export function HomeStrips() {
@@ -44,7 +45,7 @@ function OpenBasket() {
         </Text>
         {s.others > 0 && <Text style={[styles.sub, { color: c.onSurfaceVariant }]}>{`+ ${arabicDigits(s.others)} سلال تانية`}</Text>}
       </View>
-      <Button mode="contained" compact onPress={go} contentStyle={{ minHeight: TAP_TARGET }}>كمّل الطلب</Button>
+      <Button mode="contained" compact buttonColor={ACCENT} textColor={ACCENT_ON} onPress={go} contentStyle={{ minHeight: TAP_TARGET }}>كمّل الطلب</Button>
     </View>
   );
 }

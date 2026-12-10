@@ -28,6 +28,7 @@ import { formatEGP } from "@/lib/format";
 import { ErrorState, Skeleton } from "@/components/States";
 import { usePrefs } from "@/lib/prefs";
 import { ACCENT } from "@/lib/theme";
+import { ACCENT_ON } from "@/lib/brand-colors";
 import { BackButton } from "@/components/BackButton";
 import { goBackSafely } from "@/lib/back-navigation";
 
@@ -241,7 +242,7 @@ export default function ProductDetails() {
               mode="contained"
               style={{ flex: 1 }}
               buttonColor={ACCENT}
-              textColor="#1F1300"
+              textColor={ACCENT_ON}
               disabled={!product.isAvailable}
               onPress={addToCart}
             >

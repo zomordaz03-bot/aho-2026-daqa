@@ -24,6 +24,7 @@ import { LastLook } from "@/components/LastLook";
 import { BigTitle, FeesSheet, PageHeader, SavedStrip } from "@/components/CheckoutUI";
 import { TERMS_URL } from "@/lib/legal";
 import { ACCENT, BRAND, shadow, brandTint } from "@/lib/theme";
+import { ACCENT_ON } from "@/lib/brand-colors";
 import type { Order } from "@/lib/types";
 
 // Same sections and order as the website checkout: brand header, address,
@@ -500,7 +501,7 @@ export default function Checkout() {
             accessibilityState={{ disabled: place.isPending || !!blockReason }}
           >
             {place.isPending ? (
-              <ActivityIndicator color="#fff" />
+              <ActivityIndicator color={ACCENT_ON} />
             ) : requestOnly ? (
               <Text style={styles.ctaText}>إرسال طلب الروشتة للصيدلية</Text>
             ) : (
@@ -560,10 +561,10 @@ export default function Checkout() {
                   setGateway(false);
                   if (!place.isPending && !submitGuard.busy) place.mutate(newPaymentRef());
                 }}
-                style={[styles.primaryBtn, { flex: 1 }]}
+                style={[styles.primaryBtn, { flex: 1, backgroundColor: ACCENT }]}
                 accessibilityRole="button"
               >
-                <Text style={styles.primaryText}>ادفع الآن</Text>
+                <Text style={[styles.primaryText, { color: ACCENT_ON }]}>ادفع الآن</Text>
               </Pressable>
             </View>
           </View>
@@ -674,8 +675,8 @@ const styles = StyleSheet.create({
   section: { paddingHorizontal: 20, marginTop: 24 },
   secure: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 10, padding: 12, borderRadius: 12, backgroundColor: brandTint(0.06) },
   bottomBar: { borderTopWidth: 1 },
-  ctaBtn: { height: 58, borderRadius: 16, backgroundColor: BRAND, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 20 },
-  ctaText: { color: "#fff", fontSize: 16, fontWeight: "900" },
+  ctaBtn: { height: 58, borderRadius: 16, backgroundColor: ACCENT, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 20 },
+  ctaText: { color: ACCENT_ON, fontSize: 16, fontWeight: "900" },
   rowGap: { flexDirection: "row", alignItems: "center", gap: 6 },
   dashed: { padding: 16, borderRadius: 16, borderWidth: 2, borderStyle: "dashed" },
   option: { flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 12, borderWidth: 1, padding: 12 },

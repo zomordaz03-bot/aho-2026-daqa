@@ -14,6 +14,7 @@ import { cart, cartCount, cartSubtotal, useCart } from "@/lib/cart";
 import { favorites, useFavorites } from "@/lib/favorites";
 import type { Product, ProductOption, Store } from "@/lib/types";
 import { ACCENT, BRAND, shadow, ACCENT_CONTAINER, ACCENT_CONTAINER_ON, brandTint } from "@/lib/theme";
+import { ACCENT_ON } from "@/lib/brand-colors";
 import { PrescriptionScan } from "@/components/PrescriptionScan";
 import { MarketCatalogue } from "@/components/MarketCatalogue";
 import { KioskCatalogue } from "@/components/KioskCatalogue";
@@ -369,8 +370,8 @@ function ProductCard({ product: p, store, onOpen, onAdd }: { product: Product; s
         <View style={{ marginTop: 12, flexDirection: "row", alignItems: "center", justifyContent: "space-between", alignSelf: "stretch" }}>
           <Text style={{ fontSize: 14, fontWeight: "900", color: BRAND }}>{formatEGP(p.price)}</Text>
           <Pressable onPress={onAdd} disabled={unavailable} style={[styles.addBtn, shadow.card]} accessibilityRole="button" accessibilityLabel={`أضف ${p.name} للسلة`}>
-            <MaterialCommunityIcons name="plus" size={14} color="#fff" />
-            <Text style={{ color: "#fff", fontSize: 11, fontWeight: "900" }}>أضف للسلة</Text>
+            <MaterialCommunityIcons name="plus" size={14} color={ACCENT_ON} />
+            <Text style={{ color: ACCENT_ON, fontSize: 11, fontWeight: "900" }}>أضف للسلة</Text>
           </Pressable>
         </View>
       </View>
@@ -476,7 +477,7 @@ function ProductSheet({
             style={[styles.sheetAdd, { opacity: missing || store.isOpen === false ? 0.5 : 1 }]}
             accessibilityRole="button"
           >
-            <Text style={{ color: "#fff", fontWeight: "900", fontSize: 14 }}>
+            <Text style={{ color: ACCENT_ON, fontWeight: "900", fontSize: 14 }}>
               {store.isOpen === false ? "المتجر مغلق" : missing ? "اختر الخيارات المطلوبة" : `أضف للسلة · ${formatEGP((product.price + extra) * qty)}`}
             </Text>
           </Pressable>
@@ -503,7 +504,7 @@ const styles = StyleSheet.create({
   filterRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8, paddingHorizontal: 16, marginTop: 12 },
   outlineBtn: { flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 16, borderWidth: 1, paddingHorizontal: 14, paddingVertical: 9 },
   card: { borderRadius: 24, borderWidth: 1, overflow: "hidden" },
-  addBtn: { flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: BRAND, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
+  addBtn: { flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: ACCENT, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
   cartBarWrap: { position: "absolute", bottom: 24, start: 16, end: 16, flexDirection: "row", gap: 10 },
   quickBar: { flex: 1.4, flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: BRAND, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 12 },
   cartBar: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, backgroundColor: BRAND, borderRadius: 18, paddingHorizontal: 12, paddingVertical: 12 },
@@ -513,5 +514,5 @@ const styles = StyleSheet.create({
   sheetFooter: { flexDirection: "row", alignItems: "center", gap: 12, padding: 16, borderTopWidth: 1 },
   qty: { flexDirection: "row", alignItems: "center", borderRadius: 999, padding: 4 },
   qtyBtn: { width: 36, height: 36, alignItems: "center", justifyContent: "center" },
-  sheetAdd: { flex: 1, height: 48, borderRadius: 16, backgroundColor: BRAND, alignItems: "center", justifyContent: "center" },
+  sheetAdd: { flex: 1, height: 48, borderRadius: 16, backgroundColor: ACCENT, alignItems: "center", justifyContent: "center" },
 });
