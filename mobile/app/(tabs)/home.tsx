@@ -20,6 +20,7 @@ import { HomeDiscovery } from "@/components/HomeDiscovery";
 import { FlashSale } from "@/components/FlashSale";
 import { EmptyState, ErrorState, StoreCardSkeleton } from "@/components/States";
 import { ACCENT, BRAND, BRAND_ON } from "@/lib/theme";
+import { BRAND_CONTAINER } from "@/lib/brand-colors";
 import { elevation, iconSize, radii, space, TAP_TARGET, textStartAlign, typeScale } from "@/lib/design-tokens";
 import { usePrefs } from "@/lib/prefs";
 import type { Store, Zone } from "@/lib/types";
@@ -136,7 +137,7 @@ export default function Home() {
             </PressableScale>
           ))}
           <Chip active={type === "all"} onPress={() => setType("all")} label="الكل" icon="view-grid-outline" />
-          <Chip active={openOnly} activeColor={ACCENT} onPress={() => setOpenOnly((v) => !v)} label="المفتوح فقط" icon="tune-variant" />
+          <Chip active={openOnly} onPress={() => setOpenOnly((v) => !v)} label="المفتوح فقط" icon="tune-variant" />
         </ScrollView>
       </View>
 
@@ -300,19 +301,19 @@ function SquareButton({ icon, label, onPress, badge = 0 }: { icon: string; label
 
 function Chip({ label, active, onPress, icon, emoji, activeColor }: { label: string; active: boolean; onPress: () => void; icon?: string; emoji?: string; activeColor?: string }) {
   const c = useTheme().colors;
-  const activeBg = activeColor ?? c.primary;
+  const activeBg = activeColor ?? BRAND;
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ selected: active }}
-      style={[styles.chip, active ? { backgroundColor: activeBg, borderColor: activeBg } : { backgroundColor: c.surface, borderColor: c.outlineVariant }]}
+      style={[styles.chip, active ? { backgroundColor: activeBg, borderColor: activeBg } : { backgroundColor: BRAND_CONTAINER, borderColor: BRAND_CONTAINER }]}
     >
-      {icon && <MaterialCommunityIcons name={icon as never} size={iconSize.inline} color={active ? "#fff" : c.onSurfaceVariant} />}
+      {icon && <MaterialCommunityIcons name={icon as never} size={iconSize.inline} color={active ? BRAND_ON : BRAND} />}
       {emoji && <Text style={styles.chipEmoji}>{emoji}</Text>}
       {/* Label in its own Text so emoji fallback fonts can't swallow its width on Android. */}
-      <Text numberOfLines={1} style={[styles.chipText, { color: active ? "#fff" : c.onSurface }]}>{label}</Text>
+      <Text numberOfLines={1} style={[styles.chipText, { color: active ? BRAND_ON : BRAND }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -326,12 +327,13 @@ function Section({ title, subtitle, onAll, children }: { title: string; subtitle
       <View style={styles.sectionHead}>
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={[styles.sectionTitle, { color: c.onSurface, textAlign: align }]}>{title}</Text>
+          <View style={[styles.titleBar, { backgroundColor: ACCENT, alignSelf: align === "right" ? "flex-end" : "flex-start" }]} />
           {subtitle && <Text style={[styles.sectionSub, { color: c.onSurfaceVariant, textAlign: align }]}>{subtitle}</Text>}
         </View>
         {onAll && (
           <Pressable onPress={onAll} accessibilityRole="button" style={styles.allBtn}>
-            <Text style={[typeScale.caption, { color: c.primary }]}>الكل</Text>
-            <MaterialCommunityIcons name="chevron-left" size={iconSize.inline} color={c.primary} />
+            <Text style={[typeScale.caption, { color: BRAND, fontWeight: "700" }]}>الكل</Text>
+            <MaterialCommunityIcons name="chevron-left" size={iconSize.inline} color={BRAND} />
           </Pressable>
         )}
       </View>
@@ -481,6 +483,7 @@ const styles = StyleSheet.create({
   dotBar: { height: 6, borderRadius: 3, backgroundColor: "#fff" },
   sectionHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space.md, paddingHorizontal: space.screen, marginBottom: space.md },
   sectionTitle: { ...typeScale.sectionTitle },
+  titleBar: { width: 28, height: 3, borderRadius: 2, marginTop: 4 },
   sectionSub: { ...typeScale.caption, marginTop: 2 },
   allBtn: { minHeight: TAP_TARGET, flexDirection: "row", alignItems: "center", gap: space.xs, paddingHorizontal: space.sm, borderRadius: radii.button },
 });
