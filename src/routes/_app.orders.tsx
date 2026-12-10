@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { OrderTracker } from "@/components/OrderTracker";
 import { OrderChat } from "@/components/OrderChat";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,7 @@ import { api, ApiError } from "@/lib/api";
 import { ErrorState } from "@/components/Skeletons";
 import type { Order, Store } from "@/lib/types";
 import { formatEGP } from "@/lib/format";
-import { Package, ChevronLeft, MessageSquare } from "lucide-react";
+import { Package, ChevronLeft, MessageSquare, ArrowLeft } from "lucide-react";
 
 export const Route = createFileRoute("/_app/orders")({
   validateSearch: (s: { track?: string }): { track?: string } => ({
@@ -61,9 +61,11 @@ const STATUS_COLOR: Record<Order["status"], string> = {
 };
 
 function OrdersPage() {
+  const router = useRouter();
   const { track } = Route.useSearch();
   const [openId, setOpenId] = useState<string | null>(track ?? null);
   const [chatId, setChatId] = useState<string | null>(null);
+  const canGoBack = typeof window !== "undefined" && window.history.length > 1;
   const q = useQuery({
     queryKey: ["orders"],
     queryFn: () => api<Order[] | { items?: Order[]; orders?: Order[]; data?: Order[] }>("/customer/orders"),
@@ -84,9 +86,29 @@ function OrdersPage() {
 
   return (
     <div>
-      <header className="bg-brand-gradient text-white px-5 pt-6 pb-6 rounded-b-3xl">
-        <h1 className="text-lg font-bold">طلباتي</h1>
-        <p className="text-sm text-white/85 mt-1">تتبع حالة طلباتك الحالية والسابقة</p>
+      <header className="bg-brand-gradient text-white px-5 pt-6 pb-6 rounded-b-3xl flex items-center gap-3">
+        {canGoBack ? (
+          <button
+            type="button"
+            onClick={() => router.history.back()}
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25"
+            aria-label="رجوع"
+          >
+            <ArrowLeft className="h-4 w-4 rotate-180" />
+          </button>
+        ) : (
+          <Link
+            to="/home"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25"
+            aria-label="رجوع"
+          >
+            <ArrowLeft className="h-4 w-4 rotate-180" />
+          </Link>
+        )}
+        <div className="min-w-0 flex-1">
+          <h1 className="text-lg font-bold">طلباتي</h1>
+          <p className="text-sm text-white/85 mt-1">تتبع حالة طلباتك الحالية والسابقة</p>
+        </div>
       </header>
 
       <div className="px-5 mt-4">
@@ -125,7 +147,8 @@ function OrdersPage() {
 
         <div className="space-y-3">
           {orders.map((o) => {
-            const store = typeof o.storeId === "object" ? (o.storeId as Store) : null;
+            const store = o.storeId && typeof o.storeId === "object" ? (o.storeId as Store) : null;
+            const items = Array.isArray(o.items) ? o.items : [];
             return (
               <div key={o._id} className="bg-card border border-border rounded-2xl p-4">
                 <div className="flex items-start justify-between gap-2">
@@ -142,19 +165,19 @@ function OrdersPage() {
                     </p>
                   </div>
                   <span
-                    className={`text-xs font-bold px-2.5 py-1 rounded-full ${STATUS_COLOR[o.status]}`}
+                    className={`text-xs font-bold px-2.5 py-1 rounded-full ${STATUS_COLOR[o.status] ?? "bg-muted text-muted-foreground"}`}
                   >
-                    {STATUS_LABEL[o.status]}
+                    {STATUS_LABEL[o.status] ?? "قيد المتابعة"}
                   </span>
                 </div>
 
                 <div className="mt-3 text-xs text-muted-foreground">
-                  {o.items.slice(0, 2).map((it, i) => (
+                  {items.slice(0, 2).map((it, i) => (
                     <div key={i}>
                       {it.quantity}× {it.name}
                     </div>
                   ))}
-                  {o.items.length > 2 && <div>+ {o.items.length - 2} أصناف أخرى</div>}
+                  {items.length > 2 && <div>+ {items.length - 2} أصناف أخرى</div>}
                 </div>
 
                 <div className="mt-3 pt-3 border-t border-border flex items-center justify-between">

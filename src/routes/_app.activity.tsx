@@ -42,6 +42,8 @@ const ORDER_STATUS: Record<Order["status"], { label: string; tone: string }> = {
   cancelled: { label: "ملغي", tone: "bg-destructive/10 text-destructive" },
 };
 
+const FALLBACK_ORDER_STATUS = { label: "قيد المتابعة", tone: "bg-muted text-muted-foreground" };
+
 const TX_TONE: Record<string, string> = {
   completed: "bg-emerald-500/10 text-emerald-600",
   pending: "bg-amber-500/10 text-amber-600",
@@ -62,7 +64,9 @@ type Row =
     };
 
 function fmtDate(d: string | number) {
-  return new Date(d).toLocaleString("ar-EG", { dateStyle: "medium", timeStyle: "short" });
+  const dt = new Date(d);
+  if (Number.isNaN(dt.getTime())) return "";
+  return dt.toLocaleString("ar-EG", { dateStyle: "medium", timeStyle: "short" });
 }
 
 function ActivityPage() {
@@ -87,12 +91,18 @@ function ActivityPage() {
   const rows = useMemo<Row[]>(() => {
     const list: Row[] = [];
     if (tab !== "wallet") {
-      for (const o of ordersQ.data ?? [])
-        list.push({ kind: "order", id: o._id, at: new Date(o.createdAt).getTime(), order: o });
+      for (const o of ordersQ.data ?? []) {
+        if (!o || typeof o !== "object") continue;
+        const at = new Date(o.createdAt).getTime();
+        list.push({ kind: "order", id: String(o._id ?? ""), at: Number.isFinite(at) ? at : 0, order: o });
+      }
     }
     if (tab !== "orders") {
-      for (const t of txQ.data ?? [])
-        list.push({ kind: "wallet", id: t.id, at: new Date(t.createdAt).getTime(), tx: t });
+      for (const t of txQ.data ?? []) {
+        if (!t || typeof t !== "object") continue;
+        const at = new Date(t.createdAt).getTime();
+        list.push({ kind: "wallet", id: String(t.id ?? ""), at: Number.isFinite(at) ? at : 0, tx: t });
+      }
     }
     return list.sort((a, b) => b.at - a.at);
   }, [tab, ordersQ.data, txQ.data]);
@@ -141,10 +151,17 @@ function ActivityPage() {
           </div>
         )}
 
-        {rows.map((r) =>
-          r.kind === "order" ? (
+        {rows.map((r, idx) => {
+          if (r.kind === "order") {
+            const statusInfo = ORDER_STATUS[r.order.status] ?? FALLBACK_ORDER_STATUS;
+            const storeName =
+              r.order.storeId && typeof r.order.storeId === "object"
+                ? (r.order.storeId as Store).name || "متجر"
+                : "متجر";
+            const itemsCount = Array.isArray(r.order.items) ? r.order.items.length : 0;
+            return (
             <Link
-              key={`o-${r.id}`}
+              key={`o-${r.id || idx}`}
               to="/orders"
               className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm transition hover:bg-accent"
             >
@@ -154,30 +171,31 @@ function ActivityPage() {
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
                   <p className="truncate text-sm font-extrabold">
-                    طلب من{" "}
-                    {typeof r.order.storeId === "object" ? (r.order.storeId as Store).name : "متجر"}
+                    طلب من {storeName}
                   </p>
                   <span
-                    className={`rounded-full px-2 py-0.5 text-[10px] font-black ${ORDER_STATUS[r.order.status].tone}`}
+                    className={`rounded-full px-2 py-0.5 text-[10px] font-black ${statusInfo.tone}`}
                   >
-                    {ORDER_STATUS[r.order.status].label}
+                    {statusInfo.label}
                   </span>
                 </div>
                 <p className="mt-0.5 text-[11px] text-muted-foreground">
-                  {r.order.items.length} صنف · {fmtDate(r.order.createdAt)}
+                  {itemsCount} صنف · {fmtDate(r.order.createdAt)}
                 </p>
                 <p dir="ltr" className="mt-0.5 text-[10px] text-muted-foreground">
                   #{r.id.slice(-8)}
                 </p>
               </div>
               <div className="text-end">
-                <p className="text-sm font-black">{formatEGP(r.order.total)}</p>
+                <p className="text-sm font-black">{formatEGP(Number(r.order.total) || 0)}</p>
                 <ChevronLeft className="ms-auto mt-1 h-4 w-4 text-muted-foreground" />
               </div>
             </Link>
-          ) : (
+            );
+          }
+          return (
             <Link
-              key={`w-${r.id}`}
+              key={`w-${r.id || idx}`}
               to="/transaction/$id"
               params={{ id: r.id }}
               className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm transition hover:bg-accent"
@@ -212,13 +230,13 @@ function ActivityPage() {
                   }`}
                 >
                   {isCredit(r.tx.type) ? "+" : "-"}
-                  {formatEGP(Math.abs(r.tx.amount))}
+                  {formatEGP(Math.abs(Number(r.tx.amount) || 0))}
                 </p>
                 <ChevronLeft className="ms-auto mt-1 h-4 w-4 text-muted-foreground" />
               </div>
             </Link>
-          ),
-        )}
+          );
+        })}
       </div>
     </div>
   );

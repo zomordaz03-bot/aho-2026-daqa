@@ -1,4 +1,5 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
+import { PageHeader } from "@/components/PageHeader";
 import { FileText } from "lucide-react";
 import { TERMS_URL } from "@/lib/legal";
 
@@ -32,8 +33,9 @@ export const Route = createFileRoute("/_app/terms")({
 
 function TermsRedirect() {
   return (
-    <div className="px-5 pb-10">
-      <div className="mt-6 rounded-3xl border border-border bg-card p-5 text-center shadow-sm">
+    <div className="pb-10">
+      <PageHeader title="الشروط والأحكام" />
+      <div className="mx-5 mt-6 rounded-3xl border border-border bg-card p-5 text-center shadow-sm">
         <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--brand)]/10">
           <FileText className="h-6 w-6 text-[var(--brand)]" />
         </span>

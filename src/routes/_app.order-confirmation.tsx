@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { z } from "zod";
 import { formatEGP } from "@/lib/format";
+import { PageHeader } from "@/components/PageHeader";
 import { CheckCircle2, Clock, Home, ReceiptText, Wallet } from "lucide-react";
 
 const searchSchema = z.object({
@@ -33,6 +34,8 @@ function OrderConfirmationPage() {
   const { total, wallet, eta, store } = Route.useSearch();
 
   return (
+    <div>
+      <PageHeader title="تم تأكيد الطلب" backTo="/home" />
     <div className="flex min-h-[70vh] flex-col items-center justify-center px-5 pb-12 pt-10 text-center">
       <span className="mb-5 flex h-24 w-24 items-center justify-center rounded-full bg-brand-gradient shadow-brand">
         <CheckCircle2 className="h-12 w-12 text-white" />
@@ -80,6 +83,7 @@ function OrderConfirmationPage() {
           <Home className="h-4 w-4" /> الرجوع للرئيسية
         </Link>
       </div>
+    </div>
     </div>
   );
 }

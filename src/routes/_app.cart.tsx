@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
@@ -33,6 +33,7 @@ import {
   CheckCircle2,
   AlertCircle,
   Loader2,
+  ArrowLeft,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
@@ -137,7 +138,9 @@ function CartPage() {
 
   if (cart.items.length === 0 && !cart.prescription) {
     return (
-      <div className="min-h-[70vh] bg-brand/5 flex flex-col items-center justify-center px-8 text-center">
+      <div className="min-h-[70vh] bg-brand/5 flex flex-col">
+        <CartBackHeader />
+        <div className="flex flex-1 flex-col items-center justify-center px-8 py-12 text-center">
         <AhoLogo size={64} fluid={false} className="mb-5 rounded-lg" />
         <div className="h-24 w-24 rounded-full bg-brand flex items-center justify-center mb-4">
           <ShoppingCart className="h-10 w-10 text-brand-accent" />
@@ -152,22 +155,20 @@ function CartPage() {
         >
           تصفح المتاجر
         </Link></Button>
+        </div>
       </div>
     );
   }
 
   return (
     <div className="pb-6 bg-brand/5 min-h-[70vh]">
-      <header className="bg-brand text-brand-foreground px-5 py-5 border-b-4 border-brand-accent flex items-center gap-4">
-        <AhoLogo size={56} fluid={false} className="rounded-lg" />
-        <div className="min-w-0 flex-1"><h1 className="text-xl font-extrabold">سلتك</h1>
-        {storeQ.data && (
-          <p className="text-sm text-brand-accent mt-1">
-            من {storeQ.data.store.name} · {cartCount(cart.items)} صنف
-          </p>
-        )}</div>
-        <ShoppingCart className="size-7 text-brand-accent shrink-0" />
-      </header>
+      <CartBackHeader
+        subtitle={
+          storeQ.data
+            ? `من ${storeQ.data.store.name} · ${cartCount(cart.items)} صنف`
+            : undefined
+        }
+      />
 
       {store?.type === "pharmacy" && cart.storeId && <div className="px-5 mt-4"><PrescriptionScan storeId={cart.storeId} /></div>}
       <section className="px-5 mt-4 space-y-2">
@@ -535,5 +536,38 @@ function CartPage() {
         </Button>
       </div>
     </div>
+  );
+}
+
+function CartBackHeader({ subtitle }: { subtitle?: string }) {
+  const router = useRouter();
+  const canGoBack = typeof window !== "undefined" && window.history.length > 1;
+  return (
+    <header className="bg-brand text-brand-foreground px-5 py-5 border-b-4 border-brand-accent flex items-center gap-3">
+      {canGoBack ? (
+        <button
+          type="button"
+          onClick={() => router.history.back()}
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15 text-brand-foreground transition hover:bg-white/25"
+          aria-label="رجوع"
+        >
+          <ArrowLeft className="h-4 w-4 rotate-180" />
+        </button>
+      ) : (
+        <Link
+          to="/home"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15 text-brand-foreground transition hover:bg-white/25"
+          aria-label="رجوع"
+        >
+          <ArrowLeft className="h-4 w-4 rotate-180" />
+        </Link>
+      )}
+      <AhoLogo size={48} fluid={false} className="rounded-lg" />
+      <div className="min-w-0 flex-1">
+        <h1 className="text-xl font-extrabold">سلتك</h1>
+        {subtitle && <p className="text-sm text-brand-accent mt-1">{subtitle}</p>}
+      </div>
+      <ShoppingCart className="size-7 text-brand-accent shrink-0" />
+    </header>
   );
 }

@@ -186,8 +186,8 @@ export default function Home() {
         </Section>
       )}
 
-      {!activeFilter && <PromoPosters onSection={(t) => { setType(t); storeList.current?.scrollToOffset({ offset: 0, animated: true }); }} />}
       <HomeDiscovery stores={query.data ?? []} category={category} onCategory={(id) => { setCategory(id); storeList.current?.scrollToOffset({ offset: 0, animated: true }); }} />
+      {!activeFilter && <PromoPosters onSection={(t) => { setType(t); storeList.current?.scrollToOffset({ offset: 0, animated: true }); }} />}
     </FadeInSection>
   );
 

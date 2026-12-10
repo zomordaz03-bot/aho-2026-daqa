@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { EasyKashSheet } from "@/components/EasyKashSheet";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -91,13 +91,7 @@ function WalletPage() {
     <div className="mx-auto w-full max-w-6xl pb-24">
       <header className="sticky top-0 z-30 bg-background/85 backdrop-blur-xl">
         <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 pt-4 pb-3">
-          <Link
-            to="/home"
-            className="flex h-10 w-10 items-center justify-center rounded-2xl bg-card border border-border shadow-sm"
-            aria-label="رجوع"
-          >
-            <ArrowLeft className="h-5 w-5" />
-          </Link>
+          <WalletBackButton />
           <h1 className="text-center text-lg font-black text-foreground">AHO Pay</h1>
           <Link
             to="/notifications"
@@ -487,5 +481,24 @@ function ActionButton({
     <button onClick={onClick} className={cls}>
       {inner}
     </button>
+  );
+}
+
+function WalletBackButton() {
+  const router = useRouter();
+  const canGoBack = typeof window !== "undefined" && window.history.length > 1;
+  const cls =
+    "flex h-10 w-10 items-center justify-center rounded-2xl bg-card border border-border shadow-sm";
+  if (canGoBack) {
+    return (
+      <button type="button" onClick={() => router.history.back()} className={cls} aria-label="رجوع">
+        <ArrowLeft className="h-5 w-5 rotate-180" />
+      </button>
+    );
+  }
+  return (
+    <Link to="/home" className={cls} aria-label="رجوع">
+      <ArrowLeft className="h-5 w-5 rotate-180" />
+    </Link>
   );
 }

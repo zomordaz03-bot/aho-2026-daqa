@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api, clearAuthTokens } from "@/lib/api";
 import { cartActions } from "@/lib/cart";
@@ -31,12 +31,12 @@ import {
   Wallet,
   HelpCircle,
   Info,
-  Store,
   ChevronLeft,
   Bell,
   Crown,
   ShieldCheck,
   FileText,
+  ArrowLeft,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useState } from "react";
@@ -63,7 +63,9 @@ export const Route = createFileRoute("/_app/profile")({
 });
 
 function ProfilePage() {
+  const router = useRouter();
   const { data: me } = useMe();
+  const canGoBack = typeof window !== "undefined" && window.history.length > 1;
 
   const qc = useQueryClient();
   const [showAdd, setShowAdd] = useState(false);
@@ -99,6 +101,24 @@ function ProfilePage() {
       {/* Header */}
       <header className="bg-card px-5 pt-6 pb-5">
         <div className="flex items-center gap-3">
+          {canGoBack ? (
+            <button
+              type="button"
+              onClick={() => router.history.back()}
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted text-foreground transition-colors hover:bg-muted/80"
+              aria-label="رجوع"
+            >
+              <ArrowLeft className="h-4 w-4 rotate-180" />
+            </button>
+          ) : (
+            <Link
+              to="/home"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted text-foreground transition-colors hover:bg-muted/80"
+              aria-label="رجوع"
+            >
+              <ArrowLeft className="h-4 w-4 rotate-180" />
+            </Link>
+          )}
           <button
             onClick={() => setEditName((v) => !v)}
             className="flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted"
@@ -151,7 +171,6 @@ function ProfilePage() {
         <MenuRow to="/settings" icon={Settings} label="الإعدادات" />
         <MenuRow to="/help" icon={HelpCircle} label="احصل على المساعدة" />
         <MenuRow to="/about" icon={Info} label="حول التطبيق" />
-        <MenuRow to="/partner" icon={Store} label="انضم كشريك" />
         <MenuRow to="/privacy" icon={ShieldCheck} label="سياسة الخصوصية" />
         <MenuRow href={TERMS_URL} icon={FileText} label="الشروط والأحكام" />
       </section>

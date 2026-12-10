@@ -416,10 +416,10 @@ function HomePage() {
         </Section>
       )}
 
-      {/* اكتشف مع أهو */}
-      {!activeFilter && <PromoPosters />}
-
       <HomeDiscovery stores={stores.data?.items ?? []} category={category} onCategory={(id) => { void setCategory(id); window.scrollTo({ top: 0, behavior: "instant" }); }} />
+
+      {/* اكتشف مع أهو — في آخر الصفحة تحت عروض اليوم */}
+      {!activeFilter && <PromoPosters />}
 
       <StoreDetailsSheet store={selected} onClose={closeStore} />
     </div>
