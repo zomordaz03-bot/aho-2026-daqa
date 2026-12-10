@@ -1,3 +1,7 @@
+## Five tab headers (10 December 2026)
+- [x] Apply the existing identity blue to the five mobile tab headers and matching preview headers, preserving search, navigation and all business logic.
+- [x] Mobile tests: 267/267; web tests: 137/137; preview build OK. All five preview header backgrounds verified at 390px and 1440px without horizontal overflow, using a read-only account fixture. Native device appearance needs a new binary.
+
 ## Mobile/web poster and Home completion (9 December 2026)
 - [x] Finish the seven native presentation checks without changing orders, payment, authentication, API contracts, real content or version.
 - [x] Match web posters to 4:5 with 4% artwork zoom, remove the built-in price poster, hide horizontal scrollbars and add desktop-only arrows.

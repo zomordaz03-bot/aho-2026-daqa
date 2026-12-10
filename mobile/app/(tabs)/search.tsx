@@ -2,7 +2,8 @@ import { useTabBarSpace } from "@/lib/tab-bar-space";
 import { useEffect, useMemo, useState } from "react";
 import { FlatList, StyleSheet, View } from "react-native";
 import { Chip, List, Searchbar, Text } from "react-native-paper";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { ACCENT, BRAND, BRAND_ON } from "@/lib/theme";
 import { useRouter } from "expo-router";
 import { usePrefs } from "@/lib/prefs";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
@@ -14,6 +15,7 @@ import { DataList } from "@/components/DataList";
 import { BackButton } from "@/components/BackButton";
 
 export default function Search() {
+  const insets = useSafeAreaInsets();
   const tabSpace = useTabBarSpace();
   const router = useRouter();
   const { t } = usePrefs();
@@ -41,10 +43,10 @@ export default function Search() {
   ];
 
   return (
-    <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
-      <View style={styles.header}>
+    <SafeAreaView style={{ flex: 1 }} edges={[]}>
+      <View style={[styles.header, { backgroundColor: BRAND, paddingTop: insets.top + 4, borderBottomWidth: 3, borderBottomColor: ACCENT }]}>
         <View style={{ flexDirection: "row", alignItems: "center" }}>
-        <BackButton />
+        <BackButton color={BRAND_ON} />
         <Searchbar
           autoFocus={false}
           placeholder={t("اكتب اسم المتجر أو المنتج", "Search stores or products")}

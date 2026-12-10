@@ -87,7 +87,7 @@ function SearchPage() {
 
   return (
     <div className="pb-10">
-      <PageHeader title="البحث" subtitle="ابحث عن متجر أو صنف" />
+      <PageHeader branded title="البحث" subtitle="ابحث عن متجر أو صنف" />
 
       <div className="px-5">
         <div className="flex h-12 items-center gap-3 rounded-2xl border border-border bg-card px-4 shadow-sm">

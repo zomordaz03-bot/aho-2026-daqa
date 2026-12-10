@@ -68,8 +68,10 @@ export default function Profile() {
 
   if (!authed) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: c.background }}>
-        <View style={{ alignItems: "flex-start", paddingHorizontal: 8 }}><BackButton /></View>
+      <SafeAreaView edges={[]} style={{ flex: 1, backgroundColor: c.background }}>
+        <SafeAreaView edges={["top"]} style={{ backgroundColor: BRAND, borderBottomWidth: 3, borderBottomColor: ACCENT }}>
+          <View style={{ alignItems: "flex-start", paddingHorizontal: 8 }}><BackButton color={BRAND_ON} /></View>
+        </SafeAreaView>
         <View style={styles.center}>
         <MaterialCommunityIcons name="account-circle-outline" size={64} color={BRAND} />
         <Text style={{ marginTop: 12, fontSize: 16, fontWeight: "700", color: c.onSurface }}>سجّل دخولك عشان تشوف حسابك</Text>

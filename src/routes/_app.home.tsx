@@ -201,19 +201,19 @@ function HomePage() {
   return (
     <div className="mx-auto w-full max-w-6xl pb-20">
       {/* App bar */}
-      <header className="sticky top-0 z-30 bg-background/85 backdrop-blur-xl">
+      <header className="sticky top-0 z-30 bg-brand text-brand-foreground">
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 pt-4 pb-3">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="shrink-0 rounded-2xl bg-white p-1.5 shadow-brand">
+            <div className="shrink-0 rounded-2xl bg-card p-1.5 shadow-brand">
               <AhoLogo size={40} minSize={28} showText={false} />
             </div>
             <div className="min-w-0">
-              <p className="flex items-center gap-1 text-[11px] font-semibold text-muted-foreground">
+              <p className="flex items-center gap-1 text-[11px] font-semibold text-brand-foreground/85">
                 <MapPin className="h-3 w-3 shrink-0 text-[var(--brand-accent)]" /> التوصيل إلى
               </p>
               <Link
                 to="/profile"
-                className="flex items-center gap-1 truncate text-sm font-bold text-foreground"
+                className="flex items-center gap-1 truncate text-sm font-bold text-brand-foreground"
               >
                 {zoneName || (defaultAddr ? "عنوان محفوظ" : "أضف عنوان")}
                 <ChevronDown className="h-4 w-4 shrink-0" />
@@ -223,14 +223,14 @@ function HomePage() {
           <div className="flex shrink-0 items-center gap-2">
             <Link
               to="/wallet"
-              className="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-card shadow-sm border border-border"
+              className="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-card text-foreground shadow-sm border border-border"
               aria-label="المحفظة"
             >
               <Wallet className="h-5 w-5" />
             </Link>
             <Link
               to="/cart"
-              className="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-card shadow-sm border border-border"
+              className="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-card text-foreground shadow-sm border border-border"
               aria-label="السلة"
             >
               <ShoppingBag className="h-5 w-5" />
@@ -242,7 +242,7 @@ function HomePage() {
             </Link>
             <Link
               to="/profile"
-              className="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-card shadow-sm border border-border"
+              className="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-card text-foreground shadow-sm border border-border"
               aria-label="الإشعارات"
             >
               <Bell className="h-5 w-5" />
@@ -279,7 +279,7 @@ function HomePage() {
                 className="h-auto w-[104px] shrink-0 flex-col gap-1 whitespace-normal p-0 hover:bg-transparent"
               >
                 <img src={t.image} alt="" className="h-[104px] w-[104px] object-contain" />
-                <span className={`w-full border-b-2 pb-1 text-center text-sm font-bold leading-7 ${active ? "border-accent text-primary" : "border-transparent text-foreground"}`}>{t.label}</span>
+                <span className={`w-full border-b-2 pb-1 text-center text-sm font-bold leading-7 ${active ? "border-brand-accent text-brand-accent" : "border-transparent text-brand-foreground"}`}>{t.label}</span>
               </Button>
             );
           })}

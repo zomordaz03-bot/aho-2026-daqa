@@ -89,10 +89,10 @@ function WalletPage() {
 
   return (
     <div className="mx-auto w-full max-w-6xl pb-24">
-      <header className="sticky top-0 z-30 bg-background/85 backdrop-blur-xl">
+      <header className="sticky top-0 z-30 bg-brand text-brand-foreground">
         <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 pt-4 pb-3">
           <WalletBackButton />
-          <h1 className="text-center text-lg font-black text-foreground">AHO Pay</h1>
+          <h1 className="text-center text-lg font-black text-brand-foreground">AHO Pay</h1>
           <Link
             to="/notifications"
             className="relative flex h-10 w-10 items-center justify-center rounded-2xl bg-card border border-border shadow-sm"
@@ -488,7 +488,7 @@ function WalletBackButton() {
   const router = useRouter();
   const canGoBack = typeof window !== "undefined" && window.history.length > 1;
   const cls =
-    "flex h-10 w-10 items-center justify-center rounded-2xl bg-card border border-border shadow-sm";
+    "flex h-10 w-10 items-center justify-center rounded-2xl bg-card text-foreground border border-border shadow-sm";
   if (canGoBack) {
     return (
       <button type="button" onClick={() => router.history.back()} className={cls} aria-label="رجوع">

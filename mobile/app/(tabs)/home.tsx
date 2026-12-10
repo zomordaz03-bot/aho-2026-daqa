@@ -19,7 +19,7 @@ import { PromoPosters } from "@/components/PromoPosters";
 import { HomeDiscovery } from "@/components/HomeDiscovery";
 import { FlashSale } from "@/components/FlashSale";
 import { EmptyState, ErrorState, StoreCardSkeleton } from "@/components/States";
-import { ACCENT, BRAND } from "@/lib/theme";
+import { ACCENT, BRAND, BRAND_ON } from "@/lib/theme";
 import { elevation, iconSize, radii, space, TAP_TARGET, textStartAlign, typeScale } from "@/lib/design-tokens";
 import { usePrefs } from "@/lib/prefs";
 import type { Store, Zone } from "@/lib/types";
@@ -193,20 +193,20 @@ export default function Home() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: c.background }} edges={[]}>
-      <Animated.View onLayout={(e) => setTopH(e.nativeEvent.layout.height)} style={[styles.top, { backgroundColor: c.background, transform: [{ translateY: topShift }] }]}>
-      {/* Lightened Home header: clean surface, blue logo & delivery cue, neutral bell */}
-      <Animated.View onLayout={(e) => setBarH(e.nativeEvent.layout.height)} style={[styles.appBar, { paddingTop: insets.top + space.sm, backgroundColor: c.surface, borderBottomColor: c.outlineVariant, opacity: barFade }]}>
+      <Animated.View onLayout={(e) => setTopH(e.nativeEvent.layout.height)} style={[styles.top, { backgroundColor: BRAND, transform: [{ translateY: topShift }] }]}>
+      {/* Brand header retains the existing collapsing address bar and pinned search. */}
+      <Animated.View onLayout={(e) => setBarH(e.nativeEvent.layout.height)} style={[styles.appBar, { paddingTop: insets.top + space.sm, backgroundColor: BRAND, borderBottomColor: ACCENT, opacity: barFade }]}>
         <Pressable style={styles.addrWrap} onPress={() => router.push("/addresses")} accessibilityRole="button">
           <View style={[styles.logoWrap, { backgroundColor: c.surface, borderColor: c.outlineVariant }]}>
             <Image source={require("../../assets/logo-tight.png")} style={{ width: 44, height: 44 }} contentFit="cover" accessibilityLabel="AHO" />
           </View>
           <View style={{ flex: 1, minWidth: 0 }}>
             <View style={styles.row}>
-              <MaterialCommunityIcons name="map-marker-outline" size={iconSize.inline} color={c.primary} />
-              <Text style={[styles.deliverTo, { color: c.primary, textAlign: align }]}>{address ? "التوصيل إلى" : "موقعك الحالي"}</Text>
+              <MaterialCommunityIcons name="map-marker-outline" size={iconSize.inline} color={ACCENT} />
+              <Text style={[styles.deliverTo, { color: BRAND_ON, textAlign: align }]}>{address ? "التوصيل إلى" : "موقعك الحالي"}</Text>
             </View>
             <View style={styles.row}>
-              <Text numberOfLines={1} style={[styles.zone, { color: c.onSurface, textAlign: align }]}>
+              <Text numberOfLines={1} style={[styles.zone, { color: BRAND_ON, textAlign: align }]}>
                 {zone?.nameAr
                   ? `${zone.nameAr}${address?.label ? ` · ${address.label}` : ""}`
                   : address
@@ -215,14 +215,14 @@ export default function Home() {
                       ? `${detected.zoneName}${detected.street ? ` · ${detected.street}` : ""}`
                       : "جاري تحديد موقعك..."}
               </Text>
-              <MaterialCommunityIcons name="chevron-down" size={iconSize.inline} color={c.primary} />
+              <MaterialCommunityIcons name="chevron-down" size={iconSize.inline} color={BRAND_ON} />
             </View>
           </View>
         </Pressable>
         <View style={styles.row}>
           <Pressable onPress={() => router.push("/notifications")} accessibilityRole="button" accessibilityLabel={hasUnread ? "الإشعارات، فيه إشعارات جديدة" : "الإشعارات"} style={styles.bell}>
-            <MaterialCommunityIcons name="bell-outline" size={iconSize.nav} color={c.onSurfaceVariant} />
-            {hasUnread && <View style={[styles.unreadDot, { borderColor: c.surface }]} />}
+            <MaterialCommunityIcons name="bell-outline" size={iconSize.nav} color={BRAND_ON} />
+            {hasUnread && <View style={[styles.unreadDot, { borderColor: BRAND }]} />}
           </Pressable>
         </View>
       </Animated.View>

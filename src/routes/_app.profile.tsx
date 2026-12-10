@@ -99,7 +99,7 @@ function ProfilePage() {
   return (
     <div className="pb-4">
       {/* Header */}
-      <header className="bg-card px-5 pt-6 pb-5">
+      <header className="bg-brand text-brand-foreground px-5 pt-6 pb-5">
         <div className="flex items-center gap-3">
           {canGoBack ? (
             <button
@@ -121,21 +121,21 @@ function ProfilePage() {
           )}
           <button
             onClick={() => setEditName((v) => !v)}
-            className="flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted"
+            className="flex h-10 w-10 items-center justify-center rounded-full text-brand-foreground transition-colors hover:bg-brand-foreground/10"
             aria-label="تعديل الحساب"
           >
             <Settings className="h-5 w-5" />
           </button>
 
           <div className="flex-1 text-center">
-            <h1 className="text-xl font-extrabold text-foreground">{me?.name || "أهلاً بيك"}</h1>
-            <p className="mt-0.5 flex items-center justify-center gap-1.5 text-sm text-muted-foreground">
+            <h1 className="text-xl font-extrabold text-brand-foreground">{me?.name || "أهلاً بيك"}</h1>
+            <p className="mt-0.5 flex items-center justify-center gap-1.5 text-sm text-brand-foreground/85">
               <span>🇪🇬</span>
               <span>كل محافظات مصر</span>
             </p>
           </div>
 
-          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--brand)]/10 text-xl font-extrabold text-[var(--brand)]">
+          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-card text-xl font-extrabold text-brand">
             {initial}
           </div>
         </div>
