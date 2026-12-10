@@ -1,3 +1,8 @@
+## EasyKash payment callback verification (10 December 2026, 13:07 UTC)
+- [x] Confirmed the published server accepts the new callback token: a wrong token returns 401 unauthorized, the correct token passes authentication and reaches the payment lookup.
+- [x] End-to-end check on a temporary payment record: a paid notification returned 200 ok and the record moved to paid with a paid timestamp; a repeated identical notification returned 200 without changing anything (no double apply); the temporary record was then deleted and the reference now returns 404 unknown reference.
+- [x] Remaining: one real customer payment started and completed on the EasyKash page itself, which only the gateway can produce.
+
 ## Bottom bar: orders instead of search (10 December 2026)
 - [x] Replace the search tab with طلباتي in the floating bottom bar on mobile and preview, keeping search reachable from the Home search box and leaving orders/payment/auth logic untouched.
 - [x] Mobile tests: 267/267; web tests: 137/137; preview build OK. Signed-in preview check opened /orders from the bar and showed the real order. Native device appearance needs a new binary.
