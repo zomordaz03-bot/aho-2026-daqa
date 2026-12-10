@@ -111,6 +111,7 @@ export const EN: Record<string, string> = {
  "ألغِ الطلب (هيتبعت لما النت يرجع)": "Cancel order (will send when back online)",
  "أنت": "You",
  "أهلاً بيك": "Welcome",
+ "اختار عنوانك": "Choose your address",
  "أوقات التوصيل تقديرية وبتتأثر بالزحمة والطقس. لازم تكون متاح على رقم الموبايل وقت التوصيل.": "Delivery times are estimates and depend on traffic and weather. Please be reachable by phone at delivery time.",
  "أول ما يحصل جديد في طلبك هتلاقيه هنا.": "Any updates to your order will appear here.",
  "أيام مجانًا": "days free",

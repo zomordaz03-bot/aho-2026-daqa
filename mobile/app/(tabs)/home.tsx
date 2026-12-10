@@ -28,6 +28,7 @@ import { useTabBarSpace } from "@/lib/tab-bar-space";
 import { HomeStrips } from "@/components/home/HomeStrips";
 import { isUnread, notificationsQuery } from "@/lib/notifications-api";
 import { arabicDigits } from "@/lib/format";
+import { addressLine, firstName, isTestStore } from "@/lib/home-display";
 import { Image } from "expo-image";
 import { MAIN_SECTIONS } from "@/lib/sections";
 import { useAppContent } from "@/lib/app-content";
@@ -77,7 +78,7 @@ export default function Home() {
   const query = useQuery(storesQuery({ type: type === "all" ? undefined : type, category: category || undefined }));
   const stores = useMemo(() => {
     const origin = address && Number.isFinite(address.lat) ? address : detected ?? zone;
-    const list = sortStoresByNearest(query.data ?? [], origin, zoneId);
+    const list = sortStoresByNearest((query.data ?? []).filter((s) => !isTestStore(s as never)), origin, zoneId);
     // Open stores first; the nearest-first order is kept within each group (stable sort).
     const ordered = [...list].sort((a, b) => Number(b.isOpen) - Number(a.isOpen));
     return openOnly ? ordered.filter((s) => s.isOpen) : ordered;
@@ -92,7 +93,7 @@ export default function Home() {
     ...storeQuery(f.storeId ?? ""),
     enabled: focused && !!f.storeId && !stores.some((s) => s._id === f.storeId),
   })) });
-  const pinned = managedFeatured.map((f, i) => stores.find((s) => s._id === f.storeId) ?? featuredDetails[i]?.data?.store).filter((x): x is Store => !!x);
+  const pinned = managedFeatured.map((f, i) => stores.find((s) => s._id === f.storeId) ?? featuredDetails[i]?.data?.store).filter((x): x is Store => !!x && !isTestStore(x as never));
   // Only dashboard-picked stores: repeating the nearby list right under it adds nothing.
   const featuredRow = pinned;
   const open = (s: Store) => router.push(`/store/${s._id}`);
@@ -130,15 +131,17 @@ export default function Home() {
             <PressableScale key={section.id} accessibilityRole="button" accessibilityLabel={section.name}
               accessibilityState={{ selected: type === section.type }} onPress={() => setType(type === section.type ? "all" : section.type)}
               style={styles.sectionItem}>
-              <View style={[styles.sectionPicture, { backgroundColor: c.surfaceVariant, borderColor: type === section.type ? ACCENT : c.outlineVariant }]}>
+              <View style={[styles.sectionPicture, { backgroundColor: c.surface, borderColor: type === section.type ? ACCENT : c.outlineVariant }]}>
                 <Image source={section.image} contentFit="contain" cachePolicy="memory-disk" style={styles.sectionImage} />
               </View>
               <Text numberOfLines={1} style={[styles.sectionLabel, { color: type === section.type ? c.primary : c.onSurface, borderBottomColor: type === section.type ? ACCENT : "transparent" }]}>{section.name}</Text>
             </PressableScale>
           ))}
+        </ScrollView>
+        <View style={styles.filterRow}>
           <Chip active={type === "all"} onPress={() => setType("all")} label="الكل" icon="view-grid-outline" />
           <Chip active={openOnly} onPress={() => setOpenOnly((v) => !v)} label="المفتوح فقط" icon="tune-variant" />
-        </ScrollView>
+        </View>
       </View>
 
       {activeFilter && (
@@ -151,7 +154,7 @@ export default function Home() {
 
       {!activeFilter && (
         <View style={styles.greeting}>
-          <Text style={[styles.h1, { color: c.onSurface, textAlign: align }]}>أهلاً {me.data?.name || "بيك"} 👋</Text>
+          <Text style={[styles.h1, { color: c.onSurface, textAlign: align }]}>{firstName(me.data?.name) ? `أهلاً ${firstName(me.data?.name)} 👋` : "أهلاً بيك 👋"}</Text>
           <Text style={[styles.sub, { color: c.onSurfaceVariant, textAlign: align }]}>إيه اللي تحب تطلبه دلوقتي؟</Text>
         </View>
       )}
@@ -187,7 +190,7 @@ export default function Home() {
         </Section>
       )}
 
-      <HomeDiscovery stores={query.data ?? []} category={category} onCategory={(id) => { setCategory(id); storeList.current?.scrollToOffset({ offset: 0, animated: true }); }} />
+      <HomeDiscovery stores={(query.data ?? []).filter((s) => !isTestStore(s as never))} category={category} onCategory={(id) => { setCategory(id); storeList.current?.scrollToOffset({ offset: 0, animated: true }); }} />
       {!activeFilter && <PromoPosters onSection={(t) => { setType(t); storeList.current?.scrollToOffset({ offset: 0, animated: true }); }} />}
     </FadeInSection>
   );
@@ -208,13 +211,11 @@ export default function Home() {
             </View>
             <View style={styles.row}>
               <Text numberOfLines={1} style={[styles.zone, { color: BRAND_ON, textAlign: align }]}>
-                {zone?.nameAr
-                  ? `${zone.nameAr}${address?.label ? ` · ${address.label}` : ""}`
-                  : address
-                    ? address.label || "عنوان محفوظ"
-                    : detected?.zoneName
+                {address
+                  ? addressLine(address) ?? "اختار عنوانك"
+                  : detected?.zoneName
                       ? `${detected.zoneName}${detected.street ? ` · ${detected.street}` : ""}`
-                      : "جاري تحديد موقعك..."}
+                      : "اختار عنوانك"}
               </Text>
               <MaterialCommunityIcons name="chevron-down" size={iconSize.inline} color={BRAND_ON} />
             </View>
@@ -456,6 +457,7 @@ const styles = StyleSheet.create({
   badge: { position: "absolute", top: -4, end: -4, minWidth: 20, height: 20, borderRadius: 10, backgroundColor: ACCENT, alignItems: "center", justifyContent: "center", paddingHorizontal: 4 },
   badgeText: { color: "#fff", fontSize: 10, fontWeight: "900" },
   search: { marginHorizontal: space.screen, marginBottom: space.md, height: 48, borderRadius: radii.card, borderWidth: 1, flexDirection: "row", alignItems: "center", gap: space.md, paddingHorizontal: space.lg, ...elevation.card },
+  filterRow: { flexDirection: "row", gap: space.sm, paddingHorizontal: space.screen, paddingBottom: space.md, justifyContent: "flex-start" },
   chips: { gap: space.md, paddingHorizontal: space.screen, paddingBottom: space.md, alignItems: "center" },
   sectionItem: { width: 92, alignItems: "center", gap: space.xs },
   sectionPicture: { width: 92, height: 92, borderRadius: radii.card, borderWidth: 1, alignItems: "center", justifyContent: "center", overflow: "hidden" },
