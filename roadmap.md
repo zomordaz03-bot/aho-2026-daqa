@@ -290,3 +290,4 @@
 - [x] Bottom bar: user chose to leave unchanged
 - [ ] Pickup order shown "ملغي": server returned cancelled — backend to check (add to next backend file when user asks)
 - [x] Mapbox linked in new workspace
+- [ ] Reconnect Mapbox after latest workspace move (16:01 UTC)
