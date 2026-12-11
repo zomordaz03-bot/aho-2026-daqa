@@ -1,6 +1,6 @@
 ## December 11: OTA, maps, receipts and rotating store promotion
 - [x] Reconnected Mapbox once more after the 08:23 UTC workspace move; latest local map request returned 200 image/png using a real customer session. Earlier in-turn connections are superseded; publish the newest linkage for the live site.
-- [x] Reconnected Mapbox after the latest workspace move; current connection verified with real customer requests and visible Arabic Gamalia/Cairo street tiles on preview and live server.
+- [x] Before the 08:23 move, real customer requests verified visible Arabic Gamalia/Cairo street tiles on preview and live server; that connection is superseded by the latest entry above.
 - [x] Configured EAS fingerprint runtime and separate preview/testflight/production channels, verified Expo project ownership, created preview/testflight channels, exported and published the Android update on preview (group 4b97aa83-44a4-48f1-9035-2bf44140d6ee); no production/iOS update published. First native binary remains required on both platforms; old installed apps have no OTA runtime.
 - [x] Fixed unsupported Worker redirect option in the tile proxy, verified the published service returns detailed Arabic street images using a real customer session, added native token renewal/retry and visible loading/failure state. Physical Android/iPhone rendering remains unverified.
 - [x] Replaced receipt thanks/heart with approved slogan “Always Here, On-demand”; PDFs are copied to AHO-Receipt-ORDER.pdf before native sharing. Physical WhatsApp receipt display remains unverified.
