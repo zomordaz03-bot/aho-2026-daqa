@@ -2,11 +2,14 @@ import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import { useQueryClient } from "@tanstack/react-query";
-import { setAuthTokens } from "@/lib/api";
+import { api, setAuthTokens } from "@/lib/api";
+import type { User } from "@/lib/types";
 import { syncCartFromServer } from "@/lib/cart";
 import { AhoLogo } from "@/components/AhoLogo";
 import { resolveRedirect } from "@/lib/redirect";
-import { clearPendingAuth, getPendingAuth, sendOtp, verifyOtp } from "@/lib/otp";
+import { clearPendingAuth, getPendingAuth, requestRegisterCode } from "@/lib/otp";
+
+type RegisterResponse = { user?: User; accessToken?: string; refreshToken?: string; tokens?: { accessToken?: string; refreshToken?: string } };
 import { Loader2, MailCheck } from "lucide-react";
 
 const searchSchema = z.object({
@@ -37,8 +40,7 @@ function VerifyPage() {
 
   const [pending] = useState(() => getPendingAuth());
   const email = pending?.email || search.email;
-  const validRegistration = pending?.purpose === "register" && Boolean(pending.email);
-  const purpose = "register";
+  const validRegistration = pending?.purpose === "register" && Boolean(pending.email) && Boolean(pending.registration);
   const backTo = pending?.redirect ?? search.redirect;
 
   const [code, setCode] = useState("");
@@ -62,13 +64,18 @@ function VerifyPage() {
     }
     setLoading(true);
     try {
-      await verifyOtp(email, code, purpose);
-      if (pending?.accessToken) {
-        setAuthTokens({ accessToken: pending.accessToken, refreshToken: pending.refreshToken });
-      }
-      if (pending?.user) {
+      const reg = pending?.registration;
+      if (!reg) throw new Error("اكتب بياناتك مرة تانية لإكمال التسجيل");
+      const result = await api<RegisterResponse>("/auth/register", {
+        method: "POST",
+        body: JSON.stringify({ name: reg.name, email, phone: reg.phone, password: reg.password, code, client: "web" }),
+      });
+      const accessToken = result?.accessToken ?? result?.tokens?.accessToken;
+      const refreshToken = result?.refreshToken ?? result?.tokens?.refreshToken;
+      if (accessToken) setAuthTokens({ accessToken, refreshToken });
+      if (result?.user) {
         await qc.cancelQueries({ queryKey: ["me"] });
-        qc.setQueryData(["me"], pending.user);
+        qc.setQueryData(["me"], result.user);
       }
       clearPendingAuth();
       await syncCartFromServer();
@@ -86,7 +93,7 @@ function VerifyPage() {
     setInfo(null);
     setResending(true);
     try {
-      await sendOtp(email, purpose);
+      await requestRegisterCode(email);
       setInfo("بعتنا كود جديد على بريدك");
     } catch (err) {
       setError(err instanceof Error ? err.message : "تعذر إرسال الكود");

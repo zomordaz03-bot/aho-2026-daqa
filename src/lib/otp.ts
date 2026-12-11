@@ -13,6 +13,8 @@ export type PendingAuth = {
   accessToken?: string;
   refreshToken?: string;
   redirect?: string;
+  /** Short-lived registration details, sent with the emailed code (sessionStorage only). */
+  registration?: { name: string; phone: string; password: string };
 };
 
 async function call(method: "POST" | "PUT", body: Record<string, unknown>) {
@@ -56,4 +58,10 @@ export function getPendingAuth(): PendingAuth | null {
 export function clearPendingAuth() {
   if (typeof window === "undefined") return;
   window.sessionStorage.removeItem(PENDING_KEY);
+}
+
+/** The official backend issues and checks the registration code; it must precede /auth/register. */
+export async function requestRegisterCode(email: string) {
+  const { api } = await import("@/lib/api");
+  return api("/auth/request-otp", { method: "POST", body: JSON.stringify({ email, purpose: "register" }) });
 }

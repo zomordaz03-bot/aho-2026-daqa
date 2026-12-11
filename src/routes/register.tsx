@@ -2,14 +2,11 @@ import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { z } from "zod";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { api, ApiError } from "@/lib/api";
+import { ApiError } from "@/lib/api";
 import { AhoLogo } from "@/components/AhoLogo";
 import { isSafeRedirect, peekRedirect } from "@/lib/redirect";
-import { sendOtp, setPendingAuth } from "@/lib/otp";
+import { requestRegisterCode, setPendingAuth } from "@/lib/otp";
 import { Loader2, Phone, Mail, Lock, User as UserIcon, Eye, EyeOff, ArrowRight } from "lucide-react";
-import type { User } from "@/lib/types";
-
-type RegisterResponse = { user?: User; accessToken?: string; refreshToken?: string };
 
 const searchSchema = z.object({
   redirect: fallback(z.string().optional(), undefined).optional(),
@@ -78,23 +75,11 @@ function RegisterPage() {
     }
     setLoading(true);
     try {
-      const result = await api<RegisterResponse>("/auth/register", {
-        method: "POST",
-        body: JSON.stringify({
-          name: name.trim(),
-          email: cleanedEmail,
-          phone: cleanedPhone,
-          password,
-          client: "web",
-        }),
-      });
-      await sendOtp(cleanedEmail, "register");
+      await requestRegisterCode(cleanedEmail);
       setPendingAuth({
         email: cleanedEmail,
         purpose: "register",
-        user: result?.user,
-        accessToken: result?.accessToken,
-        refreshToken: result?.refreshToken,
+        registration: { name: name.trim(), phone: cleanedPhone, password },
         redirect: backTo,
       });
       nav({ to: "/verify", search: { email: cleanedEmail, redirect: backTo }, replace: true });
