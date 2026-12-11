@@ -58,6 +58,6 @@
 - Address autocomplete shares a cancellable memory-only search hook; authenticated Mapbox search never grants delivery coverage, because only official zones authorise delivery.
 - App download and invite links come from shared/app-download.ts so every share uses the same official store listing.
 
-- Customer OTA uses EAS fingerprint runtimes and separate preview/testflight/production channels; publish from the exact native dependency tree used for the binary, so incompatible updates never reach installations.
+- Customer OTA uses EAS fingerprint runtimes and separate preview/testflight/production channels; publish from the binary's exact dependency tree. Local Gradle builds must resolve `file:fingerprint` and embed channel request headers, since prebuild alone leaves OTA incomplete.
 - Store launch promotions use the shared two-day Cairo-calendar selector and actual server store artwork/name/logo; no recurring server job or fabricated offers are needed.
 - Native receipt exports copy the generated PDF to a sanitized order-based basename before sharing, so receiving apps never display a print-engine UUID.
