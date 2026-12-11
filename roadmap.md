@@ -1,4 +1,5 @@
 ## December 11: OTA, maps, receipts and rotating store promotion
+- [ ] Reconnect Mapbox after the latest workspace move; previous connections no longer apply.
 - [ ] Configure safe EAS OTA channels/runtime; verify Expo project access and document first-binary requirement.
 - [ ] Diagnose blank native map tiles against the live service, fix verified causes and add visible retry.
 - [ ] Replace receipt thanks/heart with approved slogan “Always Here, On-demand” and share readable PDF filenames.
