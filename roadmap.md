@@ -1,3 +1,9 @@
+## Mapbox reconnect after workspace move (11 December 2026, 15:43 UTC)
+- [x] Linked the current-workspace gateway-backed Mapbox connection std_01m9agcx7cff8bcfs8cmxtw6wp; MAPBOX_API_KEY, MAPBOX_PUBLIC_TOKEN and VITE_LOVABLE_CONNECTOR_MAPBOX_PUBLIC_TOKEN are present in the project environment. Earlier workspace links do not apply.
+- [x] Verified with a real customer session on the preview server: tile 13/4303/2919 and its @2x form return 200 image/png (512x512 PNG), address search returns 200 with genuine Arabic Cairo places, and directions return 200 with a real route (2.8 km, 10 min).
+- [x] Rotated LOVABLE_API_KEY once after the live server reported lovable_api_key_not_registered from the connectors gateway.
+- [ ] Publish → Update so the live server picks up the rotated key: aho-server.online still returns 403 for tiles/search and 502 for directions because it runs the pre-link build.
+
 ## December 11: OTA, maps, receipts and rotating store promotion
 - [x] Delivered AHO-v2.2.12-test-ota.apk (versionCode 36, ~69 MiB): clean native build, 280 tests, matching original certificate, zip alignment and all 1850 ZIP-entry CRCs pass. Final APK embeds resolved fingerprint and preview channel; Expo returned 200 with the matching runtime. SHA256: 27fc34fc12db7cb263ea7807ee22f992613ee973278deaefb3e273e274c30f67. No connected Android device: physical launch/login/maps/WhatsApp and OTA installation remain unverified.
 - [x] Reconnected Mapbox once more after the 08:23 UTC workspace move; latest local map request returned 200 image/png using a real customer session. Earlier in-turn connections are superseded; publish the newest linkage for the live site.
