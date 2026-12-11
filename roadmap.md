@@ -1,3 +1,10 @@
+## December 11: OTA, maps, receipts and rotating store promotion
+- [ ] Configure safe EAS OTA channels/runtime; verify Expo project access and document first-binary requirement.
+- [ ] Diagnose blank native map tiles against the live service, fix verified causes and add visible retry.
+- [ ] Replace receipt thanks/heart with approved slogan “Always Here, On-demand” and share readable PDF filenames.
+- [ ] Rotate real store promotions every two days with store name/logo and test timing.
+- [ ] Run mobile tests and save changes in Git; report release/device limits.
+
 ## EasyKash payment callback verification (10 December 2026, 13:07 UTC)
 - [x] Confirmed the published server accepts the new callback token: a wrong token returns 401 unauthorized, the correct token passes authentication and reaches the payment lookup.
 - [x] End-to-end check on a temporary payment record: a paid notification returned 200 ok and the record moved to paid with a paid timestamp; a repeated identical notification returned 200 without changing anything (no double apply); the temporary record was then deleted and the reference now returns 404 unknown reference.

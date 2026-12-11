@@ -1,5 +1,7 @@
 import * as Print from "expo-print";
 import * as Sharing from "expo-sharing";
+import * as FileSystem from "expo-file-system";
+import { prepareReceiptShare, RECEIPT_SLOGAN } from "./receipt-share";
 import { ORDER_STATUS_AR, formatEGP } from "./format";
 import { receiptDetails } from "./receipt-details";
 import type { Order } from "./types";
@@ -81,13 +83,16 @@ export function receiptHtml(order: Order, storeName: string) {
     ${line("الإجمالي المدفوع", formatEGP(order.total), "total")}
     ${d.saved ? `<div class="saved">لقد وفّرت ${formatEGP(d.saved)} في الطلب ده 🎉</div>` : ""}
 
-    <div class="foot">شكراً لطلبك من AHO 💙<br/>للمساعدة: من داخل التطبيق ← الدعم · aho-eg.com</div>
+    <div class="foot">${RECEIPT_SLOGAN}<br/>للمساعدة: من داخل التطبيق ← الدعم · aho-eg.com</div>
   </body></html>`;
 }
 
 /** Renders the invoice to a PDF file and opens the native share sheet. */
-export async function shareReceiptPdf(html: string) {
-  const { uri } = await Print.printToFileAsync({ html: trHtml(html) });
+export async function shareReceiptPdf(html: string, orderNumber: string) {
+  const printed = await Print.printToFileAsync({ html: trHtml(html) });
+  const directory = FileSystem.cacheDirectory;
+  if (!directory) throw new Error("Receipt storage is unavailable");
+  const uri = await prepareReceiptShare(printed.uri, directory, orderNumber, (from, to) => FileSystem.copyAsync({ from, to }));
   if (await Sharing.isAvailableAsync()) {
     await Sharing.shareAsync(uri, { mimeType: "application/pdf", UTI: "com.adobe.pdf" });
   } else {

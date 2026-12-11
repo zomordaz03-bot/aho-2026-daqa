@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { Store } from "@/lib/types";
-import { storeCoverUrl } from "@/lib/images";
+import { selectStorePromotion } from "../../shared/store-promotion";
 import { AnimatedPromoDialog } from "./AnimatedPromoDialog";
 
 let shownThisOpening = false;
@@ -9,12 +9,13 @@ let shownThisOpening = false;
 export function StoreAdPopup({ stores, onOpenStore }: { stores: Store[]; onOpenStore: (s: Store) => void }) {
   const [store, setStore] = useState<Store | null>(null);
   useEffect(() => {
-    const first = stores[0];
+    const selected = selectStorePromotion(stores.filter(s => !/تجريبي|تجريبى|\b(test|demo)\b/i.test(s.name) && !s["isTest"] && !s["isDemo"]).map(s => ({ id: s._id, name: s.name, image: s.cover || s.logo || "", logo: s.logo || "", store: s })));
+    const first = selected?.store;
     if (shownThisOpening || !first || document.hidden) return;
     shownThisOpening = true;
     setStore(first);
   }, [stores]);
   if (!store) return null;
   const close = () => setStore(null);
-  return <AnimatedPromoDialog autoClose image={storeCoverUrl(store, 1200, 1200)} title={store.name} onClose={close} onOrder={() => { close(); onOpenStore(store); }} />;
+  return <AnimatedPromoDialog autoClose image={store.cover || store.logo || ""} logo={store.logo} title={store.name} onClose={close} onOrder={() => { close(); onOpenStore(store); }} />;
 }

@@ -57,3 +57,7 @@
 - Map tiles use linked Mapbox gateway Arabic raster styles at 256 logical pixels/@2x, authenticated private week-long HTTP caching and native memory-disk images; prefetch only one surrounding ring with bounded concurrency, never OSM fallback, to preserve detail without duplicated downloads or public credential-backed access.
 - Address autocomplete shares a cancellable memory-only search hook; authenticated Mapbox search never grants delivery coverage, because only official zones authorise delivery.
 - App download and invite links come from shared/app-download.ts so every share uses the same official store listing.
+
+- Customer OTA uses EAS fingerprint runtimes and separate preview/testflight/production channels; publish from the exact native dependency tree used for the binary, so incompatible updates never reach installations.
+- Store launch promotions use the shared two-day Cairo-calendar selector and actual server store artwork/name/logo; no recurring server job or fabricated offers are needed.
+- Native receipt exports copy the generated PDF to a sanitized order-based basename before sharing, so receiving apps never display a print-engine UUID.

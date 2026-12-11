@@ -15,7 +15,8 @@
       "distribution": "internal",
       "ios": {
         "simulator": true
-      }
+      },
+      "channel": "preview"
     },
     "testflight": {
       "extends": "production",
@@ -44,7 +45,7 @@
     },
     "apk": {
       "distribution": "internal",
-      "channel": "production",
+      "channel": "preview",
       "android": {
         "buildType": "apk"
       },

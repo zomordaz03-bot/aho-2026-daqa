@@ -19,6 +19,7 @@ import { ORDER_STATUS_AR, formatDate, formatEGP } from "@/lib/format";
 import { ErrorState, LoadingState } from "@/components/States";
 import { receiptHtml, shareReceiptPdf } from "@/lib/receipt";
 import { receiptDetails } from "@/lib/receipt-details";
+import { RECEIPT_SLOGAN } from "@/lib/receipt-share";
 import { ACCENT, ACCENT_CONTAINER, ACCENT_CONTAINER_ON, ACCENT_ON, BRAND } from "@/lib/theme";
 import { BackButton } from "@/components/BackButton";
 import { Dashed, PageHeader } from "@/components/CheckoutUI";
@@ -46,7 +47,7 @@ export default function Receipt() {
   const download = async () => {
     setBusy(true);
     try {
-      await shareReceiptPdf(receiptHtml(order, storeName));
+      await shareReceiptPdf(receiptHtml(order, storeName), d.orderNo);
     } catch (e) {
       setToast((e as Error)?.message || "تعذّر إنشاء ملف PDF");
     } finally {
@@ -112,7 +113,7 @@ export default function Receipt() {
             </>
           )}
           <Dashed />
-          <RNText style={{ textAlign: "center", color: theme.colors.onSurfaceVariant, fontSize: 13 }}>شكرًا إنك طلبت من AHO 💙</RNText>
+          <RNText style={{ textAlign: "center", color: theme.colors.onSurfaceVariant, fontSize: 13 }}>{RECEIPT_SLOGAN}</RNText>
         </View>
       </ScrollView>
 

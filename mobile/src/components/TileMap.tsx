@@ -1,8 +1,10 @@
-import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { I18nManager, Text, PanResponder, Platform, Pressable, StyleSheet, View, type LayoutChangeEvent } from "react-native";
 import { Image } from "expo-image";
 import { MaterialCommunityIcons } from "@/components/Icon";
 import { tileUrlTemplate, mapHeaders } from "@/lib/maps";
+import { auth, renewSavedSession } from "@/lib/api";
+import { Button, ActivityIndicator, useTheme } from "react-native-paper";
 import Svg, { Path, Circle, Rect } from "react-native-svg";
 import type { Zone } from "@/lib/types";
 import { isOpenZone } from "@/lib/service-coverage";
@@ -62,6 +64,10 @@ function TileMapBase({
   onCenterChange?: (c: LatLng) => void;
   serviceZones?: Zone[];
 }) {
+  const c = useTheme().colors;
+  const [tileStates, setTileStates] = useState<Record<string, "loaded" | "failed">>({});
+  const [retryEpoch, setRetryEpoch] = useState(0);
+  const [retrying, setRetrying] = useState(false);
   const [width, setWidth] = useState(0);
   const [zoom, setZoom] = useState(initialZoom);
   const [centerPx, setCenterPx] = useState<Px | null>(null);
@@ -189,6 +195,13 @@ function TileMapBase({
     }, 350);
     return () => { cancelled = true; clearTimeout(timer); };
   }, [prefetchKey]);
+  const tileKey = (x: number, y: number) => `${zoom}/${x}/${y}/${dark}/${retryEpoch}`;
+  const anyLoaded = tiles.some(t => tileStates[tileKey(t.x, t.y)] === "loaded");
+  const allFailed = tiles.length > 0 && tiles.every(t => tileStates[tileKey(t.x, t.y)] === "failed");
+  const retryTiles = async () => {
+    setRetrying(true);
+    try { await renewSavedSession(); } finally { setTileStates({}); setRetryEpoch(n => n + 1); setRetrying(false); }
+  };
   const toScreen = (p: LatLng) => {
     const w = project(p, zoom);
     return { x: w.x - (origin?.x ?? 0), y: w.y - (origin?.y ?? 0) };
@@ -212,13 +225,14 @@ function TileMapBase({
   }, [path, origin?.x, origin?.y, zoom]);
 
   return (
-    <View style={[styles.root, { height, backgroundColor: dark ? "#1f2937" : "#e5e7eb" }]} onLayout={onLayout} {...responder.panHandlers}>
+    <View style={[styles.root, { height, backgroundColor: c.surfaceVariant }]} onLayout={onLayout} {...responder.panHandlers}>
       <Text pointerEvents="none" style={styles.attribution}>© Mapbox © OpenStreetMap</Text>
       {/* Layout is forced LTR so map pixels are never mirrored by the RTL UI. */}
       <View style={[StyleSheet.absoluteFill, { direction: "ltr", transform: [{ scale: pinch }] }]} pointerEvents="none">
         {tiles.map((t) => (
           <MapTile
-            key={`${zoom}/${t.x}/${t.y}/${dark}`}
+            key={tileKey(t.x, t.y)}
+            onStatus={status => { const key = tileKey(t.x, t.y); setTileStates(previous => previous[key] === status ? previous : { ...previous, [key]: status }); }}
             uri={template.replace("{z}", String(zoom)).replace("{x}", String(t.x)).replace("{y}", String(t.y))}
             style={{ position: "absolute", [X_KEY]: t.left, top: t.top, width: TILE, height: TILE }}
           />
@@ -269,6 +283,9 @@ function TileMapBase({
           })}
       </View>
 
+      {tiles.length > 0 && !anyLoaded && <View pointerEvents={allFailed ? "auto" : "none"} style={[styles.tileMessage, { backgroundColor: c.surface }]}>
+        {allFailed ? <><Text style={{ color: c.onSurface }}>تعذر تحميل الخريطة</Text><Button icon="refresh" loading={retrying} disabled={retrying} onPress={() => { void retryTiles(); }}>إعادة المحاولة</Button></> : <ActivityIndicator color={c.primary} />}
+      </View>}
       {showZoom && (
         <View style={styles.zoom}>
           <Pressable onPress={() => changeZoom(1)} style={styles.zoomBtn} accessibilityRole="button" accessibilityLabel="تكبير">
@@ -287,6 +304,7 @@ function TileMapBase({
 export const TileMap = memo(TileMapBase);
 
 const styles = StyleSheet.create({
+  tileMessage: { position: "absolute", top: 12, alignSelf: "center", zIndex: 4, borderRadius: 8, padding: 8, alignItems: "center", flexDirection: "row", gap: 8 },
   attribution: { position: "absolute", bottom: 4, left: 6, zIndex: 3, fontSize: 9, color: "#334155", backgroundColor: "rgba(255,255,255,0.75)", paddingHorizontal: 4, borderRadius: 4 },
   root: { width: "100%", overflow: "hidden" },
   marker: {
@@ -306,10 +324,21 @@ const styles = StyleSheet.create({
 
 
 /** Keep the same provider and reuse decoded/disk images while panning. */
-function MapTile({ uri, style }: { uri: string; style: object }) {
+function MapTile({ uri, style, onStatus }: { uri: string; style: object; onStatus: (status: "loaded" | "failed") => void }) {
+  const token = useSyncExternalStore(auth.subscribe, () => auth.get()?.accessToken ?? "", () => "");
+  const [attempt, setAttempt] = useState(0);
+  const triedRenewal = useRef(false);
   return (
     <Image
-      source={{ uri, headers: mapHeaders() }}
+      key={`${token}/${attempt}`}
+      source={{ uri, headers: token ? { Authorization: `Bearer ${token}` } : {} }}
+      onLoad={() => onStatus("loaded")}
+      onError={() => {
+        if (!triedRenewal.current) {
+          triedRenewal.current = true;
+          void renewSavedSession().finally(() => setAttempt(n => n + 1));
+        } else onStatus("failed");
+      }}
       style={style}
       cachePolicy="memory-disk"
       recyclingKey={uri}

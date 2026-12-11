@@ -27,7 +27,7 @@ export const Route = createFileRoute("/api/public/maps/tiles/$z/$x/$y")({
         }`;
 
         try {
-        const res = await fetch(upstream, { headers: { Authorization: `Bearer ${gatewayKey}`, "X-Connection-Api-Key": key }, signal: AbortSignal.timeout(15000), redirect: "error" });
+        const res = await fetch(upstream, { headers: { Authorization: `Bearer ${gatewayKey}`, "X-Connection-Api-Key": key }, signal: AbortSignal.timeout(15000), redirect: "manual" });
         if (!res.ok) {
           const errorBody = await res.text();
           console.error(`Mapbox tiles [${res.status}]: ${errorBody}`);
