@@ -2,7 +2,7 @@ import { z } from "zod";
 
 const ID = "[A-Za-z0-9_-]{1,64}";
 const RULES: Array<[RegExp, string[]]> = [
-  [/^auth\/(login|register|refresh|logout|forgot-password|reset-password|verify|resend|verify-email|resend-otp)$/, ["POST"]],
+  [/^auth\/(login|register|refresh|logout|forgot-password|reset-password|verify|resend|verify-email|resend-otp|request-otp)$/, ["POST"]],
   [/^auth\/me$/, ["GET", "PATCH", "PUT"]],
   [/^customer\/(stores|products|categories|zones|offers|app-content)$/, ["GET"]],
   [new RegExp(`^customer/stores/${ID}(?:/products(?:/${ID})?|/reviews(?:/summary)?)?$`), ["GET"]],
