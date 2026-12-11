@@ -38,6 +38,7 @@ import { SectionTitle, StatusCard, UpdatesSheet } from "@/components/OrderTracki
 import { CANCEL_REASONS } from "@/lib/cancel-reasons";
 import { orderPaymentRequest } from "@/lib/native-security";
 import { AppDialog as Dialog } from "@/components/AppDialog";
+import { dirIcon } from "@/lib/direction";
 
 /** Delivery pipeline shown as a vertical timeline. */
 const STEPS: { status: OrderStatus; icon: string }[] = [
@@ -717,7 +718,7 @@ function OrderMap({
             dark={theme.dark}
           />
           <Pressable onPress={() => setFull(false)} style={[styles.expandBtn, { top: 44, width: 46, height: 46 }]} accessibilityRole="button" accessibilityLabel="رجوع">
-            <MaterialCommunityIcons name="arrow-right" size={24} color={BRAND} />
+            <MaterialCommunityIcons name={dirIcon("arrow-right")} size={24} color={BRAND} />
           </Pressable>
           <View style={[styles.fullSheet, { backgroundColor: theme.colors.surface }]}>
             <RNText style={{ fontSize: 20, fontWeight: "900", color: theme.colors.onSurface, textAlign: "left" }}>
@@ -825,7 +826,7 @@ function LinkRow({ label, onPress, danger }: { label: string; onPress: () => voi
   return (
     <Pressable onPress={onPress} accessibilityRole="button" style={[styles.linkRow, { borderBottomColor: c.outlineVariant }]}>
       <RNText style={{ flex: 1, fontSize: 16, fontWeight: "700", color: danger ? c.error : c.onSurface, textAlign: "left" }}>{label}</RNText>
-      <MaterialCommunityIcons name="chevron-left" size={24} color={c.onSurfaceVariant} />
+      <MaterialCommunityIcons name={dirIcon("chevron-left")} size={24} color={c.onSurfaceVariant} />
     </Pressable>
   );
 }

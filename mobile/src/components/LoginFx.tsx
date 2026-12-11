@@ -248,8 +248,8 @@ const styles = StyleSheet.create({
     borderWidth: 1.5, borderColor: "rgba(170,200,255,0.9)", overflow: "hidden",
     shadowColor: "#5B8CFF", shadowOpacity: 0.8, shadowRadius: 22, elevation: 12,
   },
-  label: { fontSize: 13, fontWeight: "700", color: FX.text, marginBottom: 6, textAlign: "right" },
-  inputWrap: { flexDirection: "row-reverse", alignItems: "center", gap: 10, borderRadius: 16, borderWidth: 1, paddingHorizontal: 14 },
+  label: { fontSize: 13, fontWeight: "700", color: FX.text, marginBottom: 6, textAlign: "left" },
+  inputWrap: { flexDirection: "row", alignItems: "center", gap: 10, borderRadius: 16, borderWidth: 1, paddingHorizontal: 14 },
   input: { flex: 1, fontSize: 15, color: FX.text, paddingVertical: 0 },
   btn: {
     height: 54, borderRadius: 27, backgroundColor: BRAND, overflow: "hidden", flexDirection: "row",

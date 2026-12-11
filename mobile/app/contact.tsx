@@ -29,6 +29,7 @@ import { usePrefs } from "@/lib/prefs";
 import { ACCENT } from "@/lib/theme";
 
 import { SUPPORT_PHONE, SUPPORT_CALL_URL, SUPPORT_EMAIL, SUPPORT_EMAIL_URL, SUPPORT_WHATSAPP_URL } from "@/lib/support-contact";
+import { dirIcon } from "@/lib/direction";
 
 type Topic = "order" | "payment" | "other";
 
@@ -70,7 +71,7 @@ export default function Contact() {
   return (
     <SafeAreaView style={{ flex: 1 }} edges={[]}>
       <BrandAppbar>
-        <Appbar.Action icon="arrow-right" accessibilityLabel="رجوع"
+        <Appbar.Action icon={dirIcon("arrow-right")} accessibilityLabel="رجوع"
           onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/profile"))}
         />
         <Appbar.Content title={t("اتصل بنا", "Contact us")} />

@@ -19,6 +19,7 @@ import { api } from "@/lib/api";
 import { formatEGP } from "@/lib/format";
 import { usePrefs } from "@/lib/prefs";
 import { ACCENT } from "@/lib/theme";
+import { dirIcon } from "@/lib/direction";
 
 type Coupon = {
   code: string;
@@ -63,7 +64,7 @@ export default function Coupons() {
   return (
     <SafeAreaView style={{ flex: 1 }} edges={[]}>
       <BrandAppbar>
-        <Appbar.Action icon="arrow-right" accessibilityLabel="رجوع"
+        <Appbar.Action icon={dirIcon("arrow-right")} accessibilityLabel="رجوع"
           onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/profile"))}
         />
         <Appbar.Content title={t("الكوبونات", "Coupons")} />

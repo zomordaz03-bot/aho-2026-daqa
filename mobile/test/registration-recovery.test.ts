@@ -21,7 +21,7 @@ test("registration requests an official code before creating the account with si
   expect(getRegistrationDraft()?.codeRequested).toBe(true);
   expect(await completeRegistration("123456")).toEqual({ accessToken: "test-token", refreshToken: "test-refresh" });
   expect(requests[1]?.url).toBe("https://www.aho-eg.com/api/auth/register");
-  expect(requests[1]?.body).toEqual({ ...details, code: "123456" });
+  expect(requests[1]?.body).toEqual({ ...details, code: "123456", client: "mobile" });
   expect(requests[1]?.authorization).toBeNull();
   expect(getRegistrationDraft()).toBeNull();
   expect(secureGetJSON("auth.registration-draft")).toBeNull();

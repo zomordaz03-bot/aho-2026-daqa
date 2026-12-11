@@ -30,6 +30,7 @@ import { EmptyState, Skeleton } from "@/components/States";
 import { usePrefs } from "@/lib/prefs";
 import { ACCENT } from "@/lib/theme";
 import { BackButton } from "@/components/BackButton";
+import { dirIcon } from "@/lib/direction";
 
 export default function GroupBasket() {
   const theme = useTheme();
@@ -70,7 +71,7 @@ export default function GroupBasket() {
     return (
       <SafeAreaView style={{ flex: 1 }} edges={[]}>
         <BrandAppbar>
-          <Appbar.Action icon="arrow-right" accessibilityLabel="رجوع" onPress={() => router.replace("/group-order")} />
+          <Appbar.Action icon={dirIcon("arrow-right")} accessibilityLabel="رجوع" onPress={() => router.replace("/group-order")} />
           <Appbar.Content title={t("الطلب الجماعي", "Group order")} />
         </BrandAppbar>
         <EmptyState
@@ -165,7 +166,7 @@ export default function GroupBasket() {
   return (
     <SafeAreaView style={{ flex: 1 }} edges={[]}>
       <BrandAppbar>
-        <Appbar.Action icon="arrow-right" accessibilityLabel="رجوع"
+        <Appbar.Action icon={dirIcon("arrow-right")} accessibilityLabel="رجوع"
           onPress={() => (router.canGoBack() ? router.back() : router.replace("/group-order"))}
         />
         <Appbar.Content

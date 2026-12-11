@@ -16,6 +16,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { usePrefs, type Language, type ThemeMode } from "@/lib/prefs";
+import { dirIcon, reloadForDirection } from "@/lib/direction";
 import { usePushPermission } from "@/lib/push-permission";
 
 export default function Settings() {
@@ -53,14 +54,18 @@ export default function Settings() {
   };
 
   const changeLanguage = (lang: Language) => {
-    setLanguage(lang);
+    // Arabic is right-to-left and English left-to-right; the app restarts to flip the layout.
+    if (setLanguage(lang)) {
+      void reloadForDirection();
+      return;
+    }
     setToast(lang === "ar" ? "تم التحويل للعربية ✅" : "Switched to English ✅");
   };
 
   return (
     <SafeAreaView style={{ flex: 1 }} edges={[]}>
       <BrandAppbar>
-        <Appbar.Action icon="arrow-right" accessibilityLabel="رجوع"
+        <Appbar.Action icon={dirIcon("arrow-right")} accessibilityLabel="رجوع"
           onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/profile"))}
         />
         <Appbar.Content title={t("الإعدادات", "Settings")} />
@@ -118,14 +123,14 @@ export default function Settings() {
             <List.Item
               title={t("طريقة التفعيل اليدوي", "How to enable manually")}
               left={(p) => <List.Icon {...p} icon="help-circle-outline" />}
-              right={(p) => <List.Icon {...p} icon="chevron-left" />}
+              right={(p) => <List.Icon {...p} icon={dirIcon("chevron-left")} />}
               onPress={() => router.push("/notification-settings")}
             />
             <Divider />
             <List.Item
               title={t("سجل الإشعارات", "Notification inbox")}
               left={(p) => <List.Icon {...p} icon="inbox-outline" />}
-              right={(p) => <List.Icon {...p} icon="chevron-left" />}
+              right={(p) => <List.Icon {...p} icon={dirIcon("chevron-left")} />}
               onPress={() => router.push("/notifications")}
             />
           </List.Section>

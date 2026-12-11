@@ -21,6 +21,7 @@ import { Button } from "react-native-paper";
 import { ACCENT, BRAND, shadow } from "@/lib/theme";
 import type { Order } from "@/lib/types";
 import { orderTrackQuery } from "@/lib/queries";
+import { dirIcon } from "@/lib/direction";
 
 const GREEN = "#059669";
 
@@ -178,7 +179,7 @@ export default function QuickOrder() {
                 </Text>
                 <Text style={{ marginTop: 2, fontSize: 11, color: c.onSurfaceVariant }}>اضغط لتغيير العنوان</Text>
               </View>
-              <MaterialCommunityIcons name="chevron-left" size={20} color={c.onSurfaceVariant} />
+              <MaterialCommunityIcons name={dirIcon("chevron-left")} size={20} color={c.onSurfaceVariant} />
             </Pressable>
           )}
         </View>

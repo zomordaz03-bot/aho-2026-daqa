@@ -22,6 +22,7 @@ import { usePrefs } from "@/lib/prefs";
 import { validateReferralCode } from "@/lib/validation";
 import { Skeleton } from "@/components/States";
 import { ACCENT } from "@/lib/theme";
+import { dirIcon } from "@/lib/direction";
 
 export default function Referral() {
   const theme = useTheme();
@@ -65,7 +66,7 @@ export default function Referral() {
   return (
     <SafeAreaView style={{ flex: 1 }} edges={[]}>
       <BrandAppbar>
-        <Appbar.Action icon="arrow-right" accessibilityLabel="رجوع"
+        <Appbar.Action icon={dirIcon("arrow-right")} accessibilityLabel="رجوع"
           onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/profile"))}
         />
         <Appbar.Content title={t("ادعُ أصدقاءك", "Invite friends")} />

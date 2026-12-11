@@ -9,6 +9,7 @@ import { storesInfiniteQuery } from "@/lib/queries";
 import { StoreCard } from "@/components/StoreCard";
 import { EmptyState, ErrorState, StoreCardSkeleton } from "@/components/States";
 import { usePrefs } from "@/lib/prefs";
+import { dirIcon } from "@/lib/direction";
 
 type SortKey = "recommended" | "rating" | "fee" | "eta";
 
@@ -53,7 +54,7 @@ export default function Restaurants() {
   return (
     <SafeAreaView style={{ flex: 1 }} edges={[]}>
       <BrandAppbar>
-        <Appbar.Action icon="arrow-right" accessibilityLabel="رجوع"
+        <Appbar.Action icon={dirIcon("arrow-right")} accessibilityLabel="رجوع"
           onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/home"))}
         />
         <Appbar.Content title={params.title || t("المطاعم", "Restaurants")} />

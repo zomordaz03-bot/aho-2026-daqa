@@ -1,7 +1,6 @@
 import { Tabs } from "expo-router";
 import type { ComponentProps } from "react";
-import { I18nManager, Pressable, StyleSheet, View } from "react-native";
-import { fixedTabRow } from "@/lib/typography";
+import { Pressable, StyleSheet, View } from "react-native";
 import { notifyHomePress } from "@/lib/home-navigation";
 import { MaterialCommunityIcons } from "@/components/Icon";
 import { Badge, Text, useTheme } from "react-native-paper";
@@ -15,7 +14,7 @@ import { LiveOrderStrip } from "@/components/home/LiveOrderStrip";
 import { OpenBasketStrip } from "@/components/home/HomeStrips";
 
 type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>["tabBar"]>>[0];
-// Visual order from the start edge; Home always sits in the exact middle in Arabic and English.
+// Order from the start edge (right in Arabic, left in English); Home always sits in the middle.
 export const visibleTabs = ["profile", "wallet", "home", "basket", "orders"];
 
 function FloatingTabBar({ state, descriptors, navigation }: TabBarProps) {
@@ -26,7 +25,7 @@ function FloatingTabBar({ state, descriptors, navigation }: TabBarProps) {
     <View pointerEvents="box-none" style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 8) + TAB_BAR_GAP, paddingLeft: Math.max(insets.left, 16), paddingRight: Math.max(insets.right, 16) }]}>
       <LiveOrderStrip />
       {state.routes[state.index]?.name === "home" && <OpenBasketStrip />}
-      <View style={[styles.bar, { backgroundColor: c.surface, borderColor: c.outlineVariant, flexDirection: fixedTabRow(I18nManager.isRTL) }]}>
+      <View style={[styles.bar, { backgroundColor: c.surface, borderColor: c.outlineVariant, flexDirection: "row" }]}>
         {visibleTabs.map((name) => {
           const route = state.routes.find((item) => item.name === name);
           if (!route) return null;

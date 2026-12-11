@@ -17,6 +17,7 @@ import { ACCENT, BRAND, BRAND_ON, brandTint } from "@/lib/theme";
 import { BackButton } from "@/components/BackButton";
 import { DELETE_ACCOUNT_URL } from "@/lib/legal";
 import { deleteAccountWithPassword } from "@/lib/account-delete";
+import { dirIcon } from "@/lib/direction";
 
 type Row = { icon: string; label: string; go: () => void; badge?: string; trailing?: string };
 
@@ -138,7 +139,7 @@ export default function Profile() {
               <Text style={{ flex: 1, fontSize: 15, fontWeight: "600", color: c.onSurface, textAlign: "left" }}>{r.label}</Text>
               {!!r.badge && <Text style={styles.badge}>{r.badge}</Text>}
               {!!r.trailing && <Text style={{ fontSize: 12, color: c.onSurfaceVariant }}>{r.trailing}</Text>}
-              <MaterialCommunityIcons name="chevron-left" size={18} color={c.onSurfaceVariant} />
+              <MaterialCommunityIcons name={dirIcon("chevron-left")} size={18} color={c.onSurfaceVariant} />
             </Pressable>
           ))}
         </View>
@@ -275,7 +276,7 @@ const styles = StyleSheet.create({
   softDanger: { height: 48, borderRadius: 16, backgroundColor: "rgba(220,38,38,0.1)", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
   backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.5)", alignItems: "center", justifyContent: "center", padding: 24 },
   sheet: { width: "100%", borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, paddingBottom: 32 },
-  input: { marginTop: 12, height: 48, borderRadius: 16, borderWidth: 1, paddingHorizontal: 14, fontSize: 14, textAlign: "right" },
+  input: { marginTop: 12, height: 48, borderRadius: 16, borderWidth: 1, paddingHorizontal: 14, fontSize: 14, textAlign: "left" },
   primaryBtn: { height: 48, borderRadius: 12, backgroundColor: BRAND, alignItems: "center", justifyContent: "center", paddingHorizontal: 20 },
   primaryText: { color: "#fff", fontSize: 14, fontWeight: "700" },
   outlineBtn: { height: 48, paddingHorizontal: 20, borderRadius: 12, borderWidth: 1, alignItems: "center", justifyContent: "center" },

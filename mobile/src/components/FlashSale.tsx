@@ -19,6 +19,7 @@ import { elevation, iconSize, radii, space, TAP_TARGET, textStartAlign, typeScal
 import { usePrefs } from "@/lib/prefs";
 import { useAppContent } from "@/lib/app-content";
 import { contentFlashDeals } from "@/lib/app-content-contract";
+import { dirIcon } from "@/lib/direction";
 
 const FALLBACK = "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=400&q=70";
 
@@ -85,7 +86,7 @@ export function FlashSale({ storeIds }: { storeIds: string[] }) {
           accessibilityLabel="عرض كل عروض Flash Sale"
         >
           <Text style={[typeScale.caption, { color: c.primary }]}>الكل</Text>
-          <MaterialCommunityIcons name="chevron-left" size={iconSize.inline} color={c.primary} />
+          <MaterialCommunityIcons name={dirIcon("chevron-left")} size={iconSize.inline} color={c.primary} />
         </Pressable>
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.list}>

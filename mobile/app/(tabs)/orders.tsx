@@ -15,6 +15,7 @@ import { BRAND, ACCENT_CONTAINER, BRAND_CONTAINER, BRAND_CONTAINER_ON, brandTint
 import type { Order } from "@/lib/types";
 import { BasketHeader } from "@/components/BasketHeader";
 import { EmptyBasket } from "@/components/EmptyBasket";
+import { dirIcon } from "@/lib/direction";
 
 // Same status colours as the website "طلباتي" page.
 const STATUS_COLOR: Record<string, [string, string]> = {
@@ -130,7 +131,7 @@ export default function Orders() {
                     )}
                     <Pressable onPress={() => router.push(done ? `/receipt/${o._id}` : `/order/${o._id}`)} hitSlop={6} style={styles.link} accessibilityRole="button">
                       <Text style={{ fontSize: 12, fontWeight: "700", color: BRAND }}>{done ? "الفاتورة" : "تتبع الطلب"}</Text>
-                      <MaterialCommunityIcons name="chevron-left" size={14} color={BRAND} />
+                      <MaterialCommunityIcons name={dirIcon("chevron-left")} size={14} color={BRAND} />
                     </Pressable>
                   </View>
                 </Pressable>

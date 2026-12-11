@@ -9,6 +9,7 @@ import { OFFICIAL_SITE } from "@/lib/legal";
 import { BRAND } from "@/lib/theme";
 import { officialPageUrl } from "@/lib/native-security";
 import { WEBVIEW_SECURITY } from "@/lib/webview-policy";
+import { dirIcon } from "@/lib/direction";
 
 /** In-app reader for official AHO pages (legal/support) — customers never leave the app. */
 export default function InAppWeb() {
@@ -20,7 +21,7 @@ export default function InAppWeb() {
   return (
     <SafeAreaView style={{ flex: 1 }} edges={[]}>
       <BrandAppbar>
-        <Appbar.Action icon="arrow-right" accessibilityLabel="رجوع" onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/profile"))} />
+        <Appbar.Action icon={dirIcon("arrow-right")} accessibilityLabel="رجوع" onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/profile"))} />
         <Appbar.Content title={title || "AHO"} />
       </BrandAppbar>
       <View style={{ flex: 1 }}>

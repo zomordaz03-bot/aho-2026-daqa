@@ -8,6 +8,7 @@ import { BackButton } from "@/components/BackButton";
 import { EMAIL_RE } from "@/lib/otp";
 import { getRegistrationDraft, requestRegistrationCode, registrationError } from "@/lib/registration";
 import { validNewPassword } from "@/lib/native-security";
+import { validatePhone } from "@/lib/validation";
 import { C, Card, ErrorText, Field, LinkText, LogoBox, PrimaryButton } from "@/components/AuthUI";
 
 export default function Register() {
@@ -27,7 +28,8 @@ export default function Register() {
     const p = phone.trim();
     if (name.trim().length < 2) return setError("اكتب اسمك بالكامل");
     if (!EMAIL_RE.test(e)) return setError("البريد الإلكتروني غير صحيح. مثال: name@example.com");
-    if (!/^(01\d{9}|\+201\d{9})$/.test(p)) return setError("رقم الهاتف غير صحيح. مثال: 01012345678");
+    // Same prefixes the backend accepts (010/011/012/015), so a bad number fails here, not after the email code.
+    if (validatePhone(p)) return setError("رقم الهاتف غير صحيح. مثال: 01012345678");
     if (!validNewPassword(password)) return setError("الباسورد لازم يكون 8 حروف على الأقل");
     if (password !== confirm) return setError("كلمتا المرور غير متطابقتين");
     setLoading(true);
@@ -73,8 +75,8 @@ export default function Register() {
 
 const styles = StyleSheet.create({
   wrap: { padding: 20, paddingBottom: 40, width: "100%", maxWidth: 480, alignSelf: "center" },
-  header: { flexDirection: "row-reverse", justifyContent: "space-between", alignItems: "center", marginBottom: 12 },
-  h1: { fontSize: 24, fontWeight: "900", color: C.text, textAlign: "right" },
-  sub: { fontSize: 13, color: C.muted, textAlign: "right", marginTop: 6, marginBottom: 18 },
-  row: { flexDirection: "row-reverse", justifyContent: "center", alignItems: "center", marginTop: 4 },
+  header: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 },
+  h1: { fontSize: 24, fontWeight: "900", color: C.text, textAlign: "left" },
+  sub: { fontSize: 13, color: C.muted, textAlign: "left", marginTop: 6, marginBottom: 18 },
+  row: { flexDirection: "row", justifyContent: "center", alignItems: "center", marginTop: 4 },
 });

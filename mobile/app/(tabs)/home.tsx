@@ -19,7 +19,7 @@ import { PromoPosters } from "@/components/PromoPosters";
 import { HomeDiscovery } from "@/components/HomeDiscovery";
 import { FlashSale } from "@/components/FlashSale";
 import { EmptyState, ErrorState, StoreCardSkeleton } from "@/components/States";
-import { ACCENT, BRAND, BRAND_ON } from "@/lib/theme";
+import { ACCENT, BRAND, BRAND_ON, shadow } from "@/lib/theme";
 import { BRAND_CONTAINER } from "@/lib/brand-colors";
 import { elevation, iconSize, radii, space, TAP_TARGET, textStartAlign, typeScale } from "@/lib/design-tokens";
 import { usePrefs } from "@/lib/prefs";
@@ -34,6 +34,7 @@ import { MAIN_SECTIONS } from "@/lib/sections";
 import { useAppContent } from "@/lib/app-content";
 import { storeQuery } from "@/lib/queries";
 import { useQueries } from "@tanstack/react-query";
+import { dirIcon } from "@/lib/direction";
 
 // Same filters, categories and banners as the website home page.
 const TYPE_OPTIONS = [
@@ -111,7 +112,10 @@ export default function Home() {
   const scrollY = useRef(new Animated.Value(0)).current;
   const [barH, setBarH] = useState(0);
   const [topH, setTopH] = useState(0);
-  const clampedY = useMemo(() => Animated.diffClamp(scrollY, 0, Math.max(1, barH)), [scrollY, barH]);
+  // iOS reports negative offsets during bounce, pull-to-refresh and the launch refresh spinner. diffClamp
+  // ignores the dip below 0 but counts the return to 0 as scrolling down, which left the bar hidden at the top.
+  const positiveY = useMemo(() => scrollY.interpolate({ inputRange: [0, 1], outputRange: [0, 1], extrapolateLeft: "clamp" }), [scrollY]);
+  const clampedY = useMemo(() => Animated.diffClamp(positiveY, 0, Math.max(1, barH)), [positiveY, barH]);
   const topShift = clampedY.interpolate({ inputRange: [0, Math.max(1, barH)], outputRange: [0, -Math.max(1, barH)], extrapolate: "clamp" });
   const barFade = clampedY.interpolate({ inputRange: [0, Math.max(1, barH)], outputRange: [1, 0], extrapolate: "clamp" });
   const onScroll = useMemo(() => Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: true }), [scrollY]);
@@ -334,7 +338,7 @@ function Section({ title, subtitle, onAll, children }: { title: string; subtitle
         {onAll && (
           <Pressable onPress={onAll} accessibilityRole="button" style={styles.allBtn}>
             <Text style={[typeScale.caption, { color: BRAND, fontWeight: "700" }]}>الكل</Text>
-            <MaterialCommunityIcons name="chevron-left" size={iconSize.inline} color={BRAND} />
+            <MaterialCommunityIcons name={dirIcon("chevron-left")} size={iconSize.inline} color={BRAND} />
           </Pressable>
         )}
       </View>

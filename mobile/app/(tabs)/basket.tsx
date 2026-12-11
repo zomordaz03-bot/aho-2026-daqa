@@ -18,6 +18,8 @@ import { addressesQuery, useSelectedAddress } from "@/lib/addresses";
 import { ACCENT, ACCENT_ON, BRAND, BRAND_ON, brandTint } from "@/lib/theme";
 import type { Address } from "@/lib/types";
 import { ConfirmDialog } from "@/components/AppDialog";
+import { useBasketQuote } from "@/lib/order-quote";
+import { dirIcon } from "@/lib/direction";
 
 // Mirrors the website cart: brand header, item cards, delivery address,
 // group-order entry, promo code, summary and a full-width checkout button.
@@ -45,9 +47,11 @@ export default function BasketTab() {
   useEffect(() => { setCoupon(null); setPromoError(null); setCode(""); }, [state.storeId]);
 
   const subtotal = cartSubtotal(state);
-  const delivery = state.lines.length ? state.deliveryFee : 0;
-  const discount = coupon?.discount ?? 0;
-  const total = Math.max(0, subtotal + delivery - discount);
+  // Same server quote as checkout, so the basket never shows a different price.
+  const priced = useBasketQuote(state, coupon?.code, coupon?.discount ?? 0);
+  const delivery = priced.delivery;
+  const discount = priced.discount;
+  const total = priced.total;
 
   const applyCoupon = useMutation({
     mutationFn: (value: string) =>
@@ -272,8 +276,8 @@ export default function BasketTab() {
         {/* Summary */}
         <View style={styles.section}>
           <View style={[styles.summary, { backgroundColor: c.surface, borderColor: c.secondary, borderTopWidth: 4 }]}>
-            <Row label="الإجمالي الفرعي" value={formatEGP(subtotal)} />
-            {discount > 0 && <Row label={`خصم (${coupon?.code})`} value={`- ${formatEGP(discount)}`} color={GREEN} bold />}
+            <Row label="الإجمالي الفرعي" value={formatEGP(priced.subtotal)} />
+            {discount > 0 && <Row label={coupon ? `خصم (${coupon.code})` : "خصم العروض"} value={`- ${formatEGP(discount)}`} color={GREEN} bold />}
             <Row label="رسوم التوصيل" value={formatEGP(delivery)} />
             <View style={{ height: 1, backgroundColor: c.outlineVariant, marginVertical: 4 }} />
             <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
@@ -291,7 +295,7 @@ export default function BasketTab() {
             <Text style={{ color: BRAND_ON }}>إجمالي المتجر</Text>
             <Text style={{ color: ACCENT, fontWeight: "800", fontSize: 18 }}>{state.prescription && !state.lines.length ? "بعد مراجعة الصيدلي" : formatEGP(total)}</Text>
           </View>
-          <Button mode="contained" buttonColor={ACCENT} textColor={ACCENT_ON} icon={({ size, color }) => <MaterialCommunityIcons name="arrow-left" size={size} color={color} />} style={{ borderRadius: 8 }} contentStyle={{ minHeight: 50 }} onPress={() => router.push({ pathname: "/checkout", params: coupon ? { code: coupon.code, discount: String(coupon.discount) } : {} })}>{state.prescription && !state.lines.length ? "متابعة طلب الروشتة" : "متابعة لإتمام الطلب"}</Button>
+          <Button mode="contained" buttonColor={ACCENT} textColor={ACCENT_ON} icon={({ size, color }) => <MaterialCommunityIcons name={dirIcon("arrow-left")} size={size} color={color} />} style={{ borderRadius: 8 }} contentStyle={{ minHeight: 50 }} onPress={() => router.push({ pathname: "/checkout", params: coupon ? { code: coupon.code, discount: String(coupon.discount) } : {} })}>{state.prescription && !state.lines.length ? "متابعة طلب الروشتة" : "متابعة لإتمام الطلب"}</Button>
         </View>
       </View>
     </View>
@@ -360,7 +364,7 @@ const styles = StyleSheet.create({
   groupIcon: { width: 40, height: 40, borderRadius: 16, backgroundColor: "rgba(245,158,11,0.15)", alignItems: "center", justifyContent: "center" },
   promoOk: { flexDirection: "row", alignItems: "center", gap: 8, borderRadius: 16, borderWidth: 1, borderColor: "rgba(16,185,129,0.4)", backgroundColor: "rgba(16,185,129,0.1)", padding: 12 },
   xBtn: { width: 28, height: 28, borderRadius: 14, borderWidth: 1, alignItems: "center", justifyContent: "center" },
-  input: { flex: 1, height: 44, borderRadius: 12, borderWidth: 1, paddingHorizontal: 12, fontSize: 14, letterSpacing: 0, textAlign: "right" },
+  input: { flex: 1, height: 44, borderRadius: 12, borderWidth: 1, paddingHorizontal: 12, fontSize: 14, letterSpacing: 0, textAlign: "left" },
   applyBtn: { height: 44, paddingHorizontal: 20, borderRadius: 12, backgroundColor: BRAND, flexDirection: "row", alignItems: "center", gap: 6 },
   summary: { borderRadius: 16, borderWidth: 1, padding: 16, gap: 8 },
   primaryBtn: { height: 48, borderRadius: 12, backgroundColor: BRAND, alignItems: "center", justifyContent: "center" },

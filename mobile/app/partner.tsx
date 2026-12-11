@@ -7,6 +7,7 @@ import { useRouter } from "expo-router";
 import { MaterialCommunityIcons } from "@/components/Icon";
 import { ACCENT, BRAND, BRAND_CONTAINER } from "@/lib/theme";
 import { PARTNER_REQUEST_URL } from "@/lib/connection-config";
+import { dirIcon } from "@/lib/direction";
 
 // Native partner sign-up goes to the official backend merchant inbox.
 const ENDPOINT = PARTNER_REQUEST_URL;
@@ -107,7 +108,7 @@ export default function Partner() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: c.background }} edges={["bottom"]}>
       <BrandAppbar>
-        <Appbar.Action icon="arrow-right" accessibilityLabel="رجوع" onPress={back} />
+        <Appbar.Action icon={dirIcon("arrow-right")} accessibilityLabel="رجوع" onPress={back} />
         <Appbar.Content title="انضم كشريك" />
       </BrandAppbar>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>

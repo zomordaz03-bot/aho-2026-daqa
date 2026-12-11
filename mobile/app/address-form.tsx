@@ -24,6 +24,7 @@ import { addressCoverageError, zoneAtPoint } from "@/lib/service-coverage";
 import { addressFromPoint, detectLocation, getDetectedLocation } from "@/lib/geo";
 import { ACCENT, BRAND } from "@/lib/theme";
 import { addressMapHeight } from "@/lib/address-layout";
+import { dirIcon } from "@/lib/direction";
 
 /**
  * Full-screen address form (replaces the old pop-up dialog, which could close
@@ -196,7 +197,7 @@ export default function AddressForm() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: c.background }} edges={["bottom"]}>
       <BrandAppbar>
-        <Appbar.Action icon="arrow-right" accessibilityLabel="رجوع" onPress={() => (router.canGoBack() ? router.back() : router.replace("/addresses"))} />
+        <Appbar.Action icon={dirIcon("arrow-right")} accessibilityLabel="رجوع" onPress={() => (router.canGoBack() ? router.back() : router.replace("/addresses"))} />
         <Appbar.Content title={id ? "تعديل العنوان" : "عنوان جديد"} />
       </BrandAppbar>
 

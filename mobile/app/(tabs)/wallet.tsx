@@ -244,7 +244,7 @@ function TopUpSheet({ onClose, onDone }: { onClose: () => void; onDone: (msg: st
             <>
               <Text style={{ fontSize: 12, fontWeight: "700", color: c.onSurfaceVariant, textAlign: "left" }}>المبلغ بالجنيه</Text>
               <View style={[styles.amount, { backgroundColor: c.surface, borderColor: c.outlineVariant }]}>
-                <TextInput value={pounds} onChangeText={(v) => setPounds(v.replace(/[^\d.]/g, ""))} keyboardType="decimal-pad" placeholder="0.00" placeholderTextColor={c.onSurfaceVariant} style={{ flex: 1, height: 48, fontSize: 18, fontWeight: "900", color: c.onSurface, textAlign: "right" }} />
+                <TextInput value={pounds} onChangeText={(v) => setPounds(v.replace(/[^\d.]/g, ""))} keyboardType="decimal-pad" placeholder="0.00" placeholderTextColor={c.onSurfaceVariant} style={{ flex: 1, height: 48, fontSize: 18, fontWeight: "900", color: c.onSurface, textAlign: "left" }} />
                 <Text style={{ fontWeight: "700", color: c.onSurfaceVariant }}>ج.م</Text>
               </View>
               <View style={[styles.wrap, { marginTop: 12 }]}>

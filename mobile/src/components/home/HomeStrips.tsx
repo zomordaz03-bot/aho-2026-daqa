@@ -12,6 +12,7 @@ import { meQuery, ordersQuery, storeProductsQuery } from "@/lib/queries";
 import { arabicDigits, formatEGP } from "@/lib/format";
 import { elevation, iconSize, radii, space, TAP_TARGET, typeScale } from "@/lib/design-tokens";
 import type { Store } from "@/lib/types";
+import { dirIcon } from "@/lib/direction";
 import { ACCENT, ACCENT_ON } from "@/lib/brand-colors";
 
 /** Home-only cards: "اطلب تاني" and the open basket (pinned strip only when no live order). */
@@ -72,7 +73,7 @@ export function OpenBasketStrip() {
         {s.others > 0 && <Text numberOfLines={1} style={[styles.sub, { color: c.onSurfaceVariant }]}>{`+ ${arabicDigits(s.others)} سلال تانية`}</Text>}
       </View>
       <Text style={[styles.title, { color: c.primary }]}>كمّل الطلب</Text>
-      <MaterialCommunityIcons name="chevron-left" size={iconSize.nav} color={c.primary} />
+      <MaterialCommunityIcons name={dirIcon("chevron-left")} size={iconSize.nav} color={c.primary} />
     </Pressable>
   );
 }

@@ -13,7 +13,7 @@ import { cart, cartCount, cartSubtotal, useCart } from "@/lib/cart";
 import { api } from "@/lib/api";
 import { PrescriptionScan } from "@/components/PrescriptionScan";
 import { prescriptionRequestOnly, prescriptionOrderFields } from "@/lib/prescription-attachment";
-import { ordersRepo } from "@/lib/repository";
+import { orderQuoteQuery } from "@/lib/order-quote";
 import { orderAvailabilityReason, requireFreshOrderQuote } from "../../shared/order-availability";
 import { formatEGP } from "@/lib/format";
 import { checkoutTotal, newPaymentRef } from "@/lib/checkout-total";
@@ -26,6 +26,7 @@ import { TERMS_URL } from "@/lib/legal";
 import { ACCENT, BRAND, shadow, brandTint } from "@/lib/theme";
 import { ACCENT_ON } from "@/lib/brand-colors";
 import type { Order } from "@/lib/types";
+import { dirIcon } from "@/lib/direction";
 
 // Same sections and order as the website checkout: brand header, address,
 // items recap, payment method, notes, tip, summary and the confirm button.
@@ -76,29 +77,14 @@ export default function Checkout() {
   // Pickup has no captain, so no tip (same as the website).
   const tip = isPickup || requestOnly ? 0 : tipPreset === "custom" ? (customTipValid ? Math.round(customTipValue * 100) : 0) : tipPreset;
 
-  // Server-authoritative pricing; the local sum is only a fallback.
-  const quote = useQuery({
-    // Tip is deliberately left out of the quote and added once below.
-    queryKey: ["order-quote", state.storeId, address?._id, params.code, method, subtotal, mode, state.lines],
-    queryFn: () =>
-      ordersRepo.quote({
-        storeId: state.storeId ?? "",
-        addressId: isPickup ? undefined : address?._id,
-        fulfillment: mode,
-        couponCode: params.code || undefined,
-        paymentMethod: method,
-        items: state.lines.map((l) => ({ productId: l.productId, quantity: l.quantity, selectedOptions: l.options ?? [] })),
-      }),
-    enabled: Boolean(state.storeId && (isPickup || address?._id)) && state.lines.length > 0,
-    staleTime: 20_000,
-    retry: 1,
-  });
+  // Server-authoritative pricing; the local sum is only a fallback. Shared with the basket.
+  const quote = useQuery(orderQuoteQuery({ state, addressId: address?._id, fulfillment: mode, couponCode: params.code, paymentMethod: method }));
 
   const quoteSubtotal = quote.data?.subtotal ?? subtotal;
   const quoteDelivery = isPickup ? 0 : (quote.data?.deliveryFee ?? delivery);
   const quoteDiscount = quote.data?.discount ?? discount;
   const quoteTax = isPickup ? 0 : (quote.data?.tax ?? quote.data?.vat ?? 0);
-  const total = checkoutTotal({ quoteTotal: quote.data?.total, subtotal: quoteSubtotal, delivery, discount: quoteDiscount, tip, pickup: isPickup });
+  const total = checkoutTotal({ quoteTotal: quote.data?.total, subtotal: quoteSubtotal, delivery: quoteDelivery, discount: quoteDiscount, tip, pickup: isPickup });
   const balance = wallet.data?.balance ?? 0;
   const walletEnough = balance >= total;
   const unavailable = quote.data?.unavailableItems ?? [];
@@ -366,7 +352,7 @@ export default function Checkout() {
               <Text style={{ fontSize: 14, fontWeight: "700", color: c.onSurface }}>اطلب مع أصحابك</Text>
               <Text style={{ fontSize: 12, color: c.onSurfaceVariant, marginTop: 2 }}>ابدأ طلب جماعي وكل واحد يضيف أصنافه</Text>
             </View>
-            <MaterialCommunityIcons name="chevron-left" size={20} color={c.onSurfaceVariant} />
+            <MaterialCommunityIcons name={dirIcon("chevron-left")} size={20} color={c.onSurfaceVariant} />
           </Pressable>
         </View>
 
@@ -683,8 +669,8 @@ const styles = StyleSheet.create({
   optionActive: { borderColor: BRAND, borderWidth: 2, backgroundColor: brandTint(0.05) },
   box: { borderRadius: 16, borderWidth: 1 },
   recapRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, padding: 12 },
-  textarea: { minHeight: 70, borderRadius: 12, borderWidth: 1, padding: 12, fontSize: 14, textAlignVertical: "top", textAlign: "right" },
-  input: { height: 44, borderRadius: 12, borderWidth: 1, paddingHorizontal: 12, fontSize: 14, textAlign: "right" },
+  textarea: { minHeight: 70, borderRadius: 12, borderWidth: 1, padding: 12, fontSize: 14, textAlignVertical: "top", textAlign: "left" },
+  input: { height: 44, borderRadius: 12, borderWidth: 1, paddingHorizontal: 12, fontSize: 14, textAlign: "left" },
   switch: { flexDirection: "row", gap: 6, borderRadius: 16, borderWidth: 1, padding: 6 },
   switchBtn: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, borderRadius: 12, paddingVertical: 12 },
   freeBadge: { position: "absolute", top: -8, start: 6, backgroundColor: "#10B981", color: "#fff", fontSize: 10, fontWeight: "900", paddingHorizontal: 6, paddingVertical: 2, borderRadius: 99, overflow: "hidden" },

@@ -8,6 +8,7 @@ import { useCart } from "@/lib/cart";
 import { groupOrdersRepo } from "@/lib/group-order";
 import { usePrefs } from "@/lib/prefs";
 import { ACCENT } from "@/lib/theme";
+import { dirIcon } from "@/lib/direction";
 
 export default function GroupOrderIntro() {
   const theme = useTheme();
@@ -68,7 +69,7 @@ export default function GroupOrderIntro() {
   return (
     <SafeAreaView style={{ flex: 1 }} edges={[]}>
       <BrandAppbar>
-        <Appbar.Action icon="arrow-right" accessibilityLabel="رجوع"
+        <Appbar.Action icon={dirIcon("arrow-right")} accessibilityLabel="رجوع"
           onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/home"))}
         />
         <Appbar.Content title={t("الطلب الجماعي", "Group order")} />
