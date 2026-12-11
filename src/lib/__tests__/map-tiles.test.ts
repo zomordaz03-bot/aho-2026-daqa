@@ -14,6 +14,19 @@ it("successful tiles are cacheable for exactly one week", async () => {
   expect(res.headers.get("vary")).toBe("Authorization");
   expect(fetch.mock.calls[0]?.[0]).toBe(`https://connector-gateway.lovable.dev/mapbox/styles/v1/${MAP_TILE_STYLES.streets}/tiles/256/15/19823/13277@2x`);
 });
+it("tiles use Worker-compatible redirects and reject redirected upstream responses", async () => {
+  vi.stubEnv("MAPBOX_API_KEY", "test-key"); vi.stubEnv("LOVABLE_API_KEY", "test-gateway");
+  const fetch = vi.fn(async (_url: string, init?: RequestInit) => {
+    if (init?.redirect !== "manual") throw new Error("Invalid redirect value in Worker");
+    return new Response("redirected", { status: 307, headers: { location: "https://example.test/other" } });
+  });
+  vi.stubGlobal("fetch", fetch);
+  const res = await get({ request: new Request("https://app.test/api/public/maps/tiles/1/0/0"), params: { z: "1", x: "0", y: "0" } });
+  expect(fetch.mock.calls[0]?.[1]?.redirect).toBe("manual");
+  expect(res.status).toBe(307);
+  expect(res.headers.get("cache-control")).toBe("no-store");
+  expect(res.headers.get("location")).toBeNull();
+});
 it("provider errors are never cached or silently converted to free OSM", async () => {
   vi.stubEnv("MAPBOX_API_KEY", "test-key"); vi.stubEnv("LOVABLE_API_KEY", "test-gateway");
   const fetch = vi.fn(async () => new Response("unavailable", { status: 503 })); vi.stubGlobal("fetch", fetch);

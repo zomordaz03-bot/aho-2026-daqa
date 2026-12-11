@@ -9,7 +9,10 @@ let shownThisOpening = false;
 export function StoreAdPopup({ stores, onOpenStore }: { stores: Store[]; onOpenStore: (s: Store) => void }) {
   const [store, setStore] = useState<Store | null>(null);
   useEffect(() => {
-    const selected = selectStorePromotion(stores.filter(s => !/تجريبي|تجريبى|\b(test|demo)\b/i.test(s.name) && !s["isTest"] && !s["isDemo"]).map(s => ({ id: s._id, name: s.name, image: s.cover || s.logo || "", logo: s.logo || "", store: s })));
+    const selected = selectStorePromotion(stores.filter(s => {
+      const flags = s as Store & { isTest?: boolean; isDemo?: boolean; test?: boolean; demo?: boolean };
+      return !/تجريبي|تجريبى|\b(test|demo)\b/i.test(s.name) && !flags.isTest && !flags.isDemo && !flags.test && !flags.demo;
+    }).map(s => ({ id: s._id, name: s.name, image: s.cover || s.logo || "", logo: s.logo || "", store: s })));
     const first = selected?.store;
     if (shownThisOpening || !first || document.hidden) return;
     shownThisOpening = true;

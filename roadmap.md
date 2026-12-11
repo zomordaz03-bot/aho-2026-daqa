@@ -1,10 +1,11 @@
 ## December 11: OTA, maps, receipts and rotating store promotion
-- [ ] Reconnect Mapbox after the latest workspace move; previous connections no longer apply.
-- [ ] Configure safe EAS OTA channels/runtime; verify Expo project access and document first-binary requirement.
-- [ ] Diagnose blank native map tiles against the live service, fix verified causes and add visible retry.
-- [ ] Replace receipt thanks/heart with approved slogan “Always Here, On-demand” and share readable PDF filenames.
-- [ ] Rotate real store promotions every two days with store name/logo and test timing.
-- [ ] Run mobile tests and save changes in Git; report release/device limits.
+- [x] Reconnected Mapbox after the latest workspace move; current connection verified with real customer requests and visible Arabic Gamalia/Cairo street tiles on preview and live server.
+- [x] Configured EAS fingerprint runtime and separate preview/testflight/production channels, verified Expo project ownership, created preview/testflight channels, exported and published the Android update on preview (group 4b97aa83-44a4-48f1-9035-2bf44140d6ee); no production/iOS update published. First native binary remains required on both platforms; old installed apps have no OTA runtime.
+- [x] Fixed unsupported Worker redirect option in the tile proxy, verified the published service returns detailed Arabic street images using a real customer session, added native token renewal/retry and visible loading/failure state. Physical Android/iPhone rendering remains unverified.
+- [x] Replaced receipt thanks/heart with approved slogan “Always Here, On-demand”; PDFs are copied to AHO-Receipt-ORDER.pdf before native sharing. Physical WhatsApp receipt display remains unverified.
+- [x] Implemented shared two-day Cairo-calendar promotion rotation with real store name/logo/artwork, five-second dismissal and Home-only native eligibility; added deterministic timing tests.
+- [ ] Display genuine store advertisements: official backend currently returns null logo and cover for all six stores; incomplete ads are deliberately hidden until owners supply genuine store logos/artwork.
+- [x] All 280 mobile tests and 12 focused web map tests pass; Android Metro export passes; preview build OK. Source saved in Git with release/device limits reported.
 
 ## EasyKash payment callback verification (10 December 2026, 13:07 UTC)
 - [x] Confirmed the published server accepts the new callback token: a wrong token returns 401 unauthorized, the correct token passes authentication and reaches the payment lookup.
