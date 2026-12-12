@@ -1,9 +1,9 @@
 ## Workspace Mapbox reconnect (12 December 2026, 13:10 UTC)
-- [ ] Link Mapbox in the new workspace and verify an Arabic map request. Earlier workspace connection references are superseded.
+- [x] Linked current-workspace Mapbox and verified Arabic Cairo search via the gateway with HTTP 200. Earlier workspace connection references are superseded. Publish → Update remains required for the live web server.
 
 ## Phone/password Android preview OTA (12 December 2026)
 - [x] Stage current JS with the delivered test-direction APK dependency/config tree; fingerprint matches 0add8b202a6439e4ef9abcf16f2a74dd5cd478f9. Keep old native-compatible login layout, update identifier field/helper, and do not import the newer native Google/Apple modules into this OTA. All 312 mobile tests pass.
-- [ ] Export, publish preview Android OTA and verify the served bundle matches the tested export.
+- [x] Exported 51 assets and published preview Android OTA group ef2fcb0d-6d44-4b5c-9986-4a9a47005d67, update 01a26a59-f077-7a44-b4f7-ebcd96d1c003 at 13:03 UTC. Expo manifest and authorized bundle download return 200; SHA256 matches tested export e769e2a03506459e57a15d6297f482d62b5082dcaca13a25d5bb24f54dd3ff81. Only test-direction APK has the matching runtime; older test-ota APK does not.
 - [ ] Owner checks application/download and phone login on the installed test-direction APK; no physical Android device is available here. Production and iOS are not part of this publication.
 
 ## Customer phone/password login activation (12 December 2026)
