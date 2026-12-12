@@ -8,7 +8,8 @@ import loginLogo from "@/assets/aho-login-logo.png.asset.json";
 import { Button } from "@/components/ui/button";
 import { isSafeRedirect, peekRedirect } from "@/lib/redirect";
 import { clearPendingAuth } from "@/lib/otp";
-import { Loader2, Mail, ArrowRight, ArrowLeft, Lock, Eye, EyeOff } from "lucide-react";
+import { Loader2, Mail, ArrowRight, ArrowLeft, Lock, Eye, EyeOff, UserRound } from "lucide-react";
+import { PHONE_LOGIN_ENABLED, identifierCopy, identifierError, parseLoginIdentifier } from "../../shared/login-identifier";
 
 const loginSearchSchema = z.object({
   redirect: fallback(z.string().optional(), undefined).optional(),
@@ -39,18 +40,21 @@ export const Route = createFileRoute("/login")({
 function LoginPage() {
   const { redirect } = Route.useSearch();
   const backTo = isSafeRedirect(redirect) ? redirect : (peekRedirect() ?? undefined);
-  const [email, setEmail] = useState("");
+  const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const copy = identifierCopy();
+  const FieldIcon = PHONE_LOGIN_ENABLED ? UserRound : Mail;
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    const cleaned = email.trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cleaned)) {
-      setError("البريد الإلكتروني غير صحيح. مثال: name@example.com");
+    // Email, or an Egyptian mobile once U75 is live (shared rule with the app).
+    const id = parseLoginIdentifier(identifier);
+    if (!id) {
+      setError(identifierError());
       return;
     }
     if (password.length < 6) {
@@ -59,7 +63,7 @@ function LoginPage() {
     }
     setLoading(true);
     try {
-      await passwordLogin(cleaned, password);
+      await passwordLogin(id, password);
       clearPendingAuth();
       window.location.replace(backTo || "/home");
     } catch (e) {
@@ -92,20 +96,22 @@ function LoginPage() {
       <main className="login-reference-body">
         <form onSubmit={submit}>
           <h1 className="login-reference-title">تسجيل الدخول</h1>
-          <p className="login-reference-subtitle">ادخل بريدك وكلمة المرور للمتابعة</p>
+          <p className="login-reference-subtitle">{copy.subtitle}</p>
           <label className="block">
-            <span className="login-reference-label">البريد الإلكتروني</span>
+            <span className="login-reference-label">{copy.label}</span>
             <div className="mt-1.5 relative">
-              <Mail className="login-reference-field-icon" />
+              <FieldIcon className="login-reference-field-icon" />
               <input
-                type="email"
+                type={PHONE_LOGIN_ENABLED ? "text" : "email"}
                 dir="ltr"
-                inputMode="email"
-                autoComplete="email"
-                placeholder="name@example.com"
-                value={email}
+                inputMode={PHONE_LOGIN_ENABLED ? "text" : "email"}
+                autoComplete={PHONE_LOGIN_ENABLED ? "username" : "email"}
+                autoCapitalize="none"
+                spellCheck={false}
+                placeholder={copy.placeholder}
+                value={identifier}
                 disabled={loading}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => setIdentifier(e.target.value)}
                 className="login-reference-input"
               />
             </div>
@@ -145,7 +151,7 @@ function LoginPage() {
 
           <Button
             type="submit"
-            disabled={loading || !email.trim() || !password}
+            disabled={loading || !identifier.trim() || !password}
             aria-busy={loading}
             className="login-reference-submit"
           >
