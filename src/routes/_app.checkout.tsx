@@ -86,7 +86,8 @@ function CheckoutPage() {
   const promo = usePromo();
   const nav = useNavigate();
   const qc = useQueryClient();
-  const verification = useCheckoutVerification(api, () => { place.reset(); toast.success(VERIFICATION_COPY.success); });
+  const [phoneConfirmed, setPhoneConfirmed] = useState(false);
+  const verification = useCheckoutVerification(api, () => { place.reset(); setPhoneConfirmed(true); });
   const [notes, setNotes] = useState("");
   const [payMethod, setPayMethod] = useState<"cash" | "wallet" | "online">("cash");
   const mode = useFulfillment();
@@ -823,6 +824,7 @@ function CheckoutPage() {
           </div>
         )}
         <CheckoutVerificationDialog flow={verification} />
+        {phoneConfirmed && <p role="status" className="mx-5 mt-3 text-sm text-primary">{VERIFICATION_COPY.success}</p>}
         {place.isError && !verification.open && (
           <p className="mx-5 mt-3 text-sm text-destructive">
             {(place.error as Error)?.message || "تعذر إتمام الطلب"}
