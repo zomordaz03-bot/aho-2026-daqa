@@ -1,3 +1,8 @@
+## Phone/password Android preview OTA (12 December 2026)
+- [x] Stage current JS with the delivered test-direction APK dependency/config tree; fingerprint matches 0add8b202a6439e4ef9abcf16f2a74dd5cd478f9. Keep old native-compatible login layout, update identifier field/helper, and do not import the newer native Google/Apple modules into this OTA. All 312 mobile tests pass.
+- [ ] Export, publish preview Android OTA and verify the served bundle matches the tested export.
+- [ ] Owner checks application/download and phone login on the installed test-direction APK; no physical Android device is available here. Production and iOS are not part of this publication.
+
 ## Customer phone/password login activation (12 December 2026)
 - [x] Enable the shared U75 gate for mobile and web; retain email login, no login OTP, and leave Google/Apple and checkout verification unchanged.
 - [x] Mobile 312/312 and web 154/154 pass; preview browser confirms Arabic phone normalization, phone-only login payload and retained email login using simulated password rejection. Build check passes.
