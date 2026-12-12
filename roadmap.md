@@ -1,3 +1,8 @@
+## Android preview OTA (12 December 2026)
+- [x] Clean frozen-lockfile staging passes all 284 mobile tests; managed Android fingerprint 0add8b202a6439e4ef9abcf16f2a74dd5cd478f9 matches the delivered test-direction APK resources.
+- [x] Android Metro export and all 51 assets pass; published preview OTA group 19848f80-d0af-4c0f-8649-08c93a7d4764 at 07:17 UTC. Expo manifest returns 200 with runtime 0add8b202a6439e4ef9abcf16f2a74dd5cd478f9; authorized CDN bundle download returns 200 and SHA256 matches the tested export. APK manifest confirms preview channel. No production/iOS publication or version change.
+- [ ] Physical OTA download/application verification needs the owner’s installed test-direction APK and Android device.
+
 ## Mapbox reconnect after workspace move (11 December 2026, 15:43 UTC)
 - [x] Linked the current-workspace gateway-backed Mapbox connection std_01m9agcx7cff8bcfs8cmxtw6wp; MAPBOX_API_KEY, MAPBOX_PUBLIC_TOKEN and VITE_LOVABLE_CONNECTOR_MAPBOX_PUBLIC_TOKEN are present in the project environment. Earlier workspace links do not apply.
 - [x] Verified with a real customer session on the preview server: tile 13/4303/2919 and its @2x form return 200 image/png (512x512 PNG), address search returns 200 with genuine Arabic Cairo places, and directions return 200 with a real route (2.8 km, 10 min).
