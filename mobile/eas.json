@@ -28,7 +28,10 @@
         "buildConfiguration": "Release"
       },
       "env": {
-        "APP_ENV": "testflight"
+        "APP_ENV": "testflight",
+        "AHO_SOCIAL_AUTH": "on",
+        "GOOGLE_WEB_CLIENT_ID": "298635346313-l58bqva66c6l0tnjcckdn8hiq3kp8j7o.apps.googleusercontent.com",
+        "GOOGLE_IOS_CLIENT_ID": "298635346313-st6lcb5cbau2dvgb0ic08a59mru407de.apps.googleusercontent.com"
       }
     },
     "production": {
@@ -41,6 +44,11 @@
       "android": {
         "buildType": "app-bundle",
         "credentialsSource": "local"
+      },
+      "env": {
+        "AHO_SOCIAL_AUTH": "on",
+        "GOOGLE_WEB_CLIENT_ID": "298635346313-l58bqva66c6l0tnjcckdn8hiq3kp8j7o.apps.googleusercontent.com",
+        "GOOGLE_IOS_CLIENT_ID": "298635346313-st6lcb5cbau2dvgb0ic08a59mru407de.apps.googleusercontent.com"
       }
     },
     "apk": {
@@ -50,7 +58,10 @@
         "buildType": "apk"
       },
       "env": {
-        "ORG_GRADLE_PROJECT_reactNativeArchitectures": "arm64-v8a,armeabi-v7a"
+        "ORG_GRADLE_PROJECT_reactNativeArchitectures": "arm64-v8a,armeabi-v7a",
+        "AHO_SOCIAL_AUTH": "on",
+        "GOOGLE_WEB_CLIENT_ID": "298635346313-l58bqva66c6l0tnjcckdn8hiq3kp8j7o.apps.googleusercontent.com",
+        "GOOGLE_IOS_CLIENT_ID": "298635346313-st6lcb5cbau2dvgb0ic08a59mru407de.apps.googleusercontent.com"
       }
     }
   },
