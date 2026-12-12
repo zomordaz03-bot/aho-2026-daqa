@@ -1,4 +1,4 @@
-// English for the Google / Apple sign-in screens (U74). Kept apart from the big dictionary so the feature ships as one unit.
+// English for the sign-in screens: Google / Apple (U74) and email-or-mobile login (U75). Kept apart from the big dictionary so these features ship as one unit.
 export const EN_SOCIAL: Record<string, string> = {
   "أو": "or",
   "المتابعة بجوجل": "Continue with Google",
@@ -19,4 +19,7 @@ export const EN_SOCIAL: Record<string, string> = {
   "حفظ والمتابعة": "Save and continue",
   "مش حسابي؟ تسجيل الخروج": "Not my account? Sign out",
   "تعذر حفظ الرقم. حاول تاني.": "Couldn't save the number. Try again.",
+  "البريد الإلكتروني أو رقم الموبايل": "Email or mobile number",
+  "ادخل بريدك أو رقم موبايلك وكلمة المرور للمتابعة": "Enter your email or mobile number and password to continue",
+  "اكتب بريد إلكتروني صحيح أو رقم موبايل مصري (01xxxxxxxxx).": "Enter a valid email or an Egyptian mobile number (01xxxxxxxxx).",
 };
