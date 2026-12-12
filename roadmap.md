@@ -1,7 +1,8 @@
 ## Profile phone verification and workspace reconnect
-- [ ] Add profile WhatsApp verification and contextual standard/quick checkout hints, preserving server-owned eligibility and payment/login behaviour.
-- [ ] Run mobile/web tests and check profile flow in the preview; physical WhatsApp/device delivery remains owner acceptance.
-- [x] Reconnect Mapbox in the newest workspace; verify Arabic search.
+- [x] Add profile WhatsApp verification and contextual standard/quick checkout hints, preserving server-owned eligibility and payment/login behaviour.
+- [x] Mobile 315/315 and web 157/157 pass. Isolated preview verifies profile entry/cancel, invalid code, resend cooldown, Arabic OTP, explicit server-confirmed badge, unknown/exempt/error states, and checkout-to-profile navigation with basket retained.
+- [ ] Owner checks real WhatsApp delivery and native device rendering after a compatible OTA/new app version; no new OTA/binary is published in this task.
+- [ ] Reconnect Mapbox after the latest 13:42 UTC workspace move and verify Arabic search; prior connection is superseded.
 
 ## Workspace Mapbox reconnect (12 December 2026, 13:10 UTC)
 - [x] Linked current-workspace Mapbox and verified Arabic Cairo search via the gateway with HTTP 200. Earlier workspace connection references are superseded. Publish → Update remains required for the live web server.
