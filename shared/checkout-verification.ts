@@ -5,6 +5,24 @@ export const CHECKOUT_VERIFICATION = {
   verify: "/customer/checkout/verify-otp",
 } as const;
 export type VerificationApi = <T>(path: string, options?: RequestInit) => Promise<T>;
+export type PhoneVerificationStatus = { required: boolean; verified?: boolean; phone?: string };
+/** Checkout exemption is not evidence that a phone was verified. */
+export function phoneVerificationState(status: PhoneVerificationStatus | undefined): "verified" | "required" | "unknown" {
+  if (status?.verified === true) return "verified";
+  return status?.required === true ? "required" : "unknown";
+}
+export const PROFILE_VERIFICATION_COPY = {
+  title: "توثيق رقم الموبايل",
+  description: "وثّق رقمك بكود على واتساب علشان تكون جاهز لأول طلب. تقدر تعمل ده في أي وقت من حسابي، من غير ما تعمل طلب.",
+  hint: "قبل أول طلب، وثّق رقم موبايلك على واتساب علشان نقدر نتواصل معاك بخصوص الطلب.",
+  action: "وثّق رقمك الآن",
+  verified: "رقم الموبايل موثّق",
+  required: "مطلوب قبل أول طلب",
+  cancel: "رجوع لحسابي",
+  success: "تم توثيق رقم موبايلك بنجاح",
+  retry: "تعذر تحميل حالة التوثيق. حاول تاني.",
+  loading: "جاري التحقق من حالة رقمك",
+} as const;
 export class PhoneVerificationRequired extends Error {
   reason = "PHONE_VERIFICATION_REQUIRED";
 }

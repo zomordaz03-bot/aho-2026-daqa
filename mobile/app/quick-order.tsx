@@ -1,5 +1,6 @@
 import { api } from "@/lib/api";
 import { CheckoutVerificationDialog } from "@/components/CheckoutVerificationDialog";
+import { PhoneVerificationHint } from "@/components/ProfilePhoneVerification";
 import { useCheckoutVerification } from "../../shared/use-checkout-verification";
 import { VERIFICATION_COPY } from "../../shared/checkout-verification";
 import { newPaymentRef } from "@/lib/checkout-total";
@@ -131,6 +132,8 @@ export default function QuickOrder() {
             </Text>
           </View>
         </SafeAreaView>
+
+        <PhoneVerificationHint />
 
         {/* Items — editable quantities so the customer fixes the basket here */}
         <View style={styles.section}>

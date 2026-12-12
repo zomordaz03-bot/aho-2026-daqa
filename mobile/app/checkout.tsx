@@ -1,4 +1,5 @@
 import { CheckoutVerificationDialog } from "@/components/CheckoutVerificationDialog";
+import { PhoneVerificationHint } from "@/components/ProfilePhoneVerification";
 import { useCheckoutVerification } from "../../shared/use-checkout-verification";
 import { VERIFICATION_COPY } from "../../shared/checkout-verification";
 import { basketSignature, createOrderSubmitGuard } from "@/lib/order-submit";
@@ -204,6 +205,7 @@ export default function Checkout() {
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <ScrollView contentContainerStyle={{ paddingBottom: 32 }} keyboardShouldPersistTaps="handled">
         <PageHeader title="تنفيذ الطلب" subtitle={`${state.storeName ?? "المتجر"} · ${cartCount(state)} صنف`} />
+        <PhoneVerificationHint />
 
         {/* Delivery vs. self pickup — same switch as the website */}
         <View style={styles.section}>

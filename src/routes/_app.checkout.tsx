@@ -1,4 +1,5 @@
 import { CheckoutVerificationDialog } from "@/components/CheckoutVerificationDialog";
+import { PhoneVerificationHint } from "@/components/ProfilePhoneVerification";
 import { useCheckoutVerification } from "../../shared/use-checkout-verification";
 import { VERIFICATION_COPY } from "../../shared/checkout-verification";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
@@ -482,6 +483,8 @@ function CheckoutPage() {
               : "المندوب هيوصل طلبك لحد باب البيت."}
           </p>
         </section>
+
+        <PhoneVerificationHint />
 
         {/* Pickup branch card */}
         {isPickup && (

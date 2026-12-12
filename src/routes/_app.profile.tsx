@@ -7,6 +7,7 @@ import { AddressForm } from "@/components/AddressForm";
 import { TERMS_URL } from "@/lib/legal";
 import { deleteAccountWithPassword } from "@/lib/account-delete";
 import { Button } from "@/components/ui/button";
+import { ProfilePhoneVerification } from "@/components/ProfilePhoneVerification";
 
 import type { Zone, Address } from "@/lib/types";
 import { resolveZones } from "@/lib/zones";
@@ -145,6 +146,8 @@ function ProfilePage() {
       {editName && (
         <EditNameSheet currentName={me?.name || ""} onClose={() => setEditName(false)} />
       )}
+
+      {me && <ProfilePhoneVerification key={me._id || me.id} account={me._id || me.id} phone={me.phone || ""} />}
 
       {/* Menu list */}
       <section className="mt-3 bg-card">

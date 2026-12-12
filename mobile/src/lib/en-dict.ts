@@ -1,5 +1,16 @@
 // English translations of the app's Arabic UI strings (regenerate with the translation script).
 export const EN: Record<string, string> = {
+ "توثيق رقم الموبايل": "Verify your phone number",
+ "وثّق رقمك بكود على واتساب علشان تكون جاهز لأول طلب. تقدر تعمل ده في أي وقت من حسابي، من غير ما تعمل طلب.": "Verify your number with a WhatsApp code to be ready for your first order. You can do this anytime from your profile without placing an order.",
+ "قبل أول طلب، وثّق رقم موبايلك على واتساب علشان نقدر نتواصل معاك بخصوص الطلب.": "Before your first order, verify your phone on WhatsApp so we can contact you about your order.",
+ "وثّق رقمك الآن": "Verify your number now",
+ "رقم الموبايل موثّق": "Phone number verified",
+ "مطلوب قبل أول طلب": "Required before your first order",
+ "رجوع لحسابي": "Back to my profile",
+ "تم توثيق رقم موبايلك بنجاح": "Phone number verified successfully",
+ "تعذر تحميل حالة التوثيق. حاول تاني.": "Could not load verification status. Try again.",
+ "جاري التحقق من حالة رقمك": "Checking your phone verification status",
+
  "الكود غير صحيح. راجع الكود وحاول تاني.": "Incorrect code. Check the code and try again.",
  "وصلت للحد المسموح من المحاولات. اطلب كود جديد بعد الانتظار.": "Attempt limit reached. Wait before requesting a new code.",
  "أكد رقم موبايلك قبل أول طلب": "Confirm your phone before your first order",
