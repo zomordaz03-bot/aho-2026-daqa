@@ -1,5 +1,8 @@
+## Unified backend requirements v7 (12 December 2026)
+- [x] Consolidated U01–U74, merged the backend team's local 11 December implementation report, documented unpublished work and new U70–U74 contracts, and delivered an identical Files copy in the backend collection. No live official-backend acceptance was claimed.
+
 ## Workspace Mapbox reconnect (12 December 2026, 08:56 UTC)
-- [ ] Link and verify Mapbox freshly in the current workspace; previous workspace references do not apply.
+- [x] Linked the current-workspace Mapbox connection and verified Arabic Cairo geocoding with HTTP 200; previous workspace references do not apply. Publish → Update remains required for the live app.
 
 ## Workspace Mapbox reconnect (12 December 2026, 08:02 UTC)
 - [x] Connected current-workspace Mapbox; Arabic Cairo geocoding returns HTTP 200. Earlier workspace connections are superseded. Publish → Update remains required for live linkage.
