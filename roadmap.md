@@ -1,3 +1,7 @@
+## Customer phone/password login activation (12 December 2026)
+- [x] Enable the shared U75 gate for mobile and web; retain email login, no login OTP, and leave Google/Apple and checkout verification unchanged.
+- [x] Mobile 312/312 and web 154/154 pass; preview browser confirms Arabic phone normalization, phone-only login payload and retained email login using simulated password rejection. Build check passes.
+
 ## Unified backend requirements v7 (12 December 2026)
 - [x] Consolidated U01–U74, merged the backend team's local 11 December implementation report, documented unpublished work and new U70–U74 contracts, and delivered an identical Files copy in the backend collection. No live official-backend acceptance was claimed.
 

@@ -2,11 +2,11 @@
  * One sign-in field for "email or Egyptian mobile number" (U75), shared by the
  * mobile app and the website so both send exactly the same login body.
  *
- * PHONE_LOGIN_ENABLED stays false until the backend accepts `{ phone, password }`
- * on POST /auth/login. Flipping it is a JS-only change (OTA/web deploy), no new
- * store build. While false, the login screens behave exactly as before.
+ * PHONE_LOGIN_ENABLED gates the shared phone/password login contract.
+ * Changing it is JS-only (OTA/web deploy); existing binaries need an update.
+ * When disabled, the login screens retain email-only access.
  */
-export const PHONE_LOGIN_ENABLED = false;
+export const PHONE_LOGIN_ENABLED = true;
 
 export type LoginIdentifier = { kind: "email"; email: string } | { kind: "phone"; phone: string };
 

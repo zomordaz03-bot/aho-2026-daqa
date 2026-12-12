@@ -9,10 +9,11 @@ import {
   toLatinDigits,
 } from "../../shared/login-identifier";
 
-test("phone login ships switched off until the backend accepts phones (U75)", () => {
-  expect(PHONE_LOGIN_ENABLED).toBe(false);
-  expect(parseLoginIdentifier("01012345678")).toBeNull();
-  expect(identifierCopy().label).toBe("البريد الإلكتروني");
+test("phone login is enabled using the published backend contract (U75)", () => {
+  expect(PHONE_LOGIN_ENABLED).toBe(true);
+  expect(parseLoginIdentifier("01012345678")).toEqual({ kind: "phone", phone: "01012345678" });
+  expect(parseLoginIdentifier("01012345678", false)).toBeNull();
+  expect(identifierCopy().label).toBe("البريد الإلكتروني أو رقم الموبايل");
 });
 
 test("email keeps working exactly as before", () => {
