@@ -1,0 +1,9 @@
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "expo-constants": ["../mobile/node_modules/expo-constants"],
+      "react-native-mmkv": ["../mobile/node_modules/react-native-mmkv"]
+    }
+  }
+}
