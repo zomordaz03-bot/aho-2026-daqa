@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { logMapFailure } from "@/lib/map-tiles";
 import { customerSession } from "@/lib/customer-session";
 import { z } from "zod";
 
@@ -47,13 +48,17 @@ export const Route = createFileRoute("/api/public/maps/directions")({
               })
             : null;
           if (!res || !res.ok) {
+            if (res) logMapFailure("directions", res.status, await res.text(), [key ?? "", gateway ?? ""]);
             // Gateway missing or refusing: fall back to public OSRM so
             // the courier still gets a street route instead of a straight line.
             res = await fetch(
               `https://router.project-osrm.org/route/v1/${profile === "cycling" ? "bike" : "driving"}/${path}` +
                 `?geometries=geojson&overview=full`,
             );
-            if (!res.ok) return Response.json({ error: "تعذر حساب المسار" }, { status: 502 });
+            if (!res.ok) {
+              logMapFailure("directions fallback", res.status, await res.text(), [key ?? "", gateway ?? ""]);
+              return Response.json({ error: "تعذر حساب المسار" }, { status: 502, headers: { "cache-control": "no-store" } });
+            }
           }
           const body = (await res.json()) as {
             routes?: Array<{

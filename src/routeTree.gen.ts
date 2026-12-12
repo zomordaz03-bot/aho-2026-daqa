@@ -64,6 +64,7 @@ import { Route as ApiPublicCrashRouteImport } from './routes/api/public/crash'
 import { Route as ApiPublicPartnerRouteImport } from './routes/api/public/partner'
 import { Route as ApiOrdersIdTrackRouteImport } from './routes/api/orders.$id.track'
 import { Route as ApiPublicCouponsValidateRouteImport } from './routes/api/public/coupons/validate'
+import { Route as ApiPublicMapsConfigRouteImport } from './routes/api/public/maps/config'
 import { Route as ApiPublicMapsDirectionsRouteImport } from './routes/api/public/maps/directions'
 import { Route as ApiPublicMapsSearchRouteImport } from './routes/api/public/maps/search'
 import { Route as ApiPublicPlusWebhookRouteImport } from './routes/api/public/plus/webhook'
@@ -346,6 +347,11 @@ const ApiPublicCouponsValidateRoute =
     path: '/api/public/coupons/validate',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicMapsConfigRoute = ApiPublicMapsConfigRouteImport.update({
+  id: '/api/public/maps/config',
+  path: '/api/public/maps/config',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicMapsDirectionsRoute = ApiPublicMapsDirectionsRouteImport.update({
   id: '/api/public/maps/directions',
   path: '/api/public/maps/directions',
@@ -434,6 +440,7 @@ export interface FileRoutesByFullPath {
   '/api/public/partner': typeof ApiPublicPartnerRoute
   '/api/orders/$id/track': typeof ApiOrdersIdTrackRoute
   '/api/public/coupons/validate': typeof ApiPublicCouponsValidateRoute
+  '/api/public/maps/config': typeof ApiPublicMapsConfigRoute
   '/api/public/maps/directions': typeof ApiPublicMapsDirectionsRoute
   '/api/public/maps/search': typeof ApiPublicMapsSearchRoute
   '/api/public/plus/webhook': typeof ApiPublicPlusWebhookRoute
@@ -496,6 +503,7 @@ export interface FileRoutesByTo {
   '/api/public/partner': typeof ApiPublicPartnerRoute
   '/api/orders/$id/track': typeof ApiOrdersIdTrackRoute
   '/api/public/coupons/validate': typeof ApiPublicCouponsValidateRoute
+  '/api/public/maps/config': typeof ApiPublicMapsConfigRoute
   '/api/public/maps/directions': typeof ApiPublicMapsDirectionsRoute
   '/api/public/maps/search': typeof ApiPublicMapsSearchRoute
   '/api/public/plus/webhook': typeof ApiPublicPlusWebhookRoute
@@ -560,6 +568,7 @@ export interface FileRoutesById {
   '/api/public/partner': typeof ApiPublicPartnerRoute
   '/api/orders/$id/track': typeof ApiOrdersIdTrackRoute
   '/api/public/coupons/validate': typeof ApiPublicCouponsValidateRoute
+  '/api/public/maps/config': typeof ApiPublicMapsConfigRoute
   '/api/public/maps/directions': typeof ApiPublicMapsDirectionsRoute
   '/api/public/maps/search': typeof ApiPublicMapsSearchRoute
   '/api/public/plus/webhook': typeof ApiPublicPlusWebhookRoute
@@ -624,6 +633,7 @@ export interface FileRouteTypes {
     | '/api/public/partner'
     | '/api/orders/$id/track'
     | '/api/public/coupons/validate'
+    | '/api/public/maps/config'
     | '/api/public/maps/directions'
     | '/api/public/maps/search'
     | '/api/public/plus/webhook'
@@ -686,6 +696,7 @@ export interface FileRouteTypes {
     | '/api/public/partner'
     | '/api/orders/$id/track'
     | '/api/public/coupons/validate'
+    | '/api/public/maps/config'
     | '/api/public/maps/directions'
     | '/api/public/maps/search'
     | '/api/public/plus/webhook'
@@ -749,6 +760,7 @@ export interface FileRouteTypes {
     | '/api/public/partner'
     | '/api/orders/$id/track'
     | '/api/public/coupons/validate'
+    | '/api/public/maps/config'
     | '/api/public/maps/directions'
     | '/api/public/maps/search'
     | '/api/public/plus/webhook'
@@ -782,6 +794,7 @@ export interface RootRouteChildren {
   ApiPublicPartnerRoute: typeof ApiPublicPartnerRoute
   ApiOrdersIdTrackRoute: typeof ApiOrdersIdTrackRoute
   ApiPublicCouponsValidateRoute: typeof ApiPublicCouponsValidateRoute
+  ApiPublicMapsConfigRoute: typeof ApiPublicMapsConfigRoute
   ApiPublicMapsDirectionsRoute: typeof ApiPublicMapsDirectionsRoute
   ApiPublicMapsSearchRoute: typeof ApiPublicMapsSearchRoute
   ApiPublicPlusWebhookRoute: typeof ApiPublicPlusWebhookRoute
@@ -1176,6 +1189,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicCouponsValidateRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/maps/config': {
+      id: '/api/public/maps/config'
+      path: '/api/public/maps/config'
+      fullPath: '/api/public/maps/config'
+      preLoaderRoute: typeof ApiPublicMapsConfigRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/maps/directions': {
       id: '/api/public/maps/directions'
       path: '/api/public/maps/directions'
@@ -1327,6 +1347,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicPartnerRoute: ApiPublicPartnerRoute,
   ApiOrdersIdTrackRoute: ApiOrdersIdTrackRoute,
   ApiPublicCouponsValidateRoute: ApiPublicCouponsValidateRoute,
+  ApiPublicMapsConfigRoute: ApiPublicMapsConfigRoute,
   ApiPublicMapsDirectionsRoute: ApiPublicMapsDirectionsRoute,
   ApiPublicMapsSearchRoute: ApiPublicMapsSearchRoute,
   ApiPublicPlusWebhookRoute: ApiPublicPlusWebhookRoute,

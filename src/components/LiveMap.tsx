@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { tileTemplate, mapHeaders, type LatLng } from "@/lib/maps";
+import { tileTemplate, refreshTileTemplate, mapHeaders, type LatLng } from "@/lib/maps";
 
 interface Props {
   destination?: LatLng | null;
@@ -90,6 +90,7 @@ export function LiveMap({ destination, rider, origin, route = [], className }: P
     const center = centerRef.current;
     if (!holder.current || map.current || !center) return;
     let m: maplibregl.Map;
+    let cleanupConfig = () => {};
     let canvas: HTMLCanvasElement | null = null;
     let onContextLost: ((e: Event) => void) | null = null;
     try {
@@ -115,12 +116,29 @@ export function LiveMap({ destination, rider, origin, route = [], className }: P
     canvas.addEventListener("webglcontextlost", onContextLost);
     m.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-left");
     map.current = m;
+    const theme = document.documentElement.classList.contains("dark") ? "dark" : "light";
+    const refresh = () => {
+      void refreshTileTemplate(theme).then(template => {
+        if (map.current !== m) return;
+        const apply = () => {
+          if (map.current !== m) return;
+          const source = m.getSource("base") as maplibregl.RasterTileSource | undefined;
+          if (source?.tiles?.[0] !== template) source?.setTiles([template]);
+        };
+        if (m.isStyleLoaded()) apply(); else m.once("load", apply);
+      });
+    };
+    refresh();
+    window.addEventListener("focus", refresh);
+    const timer = window.setInterval(refresh, 60000);
+    cleanupConfig = () => { window.removeEventListener("focus", refresh); window.clearInterval(timer); };
     } catch {
       // WebGL unavailable on this device — render the static fallback.
       setFailed(true);
       return;
     }
     return () => {
+      cleanupConfig();
       if (canvas && onContextLost) canvas.removeEventListener("webglcontextlost", onContextLost);
       m.remove();
       map.current = null;

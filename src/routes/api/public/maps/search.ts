@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
+import { logMapFailure } from "@/lib/map-tiles";
 import { customerSession } from "@/lib/customer-session";
 import { addressSuggestions } from "../../../../../shared/address-search";
 
@@ -32,8 +33,8 @@ export const Route = createFileRoute("/api/public/maps/search")({
         });
         if (!res.ok) {
           const message = await res.text();
-          console.error(`Mapbox search [${res.status}]: ${message}`);
-          return Response.json({ error: "تعذر البحث عن المكان", providerStatus: res.status, message }, { status: res.status >= 400 ? res.status : 502, headers });
+          logMapFailure("search", res.status, message, [key, gateway]);
+          return Response.json({ error: "تعذر البحث عن المكان" }, { status: 502, headers });
         }
         return Response.json({ suggestions: addressSuggestions(await res.json()) }, { headers });
       } catch {

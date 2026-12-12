@@ -1,8 +1,8 @@
 import { memo, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { I18nManager, Text, PanResponder, Platform, Pressable, StyleSheet, View, type LayoutChangeEvent } from "react-native";
+import { AppState, I18nManager, Text, PanResponder, Platform, Pressable, StyleSheet, View, type LayoutChangeEvent } from "react-native";
 import { Image } from "expo-image";
 import { MaterialCommunityIcons } from "@/components/Icon";
-import { tileUrlTemplate, mapHeaders } from "@/lib/maps";
+import { tileUrlTemplate, refreshTileTemplate, mapHeaders } from "@/lib/maps";
 import { auth, renewSavedSession } from "@/lib/api";
 import { Button, ActivityIndicator, useTheme } from "react-native-paper";
 import Svg, { Path, Circle, Rect } from "react-native-svg";
@@ -175,7 +175,16 @@ function TileMapBase({
   const onLayout = (e: LayoutChangeEvent) => setWidth(Math.round(e.nativeEvent.layout.width));
 
   const origin = centerPx ? { x: centerPx.x - drag.dx - width / 2, y: centerPx.y - drag.dy - height / 2 } : null;
-  const template = tileUrlTemplate(dark);
+  const [template, setTemplate] = useState(() => tileUrlTemplate(dark));
+  useEffect(() => {
+    let active = true;
+    setTemplate(tileUrlTemplate(dark));
+    const refresh = () => { void refreshTileTemplate(dark).then(value => { if (active) setTemplate(value); }); };
+    refresh();
+    const listener = AppState.addEventListener("change", state => { if (state === "active") refresh(); });
+    const timer = setInterval(() => { if (AppState.currentState === "active") refresh(); }, 60000);
+    return () => { active = false; listener.remove(); clearInterval(timer); };
+  }, [dark]);
   const tiles = origin && width ? visibleTiles(origin, width, height, zoom) : [];
   const prefetchKey = centerPx ? `${zoom}/${Math.floor(centerPx.x / TILE)}/${Math.floor(centerPx.y / TILE)}/${width}/${height}/${dark}` : "";
   useEffect(() => {
@@ -194,8 +203,8 @@ function TileMapBase({
       })();
     }, 350);
     return () => { cancelled = true; clearTimeout(timer); };
-  }, [prefetchKey]);
-  const tileKey = (x: number, y: number) => `${zoom}/${x}/${y}/${dark}/${retryEpoch}`;
+  }, [prefetchKey, template]);
+  const tileKey = (x: number, y: number) => `${template}/${zoom}/${x}/${y}/${retryEpoch}`;
   const anyLoaded = tiles.some(t => tileStates[tileKey(t.x, t.y)] === "loaded");
   const allFailed = tiles.length > 0 && tiles.every(t => tileStates[tileKey(t.x, t.y)] === "failed");
   const retryTiles = async () => {

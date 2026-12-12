@@ -1,5 +1,6 @@
 import { api, auth } from "./api";
 import { WEB_BRIDGE_URL } from "./connection-config";
+import { createMapConfigCache } from "../../../shared/map-config";
 import { addressSearchParams, type AddressSuggestion } from "../../../shared/address-search";
 
 export async function searchAddresses(query: string, point: LatLng | null, signal: AbortSignal): Promise<AddressSuggestion[]> {
@@ -20,7 +21,16 @@ export type LatLng = { lat: number; lng: number };
 
 /** Raster tile template consumed by the built-in TileMap. */
 export function tileUrlTemplate(dark = false) {
-  return `${MAPS_PROXY_URL}/api/public/maps/tiles/{z}/{x}/{y}@2x?style=${dark ? "dark" : "streets"}&v=ar1`;
+  return `${MAPS_PROXY_URL}${configCache.get(dark ? "dark" : "streets").tileTemplate}`;
+}
+
+const configCache = createMapConfigCache();
+export async function refreshTileTemplate(dark = false) {
+  const style = dark ? "dark" : "streets";
+  const config = await configCache.refresh(style, () => api(`/api/public/maps/config?style=${style}`, {
+    destination: "bridge", authenticated: false, cache: "no-store", timeoutMs: 8000,
+  }));
+  return `${MAPS_PROXY_URL}${config.tileTemplate}`;
 }
 
 export interface DirectionsResult {

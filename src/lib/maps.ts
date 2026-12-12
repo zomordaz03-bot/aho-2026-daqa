@@ -1,4 +1,5 @@
 /** Shared map helpers. The Mapbox token lives server-side only. */
+import { createMapConfigCache } from "../../shared/map-config";
 import { addressSearchParams, type AddressSuggestion } from "../../shared/address-search";
 
 export async function searchAddresses(query: string, point: LatLng | null, signal: AbortSignal): Promise<AddressSuggestion[]> {
@@ -15,7 +16,18 @@ export interface LatLng {
 
 /** Same-origin raster tile template served by our Mapbox proxy. */
 export function tileTemplate(theme: "light" | "dark" = "light") {
-  return `/api/public/maps/tiles/{z}/{x}/{y}@2x?style=${theme === "dark" ? "dark" : "streets"}&v=ar1`;
+  return configCache.get(theme === "dark" ? "dark" : "streets").tileTemplate;
+}
+
+const configCache = createMapConfigCache();
+export async function refreshTileTemplate(theme: "light" | "dark" = "light") {
+  const style = theme === "dark" ? "dark" : "streets";
+  const config = await configCache.refresh(style, async () => {
+    const response = await fetch(`/api/public/maps/config?style=${style}`, { cache: "no-store", signal: AbortSignal.timeout(8000) });
+    if (!response.ok) throw new Error("Map config unavailable");
+    return response.json();
+  });
+  return config.tileTemplate;
 }
 
 export interface DirectionsResult {

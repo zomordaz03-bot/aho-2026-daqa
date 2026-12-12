@@ -35,7 +35,7 @@ it("provider failure does not invent places or retry against another service", a
   vi.stubEnv("MAPBOX_API_KEY", "test-key"); vi.stubEnv("LOVABLE_API_KEY", "test-gateway");
   const fetch = vi.fn(async () => new Response("scope missing", { status: 403 })); vi.stubGlobal("fetch", fetch);
   const response = await get({ request: new Request("https://app.test/api/public/maps/search?q=Damietta") });
-  expect(response.status).toBe(403); expect(await response.json()).toMatchObject({ providerStatus: 403 });
+  expect(response.status).toBe(502); expect(await response.json()).toEqual({ error: "تعذر البحث عن المكان" });
   expect(fetch).toHaveBeenCalledTimes(1);
 });
 it("invalid provider coordinates never become delivery pins", () => {
