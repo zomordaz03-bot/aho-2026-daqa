@@ -9,9 +9,11 @@ export type AuthTokens = { accessToken?: string; refreshToken?: string };
 
 export class ApiError extends Error {
   status: number;
-  constructor(message: string, status: number) {
+  reason?: string;
+  constructor(message: string, status: number, reason?: string) {
     super(message);
     this.status = status;
+    this.reason = reason;
   }
 }
 
@@ -144,7 +146,8 @@ export async function api<T = unknown>(path: string, opts: RequestInit = {}): Pr
 
   if (generation !== browserAccountGeneration()) throw new ApiError("تعذّر تنفيذ الطلب", 0);
   if (!res.ok) {
-    throw new ApiError(body?.message || `فشل الاتصال بالخادم (${res.status})`, res.status);
+    const reason = body && typeof body === "object" && "reason" in body && typeof body.reason === "string" ? body.reason : undefined;
+    throw new ApiError(body?.message || `فشل الاتصال بالخادم (${res.status})`, res.status, reason);
   }
   return (body?.data ?? (body as unknown)) as T;
 }

@@ -1,3 +1,6 @@
+import { CheckoutVerificationDialog } from "@/components/CheckoutVerificationDialog";
+import { useCheckoutVerification } from "../../shared/use-checkout-verification";
+import { VERIFICATION_COPY } from "../../shared/checkout-verification";
 import { basketSignature, createOrderSubmitGuard } from "@/lib/order-submit";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
@@ -59,6 +62,7 @@ export default function Checkout() {
   const [method, setMethod] = useState<PaymentMethod>("cash");
   const [notes, setNotes] = useState("");
   const [toast, setToast] = useState<string | null>(null);
+  const verification = useCheckoutVerification(api, () => setToast(VERIFICATION_COPY.success));
   const [gateway, setGateway] = useState(false);
   const [feesOpen, setFeesOpen] = useState(false);
   const [tipPreset, setTipPreset] = useState<number | "custom">(0);
@@ -99,6 +103,7 @@ export default function Checkout() {
       if (!submitGuard.tryLock()) throw new Error("طلبك بيتبعت دلوقتي…");
       try {
       if (blockReason) throw new Error(blockReason);
+      await verification.ensure();
       if (!requestOnly) {
         await requireFreshOrderQuote(() => quote.refetch());
       }
@@ -114,7 +119,7 @@ export default function Checkout() {
         }
       }
       const idempotencyKey = paymentRef ?? submitGuard.keyFor(basketSignature(state.storeId, state.lines, `${mode}:${method}:${address?._id ?? ""}`));
-      return api<Order>("/customer/orders", {
+      return await api<Order>("/customer/orders", {
         method: "POST",
         body: JSON.stringify({
           storeId: state.storeId,
@@ -146,7 +151,7 @@ export default function Checkout() {
       void qc.invalidateQueries({ queryKey: ["orders"] });
       void qc.invalidateQueries({ queryKey: ["wallet"] });
     },
-    onError: (e: Error) => setToast(e.message || "تعذّر تنفيذ الطلب"),
+    onError: (e: Error) => { if (!verification.handleError(e)) setToast(e.message || "تعذّر تنفيذ الطلب"); },
   });
 
   // A clear reason why the order can't be placed yet, shown above the button.
@@ -557,6 +562,7 @@ export default function Checkout() {
         </View>
       </Modal>
 
+      <CheckoutVerificationDialog flow={verification} />
       <Snackbar visible={!!toast} onDismiss={() => setToast(null)} duration={3500}>
         {toast ?? ""}
       </Snackbar>

@@ -1,0 +1,67 @@
+/** Proposed official-backend contract. No client-side first-order inference. */
+export const CHECKOUT_VERIFICATION = {
+  status: "/customer/checkout/verification",
+  request: "/customer/checkout/request-otp",
+  verify: "/customer/checkout/verify-otp",
+} as const;
+export type VerificationApi = <T>(path: string, options?: RequestInit) => Promise<T>;
+export class PhoneVerificationRequired extends Error {
+  reason = "PHONE_VERIFICATION_REQUIRED";
+}
+export function needsPhoneVerification(error: unknown): boolean {
+  return !!error && typeof error === "object" && "reason" in error && error.reason === "PHONE_VERIFICATION_REQUIRED";
+}
+export function otpDigits(value: string): string {
+  return value.replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x660)).replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 0x6f0)).replace(/\D/g, "");
+}
+export function egyptMobile(value: string): string | null {
+  if (value.length > 24 || !/^[+\d٠-٩۰-۹()\s.-]+$/.test(value)) return null;
+  const digits = otpDigits(value);
+  const local = digits.startsWith("0020") ? digits.slice(4) : digits.startsWith("20") ? digits.slice(2) : digits;
+  const full = local.startsWith("0") ? local : `0${local}`;
+  return /^01[0125]\d{8}$/.test(full) ? `+20${full.slice(1)}` : null;
+}
+export function resendSeconds(until: number, now: number): number {
+  return Math.max(0, Math.ceil((until - now) / 1000));
+}
+export async function requireCheckoutVerification(api: VerificationApi): Promise<void> {
+  let status: { required: boolean };
+  try { status = await api(CHECKOUT_VERIFICATION.status); }
+  catch (error) {
+    // Deployment compatibility only. All other errors fail closed.
+    if (error && typeof error === "object" && "status" in error && (error.status === 404 || error.status === 501)) return;
+    throw error;
+  }
+  if (typeof status?.required !== "boolean") throw new Error("تعذر التحقق من جاهزية الطلب");
+  if (status.required) throw new PhoneVerificationRequired("أكد رقم موبايلك قبل أول طلب");
+}
+export const VERIFICATION_COPY = {
+  title: "أكد رقم موبايلك قبل أول طلب",
+  description: "علشان نقدر نتواصل معاك بخصوص طلبك، أكد رقمك بكود على واتساب. مش هنطلب الكود عند تسجيل الدخول.",
+  phone: "رقم الموبايل على واتساب",
+  code: "كود التحقق من ٦ أرقام",
+  send: "إرسال الكود على واتساب",
+  resend: "إعادة إرسال الكود",
+  confirm: "تأكيد الرقم",
+  edit: "تغيير الرقم",
+  cancel: "رجوع للطلب",
+  sent: "تم طلب إرسال الكود على واتساب. وصوله ممكن ياخد لحظات.",
+  success: "تم تأكيد رقمك. اضغط تأكيد الطلب علشان تكمل.",
+  invalidPhone: "اكتب رقم موبايل مصري صحيح",
+  invalidCode: "اكتب كود التحقق المكون من ٦ أرقام",
+  unavailable: "تعذر إكمال تحقق واتساب. حاول تاني بعد شوية.",
+  waiting: "انتظر قبل إعادة الإرسال",
+  wrong: "الكود غير صحيح. راجع الكود وحاول تاني.",
+  attempts: "وصلت للحد المسموح من المحاولات. اطلب كود جديد بعد الانتظار.",
+  expired: "الكود انتهت صلاحيته. اطلب كود جديد.",
+} as const;
+
+export function verificationError(error: unknown): string {
+  const reason = error && typeof error === "object" && "reason" in error ? error.reason : null;
+  if (reason === "OTP_INVALID") return VERIFICATION_COPY.wrong;
+  if (reason === "OTP_EXPIRED") return VERIFICATION_COPY.expired;
+  if (reason === "OTP_ATTEMPTS_EXCEEDED") return VERIFICATION_COPY.attempts;
+  if (reason === "RESEND_COOLDOWN") return VERIFICATION_COPY.waiting;
+  if (reason === "PHONE_INVALID") return VERIFICATION_COPY.invalidPhone;
+  return VERIFICATION_COPY.unavailable;
+}

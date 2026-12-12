@@ -6,6 +6,8 @@ const RULES: Array<[RegExp, string[]]> = [
   [/^auth\/me$/, ["GET", "PATCH", "PUT"]],
   [/^customer\/(stores|products|categories|zones|offers|app-content)$/, ["GET"]],
   [new RegExp(`^customer/stores/${ID}(?:/products(?:/${ID})?|/reviews(?:/summary)?)?$`), ["GET"]],
+  [/^customer\/checkout\/verification$/, ["GET"]],
+  [/^customer\/checkout\/(request-otp|verify-otp)$/, ["POST"]],
   [/^customer\/orders$/, ["GET", "POST"]],
   [/^customer\/orders\/quote$/, ["POST"]],
   [new RegExp(`^customer/orders/${ID}$`), ["GET"]],

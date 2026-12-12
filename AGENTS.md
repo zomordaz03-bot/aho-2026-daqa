@@ -63,3 +63,5 @@
 - Native receipt exports copy the generated PDF to a sanitized order-based basename before sharing, so receiving apps never display a print-engine UUID.
 
 - Map styles live in shared/map-config; server-only MAPBOX_STYLE_STREETS/DARK overrides and MAPBOX_STYLE_VERSION drive public no-store config, refreshed by clients on map open/resume and every minute; only versioned tile URLs enter private caches, and provider errors stay in redacted server logs.
+
+- Checkout phone verification shares a pure contract and memory-only hook across web/native standard and quick order; the official backend alone decides eligibility and confirms durable verification before any order/payment side effects. Unsupported status endpoints preserve pre-deployment behaviour, never simulate verified phones.

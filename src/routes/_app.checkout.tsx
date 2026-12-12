@@ -1,3 +1,6 @@
+import { CheckoutVerificationDialog } from "@/components/CheckoutVerificationDialog";
+import { useCheckoutVerification } from "../../shared/use-checkout-verification";
+import { VERIFICATION_COPY } from "../../shared/checkout-verification";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, getAccessToken } from "@/lib/api";
@@ -83,6 +86,7 @@ function CheckoutPage() {
   const promo = usePromo();
   const nav = useNavigate();
   const qc = useQueryClient();
+  const verification = useCheckoutVerification(api, () => { place.reset(); toast.success(VERIFICATION_COPY.success); });
   const [notes, setNotes] = useState("");
   const [payMethod, setPayMethod] = useState<"cash" | "wallet" | "online">("cash");
   const mode = useFulfillment();
@@ -215,6 +219,7 @@ function CheckoutPage() {
   const place = useMutation({
     mutationFn: async () => {
       if (blockReason) throw new Error(blockReason);
+      await verification.ensure();
       if (!requestOnly) {
         await requireFreshOrderQuote(() => orderQuoteQ.refetch());
       }
@@ -348,7 +353,11 @@ function CheckoutPage() {
         });
       }, 1200);
     },
-    onError: async () => {
+    onError: async (error) => {
+      if (verification.handleError(error)) {
+        if (holdRef.current) { await releaseHold(holdRef.current); holdRef.current = null; }
+        return;
+      }
       if (cart.prescription && !holdRef.current) return;
       if (holdRef.current) {
         await releaseHold(holdRef.current);
@@ -813,7 +822,8 @@ function CheckoutPage() {
             </button>
           </div>
         )}
-        {place.isError && (
+        <CheckoutVerificationDialog flow={verification} />
+        {place.isError && !verification.open && (
           <p className="mx-5 mt-3 text-sm text-destructive">
             {(place.error as Error)?.message || "تعذر إتمام الطلب"}
           </p>

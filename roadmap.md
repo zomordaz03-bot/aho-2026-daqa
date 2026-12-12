@@ -1,3 +1,8 @@
+## First-order WhatsApp verification (12 December 2026)
+- [x] Prepare shared proposed official-backend contract and native standard/quick + web verification dialogs; keep login and payment settlement unchanged.
+- [ ] Finish tests, preview checks, unified v6 handover and Git commit.
+- [ ] Official backend implements and publishes Twilio Verify contract and server-side first-order enforcement; real WhatsApp/device acceptance awaits backend deployment.
+
 ## Android preview OTA (12 December 2026)
 - [x] Clean frozen-lockfile staging passes all 284 mobile tests; managed Android fingerprint 0add8b202a6439e4ef9abcf16f2a74dd5cd478f9 matches the delivered test-direction APK resources.
 - [x] Android Metro export and all 51 assets pass; published preview OTA group 19848f80-d0af-4c0f-8649-08c93a7d4764 at 07:17 UTC. Expo manifest returns 200 with runtime 0add8b202a6439e4ef9abcf16f2a74dd5cd478f9; authorized CDN bundle download returns 200 and SHA256 matches the tested export. APK manifest confirms preview channel. No production/iOS publication or version change.

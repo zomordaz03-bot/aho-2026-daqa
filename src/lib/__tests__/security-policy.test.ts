@@ -51,3 +51,11 @@ describe("AHO security boundaries", () => {
     expect(validPaidCallback({ currency: "EGP" }, intent)).toBe(false);
   });
 });
+ it("allows only exact checkout verification endpoints and methods", () => {
+  expect(allowedProxyRoute("customer/checkout/verification", "GET")).toBe(true);
+  expect(allowedProxyRoute("customer/checkout/request-otp", "POST")).toBe(true);
+  expect(allowedProxyRoute("customer/checkout/verify-otp", "POST")).toBe(true);
+  expect(allowedProxyRoute("customer/checkout/verification", "POST")).toBe(false);
+  expect(allowedProxyRoute("customer/checkout/request-otp", "GET")).toBe(false);
+  expect(allowedProxyRoute("customer/checkout/admin", "POST")).toBe(false);
+ });

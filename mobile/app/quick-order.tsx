@@ -1,3 +1,7 @@
+import { api } from "@/lib/api";
+import { CheckoutVerificationDialog } from "@/components/CheckoutVerificationDialog";
+import { useCheckoutVerification } from "../../shared/use-checkout-verification";
+import { VERIFICATION_COPY } from "../../shared/checkout-verification";
 import { newPaymentRef } from "@/lib/checkout-total";
 import { basketSignature, createOrderSubmitGuard } from "@/lib/order-submit";
 import { useEffect, useMemo, useRef } from "react";
@@ -43,6 +47,8 @@ export default function QuickOrder() {
   const { address } = useSelectedAddress(addresses.data);
   const [toast, setToast] = useState<string | null>(null);
 
+  const verification = useCheckoutVerification(api, () => setToast(VERIFICATION_COPY.success));
+
   const subtotal = cartSubtotal(state);
   const count = cartCount(state);
   const hasPrescription = Boolean(state.prescription);
@@ -82,6 +88,7 @@ export default function QuickOrder() {
       if (!submitGuard.tryLock()) throw new Error("طلبك بيتبعت دلوقتي…");
       try {
       if (blocker) throw new Error(blocker);
+      await verification.ensure();
       if (!state.storeId || !address) throw new Error("مفيش عنوان توصيل محفوظ — ضيف عنوان الأول");
       await requireFreshOrderQuote(() => quote.refetch());
       return await placeQuickOrder({ storeId: state.storeId, address, lines: state.lines,
@@ -96,7 +103,7 @@ export default function QuickOrder() {
       router.replace({ pathname: "/order-success", params: { orderId: order._id, amount: String(total), method: "cash" } });
       void qc.invalidateQueries({ queryKey: ["orders"] });
     },
-    onError: (e: Error) => setToast(e.message || "تعذّر إرسال الطلب"),
+    onError: (e: Error) => { if (!verification.handleError(e)) setToast(e.message || "تعذّر إرسال الطلب"); },
   });
 
   const missingAddress = !address && (addresses.data?.length ?? 0) === 0 && !addresses.isLoading;
@@ -247,6 +254,7 @@ export default function QuickOrder() {
         </View>
       </SafeAreaView>
 
+      <CheckoutVerificationDialog flow={verification} />
       <Snackbar visible={!!toast} onDismiss={() => setToast(null)} duration={3500}>{toast}</Snackbar>
     </View>
   );
