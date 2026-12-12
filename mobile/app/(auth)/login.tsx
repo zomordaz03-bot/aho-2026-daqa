@@ -22,13 +22,17 @@ import { Button, IconButton } from "react-native-paper";
 import { MaterialCommunityIcons } from "@/components/Icon";
 import { fitsExtraForm, loginLayout } from "@/lib/auth-layout";
 import { takePushRoute } from "@/lib/deep-links";
-import { EMAIL_RE, clearPendingAuth } from "@/lib/otp";
+import { clearPendingAuth } from "@/lib/otp";
 import { BackButton } from "@/components/BackButton";
 import { dirIcon } from "@/lib/direction";
 import { SocialLoginButtons, useSocialProviders } from "@/components/SocialLoginButtons";
 import { SOCIAL_BLOCK_H } from "@/lib/social-auth";
+import { PHONE_LOGIN_ENABLED, identifierCopy, identifierError, parseLoginIdentifier } from "../../../shared/login-identifier";
 
-/** Same flow as the website: email + password, without a login OTP. Google/Apple when AHO enables them (U74). */
+/**
+ * Same flow as the website: email (or, once U75 is live, Egyptian mobile) + password,
+ * without a login OTP. Google/Apple when AHO enables them (U74).
+ */
 export default function Login() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -36,6 +40,7 @@ export default function Login() {
   const { redirect, expired } = useLocalSearchParams<{ redirect?: string; expired?: string }>();
   const qc = useQueryClient();
   const [email, setEmail] = useState("");
+  const copy = identifierCopy();
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(expired ? "الجلسة انتهت — سجّل دخولك تاني عشان تكمل." : null);
   const [loading, setLoading] = useState(false);
@@ -72,12 +77,12 @@ export default function Login() {
 
   const submit = async () => {
     setError(null);
-    const cleaned = email.trim().toLowerCase();
-    if (!EMAIL_RE.test(cleaned)) return setError("البريد الإلكتروني غير صحيح. مثال: name@example.com");
+    const id = parseLoginIdentifier(email);
+    if (!id) return setError(identifierError());
     if (password.length < 6) return setError("كلمة المرور لازم تكون 6 حروف أو أرقام على الأقل");
     setLoading(true);
     try {
-      await passwordLogin(cleaned, password);
+      await passwordLogin(id, password);
       await enterApp();
     } catch (e) {
       setError(e instanceof ApiError || e instanceof Error ? e.message : "تعذر تسجيل الدخول");
@@ -120,11 +125,11 @@ export default function Login() {
 
           <View style={[styles.body, { paddingTop: layout.bodyPad / 2, paddingBottom: 12 + insets.bottom }]}>
             <Text style={styles.h2}>تسجيل الدخول</Text>
-            <Text style={[styles.sub, { marginBottom: layout.subGap / 2 }]}>ادخل بريدك وكلمة المرور للمتابعة</Text>
-            <Text style={styles.label}>البريد الإلكتروني</Text>
+            <Text style={[styles.sub, { marginBottom: layout.subGap / 2 }]}>{copy.subtitle}</Text>
+            <Text style={styles.label}>{copy.label}</Text>
             <View style={[styles.field, { height: Math.max(40, 52 * layout.scale) }]}>
-              <MaterialCommunityIcons name="email-outline" size={22} color={C.muted} />
-              <TextInput accessibilityLabel="البريد الإلكتروني" value={email} onChangeText={setEmail} editable={!loading} placeholder="name@example.com" placeholderTextColor={C.muted} keyboardType="email-address" autoComplete="email" autoCapitalize="none" autoCorrect={false} style={styles.input} />
+              <MaterialCommunityIcons name={PHONE_LOGIN_ENABLED ? "account-outline" : "email-outline"} size={22} color={C.muted} />
+              <TextInput accessibilityLabel={copy.label} value={email} onChangeText={setEmail} editable={!loading} placeholder={copy.placeholder} placeholderTextColor={C.muted} keyboardType={PHONE_LOGIN_ENABLED ? "default" : "email-address"} autoComplete={PHONE_LOGIN_ENABLED ? "username" : "email"} textContentType={PHONE_LOGIN_ENABLED ? "username" : "emailAddress"} autoCapitalize="none" autoCorrect={false} style={styles.input} />
             </View>
             <Text style={[styles.label, { marginTop: typing ? 10 : 16 * layout.scale }]}>كلمة المرور</Text>
             <View style={[styles.field, { height: Math.max(40, 52 * layout.scale) }]}>
