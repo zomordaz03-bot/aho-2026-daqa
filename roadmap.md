@@ -1,3 +1,6 @@
+## Workspace Mapbox reconnect (12 December 2026, 08:02 UTC)
+- [ ] Connect the accessible current-workspace Mapbox connection and verify credentials. Earlier workspace connections are superseded.
+
 ## First-order WhatsApp verification (12 December 2026)
 - [x] Prepare shared proposed official-backend contract and native standard/quick + web verification dialogs; keep login and payment settlement unchanged.
 - [ ] Finish tests, preview checks, unified v6 handover and Git commit.
