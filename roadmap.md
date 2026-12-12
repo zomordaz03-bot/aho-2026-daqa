@@ -1,3 +1,6 @@
+## Workspace Mapbox reconnect (12 December 2026, 13:10 UTC)
+- [ ] Link Mapbox in the new workspace and verify an Arabic map request. Earlier workspace connection references are superseded.
+
 ## Phone/password Android preview OTA (12 December 2026)
 - [x] Stage current JS with the delivered test-direction APK dependency/config tree; fingerprint matches 0add8b202a6439e4ef9abcf16f2a74dd5cd478f9. Keep old native-compatible login layout, update identifier field/helper, and do not import the newer native Google/Apple modules into this OTA. All 312 mobile tests pass.
 - [ ] Export, publish preview Android OTA and verify the served bundle matches the tested export.
