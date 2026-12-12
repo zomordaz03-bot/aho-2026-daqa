@@ -3,15 +3,15 @@ import { Button, Text, TextInput, useTheme } from "react-native-paper";
 import { AppDialog } from "./AppDialog";
 import { BRAND, BRAND_ON } from "@/lib/brand-colors";
 import { arabicDigits } from "@/lib/format";
-import { VERIFICATION_COPY as copy } from "../../../shared/checkout-verification";
+import { VERIFICATION_COPY as copy, PROFILE_VERIFICATION_COPY as profileCopy } from "../../../shared/checkout-verification";
 import type { CheckoutVerificationFlow } from "../../../shared/use-checkout-verification";
 
-export function CheckoutVerificationDialog({ flow }: { flow: CheckoutVerificationFlow }) {
+export function CheckoutVerificationDialog({ flow, context = "checkout" }: { flow: CheckoutVerificationFlow; context?: "checkout" | "profile" }) {
   const { colors } = useTheme();
   return <AppDialog visible={flow.open} onDismiss={flow.close}>
-    <AppDialog.Title>{copy.title}</AppDialog.Title>
+    <AppDialog.Title>{context === "profile" ? profileCopy.title : copy.title}</AppDialog.Title>
     <AppDialog.Content>
-      <Text style={{ textAlign: "left", marginBottom: 16 }}>{copy.description}</Text>
+      <Text style={{ textAlign: "left", marginBottom: 16 }}>{context === "profile" ? profileCopy.description : copy.description}</Text>
       <TextInput label={copy.phone} accessibilityLabel={copy.phone} mode="outlined" value={flow.phone} onChangeText={flow.setPhone} keyboardType="phone-pad" disabled={flow.busy || !!flow.challenge} autoComplete="tel" style={{ backgroundColor: colors.surface }} />
       {flow.challenge && <View style={{ gap: 12, marginTop: 16 }}>
         <Text>{copy.sent}</Text>
@@ -22,7 +22,7 @@ export function CheckoutVerificationDialog({ flow }: { flow: CheckoutVerificatio
       {flow.remaining > 0 && <Text accessibilityLiveRegion="polite" style={{ marginTop: 12 }}>{copy.waiting} · {arabicDigits(flow.remaining)}</Text>}
     </AppDialog.Content>
     <AppDialog.Actions>
-      <Button mode="outlined" onPress={flow.close}>{copy.cancel}</Button>
+      <Button mode="outlined" onPress={flow.close}>{context === "profile" ? profileCopy.cancel : copy.cancel}</Button>
       <Button mode="contained" buttonColor={BRAND} textColor={BRAND_ON} onPress={flow.challenge ? flow.verify : flow.send} disabled={flow.busy || (!flow.challenge && flow.remaining > 0)} loading={flow.busy}>{flow.challenge ? copy.confirm : copy.send}</Button>
       {!!flow.challenge && <Button onPress={flow.send} disabled={flow.busy || flow.remaining > 0}>{copy.resend}</Button>}
     </AppDialog.Actions>

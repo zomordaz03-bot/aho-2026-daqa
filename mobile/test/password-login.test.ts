@@ -25,3 +25,9 @@ test("repeat mobile login never requests OTP", async () => {
   expect(calls.map(call => call.path)).toEqual(["/api/auth/login", "/api/auth/login"]);
   expect(auth.isAuthenticated).toBe(true);
 });
+
+test("mobile phone password login normalizes Arabic digits and never requests OTP", async () => {
+  await passwordLogin("+٢٠١٠١٢٣٤٥٦٧٨", "test-password");
+  expect(calls).toEqual([{ path: "/api/auth/login", body: { phone: "01012345678", password: "test-password", client: "mobile" } }]);
+  expect(auth.isAuthenticated).toBe(true);
+});

@@ -35,7 +35,7 @@
 
 ## Prescription order attachment
 - Grocery store routes delegate catalogue presentation to platform-specific shared MarketCatalogue components selected by store type, so new grocery stores inherit the same layout without per-store changes; keep server products/prices and existing cart/options as the source of truth.
-- Customer password login is isolated in platform-specific password-login helpers; test these entry points to prevent login OTP from returning.
+- Customer password login uses the shared login-identifier gate and platform-specific helpers; keep email/phone parsing and body shape shared and test both entry points so login never requests OTP.
 - Pharmacy photos remain memory-only in store baskets; upload through the website manual `/api/prescription` bridge to the main backend `/customer/prescriptions`, then send `prescriptionId` during order creation. Never fall back to AI or support email, or confirm success when upload fails; this preserves human review and pharmacy ownership.
 
 ## Legal documents
@@ -64,4 +64,4 @@
 
 - Map styles live in shared/map-config; server-only MAPBOX_STYLE_STREETS/DARK overrides and MAPBOX_STYLE_VERSION drive public no-store config, refreshed by clients on map open/resume and every minute; only versioned tile URLs enter private caches, and provider errors stay in redacted server logs.
 
-- Checkout phone verification shares a pure contract and memory-only hook across web/native standard and quick order; the official backend alone decides eligibility and confirms durable verification before any order/payment side effects. Unsupported status endpoints preserve pre-deployment behaviour, never simulate verified phones.
+- Profile and checkout share account-scoped phone status and memory-only WhatsApp challenges; only explicit server verification shows a verified badge, never checkout exemption, and the official backend owns order eligibility. Unsupported checkout status preserves pre-deployment behaviour.

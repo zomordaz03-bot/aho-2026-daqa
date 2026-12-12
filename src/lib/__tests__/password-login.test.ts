@@ -24,6 +24,14 @@ describe.each([
     }]]);
     expect(save).toHaveBeenCalledWith({ accessToken: "test-access", refreshToken: "test-refresh" });
   });
+  it("phone login normalizes Arabic digits and uses only the password endpoint", async () => {
+    await login("+٢٠١٠١٢٣٤٥٦٧٨", "test-password");
+    expect(api.mock.calls).toEqual([["/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ phone: "01012345678", password: "test-password", client }),
+    }]]);
+    expect(save).toHaveBeenCalledWith({ accessToken: "test-access", refreshToken: "test-refresh" });
+  });
   it("repeat logins never request an OTP", async () => {
     await login("first@example.com", "test-password");
     await login("first@example.com", "test-password");

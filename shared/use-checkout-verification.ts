@@ -57,6 +57,7 @@ export function useCheckoutVerification(api: VerificationApi, onVerified: () => 
     finally { if (current === generation.current) { working.current = false; setBusy(false); } }
   }
   return { open, phone, code, challenge, busy, error, remaining: resendSeconds(until, now), close, handleError, ensure,
+    begin: (value = "") => { close(); setPhone(value); setOpen(true); },
     setPhone: (value: string) => { setPhone(value); setChallenge(null); setCode(""); setError(""); },
     setCode: (value: string) => setCode(otpDigits(value).slice(0, 6)),
     edit: () => { if (!working.current) { setChallenge(null); setCode(""); setError(""); } },

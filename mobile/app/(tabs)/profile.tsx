@@ -1,4 +1,6 @@
 import { useTabBarSpace } from "@/lib/tab-bar-space";
+import { ProfilePhoneVerification } from "@/components/ProfilePhoneVerification";
+import { PROFILE_VERIFICATION_COPY } from "../../../shared/checkout-verification";
 import { useState } from "react";
 import { AppDialog, ConfirmDialog } from "@/components/AppDialog";
 import { ActivityIndicator, Linking, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
@@ -115,6 +117,8 @@ export default function Profile() {
           <Info icon="phone-outline" label="رقم الهاتف" value={user?.phone || "—"} ltr />
           <Info icon="calendar-outline" label="تاريخ التسجيل" value={joined} />
         </View>
+
+        <ProfilePhoneVerification key={user?._id || user?.id || user?.email} account={user?._id || user?.id || user?.email || ""} phone={user?.phone || ""} onVerified={() => setToast(PROFILE_VERIFICATION_COPY.success)} />
 
         {/* AHO Pay link */}
         <Pressable onPress={() => router.push("/(tabs)/wallet")} style={styles.payCard} accessibilityRole="button">

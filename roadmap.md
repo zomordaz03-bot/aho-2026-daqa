@@ -1,3 +1,21 @@
+## Profile phone verification and workspace reconnect
+- [x] Add profile WhatsApp verification and contextual standard/quick checkout hints, preserving server-owned eligibility and payment/login behaviour.
+- [x] Mobile 315/315 and web 157/157 pass. Isolated preview verifies profile entry/cancel, invalid code, resend cooldown, Arabic OTP, explicit server-confirmed badge, unknown/exempt/error states, and checkout-to-profile navigation with basket retained.
+- [ ] Owner checks real WhatsApp delivery and native device rendering after a compatible OTA/new app version; no new OTA/binary is published in this task.
+- [x] Reconnected Mapbox after the 13:42 UTC workspace move; fresh Arabic Cairo search returns HTTP 200. Prior workspace linkage is superseded. Publish is required for the live server to receive this connection.
+
+## Workspace Mapbox reconnect (12 December 2026, 13:10 UTC)
+- [x] Linked current-workspace Mapbox and verified Arabic Cairo search via the gateway with HTTP 200. Earlier workspace connection references are superseded. Publish → Update remains required for the live web server.
+
+## Phone/password Android preview OTA (12 December 2026)
+- [x] Stage current JS with the delivered test-direction APK dependency/config tree; fingerprint matches 0add8b202a6439e4ef9abcf16f2a74dd5cd478f9. Keep old native-compatible login layout, update identifier field/helper, and do not import the newer native Google/Apple modules into this OTA. All 312 mobile tests pass.
+- [x] Exported 51 assets and published preview Android OTA group ef2fcb0d-6d44-4b5c-9986-4a9a47005d67, update 01a26a59-f077-7a44-b4f7-ebcd96d1c003 at 13:03 UTC. Expo manifest and authorized bundle download return 200; SHA256 matches tested export e769e2a03506459e57a15d6297f482d62b5082dcaca13a25d5bb24f54dd3ff81. Only test-direction APK has the matching runtime; older test-ota APK does not.
+- [ ] Owner checks application/download and phone login on the installed test-direction APK; no physical Android device is available here. Production and iOS are not part of this publication.
+
+## Customer phone/password login activation (12 December 2026)
+- [x] Enable the shared U75 gate for mobile and web; retain email login, no login OTP, and leave Google/Apple and checkout verification unchanged.
+- [x] Mobile 312/312 and web 154/154 pass; preview browser confirms Arabic phone normalization, phone-only login payload and retained email login using simulated password rejection. Build check passes.
+
 ## Unified backend requirements v7 (12 December 2026)
 - [x] Consolidated U01–U74, merged the backend team's local 11 December implementation report, documented unpublished work and new U70–U74 contracts, and delivered an identical Files copy in the backend collection. No live official-backend acceptance was claimed.
 
@@ -310,4 +328,5 @@
 - [ ] Pickup order shown "ملغي": server returned cancelled — backend to check (add to next backend file when user asks)
 - [x] Mapbox linked in new workspace
 - [x] Reconnect Mapbox after latest workspace move (16:01 UTC) — gateway test 200
+- [x] Reconnect Mapbox after workspace move (12 Dec 10:19 UTC) — geocoding 200 + Arabic tile 200
 - [ ] Rebuild test APK with language-direction fixes (previous build lost when the sandbox restarted)

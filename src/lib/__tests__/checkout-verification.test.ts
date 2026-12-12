@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { verificationError, VERIFICATION_COPY, egyptMobile, otpDigits, needsPhoneVerification, requireCheckoutVerification, resendSeconds, CHECKOUT_VERIFICATION, type VerificationApi } from "../../../shared/checkout-verification";
+import { phoneVerificationState, verificationError, VERIFICATION_COPY, egyptMobile, otpDigits, needsPhoneVerification, requireCheckoutVerification, resendSeconds, CHECKOUT_VERIFICATION, type VerificationApi } from "../../../shared/checkout-verification";
 
 test("Egyptian WhatsApp numbers normalize to E.164, including Arabic digits", () => {
   expect(egyptMobile("01012345678")).toBe("+201012345678");
@@ -44,4 +44,16 @@ test("Verification errors never expose provider messages", () => {
   expect(verificationError({ reason: "OTP_INVALID" })).toBe(VERIFICATION_COPY.wrong);
   expect(verificationError({ reason: "OTP_EXPIRED" })).toBe(VERIFICATION_COPY.expired);
   expect(verificationError({ message: "Twilio secret or internal body" })).toBe(VERIFICATION_COPY.unavailable);
+});
+
+test("Checkout exemption or missing status never claims verified phone", () => {
+  expect(phoneVerificationState({ required: false })).toBe("unknown");
+  expect(phoneVerificationState(undefined)).toBe("unknown");
+  expect(phoneVerificationState({ required: false, verified: false })).toBe("unknown");
+});
+test("Only explicit server verification shows verified and suppresses the reminder", () => {
+  expect(phoneVerificationState({ required: false, verified: true })).toBe("verified");
+});
+test("Server-required verification shows the contextual first-order reminder", () => {
+  expect(phoneVerificationState({ required: true })).toBe("required");
 });
