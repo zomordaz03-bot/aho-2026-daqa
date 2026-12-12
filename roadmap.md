@@ -1,3 +1,6 @@
+## Workspace Mapbox reconnect (12 December 2026, 08:56 UTC)
+- [ ] Link and verify Mapbox freshly in the current workspace; previous workspace references do not apply.
+
 ## Workspace Mapbox reconnect (12 December 2026, 08:02 UTC)
 - [x] Connected current-workspace Mapbox; Arabic Cairo geocoding returns HTTP 200. Earlier workspace connections are superseded. Publish → Update remains required for live linkage.
 
