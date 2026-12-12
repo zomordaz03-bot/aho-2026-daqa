@@ -310,4 +310,5 @@
 - [ ] Pickup order shown "ملغي": server returned cancelled — backend to check (add to next backend file when user asks)
 - [x] Mapbox linked in new workspace
 - [x] Reconnect Mapbox after latest workspace move (16:01 UTC) — gateway test 200
+- [x] Reconnect Mapbox after workspace move (12 Dec 10:19 UTC) — geocoding 200 + Arabic tile 200
 - [ ] Rebuild test APK with language-direction fixes (previous build lost when the sandbox restarted)
