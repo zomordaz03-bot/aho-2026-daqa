@@ -40,7 +40,7 @@ export function normAr(s: string | undefined | null): string {
     .replace(/[أإآ]/g, "ا")
     .replace(/ة/g, "ه")
     .replace(/ى/g, "ي")
-    .replace(/[\u064B-\u0652]/g, "")
+    .replace(/[ً-ْ]/g, "")
     .replace(/\s+/g, " ")
     .trim()
     .toLowerCase();
@@ -60,4 +60,62 @@ export function serviceGovernorates(zones: Zone[]): Governorate[] {
     out.push({ nameAr: name, nameEn: known?.nameEn ?? name, lat: zone.lat ?? known?.lat, lng: zone.lng ?? known?.lng });
   }
   return out;
+}
+
+/** Latin spellings phone geocoders return as `region`, whatever the device language. */
+const REGION_ALIASES: Record<string, string[]> = {
+  "القاهرة": ["Al Qahirah", "El Qahira"],
+  "الجيزة": ["Al Jizah", "El Giza", "Gizeh"],
+  "الإسكندرية": ["Al Iskandariyah"],
+  "القليوبية": ["Al Qalyubiyah", "Qalyubiyya", "Kalyubia", "Qaliubiya"],
+  "الدقهلية": ["Ad Daqahliyah", "Dakahliya", "Daqahlia"],
+  "الشرقية": ["Ash Sharqiyah", "Sharkia", "Sharqiya"],
+  "الغربية": ["Al Gharbiyah", "Gharbiya"],
+  "المنوفية": ["Al Minufiyah", "Menofia", "Menoufia", "Monufiya"],
+  "البحيرة": ["Al Buhayrah", "Behira", "Buhaira"],
+  "كفر الشيخ": ["Kafr ash Shaykh", "Kafrelsheikh"],
+  "دمياط": ["Dumyat", "Domiat"],
+  "بورسعيد": ["Bur Said", "Port Saeed"],
+  "الإسماعيلية": ["Al Ismailiyah", "Ismailiya"],
+  "السويس": ["As Suways", "Suweis"],
+  "شمال سيناء": ["Shamal Sina"],
+  "جنوب سيناء": ["Janub Sina"],
+  "الفيوم": ["Al Fayyum", "Fayoum", "Fayum"],
+  "بني سويف": ["Bani Suwayf", "Beni Sweif"],
+  "المنيا": ["Al Minya", "Minia"],
+  "أسيوط": ["Assiut", "Assiout"],
+  "سوهاج": ["Suhaj", "Sohaj"],
+  "قنا": ["Qina", "Kena"],
+  "الأقصر": ["Al Uqsur"],
+  "أسوان": ["Assuan"],
+  "البحر الأحمر": ["Al Bahr al Ahmar"],
+  "الوادي الجديد": ["Al Wadi al Jadid"],
+  "مطروح": ["Matruh", "Marsa Matruh"],
+};
+
+function latinKey(value: string): string {
+  return value
+    .normalize("NFKD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/\b(governorate|province|muhafazat)\b/g, " ")
+    .replace(/(^|[\s-])(al|el|ad|ash|as|ar|an|at|az)[\s-]+/g, "$1")
+    .replace(/[^a-z]/g, "");
+}
+
+/**
+ * Maps the phone geocoder's region (Arabic or Latin, any device language) to the
+ * Arabic governorate name used by the server zones. Unknown values return
+ * undefined so a raw English label never reaches the UI or the area picker.
+ */
+export function governorateFromRegion(region?: string | null): string | undefined {
+  const value = region?.trim();
+  if (!value) return undefined;
+  const arabic = EGYPT_GOVERNORATES.find((g) => sameGovernorate(g.nameAr, value));
+  if (arabic) return arabic.nameAr;
+  const key = latinKey(value);
+  if (!key) return undefined;
+  return EGYPT_GOVERNORATES.find((g) =>
+    [g.nameEn, ...(REGION_ALIASES[g.nameAr] ?? [])].some((name) => latinKey(name) === key),
+  )?.nameAr;
 }

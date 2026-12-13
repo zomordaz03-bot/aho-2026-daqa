@@ -3,6 +3,7 @@ import * as Location from "expo-location";
 import { getJSON, setJSON, onAccountChange, accountGeneration } from "./storage";
 import { zonesRepo } from "./repository";
 import { zoneAtPoint } from "./service-coverage";
+import { governorateFromRegion } from "./egypt-governorates";
 import { createLogger } from "./logger";
 
 /**
@@ -62,7 +63,7 @@ export function detectLocation(requestPermission = false): Promise<DetectedLocat
       try {
         const [place] = await Location.reverseGeocodeAsync({ latitude: lat, longitude: lng });
         street = [place?.street, place?.district ?? place?.subregion].filter(Boolean).join("، ") || undefined;
-        governorateAr = place?.region || undefined;
+        governorateAr = governorateFromRegion(place?.region);
       } catch {
         /* geocoder unavailable on some devices — area name is enough */
       }
@@ -72,7 +73,8 @@ export function detectLocation(requestPermission = false): Promise<DetectedLocat
         lng,
         zoneId: zone?._id,
         zoneName: zone?.nameAr,
-        governorateAr: governorateAr ?? zone?.governorateAr,
+        // Server zones are the source of truth; the geocoder only names places outside them.
+        governorateAr: zone?.governorateAr ?? governorateAr,
         street,
         at: Date.now(),
       };
