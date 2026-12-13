@@ -1,6 +1,6 @@
 import React, { useSyncExternalStore } from "react";
 import { Alert, Share, StyleSheet, Text, TextInput } from "react-native";
-import { cairoFace } from "./typography";
+import { cairoTextFamily } from "./typography";
 import { getLanguage, subscribePrefs, type Language } from "./prefs";
 import { ARABIC_LETTER, tr } from "./translate-core";
 
@@ -8,11 +8,8 @@ export { tr, trHtml, registerNames, ARABIC_LETTER } from "./translate-core";
 
 function withTypography(props: any) {
   const style = StyleSheet.flatten(props?.style) ?? {};
-  // Preserve icon fonts and any intentionally specified custom typeface.
-  if (style.fontFamily && !style.fontFamily.startsWith("Cairo_")) return props;
-  const family = style.fontWeight && style.fontWeight !== "normal"
-    ? cairoFace(style.fontWeight)
-    : style.fontFamily ?? cairoFace();
+  const family = cairoTextFamily(style.fontFamily, style.fontWeight);
+  if (!family) return props;
   return { ...props, style: [props?.style, { fontFamily: family, fontWeight: "normal", letterSpacing: 0 }] };
 }
 

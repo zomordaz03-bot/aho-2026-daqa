@@ -1,3 +1,8 @@
+## Cross-platform visual identity (13 December 2026)
+- [ ] Match Cairo faces and weights across web/Android/iOS, including inputs and navigation titles; preserve icons and application behaviour.
+- [ ] Run mobile/web tests and check the preview typography.
+- [ ] Full screen-design alignment awaits the owner’s selection of the reference test version; installed native release/device checks require a compatible update or new binary.
+
 ## Profile phone verification and workspace reconnect
 - [x] Add profile WhatsApp verification and contextual standard/quick checkout hints, preserving server-owned eligibility and payment/login behaviour.
 - [x] Mobile 315/315 and web 157/157 pass. Isolated preview verifies profile entry/cancel, invalid code, resend cooldown, Arabic OTP, explicit server-confirmed badge, unknown/exempt/error states, and checkout-to-profile navigation with basket retained.

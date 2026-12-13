@@ -18,6 +18,7 @@ import * as Font from "expo-font";
 import ExpoMaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { MaterialCommunityIcons } from "@/components/Icon";
 import { darkTheme, lightTheme } from "@/lib/theme";
+import { CAIRO } from "@/lib/typography";
 import { usePrefs } from "@/lib/prefs";
 import { requestPushPermission } from "@/lib/push-permission";
 import { registerForPush } from "@/lib/notifications";
@@ -76,6 +77,12 @@ export default function RootLayout() {
   const theme = isDark ? darkTheme : lightTheme;
   const navigationTheme = useMemo(() => ({
     ...(isDark ? DarkTheme : DefaultTheme),
+    fonts: {
+      regular: { fontFamily: CAIRO.regular, fontWeight: "normal" as const },
+      medium: { fontFamily: CAIRO.medium, fontWeight: "normal" as const },
+      bold: { fontFamily: CAIRO.bold, fontWeight: "normal" as const },
+      heavy: { fontFamily: CAIRO.heavy, fontWeight: "normal" as const },
+    },
     colors: {
       ...(isDark ? DarkTheme : DefaultTheme).colors,
       background: theme.colors.background,
@@ -103,9 +110,11 @@ export default function RootLayout() {
     Font.loadAsync({
       ...ExpoMaterialCommunityIcons.font,
       Cairo_400Regular: require("../assets/fonts/Cairo_400Regular.ttf"),
+      Cairo_500Medium: require("../assets/fonts/Cairo_500Medium.ttf"),
       Cairo_600SemiBold: require("../assets/fonts/Cairo_600SemiBold.ttf"),
       Cairo_700Bold: require("../assets/fonts/Cairo_700Bold.ttf"),
       Cairo_800ExtraBold: require("../assets/fonts/Cairo_800ExtraBold.ttf"),
+      Cairo_900Black: require("../assets/fonts/Cairo_900Black.ttf"),
     })
       .catch(() => {})
       .finally(() => {
