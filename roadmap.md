@@ -1,3 +1,9 @@
+## New-account address and location (13 December 2026)
+- [x] Remove first-governorate/nearest-area guesses; clear wrong areas on GPS/search, preserve reverse-geocoded native governorate, require a real pin and fresh server geometry before web saves. New web address labels start blank; no auto-save added.
+- [x] Isolated preview with an empty new-account address book: Cairo GPS leaves area blank and blocks save; Gamalia GPS selects its official area. No address writes. Final mobile 317/317 and web 159/159 pass, including registration no-address assertion; edited native screens pass syntax bundling and preview build OK.
+- [x] Reviewed general mobile/web registration paths: neither creates an address. Owner reports every new account is affected, not one named account; registration regression asserts no address request/body.
+- [ ] A real official-backend new-account response is still needed to establish why a saved Home row appears; no account/OTP creation or address deletion performed. Backend owner can verify registration defaults and address-list rows. Native GPS/device checks and installed-client rollout require an updated app.
+
 ## Cross-platform visual identity (13 December 2026)
 - [x] Match Cairo faces/weights across web and native sources, including inputs and navigation fonts; preserve icons and behaviour. Web now serves the same six static faces bundled on native; align web bottom-bar height, Home outline and caption size with the current native shared layout.
 - [x] Mobile 315/315 and web 157/157 pass. Preview loads all six weights; input/button/title typography and Arabic/English directions pass. Home navigation checks pass at 390/1280px.

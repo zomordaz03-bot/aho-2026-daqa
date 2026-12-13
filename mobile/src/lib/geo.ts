@@ -39,28 +39,30 @@ export function getDetectedLocation() {
 
 /** Asks for permission (once), reads GPS and resolves the nearest area. Never throws. */
 export function detectLocation(requestPermission = false): Promise<DetectedLocation | null> {
-  if (running) return running;
+  if (running) return requestPermission ? running.then(() => detectLocation(true)) : running;
   const generation = accountGeneration();
   running = (async () => {
     try {
       const perm = requestPermission ? await Location.requestForegroundPermissionsAsync() : await Location.getForegroundPermissionsAsync();
-      if (perm.status !== "granted") return current;
+      if (perm.status !== "granted") return requestPermission ? null : current;
       const last = await Location.getLastKnownPositionAsync().catch(() => null);
       const pos =
         (await Promise.race([
-          Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }),
+          Location.getCurrentPositionAsync({ accuracy: requestPermission ? Location.Accuracy.High : Location.Accuracy.Balanced }),
           new Promise<null>((r) => setTimeout(() => r(null), 12_000)),
-        ]).catch(() => null)) ?? last;
-      if (!pos) return current;
+        ]).catch(() => null)) ?? (requestPermission ? null : last);
+      if (!pos) return requestPermission ? null : current;
       const { latitude: lat, longitude: lng } = pos.coords;
 
       const zones = await zonesRepo.list().catch(() => []);
       const zone = zoneAtPoint({ lat, lng }, zones);
 
       let street: string | undefined;
+      let governorateAr: string | undefined;
       try {
         const [place] = await Location.reverseGeocodeAsync({ latitude: lat, longitude: lng });
         street = [place?.street, place?.district ?? place?.subregion].filter(Boolean).join("، ") || undefined;
+        governorateAr = place?.region || undefined;
       } catch {
         /* geocoder unavailable on some devices — area name is enough */
       }
@@ -70,7 +72,7 @@ export function detectLocation(requestPermission = false): Promise<DetectedLocat
         lng,
         zoneId: zone?._id,
         zoneName: zone?.nameAr,
-        governorateAr: zone?.governorateAr,
+        governorateAr: governorateAr ?? zone?.governorateAr,
         street,
         at: Date.now(),
       };
@@ -79,7 +81,7 @@ export function detectLocation(requestPermission = false): Promise<DetectedLocat
       return next;
     } catch (e) {
       logger.warn("location detection failed", { message: String(e) });
-      return current;
+      return requestPermission ? null : current;
     } finally {
       running = null;
     }
