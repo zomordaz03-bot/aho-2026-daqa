@@ -1,6 +1,5 @@
+import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
-import { describe, expect, it } from "vitest";
 
 /**
  * Inner stack screens draw their own BrandAppbar (which pads the top inset),
@@ -27,22 +26,20 @@ const INNER_SCREENS = [
   "src/components/LegalScreen.tsx",
 ];
 
-const root = resolve(__dirname, "..");
+const read = (file: string) => readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
 
-describe("inner screens keep the bottom safe area", () => {
+test("inner screens keep the bottom safe area", () => {
   for (const file of INNER_SCREENS) {
-    it(file, () => {
-      const src = readFileSync(resolve(root, file), "utf8");
-      expect(src).not.toMatch(/edges=\{\[\]\}/);
-      expect(src).toMatch(/edges=\{\["bottom"\]\}/);
-    });
+    const src = read(file);
+    expect({ file, empty: /edges=\{\[\]\}/.test(src) }).toEqual({ file, empty: false });
+    expect({ file, bottom: src.includes('edges={["bottom"]}') }).toEqual({ file, bottom: true });
   }
+});
 
-  it("settings and about show the real build version", () => {
-    for (const file of ["app/settings.tsx", "app/about.tsx"]) {
-      const src = readFileSync(resolve(root, file), "utf8");
-      expect(src).toContain("Constants.expoConfig?.version");
-      expect(src).not.toMatch(/v2\.0\.0|2\.1\.9/);
-    }
-  });
+test("settings and about show the real build version", () => {
+  for (const file of ["app/settings.tsx", "app/about.tsx"]) {
+    const src = read(file);
+    expect(src).toContain("Constants.expoConfig?.version");
+    expect(/v2\.0\.0|"2\.1\.9"/.test(src)).toBe(false);
+  }
 });
