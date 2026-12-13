@@ -64,3 +64,16 @@ test("store quick and configured additions save the product without opening anot
     cart.clearAll();
   }
 });
+
+
+test("product detail addition keeps the detail screen and saves choices and quantity", async () => {
+  const source = await Bun.file(new URL("../app/product/[id].tsx", import.meta.url)).text();
+  const callback = source.slice(source.indexOf("  const addToCart ="), source.indexOf("  const isFav ="));
+  const item = { _id: "p1", name: "صنف", price: 2500 };
+  const navigated: string[] = [];
+  const run = new Function("cart", "store", "product", "quantity", "choices", "note", "extras", "missingRequired", "setToast", "t", "router", callback + "\naddToCart();");
+  run(cart, store, item, 2, { size: "large" }, "", 500, false, () => {}, (ar: string) => ar, { replace: (p: string) => navigated.push(p) });
+  expect(cart.get().lines[0]?.quantity).toBe(2);
+  expect(cart.get().lines[0]?.options).toEqual(["size: large"]);
+  expect(navigated).toEqual([]);
+});

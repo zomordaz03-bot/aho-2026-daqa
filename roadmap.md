@@ -1,7 +1,8 @@
 ## Basket addition and return (13 December 2026)
 - [x] Keep native quick/options and web quick additions in the store; preserve explicit basket/checkout controls and existing cart writes.
+- [x] Read other entry points: native/web product details, market/kiosk delegation, native flash-sale add, web deal store links, prescription attachment/explicit continue, native reorder explicit basket action, both group checkout actions and both checkout headers. Fixed native product-detail replace; explicit reorder/group/continue actions remain intentional. Navigation is client-owned; no settlement rows, jobs or server/cart writes changed.
 - [x] Basket arrow returns to its active store on both clients; Android hardware back shares the native policy.
-- [x] Native 320/320 and web 160/160 pass (actual add callbacks and basket/checkout back policy). Isolated preview passes add-without-navigation, explicit basket opening, store return with retained product and direct basket return; no real customer writes.
+- [x] Native 321/321 and web 160/160 pass (actual add callbacks and basket/checkout back policy). Isolated preview passes add-without-navigation, explicit basket opening, store return with retained product and direct basket return; no real customer writes.
 - [ ] Updated installed Android/iPhone release and physical device acceptance await OTA/new binary; no publication or version change in this request.
 
 ## New-account address and location (13 December 2026)
