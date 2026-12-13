@@ -94,7 +94,6 @@ export default function StoreScreen() {
     }
     withStoreCheck(() => {
       cart.add(store, p, 1, [], 0);
-      if (store.type !== "grocery" && !isAhoKiosk(store)) router.push("/cart");
     });
   };
 
@@ -310,7 +309,6 @@ export default function StoreScreen() {
             withStoreCheck(() => {
               cart.add(store, selected, qty, labels, extra);
               setSelected(null);
-              if (store.type !== "grocery" && !isAhoKiosk(store)) router.push("/cart");
             })
           }
         />

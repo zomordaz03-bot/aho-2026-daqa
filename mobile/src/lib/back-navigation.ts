@@ -16,7 +16,13 @@ export function backFallback(pathname: string): string {
 
 type BackRouter = { canGoBack: () => boolean; back: () => void; replace: (path: never) => void };
 
-export function goBackSafely(router: BackRouter, pathname: string) {
+export function goBackSafely(router: BackRouter, pathname: string, basketStoreId?: string | null) {
+  const path = pathname.replace(/\/\([^/]+\)/g, "") || "/";
+  // Basket is a tab: its tab history can point home instead of the originating store.
+  if (["/basket", "/cart"].includes(path) && basketStoreId) {
+    router.replace(`/store/${encodeURIComponent(basketStoreId)}` as never);
+    return;
+  }
   // Completed checkout must never reopen a payment/checkout screen.
   if (pathname === "/order-success") {
     router.replace(backFallback(pathname) as never);

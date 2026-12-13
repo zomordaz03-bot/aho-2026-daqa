@@ -1,3 +1,9 @@
+## Basket addition and return (13 December 2026)
+- [x] Keep native quick/options and web quick additions in the store; preserve explicit basket/checkout controls and existing cart writes.
+- [x] Basket arrow returns to its active store on both clients; Android hardware back shares the native policy.
+- [x] Native 320/320 and web 160/160 pass (actual add callbacks and basket/checkout back policy). Isolated preview passes add-without-navigation, explicit basket opening, store return with retained product and direct basket return; no real customer writes.
+- [ ] Updated installed Android/iPhone release and physical device acceptance await OTA/new binary; no publication or version change in this request.
+
 ## New-account address and location (13 December 2026)
 - [x] Remove first-governorate/nearest-area guesses; clear wrong areas on GPS/search, preserve reverse-geocoded native governorate, require a real pin and fresh server geometry before web saves. New web address labels start blank; no auto-save added.
 - [x] Isolated preview with an empty new-account address book: Cairo GPS leaves area blank and blocks save; Gamalia GPS selects its official area. No address writes. Final mobile 317/317 and web 159/159 pass, including registration no-address assertion; edited native screens pass syntax bundling and preview build OK.

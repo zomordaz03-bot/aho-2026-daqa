@@ -65,3 +65,5 @@
 - Map styles live in shared/map-config; server-only MAPBOX_STYLE_STREETS/DARK overrides and MAPBOX_STYLE_VERSION drive public no-store config, refreshed by clients on map open/resume and every minute; only versioned tile URLs enter private caches, and provider errors stay in redacted server logs.
 
 - Profile and checkout share account-scoped phone status and memory-only WhatsApp challenges; only explicit server verification shows a verified badge, never checkout exemption, and the official backend owns order eligibility. Unsupported checkout status preserves pre-deployment behaviour.
+
+- Product additions never navigate automatically; basket back targets its active store on web and native (including Android hardware back), because tab history can otherwise send shoppers home.

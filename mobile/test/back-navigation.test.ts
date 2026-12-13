@@ -22,3 +22,19 @@ test("completed order back cannot reopen payment or checkout", () => {
   goBackSafely({ canGoBack: () => true, back: () => calls.push("back"), replace: (p) => calls.push(p) }, "/order-success");
   expect(calls).toEqual(["/(tabs)/orders"]);
 });
+
+test("basket back returns to its active store even when tab history points home", () => {
+  for (const path of ["/basket", "/(tabs)/basket", "/cart"]) {
+    for (const history of [true, false]) {
+      const calls: string[] = [];
+      goBackSafely({ canGoBack: () => history, back: () => calls.push("back"), replace: (p) => calls.push(p) }, path, "cafe-2");
+      expect(calls).toEqual(["/store/cafe-2"]);
+    }
+  }
+});
+
+test("checkout back still returns to the basket, without skipping it for the store", () => {
+  const calls: string[] = [];
+  goBackSafely({ canGoBack: () => false, back: () => calls.push("back"), replace: (p) => calls.push(p) }, "/checkout", "cafe-2");
+  expect(calls).toEqual(["/cart"]);
+});

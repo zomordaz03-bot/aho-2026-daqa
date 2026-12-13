@@ -35,6 +35,7 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { installCrashReporter } from "@/lib/crash-reporter";
 import { installAndroidTextFix } from "@/lib/text-fix";
 import { installLiveTranslation } from "@/lib/translate";
+import { cart } from "@/lib/cart";
 import { goBackSafely } from "@/lib/back-navigation";
 import { LaunchSplash } from "@/components/LaunchSplash";
 import { LaunchAds } from "@/components/LaunchAds";
@@ -300,7 +301,7 @@ function AndroidBack() {
     const sub = BackHandler.addEventListener("hardwareBackPress", () => {
       const atRoot = ["/", "/home"].includes(pathname);
       if (!atRoot) {
-        goBackSafely(router, pathname);
+        goBackSafely(router, pathname, cart.get().storeId);
         return true;
       }
       const now = Date.now();

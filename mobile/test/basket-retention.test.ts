@@ -45,3 +45,22 @@ test("saved product baskets never include prescription photos", () => {
   expect(JSON.stringify(getJSON("cart.v3"))).not.toContain("private-photo");
   expect(cart.get().prescription?.image).toBe("private-photo");
 });
+
+test("store quick and configured additions save the product without opening another screen", async () => {
+  const source = await Bun.file(new URL("../app/store/[id].tsx", import.meta.url)).text();
+  const quick = source.slice(source.indexOf("  const quickAdd ="), source.indexOf("  if (query.isLoading && !seed)"));
+  const optionsStart = source.indexOf("              cart.add(store, selected, qty, labels, extra);");
+  const options = source.slice(optionsStart, source.indexOf("            })", optionsStart));
+  const transpiler = new Bun.Transpiler({ loader: "tsx" });
+  for (const type of ["restaurant", "grocery", "pharmacy"]) {
+    const navigated: string[] = [];
+    const item = { _id: "p1", name: "صنف", price: 2500, isAvailable: true, options: [] };
+    const shop = { ...store, type };
+    const run = new Function("cart", "store", "router", "withStoreCheck", "setSelected", "isAhoKiosk", "selected", "qty", "labels", "extra",
+      transpiler.transformSync(quick + "\nquickAdd(selected);\n" + options));
+    run(cart, shop, { push: (p: string) => navigated.push(p) }, (fn: () => void) => fn(), () => {}, () => false, item, 2, [], 0);
+    expect(cart.get().lines[0]?.quantity).toBe(3);
+    expect(navigated).toEqual([]);
+    cart.clearAll();
+  }
+});
