@@ -26,7 +26,6 @@ export function BottomNav() {
     <nav
       className="fixed inset-x-0 bottom-[calc(12px+env(safe-area-inset-bottom))] z-40 mx-auto w-[calc(100%-32px)] max-w-md rounded-full border border-border bg-card shadow-[0_6px_20px_rgba(0,0,0,0.14)]"
       aria-label="التنقل الرئيسي"
-      dir="rtl"
     >
       <ul className="grid h-[68px] grid-cols-5 items-center px-1.5">
         {tabs.map((t) => {

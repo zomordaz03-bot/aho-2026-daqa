@@ -47,7 +47,7 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function RootLayout() {
   const scheme = useColorScheme();
-  const { theme: mode } = usePrefs();
+  const { theme: mode, isRTL } = usePrefs();
   const [ready, setReady] = useState(false);
   const [launchDone, setLaunchDone] = useState(false);
   const finishLaunch = useCallback(() => setLaunchDone(true), []);
@@ -127,7 +127,7 @@ export default function RootLayout() {
   if (!ready) return null;
 
   return (
-    <GestureHandlerRootView style={{ flex: 1, backgroundColor: theme.colors.background }}>
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: theme.colors.background, direction: isRTL ? "rtl" : "ltr" }}>
       <SafeAreaProvider>
         <QueryClientProvider client={client}>
           <PaperProvider

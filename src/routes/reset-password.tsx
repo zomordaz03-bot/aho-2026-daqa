@@ -63,7 +63,7 @@ function ResetPasswordPage() {
   }
 
   return (
-    <main dir="rtl" className="min-h-screen bg-primary flex items-center justify-center p-6">
+    <main className="min-h-screen bg-primary flex items-center justify-center p-6">
       <div className="w-full max-w-md rounded-3xl bg-card text-card-foreground p-6 shadow-xl space-y-4">
         <div className="flex justify-center"><AhoLogo /></div>
         {!token ? (

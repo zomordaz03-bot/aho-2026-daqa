@@ -127,8 +127,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="ar" dir="rtl">
+    <html lang="ar" dir="rtl" suppressHydrationWarning>
       <head>
+        {/* Apply the saved language direction before first paint: Arabic RTL, English LTR. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              'try{var p=JSON.parse(localStorage.getItem("aho.prefs.v1")||"{}");if(p.lang==="en"){document.documentElement.lang="en";document.documentElement.dir="ltr"}}catch(e){}',
+          }}
+        />
         <HeadContent />
       </head>
       <body>
