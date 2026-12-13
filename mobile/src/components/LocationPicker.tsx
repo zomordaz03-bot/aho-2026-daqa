@@ -2,10 +2,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { TileMap } from "@/components/TileMap";
 import { Button, Text, useTheme } from "react-native-paper";
-import * as Location from "expo-location";
 import type { Zone } from "@/lib/types";
 import { SERVICE_OPEN, SERVICE_CLOSED } from "@/lib/theme";
 import { zoneAtPoint } from "@/lib/service-coverage";
+import { detectLocation } from "@/lib/geo";
 
 /** Neutral map view only; never seeds an address or authorises delivery. */
 const FALLBACK = { latitude: 31.1822, longitude: 31.8644 };
@@ -22,6 +22,7 @@ export default function LocationPicker({
   height = 200,
   jump,
   zones = [],
+  onLocated,
 }: {
   value?: Coords | null;
   onChange: (coords: Coords) => void;
@@ -29,6 +30,7 @@ export default function LocationPicker({
   /** Moves the map here when it changes (e.g. GPS arrived after the form opened). */
   jump?: Coords | null;
   zones?: Zone[];
+  onLocated?: (governorate: string | null) => void;
 }) {
   const theme = useTheme();
   // Centre pushed into the map only by "use my location" (dragging is internal).
@@ -58,17 +60,15 @@ export default function LocationPicker({
   const useMyLocation = async () => {
     setLocating(true);
     try {
-      const { status } = await Location.requestForegroundPermissionsAsync();
-      if (status !== "granted") {
+      const detected = await detectLocation(true);
+      if (!detected) {
         setDenied(true);
         return;
       }
       setDenied(false);
-      const pos = await Location.getCurrentPositionAsync({
-        accuracy: Location.Accuracy.Balanced,
-      });
-      const coords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+      const coords = { lat: detected.lat, lng: detected.lng };
       onChangeRef.current(coords);
+      onLocated?.(detected.governorateAr ?? null);
       setJumpTo(coords);
     } catch {
       setDenied(true);
@@ -115,6 +115,11 @@ export default function LocationPicker({
       {denied && (
         <Text variant="bodySmall" style={{ color: theme.colors.error }}>
           مقدرناش نجيب موقعك — فعّل إذن الموقع من إعدادات الجهاز أو حدد المكان يدويًا.
+        </Text>
+      )}
+      {value && zones.length > 0 && !zoneAtPoint(value, zones) && (
+        <Text variant="bodySmall" style={{ color: theme.colors.error }}>
+          الموقع الحالي خارج مناطق الخدمة المتاحة. مش هنختار منطقة تانية بدل موقعك.
         </Text>
       )}
     </View>

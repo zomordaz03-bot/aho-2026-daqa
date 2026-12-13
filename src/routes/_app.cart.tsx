@@ -163,6 +163,7 @@ function CartPage() {
   return (
     <div className="pb-6 bg-brand/5 min-h-[70vh]">
       <CartBackHeader
+        storeId={cart.storeId}
         subtitle={
           storeQ.data
             ? `من ${storeQ.data.store.name} · ${cartCount(cart.items)} صنف`
@@ -539,12 +540,22 @@ function CartPage() {
   );
 }
 
-function CartBackHeader({ subtitle }: { subtitle?: string }) {
+function CartBackHeader({ subtitle, storeId }: { subtitle?: string; storeId?: string | null }) {
   const router = useRouter();
   const canGoBack = typeof window !== "undefined" && window.history.length > 1;
   return (
     <header className="bg-brand text-brand-foreground px-5 py-5 border-b-4 border-brand-accent flex items-center gap-3">
-      {canGoBack ? (
+      {storeId ? (
+        <Link
+          to="/store/$id"
+          params={{ id: storeId }}
+          search={{ q: "", cat: "", sort: "default", available: false }}
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15 text-brand-foreground transition hover:bg-white/25"
+          aria-label="رجوع"
+        >
+          <ArrowLeft className="h-4 w-4 rotate-180" />
+        </Link>
+      ) : canGoBack ? (
         <button
           type="button"
           onClick={() => router.history.back()}

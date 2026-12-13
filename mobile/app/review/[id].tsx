@@ -66,7 +66,7 @@ export default function OrderReview() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1 }} edges={[]}>
+    <SafeAreaView style={{ flex: 1 }} edges={["bottom"]}>
       <BrandAppbar>
         <BackButton />
         <Appbar.Content title={t("تقييم الطلب", "Rate your order")} />

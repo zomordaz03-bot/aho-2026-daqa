@@ -14,10 +14,13 @@ import {
   useTheme,
 } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
+import Constants from "expo-constants";
 import { useRouter } from "expo-router";
 import { usePrefs, type Language, type ThemeMode } from "@/lib/prefs";
 import { dirIcon, reloadForDirection } from "@/lib/direction";
 import { usePushPermission } from "@/lib/push-permission";
+
+const APP_VERSION = Constants.expoConfig?.version ?? "";
 
 export default function Settings() {
   const theme = useTheme();
@@ -63,7 +66,7 @@ export default function Settings() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1 }} edges={[]}>
+    <SafeAreaView style={{ flex: 1 }} edges={["bottom"]}>
       <BrandAppbar>
         <Appbar.Action icon={dirIcon("arrow-right")} accessibilityLabel="رجوع"
           onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/profile"))}
@@ -161,7 +164,7 @@ export default function Settings() {
 
         <View style={{ alignItems: "center", gap: 4 }}>
           <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-            AHO · All Home Orders · v2.0.0
+            AHO · All Home Orders{APP_VERSION ? ` · v${APP_VERSION}` : ""}
           </Text>
           <Button compact onPress={() => Linking.openSettings().catch(() => {})}>
             {t("إعدادات النظام", "System settings")}

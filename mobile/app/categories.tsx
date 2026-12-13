@@ -18,7 +18,7 @@ export default function Categories() {
   const cardWidth = (Math.min(width, 1100) - 32 - gap * (columns - 1)) / columns;
 
   return (
-    <SafeAreaView style={{ flex: 1 }} edges={[]}>
+    <SafeAreaView style={{ flex: 1 }} edges={["bottom"]}>
       <BrandAppbar>
         <Appbar.Action icon={dirIcon("arrow-right")} accessibilityLabel="رجوع"
           onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/home"))}

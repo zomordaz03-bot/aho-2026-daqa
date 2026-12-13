@@ -3,3 +3,5 @@
 - Cold-launch media is bundled locally and rendered as a root cover rather than a navigation destination, so offline startup and incoming deep links retain their normal flow; adding a native media module requires a fresh native binary, never APK bundle repackaging.
 - Mobile back controls use the shared BackButton and back-navigation policy; visible and Android back share safe in-app fallbacks so deep links never strand customers.
 - Android push config is per app: the customer reads `mobile/google-services.json` through `expo.android.googleServicesFile`, the rider keeps `rider/google-services.json`; each file must contain an entry whose package matches that app exactly, because a mismatched package silently delivers nothing — never swap one file into the other app.
+
+- Native joined Arabic text removes letterSpacing from the flattened style instead of forcing numeric kerning; preserve static Cairo weights, custom/icon fonts and deliberate Latin/OTP spacing, so natural shaping is shared by Text and TextInput.

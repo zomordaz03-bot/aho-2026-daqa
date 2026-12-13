@@ -94,7 +94,6 @@ export default function StoreScreen() {
     }
     withStoreCheck(() => {
       cart.add(store, p, 1, [], 0);
-      if (store.type !== "grocery" && !isAhoKiosk(store)) router.push("/cart");
     });
   };
 
@@ -282,12 +281,12 @@ export default function StoreScreen() {
             accessibilityRole="button"
             accessibilityLabel="طلب سريع — أرسل الطلب فورًا"
           >
-            <MaterialCommunityIcons name="lightning-bolt" size={18} color="#fff" />
+            <MaterialCommunityIcons name="lightning-bolt" size={16} color="#fff" />
             <View style={{ flex: 1, alignItems: "flex-start" }}>
-              <Text style={{ color: "#fff", fontWeight: "900", fontSize: 14 }}>طلب سريع</Text>
-              <Text style={{ color: "rgba(255,255,255,0.85)", fontSize: 11 }}>يُرسل فورًا · كاش عند الاستلام</Text>
+              <Text style={{ color: "#fff", fontWeight: "900", fontSize: 13 }}>طلب سريع</Text>
+              <Text numberOfLines={1} style={{ color: "rgba(255,255,255,0.85)", fontSize: 10 }}>يُرسل فورًا · كاش عند الاستلام</Text>
             </View>
-            <Text style={{ color: "#fff", fontWeight: "900" }}>{formatEGP(priced.total)}</Text>
+            <Text style={{ color: "#fff", fontWeight: "900", fontSize: 13 }}>{formatEGP(priced.total)}</Text>
           </Pressable>
           <Pressable
             onPress={() => router.push("/cart")}
@@ -295,8 +294,8 @@ export default function StoreScreen() {
             accessibilityRole="button"
             accessibilityLabel="اعرض السلة"
           >
-            <MaterialCommunityIcons name="basket-outline" size={18} color="#fff" />
-            <Text style={{ color: "#fff", fontWeight: "700", fontSize: 13 }}>{count} عنصر · السلة</Text>
+            <MaterialCommunityIcons name="basket-outline" size={16} color="#fff" />
+            <Text style={{ color: "#fff", fontWeight: "700", fontSize: 12 }}>{count} عنصر · السلة</Text>
           </Pressable>
         </View>
       )}
@@ -310,7 +309,6 @@ export default function StoreScreen() {
             withStoreCheck(() => {
               cart.add(store, selected, qty, labels, extra);
               setSelected(null);
-              if (store.type !== "grocery" && !isAhoKiosk(store)) router.push("/cart");
             })
           }
         />
@@ -511,8 +509,8 @@ const styles = StyleSheet.create({
   card: { borderRadius: 24, borderWidth: 1, overflow: "hidden" },
   addBtn: { flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: ACCENT, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
   cartBarWrap: { position: "absolute", bottom: 24, start: 16, end: 16, flexDirection: "row", gap: 10 },
-  quickBar: { flex: 1.4, flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: BRAND, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 12 },
-  cartBar: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, backgroundColor: BRAND, borderRadius: 18, paddingHorizontal: 12, paddingVertical: 12 },
+  quickBar: { flex: 1.4, flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: BRAND, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 8 },
+  cartBar: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, backgroundColor: BRAND, borderRadius: 14, paddingHorizontal: 10, paddingVertical: 8 },
   backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.5)" },
   sheet: { maxHeight: "88%", borderTopLeftRadius: 28, borderTopRightRadius: 28, overflow: "hidden" },
   choice: { flexDirection: "row", alignItems: "center", gap: 10, borderWidth: 1, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12 },

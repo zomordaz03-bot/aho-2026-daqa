@@ -29,7 +29,7 @@ export function LegalScreen({
   const { t, language } = usePrefs();
 
   return (
-    <SafeAreaView style={{ flex: 1 }} edges={[]}>
+    <SafeAreaView style={{ flex: 1 }} edges={["bottom"]}>
       <BrandAppbar>
         <BackButton />
         <Appbar.Content title={title} />

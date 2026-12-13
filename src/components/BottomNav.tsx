@@ -26,9 +26,8 @@ export function BottomNav() {
     <nav
       className="fixed inset-x-0 bottom-[calc(12px+env(safe-area-inset-bottom))] z-40 mx-auto w-[calc(100%-32px)] max-w-md rounded-full border border-border bg-card shadow-[0_6px_20px_rgba(0,0,0,0.14)]"
       aria-label="التنقل الرئيسي"
-      dir="rtl"
     >
-      <ul className="grid h-[68px] grid-cols-5 items-center px-1.5">
+      <ul className="grid h-16 grid-cols-5 items-center px-2">
         {tabs.map((t) => {
           const active = pathname === t.to || pathname.startsWith(t.to + "/");
           const Icon = t.icon;
@@ -44,7 +43,7 @@ export function BottomNav() {
                 className="flex w-full min-w-0 flex-col items-center justify-center gap-0.5"
               >
                 {isHome ? (
-                  <span className={`flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-[0_3px_10px_rgba(30,64,175,0.3)] ${active ? "ring-2 ring-brand-accent ring-offset-2 ring-offset-card" : ""}`}>
+                  <span className={`flex h-12 w-12 items-center justify-center rounded-full border-2 bg-primary text-primary-foreground shadow-brand ${active ? "border-brand-accent" : "border-transparent"}`}>
                     <Icon className="h-6 w-6" strokeWidth={2.2} />
                   </span>
                 ) : (
@@ -57,7 +56,7 @@ export function BottomNav() {
                         </span>
                       )}
                     </span>
-                    <span className={`max-w-full truncate px-0.5 text-[11px] font-bold leading-4 ${active ? "text-primary" : "text-muted-foreground"}`}>{t.label}</span>
+                    <span className={`max-w-full truncate px-0.5 text-xs font-normal leading-[18px] ${active ? "text-primary" : "text-muted-foreground"}`}>{t.label}</span>
                   </>
                 )}
               </Link>

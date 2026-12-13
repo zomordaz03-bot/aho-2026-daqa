@@ -63,7 +63,6 @@ export function PromoPosters() {
         </Button>
         <div
           ref={row}
-          dir="rtl"
           className="no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
         >
           {POSTERS.map((p, i) => (
