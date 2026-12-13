@@ -1,6 +1,6 @@
 import React, { useSyncExternalStore } from "react";
 import { Alert, Share, StyleSheet, Text, TextInput } from "react-native";
-import { cairoTextFamily } from "./typography";
+import { cairoTextStyle } from "./typography";
 import { getLanguage, subscribePrefs, type Language } from "./prefs";
 import { ARABIC_LETTER, tr } from "./translate-core";
 
@@ -8,9 +8,11 @@ export { tr, trHtml, registerNames, ARABIC_LETTER } from "./translate-core";
 
 function withTypography(props: any) {
   const style = StyleSheet.flatten(props?.style) ?? {};
-  const family = cairoTextFamily(style.fontFamily, style.fontWeight);
-  if (!family) return props;
-  return { ...props, style: [props?.style, { fontFamily: family, fontWeight: "normal", letterSpacing: 0 }] };
+  const content = props?.children ?? (props?.value || props?.placeholder);
+  const normalized = cairoTextStyle(style, content);
+  if (normalized === style) return props;
+  // Use the flattened result: leaving the old style array would reintroduce tracking.
+  return { ...props, style: normalized };
 }
 
 function trChildren(children: React.ReactNode, lang: Language): React.ReactNode {

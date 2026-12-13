@@ -27,3 +27,29 @@ export function cairoTextFamily(family?: string, weight?: string | number): stri
   if (weight != null && weight !== "normal") return cairoFace(weight);
   return isCairo && family !== "Cairo" ? family : cairoFace();
 }
+
+
+// Detect joined Arabic letters, not Arabic-Indic OTP digits or punctuation.
+const JOINED_ARABIC = /[\u0620-\u064A\u066E-\u06D3\u0750-\u077F\u0870-\u088F\u08A0-\u08C9\uFB50-\uFDFF\uFE70-\uFEFC]/;
+
+export function containsJoinedArabic(value: unknown): boolean {
+  if (typeof value === "string") return JOINED_ARABIC.test(value);
+  if (Array.isArray(value)) return value.some(containsJoinedArabic);
+  if (value && typeof value === "object" && "props" in value) {
+    const props = value.props;
+    return Boolean(props && typeof props === "object" && "children" in props && containsJoinedArabic(props.children));
+  }
+  return false;
+}
+
+/** Keep native Arabic shaping natural: omit tracking, rather than writing an NSKern override (even zero). */
+export function cairoTextStyle(style: Record<string, unknown>, content: unknown): Record<string, unknown> {
+  const family = cairoTextFamily(
+    typeof style["fontFamily"] === "string" ? style["fontFamily"] : undefined,
+    typeof style["fontWeight"] === "string" || typeof style["fontWeight"] === "number" ? style["fontWeight"] : undefined,
+  );
+  if (!family) return style; // Icon/custom fonts must stay untouched.
+  const result = { ...style, fontFamily: family, fontWeight: "normal" } as Record<string, unknown>;
+  if (containsJoinedArabic(content)) delete result["letterSpacing"];
+  return result;
+}

@@ -1,3 +1,9 @@
+## Arabic native text shaping (13 December 2026)
+- [x] Review LocationPicker/Paper button, shared Text/TextInput adapter, theme/navigation/font loading, design tokens, native icon renderer, and web font declarations. All six Cairo files contain Arabic GSUB data; no font asset/colour/size/flow change.
+- [x] Remove explicit numeric tracking from Arabic native text after flattening styles; preserve static weights, nested labels, input values/placeholders and intentional Latin/OTP/icon spacing.
+- [x] Mobile 326/326 and web 160/160 pass. Actual shared adapter tests cover nested Arabic, Text/Input values/placeholders, zero/positive tracking, static weights and unchanged icons/OTP. HarfBuzz shapes four Arabic phrases with all six bundled faces and no missing glyphs; preview confirms all six web faces/input Cairo loading.
+- [ ] Native iPhone/Android visual confirmation and installed-client rollout require an updated app/device; no native rendering, OTA, binary or publication claimed. Font-load failure handling and PDF export are separate paths and unchanged.
+
 ## Basket addition and return (13 December 2026)
 - [x] Keep native quick/options and web quick additions in the store; preserve explicit basket/checkout controls and existing cart writes.
 - [x] Read other entry points: native/web product details, market/kiosk delegation, native flash-sale add, web deal store links, prescription attachment/explicit continue, native reorder explicit basket action, both group checkout actions and both checkout headers. Fixed native product-detail replace; explicit reorder/group/continue actions remain intentional. Navigation is client-owned; no settlement rows, jobs or server/cart writes changed.
