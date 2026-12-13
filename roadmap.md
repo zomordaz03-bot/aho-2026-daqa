@@ -1,7 +1,8 @@
 ## Cross-platform visual identity (13 December 2026)
-- [ ] Match Cairo faces and weights across web/Android/iOS, including inputs and navigation titles; preserve icons and application behaviour.
-- [ ] Run mobile/web tests and check the preview typography.
-- [ ] Full screen-design alignment awaits the owner’s selection of the reference test version; installed native release/device checks require a compatible update or new binary.
+- [x] Match Cairo faces/weights across web and native sources, including inputs and navigation fonts; preserve icons and behaviour. Web now serves the same six static faces bundled on native; align web bottom-bar height, Home outline and caption size with the current native shared layout.
+- [x] Mobile 315/315 and web 157/157 pass. Preview loads all six weights; input/button/title typography and Arabic/English directions pass. Home navigation checks pass at 390/1280px.
+- [x] Compare core identity with Android 2.2.12 APK: the same bundled Cairo 400/600/700/800 files are present byte-for-byte; retain current centred Home and newer button/direction fixes rather than reverting application logic.
+- [ ] Pixel-level whole-screen parity on installed Android/iPhone awaits device rendering of an updated test binary/compatible OTA and reference screenshots; no native binary or OTA is published in this task.
 
 ## Profile phone verification and workspace reconnect
 - [x] Add profile WhatsApp verification and contextual standard/quick checkout hints, preserving server-owned eligibility and payment/login behaviour.
