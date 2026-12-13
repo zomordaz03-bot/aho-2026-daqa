@@ -3,11 +3,14 @@ import { BrandAppbar } from "@/components/BrandAppbar";
 import { Appbar, Text, useTheme } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
+import Constants from "expo-constants";
 import { usePrefs } from "@/lib/prefs";
 import { ACCENT, BRAND } from "@/lib/theme";
 import { dirIcon } from "@/lib/direction";
 
 const LOGO = require("../assets/logo-tight.png");
+/** The installed build's version, so About never shows a stale hard-coded number. */
+const APP_VERSION = Constants.expoConfig?.version ?? "";
 
 export default function About() {
   const theme = useTheme();
@@ -15,7 +18,7 @@ export default function About() {
   const { t } = usePrefs();
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.background }} edges={[]}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.background }} edges={["bottom"]}>
       <BrandAppbar>
         <Appbar.Action icon={dirIcon("arrow-right")} accessibilityLabel="رجوع"
           onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/profile"))}
@@ -35,9 +38,11 @@ export default function About() {
         </Text>
       </View>
 
-      <Text style={[styles.version, { color: theme.colors.onSurfaceVariant }]}>
-        {t("الإصدار", "Version")} 2.1.9
-      </Text>
+      {!!APP_VERSION && (
+        <Text style={[styles.version, { color: theme.colors.onSurfaceVariant }]}>
+          {t("الإصدار", "Version")} {APP_VERSION}
+        </Text>
+      )}
     </SafeAreaView>
   );
 }
