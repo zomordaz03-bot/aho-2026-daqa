@@ -4,7 +4,7 @@ import { CheckoutVerificationDialog } from "@/components/CheckoutVerificationDia
 import { PhoneVerificationHint } from "@/components/ProfilePhoneVerification";
 import { useCheckoutVerification } from "../../shared/use-checkout-verification";
 import { VERIFICATION_COPY } from "../../shared/checkout-verification";
-import { basketSignature, createOrderSubmitGuard } from "@/lib/order-submit";
+import { orderAttempt, createOrderSubmitGuard } from "@/lib/order-submit";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { Button, useTheme } from "react-native-paper";
@@ -102,7 +102,7 @@ export default function Checkout() {
 
   const submitGuard = useRef(createOrderSubmitGuard(newPaymentRef)).current;
   const place = useMutation({
-    mutationFn: async (paymentRef?: string) => {
+    mutationFn: async () => {
       if (!submitGuard.tryLock()) throw new Error("طلبك بيتبعت دلوقتي…");
       try {
       if (blockReason) throw new Error(blockReason);
@@ -121,35 +121,35 @@ export default function Checkout() {
           prescriptionUpload.current = { image: state.prescription.image, id: prescriptionId };
         }
       }
-      const idempotencyKey = paymentRef ?? submitGuard.keyFor(basketSignature(state.storeId, state.lines, `${mode}:${method}:${address?._id ?? ""}`));
-      return await api<Order>("/customer/orders", {
+      const payload = {
+        storeId: state.storeId,
+        items: state.lines.map((l) => ({ productId: l.productId, quantity: l.quantity, selectedOptions: l.options ?? [] })),
+        addressId: isPickup ? undefined : address?._id,
+        fulfillment: mode,
+        paymentMethod: method,
+        ...prescriptionOrderFields(prescriptionId),
+        couponCode: params.code || undefined,
+        tip: tip || undefined,
+        notes: notes.trim() || undefined,
+      };
+      const { idempotencyKey, paymentRef } = orderAttempt(submitGuard, payload, total);
+      const order = await api<Order>("/customer/orders", {
         method: "POST",
-        body: JSON.stringify({
-          storeId: state.storeId,
-          items: state.lines.map((l) => ({ productId: l.productId, quantity: l.quantity, selectedOptions: l.options ?? [] })),
-          addressId: isPickup ? undefined : address?._id,
-          fulfillment: mode,
-          paymentMethod: method,
-          ...prescriptionOrderFields(prescriptionId),
-          paymentRef,
-          couponCode: params.code || undefined,
-          tip: tip || undefined,
-          notes: notes.trim() || undefined,
-          idempotencyKey,
-        }),
+        body: JSON.stringify({ ...payload, paymentRef, idempotencyKey }),
         headers: { "Idempotency-Key": idempotencyKey },
       });
+      return { order, paymentRef, amount: total, method, isPickup, requestOnly, storeId: state.storeId };
       } catch (e) { submitGuard.unlock(); throw e; }
     },
-    onSuccess: (order, paymentRef) => {
+    onSuccess: ({ order, paymentRef, amount, method, isPickup, requestOnly, storeId }) => {
       submitGuard.reset();
       // One replacement: no intermediate home/empty-cart frame.
-      completedStore.current = state.storeId;
+      completedStore.current = storeId;
       qc.setQueryData(orderTrackQuery(order._id).queryKey, order);
       if (method === "card" && paymentRef) {
-        router.replace({ pathname: "/payment", params: { orderId: order._id, amount: String(total), reference: paymentRef, pickup: isPickup ? "1" : "" } });
+        router.replace({ pathname: "/payment", params: { orderId: order._id, amount: String(amount), reference: paymentRef, pickup: isPickup ? "1" : "" } });
       } else {
-        router.replace({ pathname: "/order-success", params: { orderId: order._id, amount: requestOnly ? "" : String(total), method, pickup: isPickup ? "1" : "", code: isPickup ? orderPickupCode(order) : "", prescription: requestOnly ? "1" : "" } });
+        router.replace({ pathname: "/order-success", params: { orderId: order._id, amount: requestOnly ? "" : String(amount), method, pickup: isPickup ? "1" : "", code: isPickup ? orderPickupCode(order) : "", prescription: requestOnly ? "1" : "" } });
       }
       void qc.invalidateQueries({ queryKey: ["orders"] });
       void qc.invalidateQueries({ queryKey: ["wallet"] });
@@ -536,7 +536,7 @@ export default function Checkout() {
         paymentIcon={method === "wallet" ? "wallet" : "cash"}
         total={requestOnly ? undefined : formatEGP(total)}
         onEdit={() => setLastLook(false)}
-        onConfirm={() => { if (place.isPending || submitGuard.busy) return; setLastLook(false); place.mutate(undefined); }}
+        onConfirm={() => { if (place.isPending || submitGuard.busy) return; setLastLook(false); place.mutate(); }}
       />
 
       {/* Online payment confirm */}
@@ -554,7 +554,7 @@ export default function Checkout() {
               <Pressable
                 onPress={() => {
                   setGateway(false);
-                  if (!place.isPending && !submitGuard.busy) place.mutate(newPaymentRef());
+                  if (!place.isPending && !submitGuard.busy) place.mutate();
                 }}
                 style={[styles.primaryBtn, { flex: 1, backgroundColor: ACCENT }]}
                 accessibilityRole="button"
