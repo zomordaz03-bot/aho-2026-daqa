@@ -1,10 +1,11 @@
+import { SafeModal } from "@/components/SafeModal";
 import { CheckoutVerificationDialog } from "@/components/CheckoutVerificationDialog";
 import { PhoneVerificationHint } from "@/components/ProfilePhoneVerification";
 import { useCheckoutVerification } from "../../shared/use-checkout-verification";
 import { VERIFICATION_COPY } from "../../shared/checkout-verification";
 import { basketSignature, createOrderSubmitGuard } from "@/lib/order-submit";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { Button, Snackbar, useTheme } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -538,7 +539,7 @@ export default function Checkout() {
       />
 
       {/* Online payment confirm */}
-      <Modal visible={gateway} transparent animationType="fade" onRequestClose={() => setGateway(false)}>
+      <SafeModal visible={gateway} transparent animationType="fade" onRequestClose={() => setGateway(false)}>
         <View style={styles.dialogBackdrop}>
           <View style={[styles.dialog, { backgroundColor: c.surface }]}>
             <Text style={{ fontSize: 18, fontWeight: "900", color: c.onSurface, textAlign: "left" }}>الدفع الإلكتروني</Text>
@@ -562,7 +563,7 @@ export default function Checkout() {
             </View>
           </View>
         </View>
-      </Modal>
+      </SafeModal>
 
       <CheckoutVerificationDialog flow={verification} />
       <Snackbar visible={!!toast} onDismiss={() => setToast(null)} duration={3500}>

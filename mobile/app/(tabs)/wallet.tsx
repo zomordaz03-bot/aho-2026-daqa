@@ -1,6 +1,7 @@
+import { SafeModal } from "@/components/SafeModal";
 import { useTabBarSpace } from "@/lib/tab-bar-space";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, AppState, Linking, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, AppState, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { Snackbar, useTheme } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
@@ -221,7 +222,7 @@ function TopUpSheet({ onClose, onDone }: { onClose: () => void; onDone: (msg: st
   };
 
   return (
-    <Modal visible transparent animationType="slide" onRequestClose={onClose}>
+    <SafeModal visible transparent animationType="slide" onRequestClose={onClose}>
       <View style={[styles.backdrop]}>
         <View style={[styles.sheet, { backgroundColor: c.background }]}>
           <View style={[styles.row, { justifyContent: "space-between", marginBottom: 16 }]}>
@@ -274,7 +275,7 @@ function TopUpSheet({ onClose, onDone }: { onClose: () => void; onDone: (msg: st
           )}
         </View>
       </View>
-    </Modal>
+    </SafeModal>
   );
 }
 
