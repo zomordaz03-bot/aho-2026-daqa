@@ -1,3 +1,4 @@
+import { AppSnackbar } from "@/components/AppSnackbar";
 import { SafeModal } from "@/components/SafeModal";
 import { CheckoutVerificationDialog } from "@/components/CheckoutVerificationDialog";
 import { PhoneVerificationHint } from "@/components/ProfilePhoneVerification";
@@ -6,7 +7,7 @@ import { VERIFICATION_COPY } from "../../shared/checkout-verification";
 import { basketSignature, createOrderSubmitGuard } from "@/lib/order-submit";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
-import { Button, Snackbar, useTheme } from "react-native-paper";
+import { Button, useTheme } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -566,9 +567,9 @@ export default function Checkout() {
       </SafeModal>
 
       <CheckoutVerificationDialog flow={verification} />
-      <Snackbar visible={!!toast} onDismiss={() => setToast(null)} duration={3500}>
+      <AppSnackbar visible={!!toast} onDismiss={() => setToast(null)} duration={3500}>
         {toast ?? ""}
-      </Snackbar>
+      </AppSnackbar>
     </View>
   );
 }

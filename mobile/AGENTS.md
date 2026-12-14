@@ -6,3 +6,4 @@
 
 - Native joined Arabic text removes letterSpacing from the flattened style instead of forcing numeric kerning; preserve static Cairo weights, custom/icon fonts and deliberate Latin/OTP spacing, so natural shaping is shared by Text and TextInput.
 - Full-screen and sheet modals use shared SafeModal, which restores safe-area insets inside native modals, so headers and bottom actions never sit under the notch or home indicator.
+- Customer transient messages use shared AppSnackbar (bottom, above home indicator and floating tab bar), never top-pinned toasts under the status bar.

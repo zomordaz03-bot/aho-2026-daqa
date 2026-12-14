@@ -1,3 +1,4 @@
+import { AppSnackbar } from "@/components/AppSnackbar";
 import { SafeModal } from "@/components/SafeModal";
 import { orderMapPoints, mergeRiderPatch } from "@/lib/order-map-state";
 import { orderPickupCode } from "@/lib/fulfillment";
@@ -10,7 +11,6 @@ import {
   Card,
   Divider,
   Portal,
-  Snackbar,
   Text,
   useTheme,
 } from "react-native-paper";
@@ -522,9 +522,9 @@ export default function OrderDetails() {
 
       <UpdatesSheet visible={updatesOpen} onClose={() => setUpdatesOpen(false)} status={order.status} storeName={storeName} createdAt={order.createdAt} pickup={order.fulfillment === "pickup"} />
 
-      <Snackbar visible={!!toast} onDismiss={() => setToast(null)} duration={3500}>
+      <AppSnackbar visible={!!toast} onDismiss={() => setToast(null)} duration={3500}>
         {toast ?? ""}
-      </Snackbar>
+      </AppSnackbar>
     </SafeAreaView>
   );
 }
