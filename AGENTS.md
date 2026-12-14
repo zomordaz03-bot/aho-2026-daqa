@@ -67,3 +67,4 @@
 - Profile and checkout share account-scoped phone status and memory-only WhatsApp challenges; only explicit server verification shows a verified badge, never checkout exemption, and the official backend owns order eligibility. Unsupported checkout status preserves pre-deployment behaviour.
 
 - Product additions never navigate automatically; basket back targets its active store on web and native (including Android hardware back), because tab history can otherwise send shoppers home.
+- Directions: Google Routes (server-only key) first, then Mapbox, then OSRM; no app rebuild needed.
