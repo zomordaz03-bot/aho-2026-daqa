@@ -1,5 +1,7 @@
+import { useResetCooldown } from "@/lib/use-reset-cooldown";
+import { normalizeResetCode } from "../../shared/password-reset";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ArrowRight, CheckCircle2, Eye, EyeOff, Loader2, Mail, ShieldCheck } from "lucide-react";
 import { AhoLogo } from "@/components/AhoLogo";
 import { Button } from "@/components/ui/button";
@@ -27,16 +29,12 @@ function ForgotPasswordPage() {
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [show, setShow] = useState(false);
+  const { cooldown, startCooldown } = useResetCooldown(email);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [cooldown, setCooldown] = useState(0);
   const [expires, setExpires] = useState<number>();
-  useEffect(() => {
-    if (!cooldown) return;
-    const timer = window.setTimeout(() => setCooldown((n) => Math.max(0, n - 1)), 1000);
-    return () => window.clearTimeout(timer);
-  }, [cooldown]);
+
 
   async function sendCode() {
     if (busy || cooldown > 0) return;
@@ -45,7 +43,7 @@ function ForgotPasswordPage() {
       const result = await requestPasswordCode(email);
       setEmail(result.target.kind === "email" ? result.target.email : result.target.phone);
       setCode("");
-      setCooldown(Math.max(0, result.resendAfterSeconds));
+      startCooldown(result.resendAfterSeconds);
       setExpires(result.expiresInSeconds);
       setStep("code");
       setNotice(resetSentText(result.target));
@@ -103,7 +101,7 @@ function ForgotPasswordPage() {
                 {notice && <p role="status" className="text-sm leading-7 text-muted-foreground">{notice}</p>}
                 {expires !== undefined && <p className="text-xs text-muted-foreground">صلاحية الكود: {Math.ceil(expires / 60)} دقائق من وقت طلبه.</p>}
                 <label className="block text-sm font-semibold">كود التحقق
-                  <input className={`${inputClass} text-center`} dir="ltr" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/\D/g, "").slice(0, 6))} disabled={busy} required />
+                  <input className={`${inputClass} text-center`} dir="ltr" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => setCode(normalizeResetCode(e.target.value))} disabled={busy} required />
                 </label>
                 <label className="block text-sm font-semibold">كلمة المرور الجديدة
                   <div className="relative">
@@ -117,11 +115,11 @@ function ForgotPasswordPage() {
               </>
             )}
             {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-            <Button className="h-12 w-full" type="submit" disabled={busy} aria-busy={busy}>{busy && <Loader2 className="animate-spin" />}{busy ? "جارٍ تنفيذ الطلب..." : step === "email" ? "إرسال كود الاستعادة" : "حفظ كلمة المرور الجديدة"}</Button>
+            <Button className="h-12 w-full" type="submit" disabled={busy || (step === "email" && cooldown > 0)} aria-busy={busy}>{busy && <Loader2 className="animate-spin" />}{busy ? "جارٍ تنفيذ الطلب..." : step === "email" ? (cooldown ? cooldown + " ث" : "إرسال كود الاستعادة") : "حفظ كلمة المرور الجديدة"}</Button>
             {step === "code" && (
               <div className="flex flex-wrap justify-between gap-2">
                 <Button type="button" variant="link" disabled={busy || cooldown > 0} onClick={sendCode}>{cooldown > 0 ? `إعادة الإرسال بعد ${cooldown} ثانية` : "إعادة إرسال الكود"}</Button>
-                <Button type="button" variant="ghost" disabled={busy} onClick={() => { setStep("email"); setCode(""); setError(""); setNotice(""); setPassword(""); setConfirm(""); setCooldown(0); }}>تعديل الإيميل أو الرقم</Button>
+                <Button type="button" variant="ghost" disabled={busy} onClick={() => { setStep("email"); setCode(""); setError(""); setNotice(""); setPassword(""); setConfirm(""); }}>تعديل الإيميل أو الرقم</Button>
               </div>
             )}
           </form>
