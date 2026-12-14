@@ -12,7 +12,7 @@ afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 
 it("Google Routes is used first when its key is set", async () => {
   vi.stubEnv("GOOGLE_MAPS_API_KEY", "g-key");
-  const fetch = vi.fn(async () => new Response(JSON.stringify({ routes: [{ distanceMeters: 4200, duration: "600s", polyline: { encodedPolyline: "_p~iF~ps|U_ulLnnqC" } }] })));
+  const fetch = vi.fn(async (_url: string, _init?: RequestInit) => new Response(JSON.stringify({ routes: [{ distanceMeters: 4200, duration: "600s", polyline: { encodedPolyline: "_p~iF~ps|U_ulLnnqC" } }] })));
   vi.stubGlobal("fetch", fetch);
   const res = await get({ request });
   expect(fetch.mock.calls[0]?.[0]).toBe("https://routes.googleapis.com/directions/v2:computeRoutes");
