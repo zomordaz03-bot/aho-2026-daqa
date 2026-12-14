@@ -77,7 +77,6 @@ export default function ProductDetails() {
     const selected = Object.entries(choices).map(([title, label]) => `${title}: ${label}`);
     if (note.trim()) selected.push(note.trim());
     cart.add(store, product, quantity, selected, extras);
-    router.replace("/cart");
   };
 
   const isFav = product ? favs.products.includes(product._id) : false;

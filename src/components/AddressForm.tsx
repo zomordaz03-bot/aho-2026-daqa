@@ -4,11 +4,11 @@ import { addressUpdateRequest } from "../../shared/address-write";
 import type { Address, Zone } from "@/lib/types";
 import { zoneIdOf } from "@/lib/delivery";
 import {
-  coordsForZone,
   resolveZones,
   serviceZoneGroups,
 } from "@/lib/zones";
-import { getStoredLocation, nearestZoneId } from "@/lib/geolocation";
+import { getStoredLocation, storeLocation } from "@/lib/geolocation";
+import { zoneAtPoint, addressCoverageError } from "../../shared/service-coverage";
 
 import { useState } from "react";
 import { AddressSearch } from "@/components/AddressSearch";
@@ -36,39 +36,36 @@ export function AddressForm({ address, onDone, onCancel }: Props) {
   const autoGeo = getStoredLocation();
 
   const [form, setForm] = useState(() => {
-    // عنوان جديد + عندنا موقع ملتقط → نقترح أقرب منطقة تلقائيًا
+    // Suggest only a server-defined area that contains the actual point.
     let suggestedZone = "";
     if (!address && autoGeo) {
-      suggestedZone =
-        nearestZoneId(
-          autoGeo.lat,
-          autoGeo.lng,
-          zones.map((z) => {
-            const c = coordsForZone(z);
-            return { _id: z._id, lat: c?.lat, lng: c?.lng };
-          }),
-        ) ?? "";
+      suggestedZone = zoneAtPoint(autoGeo, zones)?._id ?? "";
     }
     return {
-      label: address?.label || "المنزل",
+      label: address?.label || "",
       line1: address?.line1 || "",
       line2: address?.line2 || "",
       zoneId: zoneIdOf(address?.zoneId) || suggestedZone,
     };
   });
-  /** إحداثيات دقيقة لو العميل حدّد موقعه؛ غير كده بنستخدم مركز المنطقة. */
+  /** A real pin is required; selecting an area must not invent coordinates. */
   const [pinned, setPinned] = useState<{ lat: number; lng: number } | null>(() =>
     typeof address?.lat === "number" && typeof address?.lng === "number"
       ? { lat: address.lat, lng: address.lng }
-      : autoGeo
+      : !address && autoGeo
         ? { lat: autoGeo.lat, lng: autoGeo.lng }
         : null,
   );
   const [geoState, setGeoState] = useState<"idle" | "loading" | "error">("idle");
 
   const selectedZone = zones.find((z) => z._id === form.zoneId) ?? null;
-  /** السيرفر بيرفض العنوان من غير lat/lng، فبنبعت مركز المنطقة كقيمة افتراضية. */
-  const coords = pinned ?? coordsForZone(selectedZone) ?? null;
+  const coords = pinned;
+
+  function applyPoint(point: { lat: number; lng: number }, line1?: string) {
+    setPinned(point);
+    const zone = zoneAtPoint(point, zones);
+    setForm((previous) => ({ ...previous, zoneId: zone?._id ?? "", ...(line1 ? { line1 } : {}) }));
+  }
 
   function useMyLocation() {
     if (typeof navigator === "undefined" || !navigator.geolocation) {
@@ -78,18 +75,23 @@ export function AddressForm({ address, onDone, onCancel }: Props) {
     setGeoState("loading");
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        setPinned({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+        const point = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        storeLocation(point.lat, point.lng);
+        applyPoint(point);
         setGeoState("idle");
       },
       () => setGeoState("error"),
-      { enableHighAccuracy: true, timeout: 10000 },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 },
     );
   }
 
   const save = useMutation({
-    mutationFn: () => {
+    mutationFn: async () => {
       if (!selectedZone) throw new Error("اختار منطقة من مناطق الخدمة المتاحة");
       if (!coords) throw new Error("محتاجين نحدد موقع المنطقة — جرّب زرار «استخدم موقعي الحالي»");
+      const fresh = resolveZones(await api<Zone[]>("/customer/zones"));
+      const issue = addressCoverageError(form.zoneId, coords, fresh);
+      if (issue) throw new Error(issue);
       const input = { ...form, lat: coords.lat, lng: coords.lng };
       const request = address ? addressUpdateRequest(address._id, input) : null;
       const body = JSON.stringify(input);
@@ -106,14 +108,13 @@ export function AddressForm({ address, onDone, onCancel }: Props) {
     },
   });
 
-  const valid = form.line1.trim().length > 2 && !!selectedZone;
+  const valid = form.line1.trim().length > 2 && !!selectedZone && !!coords && !addressCoverageError(form.zoneId, coords, zones);
 
   return (
     <div className="mt-3 bg-card border border-[var(--brand)]/30 rounded-2xl p-4 space-y-3">
       <p className="text-sm font-bold">{address ? "تعديل العنوان" : "عنوان توصيل جديد"}</p>
       <AddressSearch point={coords} onSelect={(result) => {
-        setPinned({ lat: result.lat, lng: result.lng });
-        setForm((previous) => ({ ...previous, line1: result.label }));
+        applyPoint({ lat: result.lat, lng: result.lng }, result.label);
       }} />
       <input
         placeholder="مسمى العنوان (المنزل، العمل)"
@@ -166,15 +167,16 @@ export function AddressForm({ address, onDone, onCancel }: Props) {
         <span className="text-[11px] text-muted-foreground">
           {pinned
             ? "تم تحديد موقعك بدقة ✓"
-            : coords
-              ? "هنستخدم مركز المنطقة المختارة"
-              : "اختر المنطقة الأول"}
+            : "حدد موقع العنوان الأول"}
         </span>
       </div>
       {geoState === "error" && (
         <p className="text-[11px] text-destructive">
-          مش قادرين نوصل لموقعك — فعّل صلاحية الموقع أو كمّل بمركز المنطقة.
+          مش قادرين نوصل لموقعك — فعّل صلاحية الموقع أو ابحث عن مكان العنوان.
         </p>
+      )}
+      {pinned && !zoneAtPoint(pinned, zones) && !zonesQ.isPending && (
+        <p className="text-xs text-destructive">الموقع الحالي خارج مناطق الخدمة المتاحة. مش هنختار منطقة تانية بدل موقعك.</p>
       )}
       {save.isError && (
         <p className="text-xs text-destructive">

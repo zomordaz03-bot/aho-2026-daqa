@@ -1,3 +1,28 @@
+## Arabic native text shaping (13 December 2026)
+- [x] Review LocationPicker/Paper button, shared Text/TextInput adapter, theme/navigation/font loading, design tokens, native icon renderer, and web font declarations. All six Cairo files contain Arabic GSUB data; no font asset/colour/size/flow change.
+- [x] Remove explicit numeric tracking from Arabic native text after flattening styles; preserve static weights, nested labels, input values/placeholders and intentional Latin/OTP/icon spacing.
+- [x] Mobile 326/326 and web 160/160 pass. Actual shared adapter tests cover nested Arabic, Text/Input values/placeholders, zero/positive tracking, static weights and unchanged icons/OTP. HarfBuzz shapes four Arabic phrases with all six bundled faces and no missing glyphs; preview confirms all six web faces/input Cairo loading.
+- [ ] Native iPhone/Android visual confirmation and installed-client rollout require an updated app/device; no native rendering, OTA, binary or publication claimed. Font-load failure handling and PDF export are separate paths and unchanged.
+
+## Basket addition and return (13 December 2026)
+- [x] Keep native quick/options and web quick additions in the store; preserve explicit basket/checkout controls and existing cart writes.
+- [x] Read other entry points: native/web product details, market/kiosk delegation, native flash-sale add, web deal store links, prescription attachment/explicit continue, native reorder explicit basket action, both group checkout actions and both checkout headers. Fixed native product-detail replace; explicit reorder/group/continue actions remain intentional. Navigation is client-owned; no settlement rows, jobs or server/cart writes changed.
+- [x] Basket arrow returns to its active store on both clients; Android hardware back shares the native policy.
+- [x] Native 321/321 and web 160/160 pass (actual add callbacks and basket/checkout back policy). Isolated preview passes add-without-navigation, explicit basket opening, store return with retained product and direct basket return; no real customer writes.
+- [ ] Updated installed Android/iPhone release and physical device acceptance await OTA/new binary; no publication or version change in this request.
+
+## New-account address and location (13 December 2026)
+- [x] Remove first-governorate/nearest-area guesses; clear wrong areas on GPS/search, preserve reverse-geocoded native governorate, require a real pin and fresh server geometry before web saves. New web address labels start blank; no auto-save added.
+- [x] Isolated preview with an empty new-account address book: Cairo GPS leaves area blank and blocks save; Gamalia GPS selects its official area. No address writes. Final mobile 317/317 and web 159/159 pass, including registration no-address assertion; edited native screens pass syntax bundling and preview build OK.
+- [x] Reviewed general mobile/web registration paths: neither creates an address. Owner reports every new account is affected, not one named account; registration regression asserts no address request/body.
+- [ ] A real official-backend new-account response is still needed to establish why a saved Home row appears; no account/OTP creation or address deletion performed. Backend owner can verify registration defaults and address-list rows. Native GPS/device checks and installed-client rollout require an updated app.
+
+## Cross-platform visual identity (13 December 2026)
+- [x] Match Cairo faces/weights across web and native sources, including inputs and navigation fonts; preserve icons and behaviour. Web now serves the same six static faces bundled on native; align web bottom-bar height, Home outline and caption size with the current native shared layout.
+- [x] Mobile 315/315 and web 157/157 pass. Preview loads all six weights; input/button/title typography and Arabic/English directions pass. Home navigation checks pass at 390/1280px.
+- [x] Compare core identity with Android 2.2.12 APK: the same bundled Cairo 400/600/700/800 files are present byte-for-byte; retain current centred Home and newer button/direction fixes rather than reverting application logic.
+- [ ] Pixel-level whole-screen parity on installed Android/iPhone awaits device rendering of an updated test binary/compatible OTA and reference screenshots; no native binary or OTA is published in this task.
+
 ## Profile phone verification and workspace reconnect
 - [x] Add profile WhatsApp verification and contextual standard/quick checkout hints, preserving server-owned eligibility and payment/login behaviour.
 - [x] Mobile 315/315 and web 157/157 pass. Isolated preview verifies profile entry/cancel, invalid code, resend cooldown, Arabic OTP, explicit server-confirmed badge, unknown/exempt/error states, and checkout-to-profile navigation with basket retained.

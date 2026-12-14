@@ -46,7 +46,7 @@ export function ConfirmDialog({ visible, title, body, cancelLabel, confirmLabel,
 const styles = StyleSheet.create({
   overlay: { flex: 1 },
   viewport: { flex: 1, justifyContent: "center", alignItems: "center", padding: spacing.lg },
-  panel: { width: "100%", maxWidth: 440, maxHeight: "90%", borderRadius: radius.sm, borderWidth: 1, overflow: "hidden", direction: "rtl" },
+  panel: { width: "100%", maxWidth: 440, maxHeight: "90%", borderRadius: radius.sm, borderWidth: 1, overflow: "hidden" },
   title: { textAlign: "left", paddingHorizontal: spacing.xl, paddingTop: spacing.xl, paddingBottom: spacing.md, lineHeight: 32 },
   content: { paddingHorizontal: spacing.xl, paddingBottom: spacing.lg },
   body: { textAlign: "left" },

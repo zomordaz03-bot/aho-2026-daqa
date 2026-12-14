@@ -2,6 +2,7 @@ import { usePathname, useRouter } from "expo-router";
 import { IconButton, useTheme } from "react-native-paper";
 import { MaterialCommunityIcons } from "@/components/Icon";
 import { usePrefs } from "@/lib/prefs";
+import { cart } from "@/lib/cart";
 import { goBackSafely } from "@/lib/back-navigation";
 import { dirIcon } from "@/lib/direction";
 
@@ -15,6 +16,6 @@ export function BackButton({ color, onPress }: { color?: string; onPress?: () =>
     iconColor={color ?? colors.onSurface}
     size={24}
     accessibilityLabel={t("رجوع", "Back")}
-    onPress={onPress ?? (() => goBackSafely(router, pathname))}
+    onPress={onPress ?? (() => goBackSafely(router, pathname, cart.get().storeId))}
   />;
 }

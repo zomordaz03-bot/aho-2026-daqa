@@ -19,7 +19,7 @@ export default function InAppWeb() {
   // Only official AHO pages may open here.
   const safe = officialPageUrl(url) && typeof url === "string" ? url : OFFICIAL_SITE;
   return (
-    <SafeAreaView style={{ flex: 1 }} edges={[]}>
+    <SafeAreaView style={{ flex: 1 }} edges={["bottom"]}>
       <BrandAppbar>
         <Appbar.Action icon={dirIcon("arrow-right")} accessibilityLabel="رجوع" onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/profile"))} />
         <Appbar.Content title={title || "AHO"} />

@@ -117,7 +117,7 @@ export default function Payment() {
   const locked = Boolean(gatewayUrl.current);
 
   return (
-    <View style={{ flex: 1, backgroundColor: c.background }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: c.background }} edges={["bottom"]}>
       <PageHeader title="إتمام الدفع" subtitle={isPlus ? "AHO Plus" : orderId ? `طلب #${orderId.slice(-6)}` : undefined} onBack={later} />
       <View style={[styles.amountCard, { backgroundColor: c.surface, borderColor: c.outlineVariant }]}>
         <Text style={{ fontSize: 14, color: c.onSurfaceVariant, textAlign: "left" }}>المبلغ المطلوب</Text>
@@ -206,7 +206,7 @@ export default function Payment() {
       <Snackbar visible={!!toast} onDismiss={() => setToast(null)} duration={4000}>
         {toast ?? ""}
       </Snackbar>
-    </View>
+    </SafeAreaView>
   );
 }
 

@@ -219,7 +219,7 @@ export default function Home() {
                   ? addressLine(address) ?? "اختار عنوانك"
                   : detected?.zoneName
                       ? `${detected.zoneName}${detected.street ? ` · ${detected.street}` : ""}`
-                      : "اختار عنوانك"}
+                      : detected?.governorateAr ?? "اختار عنوانك"}
               </Text>
               <MaterialCommunityIcons name="chevron-down" size={iconSize.inline} color={BRAND_ON} />
             </View>

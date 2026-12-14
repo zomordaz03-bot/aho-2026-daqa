@@ -240,6 +240,7 @@ export const EN: Record<string, string> = {
  "استخدم": "Use",
  "استخدم كود AHO50 عند الدفع": "Use code AHO50 at checkout",
  "استخدم موقعي الحالي": "Use my current location",
+ "الموقع الحالي خارج مناطق الخدمة المتاحة. مش هنختار منطقة تانية بدل موقعك.": "Your current location is outside the available service areas. We will not select another area instead.",
  "استرداد": "Refund",
  "استعد لاستلام طلبك": "Get ready to receive your order",
  "استكشف": "Explore",

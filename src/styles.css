@@ -2,6 +2,51 @@
 @source "../src";
 @import "tw-animate-css";
 
+
+/* Identical static Cairo faces are bundled by Android/iOS and served here. */
+@font-face {
+  font-family: "Cairo";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/__l5e/assets-v1/6fb968a7-e38c-4be9-bdfe-7d7e05394d58/Cairo_400Regular.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Cairo";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/__l5e/assets-v1/909bf338-179f-42b7-a490-f5e5831bb643/Cairo_500Medium.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Cairo";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/__l5e/assets-v1/9a97a36f-1a69-451e-a780-2e64de6cd61b/Cairo_600SemiBold.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Cairo";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/__l5e/assets-v1/3bbc61db-4177-4d02-a292-b82ea45e2aee/Cairo_700Bold.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Cairo";
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("/__l5e/assets-v1/f04c191e-d9b8-43d2-b257-a39ffac3c5bd/Cairo_800ExtraBold.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Cairo";
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url("/__l5e/assets-v1/38349c75-ed84-4977-932f-8b921455528a/Cairo_900Black.ttf") format("truetype");
+}
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {

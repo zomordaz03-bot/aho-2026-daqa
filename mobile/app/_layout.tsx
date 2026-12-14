@@ -18,6 +18,7 @@ import * as Font from "expo-font";
 import ExpoMaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { MaterialCommunityIcons } from "@/components/Icon";
 import { darkTheme, lightTheme } from "@/lib/theme";
+import { CAIRO } from "@/lib/typography";
 import { usePrefs } from "@/lib/prefs";
 import { requestPushPermission } from "@/lib/push-permission";
 import { registerForPush } from "@/lib/notifications";
@@ -34,6 +35,7 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { installCrashReporter } from "@/lib/crash-reporter";
 import { installAndroidTextFix } from "@/lib/text-fix";
 import { installLiveTranslation } from "@/lib/translate";
+import { cart } from "@/lib/cart";
 import { goBackSafely } from "@/lib/back-navigation";
 import { LaunchSplash } from "@/components/LaunchSplash";
 import { LaunchAds } from "@/components/LaunchAds";
@@ -47,7 +49,7 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function RootLayout() {
   const scheme = useColorScheme();
-  const { theme: mode } = usePrefs();
+  const { theme: mode, isRTL } = usePrefs();
   const [ready, setReady] = useState(false);
   const [launchDone, setLaunchDone] = useState(false);
   const finishLaunch = useCallback(() => setLaunchDone(true), []);
@@ -76,6 +78,12 @@ export default function RootLayout() {
   const theme = isDark ? darkTheme : lightTheme;
   const navigationTheme = useMemo(() => ({
     ...(isDark ? DarkTheme : DefaultTheme),
+    fonts: {
+      regular: { fontFamily: CAIRO.regular, fontWeight: "normal" as const },
+      medium: { fontFamily: CAIRO.medium, fontWeight: "normal" as const },
+      bold: { fontFamily: CAIRO.bold, fontWeight: "normal" as const },
+      heavy: { fontFamily: CAIRO.heavy, fontWeight: "normal" as const },
+    },
     colors: {
       ...(isDark ? DarkTheme : DefaultTheme).colors,
       background: theme.colors.background,
@@ -103,9 +111,11 @@ export default function RootLayout() {
     Font.loadAsync({
       ...ExpoMaterialCommunityIcons.font,
       Cairo_400Regular: require("../assets/fonts/Cairo_400Regular.ttf"),
+      Cairo_500Medium: require("../assets/fonts/Cairo_500Medium.ttf"),
       Cairo_600SemiBold: require("../assets/fonts/Cairo_600SemiBold.ttf"),
       Cairo_700Bold: require("../assets/fonts/Cairo_700Bold.ttf"),
       Cairo_800ExtraBold: require("../assets/fonts/Cairo_800ExtraBold.ttf"),
+      Cairo_900Black: require("../assets/fonts/Cairo_900Black.ttf"),
     })
       .catch(() => {})
       .finally(() => {
@@ -127,7 +137,7 @@ export default function RootLayout() {
   if (!ready) return null;
 
   return (
-    <GestureHandlerRootView style={{ flex: 1, backgroundColor: theme.colors.background }}>
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: theme.colors.background, direction: isRTL ? "rtl" : "ltr" }}>
       <SafeAreaProvider>
         <QueryClientProvider client={client}>
           <PaperProvider
@@ -291,7 +301,7 @@ function AndroidBack() {
     const sub = BackHandler.addEventListener("hardwareBackPress", () => {
       const atRoot = ["/", "/home"].includes(pathname);
       if (!atRoot) {
-        goBackSafely(router, pathname);
+        goBackSafely(router, pathname, cart.get().storeId);
         return true;
       }
       const now = Date.now();

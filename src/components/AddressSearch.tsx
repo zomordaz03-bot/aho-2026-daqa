@@ -6,7 +6,7 @@ import type { AddressSuggestion } from "../../shared/address-search";
 
 export function AddressSearch({ point, onSelect }: { point: { lat: number; lng: number } | null; onSelect: (result: AddressSuggestion) => void }) {
   const search = useAddressSearch(searchAddresses, point);
-  return <div className="space-y-2" dir="rtl">
+  return <div className="space-y-2">
     <div className="flex items-center gap-2 rounded-lg border border-input bg-background px-3">
       <Search className="size-4 shrink-0 text-muted-foreground" />
       <input aria-label="ابحث عن شارع أو مكان" placeholder="ابحث عن شارع أو مكان" value={search.query} onChange={(e) => search.changeQuery(e.target.value)} className="h-11 min-w-0 flex-1 bg-transparent text-sm outline-none" autoComplete="off" maxLength={160} />
