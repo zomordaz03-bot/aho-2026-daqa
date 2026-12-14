@@ -1,5 +1,6 @@
+import { SafeModal } from "@/components/SafeModal";
 import { useState } from "react";
-import { FlatList, Modal, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
+import { FlatList, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import { Button, IconButton, Text, TextInput, TouchableRipple, useTheme } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
@@ -89,13 +90,13 @@ export function MarketCatalogue(props: Props) {
           </View>
         </View>;
       }} />
-    <Modal visible={panel !== null} transparent animationType="slide" onRequestClose={() => setPanel(null)}>
+    <SafeModal visible={panel !== null} transparent animationType="slide" onRequestClose={() => setPanel(null)}>
       <View style={[styles.modal, { backgroundColor: c.backdrop }]}><SafeAreaView edges={["bottom"]} style={[styles.panel, { backgroundColor: c.surface }]}>
         <View style={styles.panelHeading}><Text variant="titleLarge">{panel === "sort" ? t("ترتيب", "Sort") : t("تصفية", "Filter")}</Text><IconButton icon="close" accessibilityLabel={t("إغلاق", "Close")} onPress={() => setPanel(null)} /></View>
         {panel === "sort" ? sorts.map((s) => <Button key={s.key} mode={sort === s.key ? "contained-tonal" : "text"} onPress={() => { props.onSort(s.key); setPanel(null); }}>{s.label}</Button>) : <Button icon={available ? "checkbox-marked" : "checkbox-blank-outline"} onPress={props.onAvailable}>{t("المتاح فقط", "Available only")}</Button>}
         <Button mode="contained" onPress={() => setPanel(null)}>{t("عرض المنتجات", "Show products")}</Button>
       </SafeAreaView></View>
-    </Modal>
+    </SafeModal>
   </SafeAreaView>;
 }
 
