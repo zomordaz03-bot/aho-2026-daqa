@@ -68,7 +68,7 @@ export default function Addresses() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1 }} edges={[]}>
+    <SafeAreaView style={{ flex: 1 }} edges={["bottom"]}>
       <BrandAppbar>
         <BackButton />
         <Appbar.Content title="عناوين التوصيل" />

@@ -80,7 +80,7 @@ function LoginPage() {
   };
 
   return (
-    <div className="login-reference" dir="rtl">
+    <div className="login-reference">
       <header className="login-reference-header">
         <div className="login-reference-ring" aria-hidden="true" />
         <div className="login-reference-ring login-reference-ring-inner" aria-hidden="true" />

@@ -89,7 +89,7 @@ export default function NotificationsScreen() {
 
   if (!authed) {
     return (
-      <SafeAreaView style={{ flex: 1 }} edges={[]}>
+      <SafeAreaView style={{ flex: 1 }} edges={["bottom"]}>
         <BrandAppbar>
           <BackButton />
           <Appbar.Content title={t("الإشعارات", "Notifications")} />
@@ -105,7 +105,7 @@ export default function NotificationsScreen() {
   }
 
   return (
-    <SafeAreaView style={{ flex: 1 }} edges={[]}>
+    <SafeAreaView style={{ flex: 1 }} edges={["bottom"]}>
       <BrandAppbar>
         <BackButton />
         <Appbar.Content

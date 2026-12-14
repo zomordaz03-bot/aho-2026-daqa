@@ -1,4 +1,5 @@
-import { describe, expect, it, beforeEach } from "vitest";
+import { readFileSync } from "node:fs";
+import { describe, expect, it, beforeEach, vi } from "vitest";
 import { cartActions, getCartSnapshot } from "../cart";
 import type { Product } from "../types";
 
@@ -40,4 +41,18 @@ describe("web cart store snapshot immutability", () => {
     expect(Object.is(first, second)).toBe(false);
     expect(second.items[0]?.quantity).toBe(3);
   });
+});
+
+it("web quick add retains the store screen instead of navigating to basket or checkout", () => {
+  cartActions.clear();
+  const source = readFileSync(new URL("../../routes/_app.store.$id.tsx", import.meta.url), "utf8");
+  const callback = source.slice(source.indexOf("  const quickAdd ="), source.indexOf("  const cartTotals ="))
+    .replace("(p: Product)", "(p)");
+  const nav = vi.fn();
+  const create = new Function("cart", "id", "cartActions", "toast", "formatEGP", "nav", "q", "isAhoKiosk", "setOpenProduct", "confirm", callback + "\nreturn quickAdd;");
+  const quickAdd = create(getCartSnapshot(), "store-1", cartActions, { success: vi.fn() }, () => "", nav,
+    { data: { store: { type: "restaurant" } } }, () => false, vi.fn(), () => true) as (p: Product) => void;
+  quickAdd(sampleProduct);
+  expect(getCartSnapshot().items[0]?.quantity).toBe(1);
+  expect(nav).not.toHaveBeenCalled();
 });

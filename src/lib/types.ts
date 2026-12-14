@@ -9,6 +9,9 @@ export interface Zone {
   governorateAr?: string;
   governorateId?: string;
   deliverable?: boolean;
+  active?: boolean;
+  boundary?: { type: "Polygon"; coordinates: number[][][] };
+  radiusKm?: number;
   lat?: number;
   lng?: number;
 }

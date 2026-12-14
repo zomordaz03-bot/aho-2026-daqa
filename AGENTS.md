@@ -11,7 +11,7 @@
 
 ## Mobile app (mobile/) rules
 - Both address forms use shared/address-write for PUT updates; the official backend rejects PATCH with 405, while default selection uses POST /default.
-- Native typography uses bundled static Cairo faces through the existing text adapter and Paper font variants; load them before first render and preserve icon fonts to avoid offline/font-weight differences.
+- Web and native typography use identical static Cairo faces (400/500/600/700/800/900), CDN pointers on web and bundled fonts on native; load native faces before first render and use them in Paper/navigation and the text adapter while preserving icon/custom fonts, so platform defaults and synthetic weights cannot drift.
 - Home tab presses replace filters with shared mainHomeSearch defaults on both clients; native listeners reset the mounted Home list even when that tab is already focused.
 - CI rules live in scripts/AGENTS.md.
 - More mobile rules live in mobile/AGENTS.md.
@@ -65,3 +65,5 @@
 - Map styles live in shared/map-config; server-only MAPBOX_STYLE_STREETS/DARK overrides and MAPBOX_STYLE_VERSION drive public no-store config, refreshed by clients on map open/resume and every minute; only versioned tile URLs enter private caches, and provider errors stay in redacted server logs.
 
 - Profile and checkout share account-scoped phone status and memory-only WhatsApp challenges; only explicit server verification shows a verified badge, never checkout exemption, and the official backend owns order eligibility. Unsupported checkout status preserves pre-deployment behaviour.
+
+- Product additions never navigate automatically; basket back targets its active store on web and native (including Android hardware back), because tab history can otherwise send shoppers home.

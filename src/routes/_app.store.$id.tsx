@@ -103,7 +103,6 @@ function StorePage() {
         },
       },
     });
-    if (q.data?.store && q.data.store.type !== "grocery" && !isAhoKiosk(q.data.store)) nav({ to: "/cart" });
   };
 
   const cartTotals = useMemo(

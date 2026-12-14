@@ -19,7 +19,6 @@ import {
   type AddressInput,
 } from "@/lib/addresses";
 import { zonesQuery } from "@/lib/queries";
-import { groupByGovernorate } from "@/lib/zones";
 import { addressCoverageError, zoneAtPoint } from "@/lib/service-coverage";
 import { addressFromPoint, detectLocation, getDetectedLocation } from "@/lib/geo";
 import { ACCENT, BRAND } from "@/lib/theme";
@@ -96,10 +95,18 @@ export default function AddressForm() {
   }, [id]);
 
   const allZones = zones.data ?? [];
-  const groups = useMemo(() => groupByGovernorate(allZones), [allZones]);
   const selectedZone = allZones.find((z) => z._id === form.zoneId);
-  const [gov, setGov] = useState<string | null>(null);
-  const activeGov = gov ?? selectedZone?.governorateAr ?? groups[0]?.name ?? null;
+  const [gov, setGov] = useState<string | null>(() => id ? null : getDetectedLocation()?.governorateAr ?? null);
+  const activeGov = gov ?? selectedZone?.governorateAr ?? null;
+  useEffect(() => {
+    if (id || manualZone.current || !zones.data) return;
+    setForm((previous) => {
+      if (typeof previous.lat !== "number" || typeof previous.lng !== "number") return previous;
+      const match = zoneAtPoint({ lat: previous.lat, lng: previous.lng }, zones.data);
+      const zoneId = match?._id ?? "";
+      return zoneId === previous.zoneId ? previous : { ...previous, zoneId };
+    });
+  }, [id, zones.data]);
 
   // The pin fills the address text, but the customer may type it by hand instead.
   const [locating, setLocating] = useState(false);
@@ -127,10 +134,11 @@ export default function AddressForm() {
   const onPin = (p: { lat: number; lng: number }) => {
     // Dragging the map means "use the map", so the pin's address fills the field again.
     manualLine.current = false;
+    const z = zoneAtPoint(p, allZones);
+    setGov(z?.governorateAr ?? null);
     setForm((f) => {
       const next = { ...f, lat: p.lat, lng: p.lng };
-      if (!manualZone.current) {
-        const z = zoneAtPoint(p, allZones);
+      if (!manualZone.current || !z || z._id !== f.zoneId) {
         next.zoneId = z?._id ?? "";
       }
       return next;
@@ -210,7 +218,7 @@ export default function AddressForm() {
             setLocating(false);
             const point = { lat: result.lat, lng: result.lng };
             const zone = zoneAtPoint(point, allZones);
-            if (zone?.governorateAr) setGov(zone.governorateAr);
+            setGov(zone?.governorateAr ?? null);
             setForm((previous) => ({ ...previous, ...point, line1: result.label, zoneId: zone?._id ?? "" }));
             setJump(point);
           }} />
@@ -220,6 +228,7 @@ export default function AddressForm() {
             key={editing?._id ?? "new"}
             value={typeof form.lat === "number" && typeof form.lng === "number" ? { lat: form.lat, lng: form.lng } : null}
             onChange={onPin}
+            onLocated={setGov}
             zones={allZones}
             jump={jump}
             height={mapHeight}

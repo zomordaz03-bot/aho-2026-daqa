@@ -76,7 +76,7 @@ function ForgotPasswordPage() {
 
   const inputClass = "mt-2 h-12 w-full rounded-lg border border-input bg-background px-3 text-base focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-60";
   return (
-    <div dir="rtl" className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background">
       <header className="mx-auto flex max-w-lg items-center justify-between px-5 py-6">
         <Button asChild variant="ghost" size="icon"><Link to="/login" aria-label="الرجوع لتسجيل الدخول"><ArrowRight /></Link></Button>
         <AhoLogo size={44} showText={false} />
