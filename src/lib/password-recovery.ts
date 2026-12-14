@@ -19,7 +19,7 @@ async function recoveryRequest(path: string, payload: object, target: ResetTarge
     body: JSON.stringify(payload),
   });
   const body = await response.json().catch(() => null);
-  if (!response.ok || !body || body.ok === false || body.success === false) {
+  if (!response.ok || !body || typeof body !== "object" || Array.isArray(body) || !Object.keys(body).length || body.ok === false || body.success === false) {
     const message = body?.message || (typeof body?.error === "string" ? body.error : null) || undefined;
     const reason = typeof body?.reason === "string" ? body.reason : typeof body?.code === "string" ? body.code : undefined;
     throw new Error(resetErrorText(target, response.ok ? 400 : response.status, reason, message));
