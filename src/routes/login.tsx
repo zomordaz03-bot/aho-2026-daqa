@@ -80,7 +80,7 @@ function LoginPage() {
   };
 
   return (
-    <div className="login-reference">
+    <div className="login-reference login-reference-new">
       <header className="login-reference-header">
         <div className="login-reference-ring" aria-hidden="true" />
         <div className="login-reference-ring login-reference-ring-inner" aria-hidden="true" />
@@ -88,7 +88,7 @@ function LoginPage() {
           <Link to="/home" aria-label="رجوع"><ArrowRight /></Link>
         </Button>
         <div className="mx-auto max-w-md text-center">
-          <div className="login-reference-logo"><img src={loginLogo.url} alt="AHO — All Home Orders" /></div>
+          <div className="login-reference-logo"><img src={loginLogo.url} alt="AHO — All Home Orders" width={236} height={140} fetchPriority="high" /></div>
           <p className="login-reference-slogan">دايما جمبك.. دايما في خدمتك</p>
           <div className="mx-auto mt-2 h-[3px] w-12 bg-brand-accent" />
         </div>
@@ -136,7 +136,7 @@ function LoginPage() {
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
                 aria-label={showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+                className="login-reference-eye absolute left-3 top-1/2 -translate-y-1/2"
               >
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </Button>
