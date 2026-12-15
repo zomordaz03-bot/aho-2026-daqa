@@ -1,6 +1,7 @@
 ## Preview social sign-in (15 December 2026)
-- [x] Show Google and Apple buttons on the preview login screen, explicitly labelled as presentation-only; preserve official AHO accounts and native sign-in.
-- [ ] Actual browser sign-in awaits the owner's choice and verified Google web origins / Apple Services ID and return URL. No Cloud Auth provider changes.
+- [x] Owner chose actual browser sign-in using official AHO accounts, not presentation-only buttons; retain native authentication and no Cloud Auth changes.
+- [ ] Wire and test Google Identity Services / Apple web proof exchange and missing-phone completion.
+- [ ] Google live acceptance needs authorized JavaScript origins; Apple activation needs the owner's Services ID and registered Return URL. No provider credentials or consent may be fabricated.
 
 ## Test APK 2.2.12 (15 December 2026)
 - [x] Clean temporary staging build from current source; mobile tests 340/340 pass. Fixed the AppSnackbar self-import that stopped the release JS bundle.
