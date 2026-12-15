@@ -1,5 +1,8 @@
 // English translations of the app's Arabic UI strings (regenerate with the translation script).
 export const EN: Record<string, string> = {
+ "تسوق حسب الفئة": "Shop by category",
+ "الجمال": "Beauty",
+ "ركن الأكل": "Food corner",
  "تعديل الإيميل أو الرقم": "Change email or number",
  "البريد الإلكتروني أو رقم الموبايل": "Email or mobile number",
  "اكتب إيميلك أو رقم موبايلك. لو كتبت الإيميل هيوصلك الكود على الإيميل، ولو كتبت الموبايل هيوصلك على واتساب.": "Enter your email or mobile number. An email gets the code by email; a mobile number gets it on WhatsApp.",
@@ -1374,3 +1377,4 @@ export const EN: Record<string, string> = {
  "طلبك بيتجهّز للاستلام": "Your order is being prepared for pickup",
  "طلبك شغال": "Your order is in progress",
 };
+
