@@ -56,3 +56,19 @@ describe("email OTP password recovery", () => {
     await expect(requestPasswordCode("tester@example.com")).rejects.toThrow("Mail unavailable");
   });
 });
+import { requestRegisterCode } from "../otp";
+
+it.each([{ sent: false }, { ok: true, data: { sent: false } }, { success: false }, { ok: true, data: { success: false } }, {}])("rejects an unconfirmed dispatch %j", async body => {
+  mockResponse(body);
+  await expect(requestRegisterCode("test@example.com")).rejects.toThrow();
+  mockResponse(body);
+  await expect(requestPasswordCode("test@example.com")).rejects.toThrow();
+});
+it("requests registration without cookies or automatic replays", async () => {
+  const send = mockResponse({ ok: true, data: { sent: true } });
+  await requestRegisterCode(" Test@Example.com ");
+  expect(send).toHaveBeenCalledTimes(1);
+  expect(send).toHaveBeenCalledWith("/api/proxy/auth/request-otp", expect.objectContaining({
+    credentials: "omit", body: JSON.stringify({ email: "test@example.com", purpose: "register" }),
+  }));
+});
