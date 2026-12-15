@@ -1,3 +1,4 @@
+import { codeRequestAccepted } from "../../shared/code-delivery";
 import { z } from "zod";
 import { forgotPasswordBody, parseResetTarget, resetErrorText, resetPasswordBody, RESET_FIELD, type ResetTarget } from "../../shared/password-reset";
 
@@ -23,6 +24,9 @@ async function recoveryRequest(path: string, payload: object, target: ResetTarge
     const message = body?.message || (typeof body?.error === "string" ? body.error : null) || undefined;
     const reason = typeof body?.reason === "string" ? body.reason : typeof body?.code === "string" ? body.code : undefined;
     throw new Error(resetErrorText(target, response.ok ? 400 : response.status, reason, message));
+  }
+  if (path === "forgot-password" && !codeRequestAccepted(body)) {
+    throw new Error(resetErrorText(target, response.status, body.reason ?? body.code, "تعذر إرسال الكود"));
   }
   return body.data ?? body;
 }

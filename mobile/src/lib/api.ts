@@ -1,3 +1,4 @@
+import { codeRequestAccepted } from "../../../shared/code-delivery";
 import { useSyncExternalStore } from "react";
 import { getDeviceId } from "./device-id";
 import { KEYS, accountGeneration, accountOwner, bindAccount, clearAccountData } from "./storage";
@@ -385,6 +386,10 @@ export async function api<T = unknown>(path: string, opts: ApiOptions = {}): Pro
   }
 
   if (generation !== accountGeneration()) throw new ApiError("تعذّر تنفيذ الطلب", 0);
+  const requestingCode = path === "/auth/request-otp" || path === "/auth/forgot-password";
+  if (requestingCode && res.ok && !codeRequestAccepted(body)) {
+    throw new ApiError("تعذر إرسال الكود", res.status, errorReason(body));
+  }
   const recovery = path === "/auth/forgot-password" || path === "/auth/reset-password";
   if (!res.ok || body?.ok === false || body?.success === false || (recovery && res.status !== 204 && (!body || typeof body !== "object" || Array.isArray(body) || !Object.keys(body).length))) {
     const error = new ApiError(
