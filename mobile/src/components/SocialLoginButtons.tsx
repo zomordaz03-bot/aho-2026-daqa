@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import * as AppleAuthentication from "expo-apple-authentication";
 import { LOGIN_COLORS as C } from "@/lib/brand-colors";
-import { SocialCancelled, socialLogin, socialProviders } from "@/lib/social-login";
+import { SocialCancelled, SocialContinuesInBrowser, socialLogin, socialProviders, type SocialResult } from "@/lib/social-login";
 import type { SocialProvider } from "@/lib/social-auth";
 
 /** Loads the buttons this phone can show; empty until AHO turns the feature on. */
@@ -35,15 +35,24 @@ function GoogleMark() {
   );
 }
 
+/** Apple logo for the Android button (Apple's guidelines: black button, white mark). */
+function AppleMark() {
+  return (
+    <Svg width={18} height={20} viewBox="0 0 384 512" accessibilityElementsHidden importantForAccessibility="no">
+      <Path fill="#FFFFFF" d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z" />
+    </Svg>
+  );
+}
+
 type Props = {
   providers: SocialProvider[];
   disabled?: boolean;
   onBusy?: (busy: boolean) => void;
-  onDone: (result: { needsPhone: boolean; isNewUser: boolean }) => void;
+  onDone: (result: SocialResult) => void;
   onError: (message: string) => void;
 };
 
-/** "أو" divider + Google (and Apple on iPhone) side by side, one row tall. */
+/** "أو" divider + Google and Apple side by side, one row tall. */
 export function SocialLoginButtons({ providers, disabled, onBusy, onDone, onError }: Props) {
   const [busy, setBusy] = useState<SocialProvider | null>(null);
   if (!providers.length) return null;
@@ -56,7 +65,10 @@ export function SocialLoginButtons({ providers, disabled, onBusy, onDone, onErro
     try {
       onDone(await socialLogin(provider));
     } catch (e) {
-      if (!(e instanceof SocialCancelled)) onError(e instanceof Error ? e.message : "تعذر تسجيل الدخول");
+      // Android Apple continues in the browser; app/apple-auth finishes it.
+      if (!(e instanceof SocialCancelled) && !(e instanceof SocialContinuesInBrowser)) {
+        onError(e instanceof Error ? e.message : "تعذر تسجيل الدخول");
+      }
     } finally {
       setBusy(null);
       onBusy?.(false);
@@ -84,7 +96,7 @@ export function SocialLoginButtons({ providers, disabled, onBusy, onDone, onErro
             <Text style={styles.googleLabel} numberOfLines={1}>المتابعة بجوجل</Text>
           </Pressable>
         )}
-        {providers.includes("apple") && (
+        {providers.includes("apple") && Platform.OS === "ios" && (
           <View style={[styles.appleWrap, locked && styles.dim]} pointerEvents={locked ? "none" : "auto"}>
             <AppleAuthentication.AppleAuthenticationButton
               buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
@@ -94,6 +106,19 @@ export function SocialLoginButtons({ providers, disabled, onBusy, onDone, onErro
               onPress={() => run("apple")}
             />
           </View>
+        )}
+        {providers.includes("apple") && Platform.OS !== "ios" && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="المتابعة بـ Apple"
+            accessibilityState={{ disabled: locked, busy: busy === "apple" }}
+            disabled={locked}
+            onPress={() => run("apple")}
+            style={({ pressed }) => [styles.appleWeb, pressed && styles.pressed, locked && styles.dim]}
+          >
+            {busy === "apple" ? <ActivityIndicator color="#FFFFFF" /> : <AppleMark />}
+            <Text style={styles.appleLabel} numberOfLines={1}>المتابعة بـ Apple</Text>
+          </Pressable>
         )}
       </View>
     </View>
@@ -124,6 +149,18 @@ const styles = StyleSheet.create({
   googleLabel: { color: C.text, fontSize: 15, fontWeight: "700" },
   appleWrap: { flex: 1, height: BUTTON_H },
   apple: { width: "100%", height: BUTTON_H },
+  appleWeb: {
+    flex: 1,
+    height: BUTTON_H,
+    borderRadius: 16,
+    backgroundColor: "#000000",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 10,
+    paddingHorizontal: 12,
+  },
+  appleLabel: { color: "#FFFFFF", fontSize: 15, fontWeight: "700" },
   pressed: { opacity: 0.85 },
   dim: { opacity: 0.6 },
 });
