@@ -1,7 +1,7 @@
 ## Preview social sign-in (15 December 2026)
 - [x] Owner chose actual browser sign-in using official AHO accounts, not presentation-only buttons; retain native authentication and no Cloud Auth changes.
-- [ ] Wire and test Google Identity Services / Apple web proof exchange and missing-phone completion.
-- [ ] Google live acceptance needs authorized JavaScript origins; Apple activation needs the owner's Services ID and registered Return URL. No provider credentials or consent may be fabricated.
+- [x] Wired official Google Identity Services and Apple SDK proof exchange through the existing AHO proxy, plus server-directed missing-phone completion. Web tests 184/184 pass; real Google button renders; isolated browser verifies exchange, phone validation/save, safe return and rejected-account handling at four sizes. No real provider account sign-in was completed.
+- [ ] Live Google customer sign-in awaits the owner's provider account and any required authorized-origin configuration. Apple activation awaits a confirmed customer Services ID and registered Return URL; history only records the rider service `com.aho.driver.service`, so it is not silently reused.
 
 ## Test APK 2.2.12 (15 December 2026)
 - [x] Clean temporary staging build from current source; mobile tests 340/340 pass. Fixed the AppSnackbar self-import that stopped the release JS bundle.

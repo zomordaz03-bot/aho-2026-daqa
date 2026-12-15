@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-const saved = vi.hoisted(() => vi.fn());
-vi.mock("../api", async (original) => ({ ...await original<typeof import("../api")>(), setAuthTokens: saved }));
-import { appleProof, exchangeSocialProof } from "../social-login";
+const { saved, phoneApi } = vi.hoisted(() => ({ saved: vi.fn(), phoneApi: vi.fn() }));
+vi.mock("../api", async (original) => ({ ...await original<typeof import("../api")>(), setAuthTokens: saved, api: phoneApi }));
+import { appleProof, exchangeSocialProof, updateSocialPhone } from "../social-login";
 
 beforeEach(() => { vi.clearAllMocks(); });
 afterEach(() => { vi.unstubAllGlobals(); });
@@ -11,6 +11,14 @@ const respond = (body: unknown, status = 200) => {
   return fetcher;
 };
 describe("official AHO browser social login", () => {
+  it("saves a normalized Egyptian phone through the existing profile contract", async () => {
+    await updateSocialPhone("+٢٠١٠١٢٣٤٥٦٧٨");
+    expect(phoneApi).toHaveBeenCalledWith("/auth/me", { method: "PATCH", body: JSON.stringify({ phone: "01012345678" }) });
+  });
+  it("rejects invalid phones before any profile write", async () => {
+    await expect(updateSocialPhone("123")).rejects.toThrow("رقم موبايل مصري");
+    expect(phoneApi).not.toHaveBeenCalled();
+  });
   it("exchanges a Google proof with the customer web contract and saves only the server session", async () => {
     const fetcher = respond({ data: { tokens: { accessToken: "server-access", refreshToken: "server-refresh" }, needsPhone: false } });
     await expect(exchangeSocialProof("google", { idToken: "provider-proof" })).resolves.toEqual({ needsPhone: false });

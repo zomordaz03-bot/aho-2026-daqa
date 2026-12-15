@@ -3,15 +3,15 @@ import { z } from "zod";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { api, ApiError, clearAuthTokens } from "@/lib/api";
-import { APPLE_RETURN_URL, APPLE_SERVICE_ID, GOOGLE_WEB_CLIENT_ID, appleSignIn, exchangeSocialProof, loadAppleIdentity, loadGoogleIdentity, type SocialProof, type SocialProvider } from "@/lib/social-login";
+import { ApiError, clearAuthTokens } from "@/lib/api";
+import { APPLE_RETURN_URL, APPLE_SERVICE_ID, GOOGLE_WEB_CLIENT_ID, appleSignIn, exchangeSocialProof, loadAppleIdentity, loadGoogleIdentity, updateSocialPhone, type SocialProof, type SocialProvider } from "@/lib/social-login";
 import { passwordLogin } from "@/lib/password-login";
 import loginLogo from "@/assets/aho-login-logo.png.asset.json";
 import { Button } from "@/components/ui/button";
 import { isSafeRedirect, peekRedirect } from "@/lib/redirect";
 import { clearPendingAuth } from "@/lib/otp";
 import { Loader2, Mail, ArrowRight, ArrowLeft, Lock, Eye, EyeOff, UserRound } from "lucide-react";
-import { PHONE_LOGIN_ENABLED, identifierCopy, identifierError, normalizeEgyptMobile, parseLoginIdentifier } from "../../shared/login-identifier";
+import { PHONE_LOGIN_ENABLED, identifierCopy, identifierError, parseLoginIdentifier } from "../../shared/login-identifier";
 
 const loginSearchSchema = z.object({
   redirect: fallback(z.string().optional(), undefined).optional(),
@@ -115,11 +115,7 @@ function LoginPage() {
   };
 
   const savePhone = useMutation({
-    mutationFn: async () => {
-      const normalized = normalizeEgyptMobile(phone);
-      if (!normalized) throw new Error("اكتب رقم موبايل مصري صحيح (01xxxxxxxxx).");
-      await api("/auth/me", { method: "PATCH", body: JSON.stringify({ phone: normalized }) });
-    },
+    mutationFn: () => updateSocialPhone(phone),
     onSuccess: enterApp,
     onError: (e) => setError(e.message),
   });

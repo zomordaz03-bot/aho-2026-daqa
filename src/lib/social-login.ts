@@ -1,4 +1,5 @@
-import { ApiError, setAuthTokens } from "./api";
+import { api, ApiError, setAuthTokens } from "./api";
+import { normalizeEgyptMobile } from "../../shared/login-identifier";
 
 // Public OAuth identifier already used by the native customer app.
 export const GOOGLE_WEB_CLIENT_ID = import.meta.env.VITE_GOOGLE_WEB_CLIENT_ID || "298635346313-l58bqva66c6l0tnjcckdn8hiq3kp8j7o.apps.googleusercontent.com";
@@ -99,4 +100,10 @@ export async function exchangeSocialProof(provider: SocialProvider, proof: Socia
   if (typeof accessToken !== "string" || !accessToken.trim()) throw new Error("السيرفر مرجّعش بيانات الدخول — حاول تاني");
   setAuthTokens({ accessToken, ...(typeof refreshToken === "string" ? { refreshToken } : {}) });
   return { needsPhone: typeof data.needsPhone === "boolean" ? data.needsPhone : Boolean(data.user) && !data.user.phone };
+}
+
+export async function updateSocialPhone(phone: string) {
+  const normalized = normalizeEgyptMobile(phone);
+  if (!normalized) throw new Error("اكتب رقم موبايل مصري صحيح (01xxxxxxxxx).");
+  return api("/auth/me", { method: "PATCH", body: JSON.stringify({ phone: normalized }) });
 }
