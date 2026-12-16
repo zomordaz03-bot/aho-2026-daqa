@@ -55,6 +55,7 @@ export const EN_TEMPLATES: Record<string, string> = {
  "التسليم المتوقع {0}": "Expected delivery {0}",
  "مرحباً {0}": "Hi {0}",
  "اتضاف {0} لمحفظتك ✅": "{0} added to your wallet ✅",
+ "اتدفع {0}، وجاري إضافته لمحفظتك": "{0} paid, adding it to your wallet",
  "اشحن {0}": "Top up {0}",
  "بعتنا كود من 6 أرقام على {0} (صالح 10 دقايق). لو مش لاقيه بُص في الـ Spam.": "We sent a 6-digit code to {0} (valid for 10 minutes). If you can't find it, check Spam.",
  "مناطق {0}": "{0} areas",
