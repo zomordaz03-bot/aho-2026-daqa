@@ -1,6 +1,14 @@
+## Social sign-in proxy route (16 December 2026)
+- [x] Allowed only `POST auth/oauth/google` and `POST auth/oauth/apple` through the internal proxy allow-list; every other OAuth path and method stays blocked.
+- [x] Web 186/186 and mobile 340/340 pass. A live proxy probe now reaches the official backend (401 OAUTH_TOKEN_INVALID for a bogus proof) instead of the previous 403 forbidden_route.
+- [ ] Real customer sign-in with a Google/Apple account still awaits the owner's provider account; the sandbox origin `http://localhost:8080` is not in Google's authorized origins, so the button cannot complete there. Published website needs Update.
+
 ## Preview social sign-in (15 December 2026)
-- [x] Show Google and Apple buttons on the preview login screen, explicitly labelled as presentation-only; preserve official AHO accounts and native sign-in.
-- [ ] Actual browser sign-in awaits the owner's choice and verified Google web origins / Apple Services ID and return URL. No Cloud Auth provider changes.
+- [x] Owner chose actual browser sign-in using official AHO accounts, not presentation-only buttons; retain native authentication and no Cloud Auth changes.
+- [x] Wired official Google Identity Services and Apple SDK proof exchange through the existing AHO proxy, plus server-directed missing-phone completion. Web tests 184/184 pass; real Google button renders; isolated browser verifies exchange, phone validation/save, safe return and rejected-account handling at four sizes. No real provider account sign-in was completed.
+- [x] Owner confirmed customer Apple web setup saved: Services ID `com.aho.mohamedessa.web`, customer Primary App ID and `https://aho-server.online/auth/callback`. Set public web defaults while retaining environment overrides and native configuration.
+- [x] Web tests 185/185 pass. Real browser loads the Apple SDK, enables the button, removes the waiting note and opens Apple's authorization popup with the approved Services ID/return URL and state/nonce; preview build OK.
+- [ ] Real Apple customer sign-in awaits the owner's provider account, including official backend acceptance of the web token. Live Google customer sign-in also awaits the owner's provider account and any required authorized-origin configuration. Published website needs Update; no native configuration, version or app release changed.
 
 ## Test APK 2.2.12 (15 December 2026)
 - [x] Clean temporary staging build from current source; mobile tests 340/340 pass. Fixed the AppSnackbar self-import that stopped the release JS bundle.
