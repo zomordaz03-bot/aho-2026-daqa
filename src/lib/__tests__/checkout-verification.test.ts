@@ -59,3 +59,7 @@ test("Only explicit server verification shows verified and suppresses the remind
 test("Server-required verification shows the contextual first-order reminder", () => {
   expect(phoneVerificationState({ required: true })).toBe("required");
 });
+
+test("explains a number that already belongs to another account", () => {
+  expect(verificationError({ reason: "PHONE_EXISTS", status: 409 })).toBe(VERIFICATION_COPY.phoneTaken);
+});
