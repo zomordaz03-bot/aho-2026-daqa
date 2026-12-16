@@ -1,5 +1,6 @@
 - Browser account boundaries clear private disk/cache state and navigate to a fresh document; guard late refresh and cart responses so shared-browser users cannot inherit a previous account.
 - Browser social sign-in uses Google/Apple's official SDKs and exchanges proofs only with the official AHO OAuth endpoints; never introduce Cloud Auth accounts. Apple web requires a Services ID/registered return URL and matching state/nonce, so native bundle IDs must not be substituted.
+- Apple web defaults use the owner's approved customer Services ID and HTTPS return URL, with VITE overrides retained; these public identifiers must never alter native Apple configuration.
 - Read SSE with fetch Authorization headers and polling fallback; never put bearer tokens in stream URLs.
 - Account deletion requires fresh password authentication for the same user, while the external backend must independently enforce recent-auth proof.
 - Payment return navigation uses the configured canonical HTTPS web origin, never request authority or forwarded headers, so caller-controlled hosts cannot become trusted payment destinations.

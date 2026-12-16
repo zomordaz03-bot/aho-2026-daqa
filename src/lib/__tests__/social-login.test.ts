@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const { saved, phoneApi } = vi.hoisted(() => ({ saved: vi.fn(), phoneApi: vi.fn() }));
 vi.mock("../api", async (original) => ({ ...await original<typeof import("../api")>(), setAuthTokens: saved, api: phoneApi }));
-import { appleProof, exchangeSocialProof, updateSocialPhone } from "../social-login";
+import { APPLE_RETURN_URL, APPLE_SERVICE_ID, appleSignIn, appleProof, exchangeSocialProof, updateSocialPhone } from "../social-login";
 
 beforeEach(() => { vi.clearAllMocks(); });
 afterEach(() => { vi.unstubAllGlobals(); });
@@ -11,6 +11,16 @@ const respond = (body: unknown, status = 200) => {
   return fetcher;
 };
 describe("official AHO browser social login", () => {
+  it("initializes Apple with the approved customer web identifiers and a popup challenge", async () => {
+    const init = vi.fn();
+    const signIn = vi.fn().mockResolvedValue({ authorization: { state: "expected", id_token: "apple-proof" } });
+    vi.stubGlobal("window", { AppleID: { auth: { init, signIn } } });
+    expect(APPLE_SERVICE_ID).toBe("com.aho.mohamedessa.web");
+    expect(APPLE_RETURN_URL).toBe("https://aho-server.online/auth/callback");
+    await expect(appleSignIn("expected", "raw-nonce", "hashed-nonce")).resolves.toEqual({ identityToken: "apple-proof", nonce: "raw-nonce" });
+    expect(init).toHaveBeenCalledWith({ clientId: APPLE_SERVICE_ID, scope: "name email", redirectURI: APPLE_RETURN_URL, state: "expected", nonce: "hashed-nonce", usePopup: true });
+    expect(signIn).toHaveBeenCalledOnce();
+  });
   it("saves a normalized Egyptian phone through the existing profile contract", async () => {
     await updateSocialPhone("+٢٠١٠١٢٣٤٥٦٧٨");
     expect(phoneApi).toHaveBeenCalledWith("/auth/me", { method: "PATCH", body: JSON.stringify({ phone: "01012345678" }) });
