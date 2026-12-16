@@ -5,6 +5,7 @@ import { KEYS, accountGeneration, accountOwner, bindAccount, clearAccountData } 
 import { secureGetJSON, secureRemove, secureSetJSON } from "./secure-storage";
 import { createLogger } from "./logger";
 import { OFFICIAL_API_URL, WEB_BRIDGE_URL } from "./connection-config";
+import { accountConflictMessage } from "../../../shared/account-conflict";
 
 /**
  * Direct backend client. The native app talks to the AHO REST API itself —
@@ -73,7 +74,7 @@ export class ApiError extends Error {
   retryAfter?: number;
   /** 0 = network/timeout, i.e. worth retrying. */
   constructor(message: string, status: number, reason?: string, retryAfter?: number) {
-    super(message);
+    super(accountConflictMessage(reason) ?? message);
     this.name = "ApiError";
     this.status = status;
     this.reason = reason;
