@@ -46,6 +46,7 @@ export const EN: Record<string, string> = {
  "اكتب رقم موبايل مصري صحيح": "Enter a valid Egyptian mobile number",
  "اكتب كود التحقق المكون من ٦ أرقام": "Enter the 6-digit verification code",
  "تعذر إكمال تحقق واتساب. حاول تاني بعد شوية.": "Could not complete WhatsApp verification. Try again later.",
+ "الرقم ده مسجّل على حساب تاني. استخدم رقم تاني، أو ادخل بالحساب اللي عليه الرقم.": "This number belongs to another account. Use a different number, or sign in to the account that has it.",
  "انتظر قبل إعادة الإرسال": "Wait before resending",
  "الكود انتهت صلاحيته. اطلب كود جديد.": "Code expired. Request a new code.",
  "تعذر التحقق من جاهزية الطلب": "Could not check order readiness",
