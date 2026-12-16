@@ -187,8 +187,9 @@ function TopUpSheet({ onClose, onDone }: { onClose: () => void; onDone: (msg: st
     try {
       const { status } = await fetchPaymentStatus(ref);
       if (status === "paid" || status === "claimed") {
-        claimPayment(ref).catch(() => {});
-        onDone(`اتضاف ${formatEGP(amount)} لمحفظتك ✅`);
+        // Say "added" only once the wallet credit is confirmed; otherwise it is still being applied.
+        const credited = status === "claimed" || await claimPayment(ref).then((r) => r?.status === "claimed").catch(() => false);
+        onDone(credited ? `اتضاف ${formatEGP(amount)} لمحفظتك ✅` : `اتدفع ${formatEGP(amount)}، وجاري إضافته لمحفظتك`);
         onClose();
       } else if (status === "failed") {
         setStage("form");

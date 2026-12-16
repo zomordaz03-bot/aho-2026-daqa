@@ -2,7 +2,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, Loader2, XCircle } from "lucide-react";
+import { CheckCircle2, Clock, Loader2, XCircle } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { formatEGP } from "@/lib/format";
 import { claimIntent, fetchIntent, type PaymentIntent } from "@/lib/easykash";
@@ -10,7 +10,7 @@ import { applyIntent } from "@/lib/payment-apply";
 import { PLUS_QUERY_KEY } from "@/lib/plus";
 import { notifications } from "@/lib/notifications";
 
-type Phase = "checking" | "success" | "failed";
+type Phase = "checking" | "success" | "pending" | "failed";
 
 export const Route = createFileRoute("/_app/payment-result")({
   validateSearch: (search: Record<string, unknown>) => ({ ref: String(search["ref"] ?? "") }),
@@ -54,8 +54,14 @@ function PaymentResultPage() {
 
         if (current.status === "paid") {
           applied.current = true;
+          // Success only after the claim and the wallet/order update are confirmed.
           const claimed = await claimIntent(ref).catch(() => null);
-          const text = await applyIntent(claimed ?? current);
+          const text = claimed ? await applyIntent(claimed).catch(() => null) : null;
+          if (!text) {
+            setMessage("تم الدفع، وجاري تأكيد العملية. هتظهر في حسابك خلال دقايق.");
+            setPhase("pending");
+            return;
+          }
           qc.invalidateQueries({ queryKey: ["wallet"] });
           qc.invalidateQueries({ queryKey: ["wallet-transactions"] });
           qc.invalidateQueries({ queryKey: PLUS_QUERY_KEY });
@@ -111,6 +117,7 @@ function PaymentResultPage() {
         <div className="rounded-3xl border border-border bg-card p-8 text-center shadow-sm">
           {phase === "checking" && <Loader2 className="mx-auto h-12 w-12 animate-spin text-primary" />}
           {phase === "success" && <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-500" />}
+          {phase === "pending" && <Clock className="mx-auto h-12 w-12 text-amber-500" />}
           {phase === "failed" && <XCircle className="mx-auto h-12 w-12 text-destructive" />}
 
           <p className="mt-4 text-base font-black">{message}</p>
