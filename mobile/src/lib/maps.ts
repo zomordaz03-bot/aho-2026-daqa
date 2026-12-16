@@ -1,5 +1,5 @@
 import { api, auth } from "./api";
-import { WEB_BRIDGE_URL } from "./connection-config";
+import { OFFICIAL_API_URL, WEB_BRIDGE_URL } from "./connection-config";
 import { createMapConfigCache } from "../../../shared/map-config";
 import { addressSearchParams, type AddressSuggestion } from "../../../shared/address-search";
 
@@ -19,14 +19,34 @@ export const MAPS_PROXY_URL = WEB_BRIDGE_URL;
 
 export type LatLng = { lat: number; lng: number };
 
+/**
+ * Signed-in customers load tiles from the official server (it holds the
+ * Mapbox token and the Arabic styles). Guests have no official token, so
+ * they keep the public bridge route.
+ */
+export function officialTileTemplate(style: "streets" | "dark", version = "1") {
+  return `${OFFICIAL_API_URL}/customer/maps/tiles/{z}/{x}/{y}@2x?style=${style}&v=${encodeURIComponent(version)}`;
+}
+const officialVersion: Partial<Record<"streets" | "dark", string>> = {};
+const signedIn = () => Boolean(auth.get()?.accessToken);
+
 /** Raster tile template consumed by the built-in TileMap. */
 export function tileUrlTemplate(dark = false) {
-  return `${MAPS_PROXY_URL}${configCache.get(dark ? "dark" : "streets").tileTemplate}`;
+  const style = dark ? "dark" : "streets";
+  if (signedIn()) return officialTileTemplate(style, officialVersion[style]);
+  return `${MAPS_PROXY_URL}${configCache.get(style).tileTemplate}`;
 }
 
 const configCache = createMapConfigCache();
 export async function refreshTileTemplate(dark = false) {
   const style = dark ? "dark" : "streets";
+  if (signedIn()) {
+    try {
+      const body = await api<{ version?: unknown }>(`/customer/maps/config?style=${style}`, { cache: "no-store", timeoutMs: 8000 });
+      if (typeof body?.version === "string" && body.version.length <= 64) officialVersion[style] = body.version;
+    } catch { /* keep the last version; tiles still load with it */ }
+    return officialTileTemplate(style, officialVersion[style]);
+  }
   const config = await configCache.refresh(style, () => api(`/api/public/maps/config?style=${style}`, {
     destination: "bridge", authenticated: false, cache: "no-store", timeoutMs: 8000,
   }));
