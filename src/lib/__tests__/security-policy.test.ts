@@ -15,6 +15,14 @@ describe("AHO security boundaries", () => {
   it.each(["admin/users", "customer/admin", "auth/../admin", "customer/%2e%2e/admin", "customer//orders", "customer/orders/abcdef/../../admin"])("blocks proxy route %s", path => {
     expect(allowedProxyRoute(path, "GET")).toBe(false);
   });
+  it("allows only exact social sign-in exchanges and methods", () => {
+    expect(allowedProxyRoute("auth/oauth/google", "POST")).toBe(true);
+    expect(allowedProxyRoute("auth/oauth/apple", "POST")).toBe(true);
+    expect(allowedProxyRoute("auth/oauth/google", "GET")).toBe(false);
+    expect(allowedProxyRoute("auth/oauth/apple", "DELETE")).toBe(false);
+    expect(allowedProxyRoute("auth/oauth/facebook", "POST")).toBe(false);
+    expect(allowedProxyRoute("auth/oauth/google/admin", "POST")).toBe(false);
+  });
   it("allows customer cart but not arbitrary writes", () => {
     expect(allowedProxyRoute("customer/cart", "PUT")).toBe(true);
     expect(allowedProxyRoute("customer/stores/abcdef", "DELETE")).toBe(false);

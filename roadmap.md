@@ -1,3 +1,8 @@
+## Social sign-in proxy route (16 December 2026)
+- [x] Allowed only `POST auth/oauth/google` and `POST auth/oauth/apple` through the internal proxy allow-list; every other OAuth path and method stays blocked.
+- [x] Web 186/186 and mobile 340/340 pass. A live proxy probe now reaches the official backend (401 OAUTH_TOKEN_INVALID for a bogus proof) instead of the previous 403 forbidden_route.
+- [ ] Real customer sign-in with a Google/Apple account still awaits the owner's provider account; the sandbox origin `http://localhost:8080` is not in Google's authorized origins, so the button cannot complete there. Published website needs Update.
+
 ## Preview social sign-in (15 December 2026)
 - [x] Owner chose actual browser sign-in using official AHO accounts, not presentation-only buttons; retain native authentication and no Cloud Auth changes.
 - [x] Wired official Google Identity Services and Apple SDK proof exchange through the existing AHO proxy, plus server-directed missing-phone completion. Web tests 184/184 pass; real Google button renders; isolated browser verifies exchange, phone validation/save, safe return and rejected-account handling at four sizes. No real provider account sign-in was completed.
