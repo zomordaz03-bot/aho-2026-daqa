@@ -1,5 +1,6 @@
 // API client for AHO backend.
 import { clearBrowserAccountData, browserAccountGeneration } from "./account-data";
+import { accountConflictMessage } from "../../shared/account-conflict";
 // Always route through the same-origin proxy to preserve auth cookies and avoid CORS issues.
 const BASE_URL = "/api/proxy";
 const AUTH_STORAGE_KEY = "aho_auth_tokens";
@@ -24,7 +25,7 @@ export class ApiError extends Error {
   reason?: string;
   retryAfter?: number;
   constructor(message: string, status: number, reason?: string, retryAfter?: number) {
-    super(message);
+    super(accountConflictMessage(reason) ?? message);
     this.status = status;
     this.reason = reason;
     this.retryAfter = retryAfter;
