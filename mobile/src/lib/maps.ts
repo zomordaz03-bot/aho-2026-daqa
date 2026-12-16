@@ -28,6 +28,14 @@ export function officialTileTemplate(style: "streets" | "dark", version = "1") {
   return `${OFFICIAL_API_URL}/customer/maps/tiles/{z}/{x}/{y}@2x?style=${style}&v=${encodeURIComponent(version)}`;
 }
 const officialVersion: Partial<Record<"streets" | "dark", string>> = {};
+const DEFAULT_ATTRIBUTION = "© Mapbox © OpenStreetMap";
+const officialAttribution: Partial<Record<"streets" | "dark", string>> = {};
+
+/** Credit line for whichever provider the server uses (Google or Mapbox); plain text only. */
+export function tileAttribution(dark = false) {
+  const style = dark ? "dark" : "streets";
+  return (signedIn() && officialAttribution[style]) || DEFAULT_ATTRIBUTION;
+}
 const signedIn = () => Boolean(auth.get()?.accessToken);
 
 /** Raster tile template consumed by the built-in TileMap. */
@@ -42,8 +50,11 @@ export async function refreshTileTemplate(dark = false) {
   const style = dark ? "dark" : "streets";
   if (signedIn()) {
     try {
-      const body = await api<{ version?: unknown }>(`/customer/maps/config?style=${style}`, { cache: "no-store", timeoutMs: 8000 });
+      const body = await api<{ version?: unknown; attribution?: unknown }>(`/customer/maps/config?style=${style}`, { cache: "no-store", timeoutMs: 8000 });
       if (typeof body?.version === "string" && body.version.length <= 64) officialVersion[style] = body.version;
+      if (typeof body?.attribution === "string" && body.attribution.length > 0 && body.attribution.length <= 120 && !/[<>]/.test(body.attribution)) {
+        officialAttribution[style] = body.attribution;
+      }
     } catch { /* keep the last version; tiles still load with it */ }
     return officialTileTemplate(style, officialVersion[style]);
   }
