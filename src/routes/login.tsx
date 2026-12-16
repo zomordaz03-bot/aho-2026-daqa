@@ -1,12 +1,13 @@
 import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { z } from "zod";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError } from "@/lib/api";
+import { APPLE_RETURN_URL, APPLE_SERVICE_ID, GOOGLE_WEB_CLIENT_ID, appleSignIn, exchangeSocialProof, loadAppleIdentity, loadGoogleIdentity, type SocialProof, type SocialProvider } from "@/lib/social-login";
 import { passwordLogin } from "@/lib/password-login";
 import loginLogo from "@/assets/aho-login-logo.png.asset.json";
 import { Button } from "@/components/ui/button";
-import { isSafeRedirect, peekRedirect } from "@/lib/redirect";
+import { clearRedirect, isSafeRedirect, peekRedirect } from "@/lib/redirect";
 import { clearPendingAuth } from "@/lib/otp";
 import { Loader2, Mail, ArrowRight, ArrowLeft, Lock, Eye, EyeOff, UserRound } from "lucide-react";
 import { PHONE_LOGIN_ENABLED, identifierCopy, identifierError, parseLoginIdentifier } from "../../shared/login-identifier";
@@ -45,8 +46,69 @@ function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [googleReady, setGoogleReady] = useState(false);
+  const [appleReady, setAppleReady] = useState(false);
+  const googleButton = useRef<HTMLDivElement>(null);
+  const socialBusy = useRef(false);
+  const appleChallenge = useRef<{ state: string; nonce: string; hashed: string } | null>(null);
   const copy = identifierCopy();
   const FieldIcon = PHONE_LOGIN_ENABLED ? UserRound : Mail;
+
+  const enterHome = useCallback(() => {
+    clearPendingAuth();
+    clearRedirect();
+    window.location.replace("/home");
+  }, []);
+
+  const finishSocial = useCallback(async (provider: SocialProvider, proof: SocialProof) => {
+    if (socialBusy.current) return;
+    socialBusy.current = true;
+    setLoading(true);
+    setError(null);
+    try {
+      await exchangeSocialProof(provider, proof);
+      enterHome();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "تعذر تسجيل الدخول");
+    } finally { socialBusy.current = false; setLoading(false); }
+  }, [enterHome]);
+
+  useEffect(() => {
+    let active = true;
+    void loadGoogleIdentity().then((sdk) => {
+      if (!active || !googleButton.current) return;
+      sdk.initialize({ client_id: GOOGLE_WEB_CLIENT_ID, auto_select: false, callback: (response) => {
+        if (active) void finishSocial("google", { idToken: response.credential });
+      } });
+      sdk.renderButton(googleButton.current, { theme: "filled_black", size: "large", text: "signin_with", shape: "pill", width: Math.min(400, googleButton.current.clientWidth), locale: "ar" });
+      setGoogleReady(true);
+    }).catch((e: unknown) => { if (active) setError(e instanceof Error ? e.message : "تعذر تحميل جوجل."); });
+    return () => { active = false; };
+  }, [finishSocial]);
+
+  useEffect(() => {
+    if (!APPLE_SERVICE_ID || !APPLE_RETURN_URL) return;
+    let active = true;
+    const nonce = crypto.randomUUID();
+    const state = crypto.randomUUID();
+    void Promise.all([loadAppleIdentity(), crypto.subtle.digest("SHA-256", new TextEncoder().encode(nonce))]).then(([, digest]) => {
+      if (!active) return;
+      appleChallenge.current = { nonce, state, hashed: Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("") };
+      setAppleReady(true);
+    }).catch((e: unknown) => { if (active) setError(e instanceof Error ? e.message : "تعذر تحميل Apple."); });
+    return () => { active = false; };
+  }, []);
+
+  const runApple = () => {
+    const challenge = appleChallenge.current;
+    if (!challenge || loading) return;
+    setLoading(true);
+    setError(null);
+    // The SDK opens its sheet synchronously during this customer click.
+    void appleSignIn(challenge.state, challenge.nonce, challenge.hashed).then((proof) => finishSocial("apple", proof)).catch((e: unknown) => {
+      if ((e as { error?: string })?.error !== "popup_closed_by_user") setError(e instanceof Error ? e.message : "تعذر الدخول مع Apple. حاول تاني.");
+    }).finally(() => setLoading(false));
+  };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -147,7 +209,7 @@ function LoginPage() {
             <Link to="/forgot-password">نسيت كلمة المرور؟</Link>
           </Button>
 
-          {error && <p className="mt-3 text-sm text-destructive font-medium">{error}</p>}
+          {error && <p role="alert" className="mt-3 text-sm text-destructive font-medium">{error}</p>}
 
           <Button
             type="submit"
@@ -159,21 +221,14 @@ function LoginPage() {
             {loading ? "جارٍ تسجيل الدخول..." : "تسجيل الدخول"}
             {!loading && <ArrowLeft className="size-5" />}
           </Button>
-          <div className="login-reference-social" role="group" aria-label="طرق الدخول الأخرى" aria-describedby="social-preview-note">
+          <div className="login-reference-social" role="group" aria-label="طرق الدخول الأخرى">
             <p className="login-reference-divider">أو</p>
             <div className="login-reference-social-row">
-              <Button type="button" variant="outline" disabled className="login-reference-google">
-                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24">
-                  <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z" />
-                  <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z" />
-                  <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z" />
-                  <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z" />
-                </svg>
-                الدخول بجوجل
-              </Button>
-              <Button type="button" variant="outline" disabled className="login-reference-apple">الدخول مع Apple</Button>
+              {!googleReady && <Button type="button" variant="outline" disabled className="login-reference-google"><Loader2 className="size-4 animate-spin" />تحميل الدخول بجوجل...</Button>}
+              <div ref={googleButton} className="login-reference-google-sdk" aria-label="الدخول بجوجل" style={{ pointerEvents: loading ? "none" : undefined }} />
+              <Button type="button" variant="outline" disabled={!appleReady || loading} onClick={runApple} className="login-reference-apple">الدخول مع Apple</Button>
             </div>
-            <p id="social-preview-note" className="login-reference-social-note">عرض واجهة التطبيق فقط — الدخول بجوجل وأبل غير مفعّل في المتصفح.</p>
+            {!APPLE_SERVICE_ID || !APPLE_RETURN_URL ? <p className="login-reference-social-note">دخول Apple في انتظار إعدادات الموقع.</p> : null}
           </div>
           <div className="login-reference-register">
             <p className="login-reference-divider">معندكش حساب؟</p>
