@@ -1,3 +1,4 @@
+import { ACCOUNT_CONFLICT_COPY } from "./account-conflict";
 /** Proposed official-backend contract. No client-side first-order inference. */
 export const CHECKOUT_VERIFICATION = {
   status: "/customer/checkout/verification",
@@ -73,7 +74,7 @@ export const VERIFICATION_COPY = {
   wrong: "الكود غير صحيح. راجع الكود وحاول تاني.",
   attempts: "وصلت للحد المسموح من المحاولات. اطلب كود جديد بعد الانتظار.",
   expired: "الكود انتهت صلاحيته. اطلب كود جديد.",
-  phoneTaken: "الرقم ده مسجّل على حساب تاني. استخدم رقم تاني، أو ادخل بالحساب اللي عليه الرقم.",
+  phoneTaken: ACCOUNT_CONFLICT_COPY.phone,
 } as const;
 
 export function verificationError(error: unknown): string {
