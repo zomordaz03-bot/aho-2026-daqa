@@ -93,7 +93,7 @@ export default function Login() {
     }
   };
 
-  /** Phone first, then (once) a password for social-only accounts, then home. */
+  /** Phone screen (skippable) for social-only accounts, then home. */
   const afterSocial = async (result: SocialResult) => {
     clearPendingAuth();
     await qc.invalidateQueries();
