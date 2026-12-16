@@ -129,10 +129,10 @@ export default function Home() {
 
   const header = (
     <View>
+      {type === "all" && !category && <AhoOwnStores stores={stores} onOpen={open} />}
       {/* Filter chips */}
       <View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
-          {type === "all" && !category && <AhoOwnStores stores={stores} onOpen={open} />}
           {MAIN_SECTIONS.map((section) => (
             <PressableScale key={section.id} accessibilityRole="button" accessibilityLabel={section.name}
               accessibilityState={{ selected: type === section.type }} onPress={() => setType(type === section.type ? "all" : section.type)}
@@ -464,7 +464,7 @@ const styles = StyleSheet.create({
   badgeText: { color: "#fff", fontSize: 10, fontWeight: "900" },
   search: { marginHorizontal: space.screen, marginBottom: space.md, height: 48, borderRadius: radii.card, borderWidth: 1, flexDirection: "row", alignItems: "center", gap: space.md, paddingHorizontal: space.lg, ...elevation.card },
   filterRow: { flexDirection: "row", gap: space.sm, paddingHorizontal: space.screen, paddingBottom: space.md, justifyContent: "flex-start" },
-  chips: { gap: space.md, paddingHorizontal: space.screen, paddingBottom: space.md, alignItems: "center" },
+  chips: { gap: space.md, paddingHorizontal: space.screen, paddingTop: space.md, paddingBottom: space.md, alignItems: "center" },
   sectionItem: { width: 92, alignItems: "center", gap: space.xs },
   sectionPicture: { width: 92, height: 92, borderRadius: radii.card, borderWidth: 1, alignItems: "center", justifyContent: "center", overflow: "hidden" },
   sectionImage: { width: 72, height: 72 },
