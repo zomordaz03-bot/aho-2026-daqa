@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { KeyboardAvoidingView, Platform, StyleSheet, Text, TextInput, View } from "react-native";
+import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -16,6 +16,8 @@ import { BRAND_ON } from "@/lib/theme";
  * Shown once after a first Google/Apple sign-in when the account has no mobile
  * number: the store and the rider need it to reach the customer about an order.
  * Then home. (A password is optional, from Settings; there is no prompt here.)
+ * The customer can skip it: checkout still asks for the number and verifies it
+ * on WhatsApp before the first order.
  */
 export default function CompletePhone() {
   const router = useRouter();
@@ -34,13 +36,17 @@ export default function CompletePhone() {
     try {
       await updateMyPhone(normalizePhone(phone));
       await qc.invalidateQueries();
-      router.replace("/(tabs)/home");
-      if (redirect && !redirect.startsWith("/(tabs)/home")) router.push(redirect as never);
+      goHome();
     } catch (e) {
       setError(e instanceof ApiError || e instanceof Error ? e.message : "تعذر حفظ الرقم. حاول تاني.");
     } finally {
       setSaving(false);
     }
+  };
+
+  const goHome = () => {
+    router.replace("/(tabs)/home");
+    if (redirect && !redirect.startsWith("/(tabs)/home")) router.push(redirect as never);
   };
 
   const signOut = () => {
@@ -52,6 +58,16 @@ export default function CompletePhone() {
     <View style={[styles.screen, { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 16 }]}>
       <Stack.Screen options={{ headerShown: false, gestureEnabled: false }} />
       <StatusBar style="dark" />
+      <Pressable
+        onPress={goHome}
+        disabled={saving}
+        accessibilityRole="button"
+        accessibilityLabel="تخطي"
+        hitSlop={12}
+        style={styles.close}
+      >
+        <MaterialCommunityIcons name="close" size={24} color={C.muted} />
+      </Pressable>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <View style={styles.body}>
           <View style={styles.icon}>
@@ -90,6 +106,9 @@ export default function CompletePhone() {
           >
             حفظ والمتابعة
           </Button>
+          <Button mode="text" onPress={goHome} disabled={saving} textColor={BRAND}>
+            تخطي
+          </Button>
           <Button mode="text" onPress={signOut} disabled={saving} textColor={C.muted}>
             مش حسابي؟ تسجيل الخروج
           </Button>
@@ -101,6 +120,7 @@ export default function CompletePhone() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: C.surface, paddingHorizontal: 24 },
+  close: { alignSelf: "flex-end", width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
   body: { flex: 1, justifyContent: "center", gap: 6 },
   icon: { width: 64, height: 64, borderRadius: 32, backgroundColor: C.field, alignItems: "center", justifyContent: "center", marginBottom: 8 },
   h1: { fontSize: 26, lineHeight: 40, fontWeight: "800", color: C.text, textAlign: "left" },
