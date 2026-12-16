@@ -2,13 +2,12 @@ import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { z } from "zod";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useMutation } from "@tanstack/react-query";
-import { ApiError, clearAuthTokens } from "@/lib/api";
-import { APPLE_RETURN_URL, APPLE_SERVICE_ID, GOOGLE_WEB_CLIENT_ID, appleSignIn, exchangeSocialProof, loadAppleIdentity, loadGoogleIdentity, updateSocialPhone, type SocialProof, type SocialProvider } from "@/lib/social-login";
+import { ApiError } from "@/lib/api";
+import { APPLE_RETURN_URL, APPLE_SERVICE_ID, GOOGLE_WEB_CLIENT_ID, appleSignIn, exchangeSocialProof, loadAppleIdentity, loadGoogleIdentity, type SocialProof, type SocialProvider } from "@/lib/social-login";
 import { passwordLogin } from "@/lib/password-login";
 import loginLogo from "@/assets/aho-login-logo.png.asset.json";
 import { Button } from "@/components/ui/button";
-import { isSafeRedirect, peekRedirect } from "@/lib/redirect";
+import { clearRedirect, isSafeRedirect, peekRedirect } from "@/lib/redirect";
 import { clearPendingAuth } from "@/lib/otp";
 import { Loader2, Mail, ArrowRight, ArrowLeft, Lock, Eye, EyeOff, UserRound } from "lucide-react";
 import { PHONE_LOGIN_ENABLED, identifierCopy, identifierError, parseLoginIdentifier } from "../../shared/login-identifier";
@@ -47,8 +46,6 @@ function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [needsPhone, setNeedsPhone] = useState(false);
-  const [phone, setPhone] = useState("");
   const [googleReady, setGoogleReady] = useState(false);
   const [appleReady, setAppleReady] = useState(false);
   const googleButton = useRef<HTMLDivElement>(null);
@@ -57,10 +54,11 @@ function LoginPage() {
   const copy = identifierCopy();
   const FieldIcon = PHONE_LOGIN_ENABLED ? UserRound : Mail;
 
-  const enterApp = useCallback(() => {
+  const enterHome = useCallback(() => {
     clearPendingAuth();
-    window.location.replace(backTo || "/home");
-  }, [backTo]);
+    clearRedirect();
+    window.location.replace("/home");
+  }, []);
 
   const finishSocial = useCallback(async (provider: SocialProvider, proof: SocialProof) => {
     if (socialBusy.current) return;
@@ -68,18 +66,16 @@ function LoginPage() {
     setLoading(true);
     setError(null);
     try {
-      const result = await exchangeSocialProof(provider, proof);
-      clearPendingAuth();
-      if (result.needsPhone) setNeedsPhone(true);
-      else enterApp();
+      await exchangeSocialProof(provider, proof);
+      enterHome();
     } catch (e) {
       setError(e instanceof Error ? e.message : "تعذر تسجيل الدخول");
     } finally { socialBusy.current = false; setLoading(false); }
-  }, [enterApp]);
+  }, [enterHome]);
 
   useEffect(() => {
     let active = true;
-    if (!needsPhone) void loadGoogleIdentity().then((sdk) => {
+    void loadGoogleIdentity().then((sdk) => {
       if (!active || !googleButton.current) return;
       sdk.initialize({ client_id: GOOGLE_WEB_CLIENT_ID, auto_select: false, callback: (response) => {
         if (active) void finishSocial("google", { idToken: response.credential });
@@ -88,7 +84,7 @@ function LoginPage() {
       setGoogleReady(true);
     }).catch((e: unknown) => { if (active) setError(e instanceof Error ? e.message : "تعذر تحميل جوجل."); });
     return () => { active = false; };
-  }, [finishSocial, needsPhone]);
+  }, [finishSocial]);
 
   useEffect(() => {
     if (!APPLE_SERVICE_ID || !APPLE_RETURN_URL) return;
@@ -113,12 +109,6 @@ function LoginPage() {
       if ((e as { error?: string })?.error !== "popup_closed_by_user") setError(e instanceof Error ? e.message : "تعذر الدخول مع Apple. حاول تاني.");
     }).finally(() => setLoading(false));
   };
-
-  const savePhone = useMutation({
-    mutationFn: () => updateSocialPhone(phone),
-    onSuccess: enterApp,
-    onError: (e) => setError(e.message),
-  });
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -166,16 +156,6 @@ function LoginPage() {
         </div>
       </header>
       <main className="login-reference-body">
-        {needsPhone ? <form onSubmit={(e) => { e.preventDefault(); setError(null); savePhone.mutate(); }}>
-          <h1 className="login-reference-title">أكمل رقم موبايلك</h1>
-          <p className="login-reference-subtitle">محتاجين رقمك علشان المتجر والكابتن يقدروا يكلموك بخصوص طلبك.</p>
-          <label className="block"><span className="login-reference-label">رقم الموبايل</span>
-            <input className="login-reference-input mt-2" dir="ltr" inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} disabled={savePhone.isPending} placeholder="01xxxxxxxxx" />
-          </label>
-          {error && <p role="alert" className="text-destructive mt-3">{error}</p>}
-          <Button type="submit" className="login-reference-submit mt-4" disabled={savePhone.isPending}>حفظ والمتابعة</Button>
-          <Button type="button" variant="link" className="login-reference-help" disabled={savePhone.isPending} onClick={() => { clearAuthTokens(); window.location.reload(); }}>مش حسابي؟ تسجيل الخروج</Button>
-        </form> :
         <form onSubmit={submit}>
           <h1 className="login-reference-title">تسجيل الدخول</h1>
           <p className="login-reference-subtitle">{copy.subtitle}</p>
@@ -259,7 +239,7 @@ function LoginPage() {
           <Button asChild variant="link" className="login-reference-help">
             <Link to="/login-help">مش عارف تدخل؟ اضغط هنا</Link>
           </Button>
-        </form>}
+        </form>
       </main>
     </div>
   );

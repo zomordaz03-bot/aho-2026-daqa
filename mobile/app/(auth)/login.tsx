@@ -91,15 +91,10 @@ export default function Login() {
     }
   };
 
-  const afterSocial = async (result: { needsPhone: boolean }) => {
-    if (result.needsPhone) {
-      clearPendingAuth();
-      await qc.invalidateQueries();
-      const target = redirect ?? takePushRoute()?.path;
-      router.replace(target ? { pathname: "/complete-phone", params: { redirect: target } } : "/complete-phone");
-      return;
-    }
-    await enterApp();
+  const afterSocial = async () => {
+    clearPendingAuth();
+    await qc.invalidateQueries();
+    router.replace("/(tabs)/home");
   };
 
   return (
@@ -146,9 +141,9 @@ export default function Login() {
                 disabled={loading}
                 onBusy={setLoading}
                 onError={setError}
-                onDone={(result) => {
+                onDone={() => {
                   setError(null);
-                  void afterSocial(result);
+                  void afterSocial();
                 }}
               />
             )}
