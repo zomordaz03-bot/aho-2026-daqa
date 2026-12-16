@@ -2,7 +2,7 @@ import { memo, useEffect, useMemo, useRef, useState, useSyncExternalStore } from
 import { AppState, I18nManager, Text, PanResponder, Platform, Pressable, StyleSheet, View, type LayoutChangeEvent } from "react-native";
 import { Image } from "expo-image";
 import { MaterialCommunityIcons } from "@/components/Icon";
-import { tileUrlTemplate, refreshTileTemplate, mapHeaders } from "@/lib/maps";
+import { tileUrlTemplate, refreshTileTemplate, mapHeaders, tileAttribution } from "@/lib/maps";
 import { auth, renewSavedSession } from "@/lib/api";
 import { Button, ActivityIndicator, useTheme } from "react-native-paper";
 import Svg, { Path, Circle, Rect } from "react-native-svg";
@@ -176,10 +176,11 @@ function TileMapBase({
 
   const origin = centerPx ? { x: centerPx.x - drag.dx - width / 2, y: centerPx.y - drag.dy - height / 2 } : null;
   const [template, setTemplate] = useState(() => tileUrlTemplate(dark));
+  const [attribution, setAttribution] = useState(() => tileAttribution(dark));
   useEffect(() => {
     let active = true;
     setTemplate(tileUrlTemplate(dark));
-    const refresh = () => { void refreshTileTemplate(dark).then(value => { if (active) setTemplate(value); }); };
+    const refresh = () => { void refreshTileTemplate(dark).then(value => { if (active) { setTemplate(value); setAttribution(tileAttribution(dark)); } }); };
     refresh();
     const listener = AppState.addEventListener("change", state => { if (state === "active") refresh(); });
     const timer = setInterval(() => { if (AppState.currentState === "active") refresh(); }, 60000);
@@ -235,7 +236,7 @@ function TileMapBase({
 
   return (
     <View style={[styles.root, { height, backgroundColor: c.surfaceVariant }]} onLayout={onLayout} {...responder.panHandlers}>
-      <Text pointerEvents="none" style={styles.attribution}>© Mapbox © OpenStreetMap</Text>
+      <Text pointerEvents="none" style={styles.attribution}>{attribution}</Text>
       {/* Layout is forced LTR so map pixels are never mirrored by the RTL UI. */}
       <View style={[StyleSheet.absoluteFill, { direction: "ltr", transform: [{ scale: pinch }] }]} pointerEvents="none">
         {tiles.map((t) => (

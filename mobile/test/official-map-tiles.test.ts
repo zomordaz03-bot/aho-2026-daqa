@@ -16,3 +16,11 @@ describe("map tiles come from the official server", () => {
     expect(source).not.toMatch(/pk\.ey|sk\.ey|access_token=/);
   });
 });
+
+describe("map credit follows the server's provider", () => {
+  const tileMap = readFileSync(join(import.meta.dir, "../src/components/TileMap.tsx"), "utf8");
+  test("attribution comes from /customer/maps/config, not a fixed Mapbox line", () => {
+    expect(source).toContain("officialAttribution[style] = body.attribution");
+    expect(tileMap).toContain("{attribution}</Text>");
+  });
+});
