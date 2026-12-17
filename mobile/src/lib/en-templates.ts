@@ -66,6 +66,8 @@ export const EN_TEMPLATES: Record<string, string> = {
  "بتختلف رسوم التوصيل حسب بُعدك عن المتجر ومنطقتك وعدد الأصناف وحجم الطلب.{0}": "Delivery fees vary by your distance from the store, your area, the number of items and the order size.{0}",
  " بتبدأ من {0} لحد {1}.": " Starting from {0} up to {1}.",
  "يصل خلال {0} - {1} دقيقة": "Arrives in {0} - {1} min",
+ "يصل خلال {0}": "Arrives {0}",
+ "وصل قبل الموعد بـ{0} دقيقة 🚀": "Arrived {0} min early 🚀",
  "{0} أكّد طلبك": "{0} confirmed your order",
  "الكابتن استلم الطلب من {0}": "The rider picked up the order from {0}",
  "{0}. التوصيل خلال {1} دقيقة. رسوم التوصيل {2}{3}": "{0}. Delivery within {1} min. Delivery fee {2}{3}",

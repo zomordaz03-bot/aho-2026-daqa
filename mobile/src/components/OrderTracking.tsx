@@ -6,6 +6,7 @@ import { AppImage } from "@/components/AppImage";
 import { ACCENT, BRAND, shadow, brandTint } from "@/lib/theme";
 import type { OrderStatus } from "@/lib/types";
 import { dirIcon } from "@/lib/direction";
+import { deliveredTiming, liveTiming } from "@/lib/order-timing";
 
 /** Four-stop journey: received → store → on the road → delivered. */
 export function orderPhase(status: OrderStatus): number {
@@ -24,7 +25,7 @@ const STAGE: Partial<Record<OrderStatus, [string, string]>> = {
   picked_up: ["الكابتن استلم طلبك", "خارج من المتجر ليك"],
   on_the_way: ["طلبك في الطريق إليك", "الكابتن في طريقه إليك الآن"],
   arrived: ["الكابتن وصل!", "استعد لاستلام طلبك"],
-  delivered: ["تم التوصيل في الوقت المحدد 🙌", "استمتع بطلبك!"],
+  delivered: ["تم توصيل طلبك 🙌", "استمتع بطلبك!"],
 };
 
 /** Self-pickup orders have no driver, so no stage may mention one. */
@@ -83,7 +84,11 @@ export function StatusCard({
   riderName,
   pickup = false,
   onOpenUpdates,
+  promisedAt,
+  deliveredAt,
 }: {
+  promisedAt?: string;
+  deliveredAt?: string;
   pickup?: boolean;
   status: OrderStatus;
   cancelled: boolean;
@@ -94,7 +99,13 @@ export function StatusCard({
 }) {
   const c = useTheme().colors;
   const delivered = status === "delivered";
-  const [title, sub] = cancelled ? ["الطلب اتلغى", "لو اتخصم منك فلوس هترجع لمحفظتك"] : stageText(status, riderName, pickup);
+  const timing = delivered && !pickup ? deliveredTiming(promisedAt, deliveredAt) : null;
+  const [baseTitle, baseSub] = cancelled ? ["الطلب اتلغى", "لو اتخصم منك فلوس هترجع لمحفظتك"] : stageText(status, riderName, pickup);
+  const [title, sub] =
+    timing?.kind === "early" ? [`وصل قبل الموعد بـ${timing.minutes} دقيقة 🚀`, "سبقنا الوقت! استمتع بطلبك"]
+    : timing?.kind === "on_time" ? ["وصل في الموعد 🙌", "استمتع بطلبك!"]
+    : [baseTitle, baseSub];
+  const live = !cancelled && !delivered ? liveTiming(promisedAt, etaMinutes) : "unknown";
   const heading = cancelled
     ? "تم إلغاء الطلب"
     : delivered
@@ -109,9 +120,14 @@ export function StatusCard({
           {logo ? <AppImage uri={logo} style={s.logo} /> : <MaterialCommunityIcons name="storefront" size={24} color={BRAND} />}
         </View>
         <Text style={[s.eta, { color: c.onSurface }]}>{heading}</Text>
-        {!cancelled && !delivered && (
+        {live === "on_time" && (
           <View style={s.onTime}>
             <Text style={s.onTimeText}>في الموعد</Text>
+          </View>
+        )}
+        {live === "late" && (
+          <View style={[s.onTime, { backgroundColor: "#FEF3C7" }]}>
+            <Text style={[s.onTimeText, { color: "#92400E" }]}>متأخر شوية</Text>
           </View>
         )}
       </View>
