@@ -55,7 +55,7 @@ function Conversation({ orderId, channel }: { orderId: string; channel: ChatChan
       if (!foreground || !focused || (q.state.error instanceof ApiError && [401, 403, 404, 501].includes(q.state.error.status))) return false;
       const data = q.state.data;
       if (rider) return data && !canWriteRiderChat(data.orderStatus) && data.orderStatus !== "ready" ? false : 4000;
-      return data?.receivedByStore && !canWriteOrderChat(data.orderStatus, true) ? false : 4000;
+      return data && !canWriteOrderChat(data.orderStatus) && ["delivered", "cancelled"].includes(data.orderStatus) ? false : 4000;
     },
     refetchIntervalInBackground: false,
   });
@@ -120,7 +120,7 @@ function Conversation({ orderId, channel }: { orderId: string; channel: ChatChan
       </View>)}
     </ScrollView>
     {error && <Text style={{ paddingHorizontal: 16, paddingBottom: 8, color: colors.error }} accessibilityRole="alert">{error}</Text>}
-    {chat && !chatWritable(chat, channel) && <Text style={{ padding: 16, color: colors.onSurfaceVariant }}>{rider ? (canWriteRiderChat(chat.orderStatus) ? "المحادثة للقراءة فقط" : ["delivered", "cancelled"].includes(chat.orderStatus) ? "المحادثة للقراءة فقط" : "المحادثة هتتفتح أول ما كابتن يستلم طلبك") : chat.receivedByStore ? "المحادثة للقراءة فقط" : "في انتظار وصول الطلب للمتجر"}</Text>}
+    {chat && !chatWritable(chat, channel) && <Text style={{ padding: 16, color: colors.onSurfaceVariant }}>{rider ? (canWriteRiderChat(chat.orderStatus) ? "المحادثة للقراءة فقط" : ["delivered", "cancelled"].includes(chat.orderStatus) ? "المحادثة للقراءة فقط" : "المحادثة هتتفتح أول ما كابتن يستلم طلبك") : "المحادثة للقراءة فقط"}</Text>}
     <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 8, padding: 12, borderTopWidth: 1, borderColor: colors.outlineVariant, backgroundColor: colors.surface }}>
       <TextInput mode="outlined" multiline value={draft} onChangeText={setDraft} placeholder={rider ? t("اكتب رسالتك للكابتن", "Write your message to the driver") : t("اكتب رسالتك للمتجر", "Write your message to the store")} maxLength={CHAT_MESSAGE_LIMIT} disabled={!writable || send.isPending} style={{ flex: 1, maxHeight: 128 }} />
       <IconButton icon="send" mode="contained" accessibilityLabel={t("إرسال الرسالة", "Send message")} disabled={!writable || !draft.trim() || send.isPending} loading={send.isPending} onPress={submit} />

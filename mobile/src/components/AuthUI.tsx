@@ -17,7 +17,7 @@ export const C = {
 export function LogoBox({ size = 80 }: { size?: number }) {
   return (
     <View style={s.logoBox}>
-      <Image source={require("../../assets/icon.png")} style={{ width: size, height: size, borderRadius: 16 }} />
+      <Image source={require("../../assets/icon-ui.webp")} style={{ width: size, height: size, borderRadius: 16 }} />
     </View>
   );
 }
