@@ -30,7 +30,7 @@ test("authorize URL asks Apple for a signed token bound to the hashed nonce", ()
   expect(u.searchParams.get("response_mode")).toBe("form_post");
   expect(u.searchParams.get("nonce")).toBe("abc");
   expect(u.searchParams.get("state")).toBe(STATE);
-  expect(u.searchParams.get("redirect_uri")).toBe("https://www.aho-eg.com/api/auth/apple-callback");
+  expect(u.searchParams.get("redirect_uri")).toBe("https://aho-server.online/api/auth/apple-callback");
 });
 
 test("callback accepts only app states and JWT-shaped tokens", () => {
