@@ -6,7 +6,7 @@ import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
 import { lightTheme } from "@/lib/theme";
 
-const POSTER = require("../../assets/logo-tight.png");
+const POSTER = require("../../assets/logo-tight.webp");
 const VIDEO = require("../../assets/launch.mp4");
 
 /** A bundled cold-launch cover, independent of the router or connectivity. */

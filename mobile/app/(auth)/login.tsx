@@ -111,7 +111,7 @@ export default function Login() {
               <BackButton color={BRAND_ON} />
             </View>
             <View style={[styles.logoBox, { width: typing ? 86 : Math.min(width * 0.58, layout.heroHeight * 1.08), height: typing ? 44 : Math.min(width * 0.34, layout.heroHeight * 0.59) }]}>
-              <Image source={require("../../assets/logo-tight.png")} resizeMode="contain" accessibilityLabel="AHO — All Home Orders" style={{ width: "100%", height: "180%" }} />
+              <Image source={require("../../assets/logo-tight.webp")} resizeMode="contain" accessibilityLabel="AHO — All Home Orders" style={{ width: "100%", height: "180%" }} />
             </View>
             {layout.slogan && (
               <View style={{ alignItems: "center", gap: 8 }}>
