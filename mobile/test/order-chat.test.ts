@@ -5,9 +5,9 @@ import { backFallback } from "../src/lib/back-navigation";
 const message: ChatMessage = { id: "msg_1", orderId: "order_1", sender: "customer", text: "test", createdAt: "2026-11-24T02:11:00Z", readAt: null, clientMessageId: "client_123" };
 const chat: OrderChat = { orderId: "order_1", orderStatus: "preparing", receivedByStore: true, canSend: true, storeName: "Store", notes: "notes", messages: [message], nextCursor: null, unreadCount: 0 };
 describe("order conversation rules", () => {
-  test("opens after the order reaches the store without requiring merchant acceptance", () => {
+  test("opens as soon as the order is placed, before the store receives it", () => {
     expect(canWriteOrderChat("pending", true)).toBe(true);
-    expect(canWriteOrderChat("pending", false)).toBe(false);
+    expect(canWriteOrderChat("pending", false)).toBe(true); // open from the moment the order is placed
   });
   test("rider assignment does not close chat before actual pickup", () => {
     for (const status of ["accepted", "preparing", "ready", "assigned"]) expect(canWriteOrderChat(status, true)).toBe(true);

@@ -20,8 +20,12 @@ export type OrderChat = {
   nextCursor: string | null;
   unreadCount: number;
 };
-export function canWriteOrderChat(status: string, receivedByStore: boolean) {
-  return receivedByStore && ["pending", "accepted", "preparing", "ready", "assigned"].includes(status);
+/**
+ * Store chat opens as soon as the order is placed (owner decision 17 Dec): the customer can leave a note
+ * right away and the store sees it when it opens the order. `receivedByStore` is kept for display only.
+ */
+export function canWriteOrderChat(status: string, _receivedByStore?: boolean) {
+  return ["pending", "accepted", "preparing", "ready", "assigned"].includes(status);
 }
 /** Who the customer talks to: the order's store, or the courier assigned to it. */
 export type ChatChannel = "store" | "rider";

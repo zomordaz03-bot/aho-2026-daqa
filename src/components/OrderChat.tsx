@@ -27,7 +27,7 @@ export function OrderChat({ orderId }: { orderId: string }) {
     refetchInterval: q => {
       if (!visible || (q.state.error instanceof ApiError && [401, 403, 404, 501].includes(q.state.error.status))) return false;
       const data = q.state.data;
-      return data?.receivedByStore && !canWriteOrderChat(data.orderStatus, true) ? false : 4000;
+      return data && !canWriteOrderChat(data.orderStatus) && ["delivered", "cancelled"].includes(data.orderStatus) ? false : 4000;
     },
     refetchIntervalInBackground: false,
   });
@@ -71,7 +71,7 @@ export function OrderChat({ orderId }: { orderId: string }) {
       </article>)}
     </div>
     {error && <p role="alert" className="mb-2 text-sm text-destructive">{error}</p>}
-    {chat && !chatWritable(chat) && <p className="mb-3 text-sm text-muted-foreground">{chat.receivedByStore ? "المحادثة للقراءة فقط" : "في انتظار وصول الطلب للمتجر"}</p>}
+    {chat && !chatWritable(chat) && <p className="mb-3 text-sm text-muted-foreground">المحادثة للقراءة فقط</p>}
     <form className="flex items-end gap-2" onSubmit={event => {
       event.preventDefault(); const text = draft.trim(); if (!writable || send.isPending || !text) return;
       const input = pendingInput.current?.text === text ? pendingInput.current : { text, id: crypto.randomUUID() };
