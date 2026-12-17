@@ -372,3 +372,8 @@
 - [x] Reconnect Mapbox after latest workspace move (16:01 UTC) — gateway test 200
 - [x] Reconnect Mapbox after workspace move (12 Dec 10:19 UTC) — geocoding 200 + Arabic tile 200
 - [ ] Rebuild test APK with language-direction fixes (previous build lost when the sandbox restarted)
+
+## Test APK delivery (17 December 2026)
+- [x] Build customer APK 2.2.12 (36) from clean staging with social sign-in enabled and preview OTA fingerprint/channel embedded; 360 mobile tests pass.
+- [x] Verify APK ZIP integrity, package/version, 16KB ZIP alignment and original AHO signing certificate; deliver AHO-v2.2.12-test-2026-12-17.apk to Files.
+- [ ] Physical-device startup, Google/Apple sign-in and end-to-end order/payment checks remain unverified; require device and real-account testing. This delivery is a test APK, not public-release approval.
