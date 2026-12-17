@@ -8,7 +8,7 @@ import { usePrefs } from "@/lib/prefs";
 import { ACCENT, BRAND } from "@/lib/theme";
 import { dirIcon } from "@/lib/direction";
 
-const LOGO = require("../assets/logo-tight.png");
+const LOGO = require("../assets/logo-tight.webp");
 /** The installed build's version, so About never shows a stale hard-coded number. */
 const APP_VERSION = Constants.expoConfig?.version ?? "";
 

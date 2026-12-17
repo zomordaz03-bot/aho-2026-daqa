@@ -12,12 +12,12 @@ export const MAIN_SECTIONS = [
 
 /** Food-only shortcuts on the home page — no pharmacies or non-food items here. */
 export const FOOD_CATEGORIES = [
-  { id: "burger", name: "برجر", image: require("../../assets/food/burger.jpg") },
-  { id: "pizza", name: "بيتزا", image: require("../../assets/food/pizza.jpg") },
-  { id: "chicken", name: "دجاج", image: require("../../assets/food/chicken.jpg") },
-  { id: "grill", name: "مشويات", image: require("../../assets/food/grill.jpg") },
-  { id: "seafood", name: "أسماك", image: require("../../assets/food/seafood.jpg") },
-  { id: "sweets", name: "حلويات", image: require("../../assets/food/sweets.jpg") },
-  { id: "juice", name: "عصائر", image: require("../../assets/food/juice.jpg") },
-  { id: "healthy", name: "صحي", image: require("../../assets/food/healthy.jpg") },
+  { id: "burger", name: "برجر", image: require("../../assets/food/burger.webp") },
+  { id: "pizza", name: "بيتزا", image: require("../../assets/food/pizza.webp") },
+  { id: "chicken", name: "دجاج", image: require("../../assets/food/chicken.webp") },
+  { id: "grill", name: "مشويات", image: require("../../assets/food/grill.webp") },
+  { id: "seafood", name: "أسماك", image: require("../../assets/food/seafood.webp") },
+  { id: "sweets", name: "حلويات", image: require("../../assets/food/sweets.webp") },
+  { id: "juice", name: "عصائر", image: require("../../assets/food/juice.webp") },
+  { id: "healthy", name: "صحي", image: require("../../assets/food/healthy.webp") },
 ] as const;

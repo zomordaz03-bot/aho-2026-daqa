@@ -70,7 +70,7 @@ export function PromoPosters({ onSection }: { onSection?: (type: string) => void
             const action = p.storeId ? () => router.push(`/store/${p.storeId}`) : section && onSection ? () => onSection(section) : undefined;
             return (
               <PressableScale disabled={!action} onPressIn={() => { if (p.storeId) void qc.prefetchQuery(storeQuery(p.storeId)); }} onPress={action} accessibilityRole={action ? "button" : "image"} accessibilityLabel={p.label} style={[styles.card, { width: cardW, backgroundColor: c.surfaceVariant }]}>
-                <AppImage uri={p.src} bundledFallback={require("../../assets/categories/market.jpg")} style={[StyleSheet.absoluteFill, styles.artwork]} contentFit="contain" recyclingKey={p.id} decorative />
+                <AppImage uri={p.src} bundledFallback={require("../../assets/categories/market.webp")} style={[StyleSheet.absoluteFill, styles.artwork]} contentFit="contain" recyclingKey={p.id} decorative />
               </PressableScale>
             );
           })()

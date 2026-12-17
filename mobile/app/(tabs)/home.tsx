@@ -208,7 +208,7 @@ export default function Home() {
       <Animated.View onLayout={(e) => setBarH(e.nativeEvent.layout.height)} style={[styles.appBar, { paddingTop: insets.top + space.sm, backgroundColor: BRAND, borderBottomColor: ACCENT, opacity: barFade }]}>
         <Pressable style={styles.addrWrap} onPress={() => router.push("/addresses")} accessibilityRole="button">
           <View style={[styles.logoWrap, { backgroundColor: c.surface, borderColor: c.outlineVariant }]}>
-            <Image source={require("../../assets/logo-tight.png")} style={{ width: 44, height: 44 }} contentFit="cover" accessibilityLabel="AHO" />
+            <Image source={require("../../assets/logo-tight.webp")} style={{ width: 44, height: 44 }} contentFit="cover" accessibilityLabel="AHO" />
           </View>
           <View style={{ flex: 1, minWidth: 0 }}>
             <View style={styles.row}>

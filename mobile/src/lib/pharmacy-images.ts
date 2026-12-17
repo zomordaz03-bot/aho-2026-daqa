@@ -1,11 +1,11 @@
 import { medicinePhotoKind, usablePhoto } from "./pharmacy-image-policy";
 
 const photos: Record<"medicine" | "vitamin" | "masks", number> = {
-  medicine: require("../../assets/pharmacy/medicine.jpg"),
-  vitamin: require("../../assets/pharmacy/vitamin.jpg"),
-  masks: require("../../assets/pharmacy/masks.jpg"),
+  medicine: require("../../assets/pharmacy/medicine.webp"),
+  vitamin: require("../../assets/pharmacy/vitamin.webp"),
+  masks: require("../../assets/pharmacy/masks.webp"),
 };
-const cover: number = require("../../assets/pharmacy/cover.jpg");
+const cover: number = require("../../assets/pharmacy/cover.webp");
 
 export function storePhoto(store: { type?: string; name: string; cover?: string; logo?: string }, logo = false) {
   const pharmacy = store.type === "pharmacy" || /صيدل|pharmacy/i.test(store.name);
