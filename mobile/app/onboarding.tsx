@@ -1,6 +1,5 @@
 import { useMemo, useRef, useState } from "react";
 import { PanResponder, Pressable, StyleSheet, Text, View } from "react-native";
-import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { AppImage } from "@/components/AppImage";
@@ -47,15 +46,12 @@ export default function Onboarding() {
 
   return (
     <View style={styles.root} {...swipe.panHandlers}>
-      <Animated.View
-        key={slide.id}
-        entering={FadeIn.duration(600)}
-        exiting={FadeOut.duration(300)}
-        style={StyleSheet.absoluteFill}
-        pointerEvents="none"
-      >
-        <AppImage uri={slide.image} style={StyleSheet.absoluteFill} contentFit="contain" priority="high" accessibilityLabel={slide.title} />
-      </Animated.View>
+      {/* All posters mount at once (under the launch video), so they download in parallel and switching is instant. */}
+      {ONBOARDING_SLIDES.map((s, i) => (
+        <View key={s.id} style={[StyleSheet.absoluteFill, { opacity: i === index ? 1 : 0 }]} pointerEvents="none">
+          <AppImage uri={s.image} style={StyleSheet.absoluteFill} contentFit="contain" priority="high" transition={150} accessibilityLabel={i === index ? slide.title : undefined} decorative={i !== index} />
+        </View>
+      ))}
       <View style={styles.shade} pointerEvents="none" />
       {/* Tapping anywhere on the welcome posters skips them, like the تخطي button. */}
       <Pressable onPress={finish} style={StyleSheet.absoluteFill} accessibilityRole="button" accessibilityLabel="تخطي شاشة الترحيب" />
