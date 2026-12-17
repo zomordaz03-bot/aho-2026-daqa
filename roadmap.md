@@ -6,7 +6,7 @@
 ## Preview social sign-in (15 December 2026)
 - [x] Owner chose actual browser sign-in using official AHO accounts, not presentation-only buttons; retain native authentication and no Cloud Auth changes.
 - [x] Wired official Google Identity Services and Apple SDK proof exchange through the existing AHO proxy, plus server-directed missing-phone completion. Web tests 184/184 pass; real Google button renders; isolated browser verifies exchange, phone validation/save, safe return and rejected-account handling at four sizes. No real provider account sign-in was completed.
-- [x] Owner confirmed customer Apple web setup saved: Services ID `com.aho.mohamedessa.web`, customer Primary App ID and `https://aho-server.online/auth/callback`. Set public web defaults while retaining environment overrides and native configuration.
+- [x] Owner confirmed customer Apple web setup saved: Services ID `com.aho.mohamedessa.web`, customer Primary App ID and return URL `https://aho-server.online/api/auth/apple-callback` (same registered URL the Android flow uses, from shared/apple-web-auth). Set public web defaults while retaining environment overrides and native configuration.
 - [x] Web tests 185/185 pass. Real browser loads the Apple SDK, enables the button, removes the waiting note and opens Apple's authorization popup with the approved Services ID/return URL and state/nonce; preview build OK.
 - [ ] Real Apple customer sign-in awaits the owner's provider account, including official backend acceptance of the web token. Live Google customer sign-in also awaits the owner's provider account and any required authorized-origin configuration. Published website needs Update; no native configuration, version or app release changed.
 

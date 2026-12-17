@@ -55,6 +55,7 @@ import { Route as AppOrderIdRouteImport } from './routes/_app.order.$id'
 import { Route as AppProductIdRouteImport } from './routes/_app.product.$id'
 import { Route as AppStoreIdRouteImport } from './routes/_app.store.$id'
 import { Route as AppTransactionIdRouteImport } from './routes/_app.transaction.$id'
+import { Route as ApiAuthAppleCallbackRouteImport } from './routes/api/auth/apple-callback'
 import { Route as ApiAuthOtpRouteImport } from './routes/api/auth/otp'
 import { Route as ApiCustomerStoresRouteImport } from './routes/api/customer/stores'
 import { Route as ApiPaymentsEasykashRouteImport } from './routes/api/payments/easykash'
@@ -301,6 +302,11 @@ const AppTransactionIdRoute = AppTransactionIdRouteImport.update({
   path: '/transaction/$id',
   getParentRoute: () => AppRoute,
 } as any)
+const ApiAuthAppleCallbackRoute = ApiAuthAppleCallbackRouteImport.update({
+  id: '/api/auth/apple-callback',
+  path: '/api/auth/apple-callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAuthOtpRoute = ApiAuthOtpRouteImport.update({
   id: '/api/auth/otp',
   path: '/api/auth/otp',
@@ -431,6 +437,7 @@ export interface FileRoutesByFullPath {
   '/product/$id': typeof AppProductIdRoute
   '/store/$id': typeof AppStoreIdRoute
   '/transaction/$id': typeof AppTransactionIdRoute
+  '/api/auth/apple-callback': typeof ApiAuthAppleCallbackRoute
   '/api/auth/otp': typeof ApiAuthOtpRoute
   '/api/customer/stores': typeof ApiCustomerStoresRoute
   '/api/payments/easykash': typeof ApiPaymentsEasykashRoute
@@ -494,6 +501,7 @@ export interface FileRoutesByTo {
   '/product/$id': typeof AppProductIdRoute
   '/store/$id': typeof AppStoreIdRoute
   '/transaction/$id': typeof AppTransactionIdRoute
+  '/api/auth/apple-callback': typeof ApiAuthAppleCallbackRoute
   '/api/auth/otp': typeof ApiAuthOtpRoute
   '/api/customer/stores': typeof ApiCustomerStoresRoute
   '/api/payments/easykash': typeof ApiPaymentsEasykashRoute
@@ -559,6 +567,7 @@ export interface FileRoutesById {
   '/_app/product/$id': typeof AppProductIdRoute
   '/_app/store/$id': typeof AppStoreIdRoute
   '/_app/transaction/$id': typeof AppTransactionIdRoute
+  '/api/auth/apple-callback': typeof ApiAuthAppleCallbackRoute
   '/api/auth/otp': typeof ApiAuthOtpRoute
   '/api/customer/stores': typeof ApiCustomerStoresRoute
   '/api/payments/easykash': typeof ApiPaymentsEasykashRoute
@@ -624,6 +633,7 @@ export interface FileRouteTypes {
     | '/product/$id'
     | '/store/$id'
     | '/transaction/$id'
+    | '/api/auth/apple-callback'
     | '/api/auth/otp'
     | '/api/customer/stores'
     | '/api/payments/easykash'
@@ -687,6 +697,7 @@ export interface FileRouteTypes {
     | '/product/$id'
     | '/store/$id'
     | '/transaction/$id'
+    | '/api/auth/apple-callback'
     | '/api/auth/otp'
     | '/api/customer/stores'
     | '/api/payments/easykash'
@@ -751,6 +762,7 @@ export interface FileRouteTypes {
     | '/_app/product/$id'
     | '/_app/store/$id'
     | '/_app/transaction/$id'
+    | '/api/auth/apple-callback'
     | '/api/auth/otp'
     | '/api/customer/stores'
     | '/api/payments/easykash'
@@ -785,6 +797,7 @@ export interface RootRouteChildren {
   ApiCartRoute: typeof ApiCartRoute
   ApiPlusRoute: typeof ApiPlusRoute
   ApiPrescriptionRoute: typeof ApiPrescriptionRoute
+  ApiAuthAppleCallbackRoute: typeof ApiAuthAppleCallbackRoute
   ApiAuthOtpRoute: typeof ApiAuthOtpRoute
   ApiCustomerStoresRoute: typeof ApiCustomerStoresRoute
   ApiPaymentsEasykashRoute: typeof ApiPaymentsEasykashRoute
@@ -1126,6 +1139,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppTransactionIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/api/auth/apple-callback': {
+      id: '/api/auth/apple-callback'
+      path: '/api/auth/apple-callback'
+      fullPath: '/api/auth/apple-callback'
+      preLoaderRoute: typeof ApiAuthAppleCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/auth/otp': {
       id: '/api/auth/otp'
       path: '/api/auth/otp'
@@ -1338,6 +1358,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiCartRoute: ApiCartRoute,
   ApiPlusRoute: ApiPlusRoute,
   ApiPrescriptionRoute: ApiPrescriptionRoute,
+  ApiAuthAppleCallbackRoute: ApiAuthAppleCallbackRoute,
   ApiAuthOtpRoute: ApiAuthOtpRoute,
   ApiCustomerStoresRoute: ApiCustomerStoresRoute,
   ApiPaymentsEasykashRoute: ApiPaymentsEasykashRoute,
