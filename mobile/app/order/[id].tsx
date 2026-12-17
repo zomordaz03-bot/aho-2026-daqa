@@ -289,6 +289,9 @@ export default function OrderDetails() {
               pickup={order.fulfillment === "pickup"}
               status={order.status}
               active
+              storeName={storeObj?.name}
+              storeLogo={storeObj?.logo}
+              orderId={order._id}
             />
           )}
 
@@ -591,6 +594,9 @@ function LiveHero({
   );
 }
 
+/** Height of the bottom sheet on the full-screen map (framing keeps the order above it). */
+const SHEET_H = 210;
+
 function OrderMap({
   rider,
   address,
@@ -602,7 +608,13 @@ function OrderMap({
   pickup,
   status,
   active,
+  storeName,
+  storeLogo,
+  orderId,
 }: {
+  storeName?: string;
+  storeLogo?: string;
+  orderId?: string;
   rider?: { name?: string; phone?: string; lat?: number; lng?: number };
   address?: Address;
   store?: { lat?: number; lng?: number } | null;
@@ -616,6 +628,7 @@ function OrderMap({
 }) {
   const safeTop = useSafeAreaInsets().top;
   const theme = useTheme();
+  const router = useRouter();
   const { height: winH } = useWindowDimensions();
 
   const points = orderMapPoints({ pickup, address, store, rider });
@@ -658,9 +671,9 @@ function OrderMap({
   const km = from && destination ? distanceKm(from, destination) : null;
 
   const markers: MapMarker[] = [];
-  if (destination) markers.push({ id: "home", coord: destination, color: BRAND, icon: "home" });
-  if (storePoint) markers.push({ id: "store", coord: storePoint, color: BRAND, icon: "storefront" });
-  if (shownRider) markers.push({ id: "rider", coord: shownRider, color: ACCENT, icon: "motorbike", size: 46 });
+  if (destination) markers.push({ id: "home", coord: destination, color: ACCENT, icon: "home", variant: "pin", label: address?.label?.trim() || "موقعك" });
+  if (storePoint) markers.push({ id: "store", coord: storePoint, color: BRAND, icon: "storefront", variant: "pin", image: storeLogo, label: storeName });
+  if (shownRider) markers.push({ id: "rider", coord: shownRider, color: ACCENT, icon: "motorbike", variant: "rider", label: rider?.name });
 
   const hint = pickup
     ? "استلام من الفرع — مفيش مندوب توصيل للطلب ده."
@@ -690,13 +703,14 @@ function OrderMap({
       </View>
       <View>
         <TileMap
-          height={280}
+          height={300}
           markers={markers}
           path={path}
           dashed={straightLine}
           fit={fitPoints}
           center={center}
           dark={theme.dark}
+          onPress={() => setFull(true)}
         />
         {riderPoint && live && (
           <View style={styles.livePill} pointerEvents="none">
@@ -709,7 +723,8 @@ function OrderMap({
         </Pressable>
       </View>
       <SafeModal visible={full} animationType="slide" onRequestClose={() => setFull(false)}>
-        <SafeAreaView edges={["bottom"]} style={{ flex: 1, backgroundColor: theme.colors.background }}>
+        <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
+          {/* Full-screen live map: drag, pinch or double-tap to zoom; the target button brings the order back into view. */}
           <TileMap
             height={winH}
             markers={markers}
@@ -718,25 +733,52 @@ function OrderMap({
             fit={fitPoints}
             center={center}
             dark={theme.dark}
+            pannable
+            showRecenter
+            bottomInset={SHEET_H}
           />
-          <Pressable onPress={() => setFull(false)} style={[styles.expandBtn, { top: 12 + safeTop, width: 46, height: 46 }]} accessibilityRole="button" accessibilityLabel="رجوع">
-            <MaterialCommunityIcons name={dirIcon("arrow-right")} size={24} color={BRAND} />
+          <Pressable onPress={() => setFull(false)} style={[styles.fullClose, { top: 12 + safeTop }]} accessibilityRole="button" accessibilityLabel="إغلاق الخريطة">
+            <MaterialCommunityIcons name="close" size={24} color="#111827" />
           </Pressable>
-          <View style={[styles.fullSheet, { backgroundColor: theme.colors.surface }]}>
-            <RNText style={{ fontSize: 20, fontWeight: "900", color: theme.colors.onSurface, textAlign: "left" }}>
-              {shownEta != null ? `يوصل خلال ~${shownEta} دقيقة` : "متابعة الطلب"}
-            </RNText>
-            <RNText style={{ color: theme.colors.onSurfaceVariant, textAlign: "left", marginTop: 4 }}>
-              {(rider?.name ? `${rider.name} · ` : "") + (km != null ? `${km.toFixed(1)} كم منك` : hint)}
-            </RNText>
-            {!!rider?.phone && (
-              <Pressable onPress={() => Linking.openURL(`tel:${rider.phone}`)} style={styles.callBtn} accessibilityRole="button">
-                <MaterialCommunityIcons name="phone" size={18} color="#fff" />
-                <RNText style={{ color: "#fff", fontWeight: "800" }}>اتصل بالكابتن</RNText>
-              </Pressable>
+          {riderPoint && live && (
+            <View style={[styles.livePill, { top: 20 + safeTop, left: 16 }]} pointerEvents="none">
+              <View style={styles.liveDot} />
+              <RNText style={{ color: "#fff", fontWeight: "800", fontSize: 12 }}>تتبع مباشر</RNText>
+            </View>
+          )}
+          <SafeAreaView edges={["bottom"]} style={[styles.fullSheet, { backgroundColor: theme.colors.surface }]}>
+            <View style={styles.sheetGrip} />
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+              <View style={styles.sheetLogo}>
+                {storeLogo ? <AppImage uri={storeLogo} style={{ width: 48, height: 48 }} /> : <MaterialCommunityIcons name="storefront" size={24} color={BRAND} />}
+              </View>
+              <View style={{ flex: 1 }}>
+                <RNText style={{ fontSize: 20, fontWeight: "900", color: theme.colors.onSurface, textAlign: "left" }}>
+                  {shownEta != null ? `يوصل خلال ~${shownEta} دقيقة` : riderPoint ? "الكابتن في الطريق" : "متابعة الطلب"}
+                </RNText>
+                <RNText numberOfLines={2} style={{ color: theme.colors.onSurfaceVariant, textAlign: "left", marginTop: 2 }}>
+                  {km != null ? `${km.toFixed(1)} كم منك · ${hint}` : hint}
+                </RNText>
+              </View>
+            </View>
+            {!!rider?.name && (
+              <View style={[styles.sheetRider, { borderTopColor: theme.colors.outlineVariant }]}>
+                <View style={styles.sheetRiderIcon}><MaterialCommunityIcons name="motorbike" size={22} color={ACCENT} /></View>
+                <RNText numberOfLines={1} style={{ flex: 1, fontSize: 17, fontWeight: "900", color: theme.colors.onSurface, textAlign: "left" }}>{rider.name}</RNText>
+                {!!orderId && (
+                  <Pressable onPress={() => { setFull(false); router.push(`/order-chat/${orderId}?with=rider`); }} style={[styles.sheetAction, { borderColor: theme.colors.outlineVariant }]} accessibilityRole="button" accessibilityLabel="راسل الكابتن">
+                    <MaterialCommunityIcons name="message-outline" size={20} color={theme.colors.onSurface} />
+                  </Pressable>
+                )}
+                {!!rider.phone && (
+                  <Pressable onPress={() => Linking.openURL(`tel:${rider.phone}`)} style={[styles.sheetAction, { borderColor: theme.colors.outlineVariant }]} accessibilityRole="button" accessibilityLabel="اتصل بالكابتن">
+                    <MaterialCommunityIcons name="phone-outline" size={20} color={theme.colors.onSurface} />
+                  </Pressable>
+                )}
+              </View>
             )}
-          </View>
-        </SafeAreaView>
+          </SafeAreaView>
+        </View>
       </SafeModal>
 
       {active && !pickup && (shownEta != null || riderPoint) && (
@@ -839,7 +881,13 @@ const styles = StyleSheet.create({
   livePill: { position: "absolute", top: 10, left: 10, flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: "rgba(15,23,42,0.75)", paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999 },
   liveDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: "#22C55E" },
   expandBtn: { position: "absolute", bottom: 10, right: 10, width: 40, height: 40, borderRadius: 20, backgroundColor: "#fff", alignItems: "center", justifyContent: "center", elevation: 3 },
-  fullSheet: { position: "absolute", left: 0, right: 0, bottom: 0, padding: 20, paddingBottom: 32, borderTopLeftRadius: 24, borderTopRightRadius: 24, elevation: 8 },
+  fullSheet: { position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: 20, paddingTop: 10, paddingBottom: 16, borderTopLeftRadius: 24, borderTopRightRadius: 24, elevation: 12, shadowColor: "#000", shadowOpacity: 0.12, shadowRadius: 12, shadowOffset: { width: 0, height: -2 } },
+  fullClose: { position: "absolute", right: 16, width: 48, height: 48, borderRadius: 24, backgroundColor: "#fff", alignItems: "center", justifyContent: "center", elevation: 4, shadowColor: "#000", shadowOpacity: 0.15, shadowRadius: 6, shadowOffset: { width: 0, height: 2 } },
+  sheetGrip: { alignSelf: "center", width: 40, height: 4, borderRadius: 2, backgroundColor: "#d1d5db", marginBottom: 14 },
+  sheetLogo: { width: 52, height: 52, borderRadius: 14, overflow: "hidden", backgroundColor: brandTint(0.08), alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "#e5e7eb" },
+  sheetRider: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 16, paddingTop: 14, borderTopWidth: 1 },
+  sheetRiderIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: "#FFF4E8", alignItems: "center", justifyContent: "center" },
+  sheetAction: { width: 46, height: 46, borderRadius: 23, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   callBtn: { marginTop: 14, flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center", backgroundColor: BRAND, borderRadius: 14, height: 48 },
   closeAbs: { position: "absolute", top: 8, start: 8, backgroundColor: "#fff", borderRadius: 24 },
   heroDeco: { ...StyleSheet.absoluteFillObject, overflow: "hidden" },
