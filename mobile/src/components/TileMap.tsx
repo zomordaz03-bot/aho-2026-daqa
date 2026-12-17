@@ -1,11 +1,11 @@
-import { memo, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { AppState, I18nManager, Text, PanResponder, Platform, Pressable, StyleSheet, View, type LayoutChangeEvent } from "react-native";
+import { memo, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { Animated, AppState, Easing, I18nManager, Text, PanResponder, Platform, Pressable, StyleSheet, View, type LayoutChangeEvent } from "react-native";
 import { Image } from "expo-image";
 import { MaterialCommunityIcons } from "@/components/Icon";
 import { tileUrlTemplate, refreshTileTemplate, mapHeaders, tileAttribution } from "@/lib/maps";
 import { auth, renewSavedSession } from "@/lib/api";
 import { Button, ActivityIndicator, useTheme } from "react-native-paper";
-import Svg, { Path, Circle, Rect } from "react-native-svg";
+import Svg, { Path, Circle, Rect, Polyline } from "react-native-svg";
 import type { Zone } from "@/lib/types";
 import { isOpenZone } from "@/lib/service-coverage";
 import { SERVICE_OPEN, SERVICE_CLOSED, BRAND } from "@/lib/theme";
@@ -28,7 +28,18 @@ import {
 // Writing "right" there gets swapped back to a real left offset.
 const X_KEY: "left" | "right" = Platform.OS === "android" && I18nManager.isRTL ? "right" : "left";
 
-export type MapMarker = { id: string; coord: LatLng; color: string; icon: string; label?: string; size?: number };
+export type MapMarker = {
+  id: string;
+  coord: LatLng;
+  color: string;
+  icon: string;
+  label?: string;
+  size?: number;
+  /** dot: round badge (default) · pin: map pin with the store logo/icon, tip on the point · rider: live courier badge with a pulse. */
+  variant?: "dot" | "pin" | "rider";
+  /** Logo shown inside a pin. */
+  image?: string;
+};
 
 /**
  * Lightweight map drawn with plain images (raster tiles from the AHO maps
@@ -48,6 +59,9 @@ function TileMapBase({
   dark = false,
   onCenterChange,
   serviceZones,
+  showRecenter = false,
+  onPress,
+  bottomInset = 0,
 }: {
   height: number;
   markers?: MapMarker[];
@@ -63,6 +77,12 @@ function TileMapBase({
   dark?: boolean;
   onCenterChange?: (c: LatLng) => void;
   serviceZones?: Zone[];
+  /** Show a "back to the order" button once the user pans or zooms away. */
+  showRecenter?: boolean;
+  /** Tap on a non-pannable map (e.g. open it full screen). */
+  onPress?: () => void;
+  /** Space covered by a sheet at the bottom: framing keeps points above it. */
+  bottomInset?: number;
 }) {
   const c = useTheme().colors;
   const [tileStates, setTileStates] = useState<Record<string, "loaded" | "failed">>({});
@@ -74,8 +94,12 @@ function TileMapBase({
   const [drag, setDrag] = useState({ dx: 0, dy: 0 });
   // Live two-finger pinch scale; snapped to a whole zoom level on release.
   const [pinch, setPinch] = useState(1);
-  const pinchRef = useRef<{ start: number; scale: number } | null>(null);
+  const pinchRef = useRef<{ start: number; scale: number; focus: Px } | null>(null);
   const userMoved = useRef(false);
+  const [moved, setMoved] = useState(false);
+  const [fitEpoch, setFitEpoch] = useState(0);
+  const markMoved = useCallback(() => { userMoved.current = true; setMoved(true); }, []);
+  const lastTap = useRef(0);
 
   const fitKey = (fit ?? []).map((p) => `${p.lat.toFixed(5)},${p.lng.toFixed(5)}`).join("|");
   const centerKey = center ? `${center.lat.toFixed(6)},${center.lng.toFixed(6)}` : "";
@@ -85,11 +109,14 @@ function TileMapBase({
     if (!width || userMoved.current) return;
     const pts = fit && fit.length ? fit : center ? [center] : [];
     if (!pts.length) return;
-    const z = pts.length > 1 ? fitZoom(pts, width, height) : initialZoom;
+    const usable = Math.max(120, height - bottomInset);
+    const z = pts.length > 1 ? fitZoom(pts, width, usable, 64) : initialZoom;
+    const mid = centerOf(pts, z);
+    // Shift down by half the covered area so the points sit in the visible part.
     setZoom(z);
-    setCenterPx(centerOf(pts, z));
+    setCenterPx({ x: mid.x, y: mid.y + bottomInset / 2 });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [width, height, fitKey, pannable ? "" : centerKey]);
+  }, [width, height, bottomInset, fitKey, fitEpoch, pannable ? "" : centerKey]);
 
   // Picker mode: follow external centre changes (e.g. "use my location").
   useEffect(() => {
@@ -100,29 +127,43 @@ function TileMapBase({
 
   const onCenterChangeRef = useRef(onCenterChange);
   onCenterChangeRef.current = onCenterChange;
-  const stateRef = useRef({ centerPx, zoom });
-  stateRef.current = { centerPx, zoom };
+  const stateRef = useRef({ centerPx, zoom, width, height });
+  stateRef.current = { centerPx, zoom, width, height };
+  const onPressRef = useRef(onPress);
+  onPressRef.current = onPress;
+
+  /** Zoom by whole levels keeping the world point under `focus` (view px) still. */
+  const zoomAt = (z: number, c: Px, nz: number, focus: Px | null) => {
+    const { width: w, height: h } = stateRef.current;
+    const f = 2 ** (nz - z);
+    const fx = focus ? focus.x - w / 2 : 0;
+    const fy = focus ? focus.y - h / 2 : 0;
+    // World point under the focus stays under it after scaling.
+    return { x: (c.x + fx) * f - fx, y: (c.y + fy) * f - fy };
+  };
 
   const responder = useMemo(
     () =>
       PanResponder.create({
         // No start-capture: taps must reach the +/- buttons first.
-        onStartShouldSetPanResponder: () => pannable,
+        onStartShouldSetPanResponder: () => pannable || Boolean(onPressRef.current),
         onStartShouldSetPanResponderCapture: () => false,
         onMoveShouldSetPanResponderCapture: (e, g) =>
           pannable && (e.nativeEvent.touches.length >= 2 || Math.abs(g.dx) > 3 || Math.abs(g.dy) > 3),
         onMoveShouldSetPanResponder: (e, g) =>
           pannable && (e.nativeEvent.touches.length >= 2 || Math.abs(g.dx) > 3 || Math.abs(g.dy) > 3),
-        onPanResponderTerminationRequest: () => false,
+        onPanResponderTerminationRequest: () => !pannable,
         onPanResponderGrant: () => {
           pinchRef.current = null;
         },
         onPanResponderMove: (e, g) => {
+          if (!pannable) return;
           const t = e.nativeEvent.touches;
           if (t.length >= 2) {
             const d = Math.hypot(t[0].pageX - t[1].pageX, t[0].pageY - t[1].pageY);
+            const focus = { x: (t[0].locationX + t[1].locationX) / 2, y: (t[0].locationY + t[1].locationY) / 2 };
             if (!pinchRef.current) {
-              pinchRef.current = { start: d || 1, scale: 1 };
+              pinchRef.current = { start: d || 1, scale: 1, focus };
               setDrag({ dx: 0, dy: 0 });
             }
             const sc = Math.max(0.25, Math.min(4, d / pinchRef.current.start));
@@ -132,19 +173,41 @@ function TileMapBase({
           }
           if (!pinchRef.current) setDrag({ dx: g.dx, dy: g.dy });
         },
-        onPanResponderRelease: (_e, g) => {
+        onPanResponderRelease: (e, g) => {
           const { centerPx: c, zoom: z } = stateRef.current;
           setDrag({ dx: 0, dy: 0 });
+          const tap = Math.abs(g.dx) < 6 && Math.abs(g.dy) < 6 && !pinchRef.current;
+          if (!pannable) {
+            if (tap) onPressRef.current?.();
+            return;
+          }
           if (!c) return;
-          userMoved.current = true;
           const p = pinchRef.current;
           pinchRef.current = null;
+          if (tap) {
+            // Double tap zooms in on the tapped point.
+            const now = Date.now();
+            if (now - lastTap.current < 300) {
+              lastTap.current = 0;
+              const nz = Math.min(MAX_ZOOM, z + 1);
+              if (nz === z) return;
+              const next = zoomAt(z, c, nz, { x: e.nativeEvent.locationX, y: e.nativeEvent.locationY });
+              markMoved();
+              setCenterPx(next);
+              setZoom(nz);
+              onCenterChangeRef.current?.(unproject(next, nz));
+            } else lastTap.current = now;
+            return;
+          }
+          markMoved();
           if (p) {
             setPinch(1);
-            const nz = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, z + Math.round(Math.log2(p.scale))));
+            const levels = Math.log2(p.scale);
+            // A clear pinch always moves at least one level.
+            const step = Math.abs(levels) < 0.2 ? 0 : Math.sign(levels) * Math.max(1, Math.round(Math.abs(levels)));
+            const nz = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, z + step));
             if (nz === z) return;
-            const f = 2 ** (nz - z);
-            const next = { x: c.x * f, y: c.y * f };
+            const next = zoomAt(z, c, nz, p.focus);
             setCenterPx(next);
             setZoom(nz);
             onCenterChangeRef.current?.(unproject(next, nz));
@@ -160,6 +223,7 @@ function TileMapBase({
           setDrag({ dx: 0, dy: 0 });
         },
       }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [pannable],
   );
 
@@ -167,7 +231,7 @@ function TileMapBase({
     const nz = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, zoom + delta));
     if (nz === zoom || !centerPx) return;
     const f = 2 ** (nz - zoom);
-    userMoved.current = true;
+    markMoved();
     setCenterPx({ x: centerPx.x * f, y: centerPx.y * f });
     setZoom(nz);
   };
@@ -217,28 +281,27 @@ function TileMapBase({
     return { x: w.x - (origin?.x ?? 0), y: w.y - (origin?.y ?? 0) };
   };
 
-  // Polyline as thin rotated bars (keeps it dependency-free).
-  const segments = useMemo(() => {
-    if (!origin || !path || path.length < 2) return [];
-    const step = Math.max(1, Math.floor(path.length / 150));
-    const pts = path.filter((_, i) => i % step === 0 || i === path.length - 1).map(toScreen);
-    const out: { left: number; top: number; len: number; angle: number }[] = [];
-    for (let i = 1; i < pts.length; i++) {
-      const a = pts[i - 1];
-      const b = pts[i];
-      const len = Math.hypot(b.x - a.x, b.y - a.y);
-      if (len < 0.5) continue;
-      out.push({ left: (a.x + b.x) / 2 - len / 2, top: (a.y + b.y) / 2 - 2, len, angle: Math.atan2(b.y - a.y, b.x - a.x) });
-    }
-    return out;
+  // Route drawn as one smooth SVG line with a white casing (like the big delivery apps).
+  const routePoints = useMemo(() => {
+    if (!origin || !path || path.length < 2) return "";
+    const step = Math.max(1, Math.floor(path.length / 300));
+    return path
+      .filter((_, i) => i % step === 0 || i === path.length - 1)
+      .map(toScreen)
+      .map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`)
+      .join(" ");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [path, origin?.x, origin?.y, zoom]);
+
+  // While pinching, scale around the fingers rather than the view centre.
+  const focus = pinchRef.current?.focus;
+  const pinchShift = focus && pinch !== 1 ? { x: (1 - pinch) * (focus.x - width / 2), y: (1 - pinch) * (focus.y - height / 2) } : { x: 0, y: 0 };
 
   return (
     <View style={[styles.root, { height, backgroundColor: c.surfaceVariant }]} onLayout={onLayout} {...responder.panHandlers}>
       <Text pointerEvents="none" style={styles.attribution}>{attribution}</Text>
       {/* Layout is forced LTR so map pixels are never mirrored by the RTL UI. */}
-      <View style={[StyleSheet.absoluteFill, { direction: "ltr", transform: [{ scale: pinch }] }]} pointerEvents="none">
+      <View style={[StyleSheet.absoluteFill, { direction: "ltr", transform: [{ translateX: pinchShift.x }, { translateY: pinchShift.y }, { scale: pinch }] }]} pointerEvents="none">
         {tiles.map((t) => (
           <MapTile
             key={tileKey(t.x, t.y)}
@@ -265,25 +328,17 @@ function TileMapBase({
             })}
           </Svg>
         )}
-        {segments.map((s, i) => (
-          <View
-            key={i}
-            style={{
-              position: "absolute",
-              [X_KEY]: s.left,
-              top: s.top,
-              width: s.len,
-              height: 4,
-              borderRadius: 2,
-              backgroundColor: BRAND,
-              opacity: dashed && i % 2 === 1 ? 0.25 : 0.9,
-              transform: [{ rotate: `${s.angle}rad` }],
-            }}
-          />
-        ))}
+        {!!routePoints && width > 0 && (
+          <Svg width={width} height={height} style={StyleSheet.absoluteFill}>
+            <Polyline points={routePoints} fill="none" stroke="#ffffff" strokeWidth={9} strokeLinecap="round" strokeLinejoin="round" />
+            <Polyline points={routePoints} fill="none" stroke={BRAND} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={dashed ? "2 10" : undefined} />
+          </Svg>
+        )}
         {origin &&
           markers.map((m) => {
             const p = toScreen(m.coord);
+            if (m.variant === "pin") return <PinMarker key={m.id} marker={m} x={p.x} y={p.y} />;
+            if (m.variant === "rider") return <RiderMarker key={m.id} marker={m} x={p.x} y={p.y} />;
             const size = m.size ?? 32;
             return (
               <View key={m.id} style={[styles.marker, { [X_KEY]: p.x - size / 2, top: p.y - size / 2, width: size, height: size, borderRadius: size / 2, backgroundColor: m.color }]}>
@@ -296,6 +351,16 @@ function TileMapBase({
       {tiles.length > 0 && !anyLoaded && <View pointerEvents={allFailed ? "auto" : "none"} style={[styles.tileMessage, { backgroundColor: c.surface }]}>
         {allFailed ? <><Text style={{ color: c.onSurface }}>تعذر تحميل الخريطة</Text><Button icon="refresh" loading={retrying} disabled={retrying} onPress={() => { void retryTiles(); }}>إعادة المحاولة</Button></> : <ActivityIndicator color={c.primary} />}
       </View>}
+      {showRecenter && moved && (
+        <Pressable
+          onPress={() => { userMoved.current = false; setMoved(false); setFitEpoch((n) => n + 1); }}
+          style={[styles.recenter, { bottom: bottomInset + 16 }]}
+          accessibilityRole="button"
+          accessibilityLabel="رجوع لمكان الطلب"
+        >
+          <MaterialCommunityIcons name="crosshairs-gps" size={22} color="#111827" />
+        </Pressable>
+      )}
       {showZoom && (
         <View style={styles.zoom}>
           <Pressable onPress={() => changeZoom(1)} style={styles.zoomBtn} accessibilityRole="button" accessibilityLabel="تكبير">
@@ -328,6 +393,14 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     elevation: 3,
   },
+  recenter: { position: "absolute", left: 16, width: 48, height: 48, borderRadius: 24, backgroundColor: "#fff", alignItems: "center", justifyContent: "center", elevation: 4, shadowColor: "#000", shadowOpacity: 0.15, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, zIndex: 5 },
+  pinWrap: { position: "absolute", alignItems: "center" },
+  pinHead: { width: 46, height: 46, borderRadius: 23, borderWidth: 3, alignItems: "center", justifyContent: "center", overflow: "hidden", backgroundColor: "#fff", elevation: 4 },
+  pinTip: { width: 0, height: 0, marginTop: -2, borderLeftWidth: 8, borderRightWidth: 8, borderTopWidth: 11, borderLeftColor: "transparent", borderRightColor: "transparent" },
+  pinLabel: { marginTop: 4, maxWidth: 150, backgroundColor: "rgba(17,24,39,0.92)", paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8 },
+  pinLabelText: { color: "#fff", fontSize: 12, fontWeight: "800", textAlign: "center" },
+  riderPulse: { position: "absolute", width: 64, height: 64, borderRadius: 32 },
+  riderBadge: { width: 44, height: 44, borderRadius: 22, backgroundColor: "#fff", borderWidth: 3, alignItems: "center", justifyContent: "center", elevation: 5 },
   zoom: { position: "absolute", top: 8, end: 8, backgroundColor: "#fff", borderRadius: 10, overflow: "hidden", elevation: 3 },
   zoomBtn: { width: 36, height: 36, alignItems: "center", justifyContent: "center" },
 });
@@ -355,5 +428,50 @@ function MapTile({ uri, style, onStatus }: { uri: string; style: object; onStatu
       contentFit="fill"
       transition={0}
     />
+  );
+}
+
+
+const PIN_W = 150;
+/** Map pin: logo or icon in a white disc, tip exactly on the point, optional dark name tag underneath. */
+function PinMarker({ marker, x, y }: { marker: MapMarker; x: number; y: number }) {
+  const head = 46;
+  const tip = 9;
+  return (
+    <View style={[styles.pinWrap, { [X_KEY]: x - PIN_W / 2, top: y - head - tip, width: PIN_W }]}>
+      <View style={[styles.pinHead, { borderColor: marker.color }]}>
+        {marker.image ? (
+          <Image source={{ uri: marker.image }} style={{ width: 40, height: 40, borderRadius: 20 }} contentFit="cover" cachePolicy="memory-disk" transition={0} />
+        ) : (
+          <MaterialCommunityIcons name={marker.icon} size={24} color={marker.color} />
+        )}
+      </View>
+      <View style={[styles.pinTip, { borderTopColor: marker.color }]} />
+      {!!marker.label && (
+        <View style={styles.pinLabel}>
+          <Text numberOfLines={1} style={styles.pinLabelText}>{marker.label}</Text>
+        </View>
+      )}
+    </View>
+  );
+}
+
+/** Courier: white badge with the bike, centred on the live point, with a soft pulse while moving. */
+function RiderMarker({ marker, x, y }: { marker: MapMarker; x: number; y: number }) {
+  const pulse = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    const loop = Animated.loop(Animated.timing(pulse, { toValue: 1, duration: 1600, easing: Easing.out(Easing.quad), useNativeDriver: true }));
+    loop.start();
+    return () => loop.stop();
+  }, [pulse]);
+  return (
+    <View style={{ position: "absolute", [X_KEY]: x - 32, top: y - 32, width: 64, height: 64, alignItems: "center", justifyContent: "center" }}>
+      <Animated.View
+        style={[styles.riderPulse, { backgroundColor: marker.color, opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.35, 0] }), transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1.25] }) }] }]}
+      />
+      <View style={[styles.riderBadge, { borderColor: marker.color }]}>
+        <MaterialCommunityIcons name={marker.icon} size={24} color={marker.color} />
+      </View>
+    </View>
   );
 }

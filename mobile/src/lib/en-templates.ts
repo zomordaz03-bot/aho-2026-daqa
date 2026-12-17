@@ -40,6 +40,7 @@ export const EN_TEMPLATES: Record<string, string> = {
  "{0}: معلّقة — هتتبعت أول ما النت يرجع.": "{0}: Pending — will be sent when you're back online.",
  "يوصل خلال ~{0} دقيقة": "Arrives in ~{0} min",
  "{0} كم منك": "{0} km away",
+ "{0} كم منك · {1}": "{0} km away · {1}",
  "الوصول خلال ~{0} دقيقة": "Arrival in ~{0} min",
  " · {0} كم": " · {0} km",
  "مرحبًا 👋 لنطلب معًا من {0}. انضم وأضف ما تريد: {1}": "Hi 👋 Let's order together from {0}. Join and add what you want: {1}",
