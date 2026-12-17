@@ -73,7 +73,7 @@ Authorization: Bearer <توكن العميل>
 1. اعمل **Services ID** جديد (مثلاً `com.mohamedessa.aho.web`)، وفعّل عليه **Sign in with Apple**.
 2. **Primary App ID:** `com.aho.mohamedessa`.
 3. **Domains:** `aho-eg.com` و `www.aho-eg.com`.
-4. **Return URL:** `https://www.aho-eg.com/api/auth/apple-callback`. ده للاتنين: أندرويد بيرجع عليه، والموقع بيستخدمه في الـ popup.
+4. **Return URL:** `https://aho-server.online/api/auth/apple-callback`. ده للاتنين: أندرويد بيرجع عليه، والموقع بيستخدمه في الـ popup.
 
 **بعد ما الباك اند يأكد البنود 1 و 2:**
 - نحط الـ Services ID في `shared/apple-web-auth.ts` (`APPLE_WEB_SERVICES_ID`).
