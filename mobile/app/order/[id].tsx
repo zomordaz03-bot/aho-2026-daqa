@@ -195,6 +195,8 @@ export default function OrderDetails() {
       riderName={order.rider?.name}
       pickup={order.fulfillment === "pickup"}
       onOpenUpdates={() => setUpdatesOpen(true)}
+      promisedAt={order.promisedAt}
+      deliveredAt={order.deliveredAt}
     />
   );
 
