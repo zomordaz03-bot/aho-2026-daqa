@@ -1,11 +1,12 @@
 import { api, ApiError, setAuthTokens } from "./api";
 import { normalizeEgyptMobile } from "../../shared/login-identifier";
+import { APPLE_WEB_REDIRECT_URI, APPLE_WEB_SERVICES_ID } from "../../shared/apple-web-auth";
 
 // Public OAuth identifier already used by the native customer app.
 export const GOOGLE_WEB_CLIENT_ID = import.meta.env.VITE_GOOGLE_WEB_CLIENT_ID || "298635346313-l58bqva66c6l0tnjcckdn8hiq3kp8j7o.apps.googleusercontent.com";
 // Public customer web identifiers confirmed in Apple Developer; native Apple uses its own App ID.
-export const APPLE_SERVICE_ID = import.meta.env.VITE_APPLE_SERVICE_ID || "com.aho.mohamedessa.web";
-export const APPLE_RETURN_URL = import.meta.env.VITE_APPLE_RETURN_URL || "https://aho-server.online/auth/callback";
+export const APPLE_SERVICE_ID = import.meta.env.VITE_APPLE_SERVICE_ID || APPLE_WEB_SERVICES_ID;
+export const APPLE_RETURN_URL = import.meta.env.VITE_APPLE_RETURN_URL || APPLE_WEB_REDIRECT_URI;
 
 export type SocialProvider = "google" | "apple";
 export type SocialProof = { idToken: string } | { identityToken: string; authorizationCode?: string; nonce: string; fullName?: string };

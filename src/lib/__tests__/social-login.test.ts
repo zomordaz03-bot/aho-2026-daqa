@@ -16,7 +16,7 @@ describe("official AHO browser social login", () => {
     const signIn = vi.fn().mockResolvedValue({ authorization: { state: "expected", id_token: "apple-proof" } });
     vi.stubGlobal("window", { AppleID: { auth: { init, signIn } } });
     expect(APPLE_SERVICE_ID).toBe("com.aho.mohamedessa.web");
-    expect(APPLE_RETURN_URL).toBe("https://aho-server.online/auth/callback");
+    expect(APPLE_RETURN_URL).toBe("https://aho-server.online/api/auth/apple-callback");
     await expect(appleSignIn("expected", "raw-nonce", "hashed-nonce")).resolves.toEqual({ identityToken: "apple-proof", nonce: "raw-nonce" });
     expect(init).toHaveBeenCalledWith({ clientId: APPLE_SERVICE_ID, scope: "name email", redirectURI: APPLE_RETURN_URL, state: "expected", nonce: "hashed-nonce", usePopup: true });
     expect(signIn).toHaveBeenCalledOnce();
