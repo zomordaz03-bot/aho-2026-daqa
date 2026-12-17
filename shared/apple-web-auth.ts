@@ -15,7 +15,7 @@ export const APPLE_WEB_SERVICES_ID = "com.aho.mohamedessa.web";
 
 /**
  * Apple posts the Android sign-in result here (registered as Return URL). It must be the
- * Lovable-hosted site: on www.aho-eg.com every /api/* path goes to the AHO backend (404 there).
+ * web app host (aho-server.online): on www.aho-eg.com every /api/* path goes to the AHO backend (404 there).
  */
 export const APPLE_WEB_REDIRECT_URI = "https://aho-server.online/api/auth/apple-callback";
 
