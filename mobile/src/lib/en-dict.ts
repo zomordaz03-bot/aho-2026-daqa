@@ -1030,6 +1030,7 @@ export const EN: Record<string, string> = {
  "كم": "km",
  "كم منك": "km from you",
  "إغلاق الخريطة": "Close map",
+ "موقعك": "Your location",
  "رجوع لمكان الطلب": "Back to the order",
  "كمّل طلب «": "Continue order \"",
  "كوبون الخصم": "Discount coupon",
