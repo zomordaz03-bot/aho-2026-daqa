@@ -132,6 +132,8 @@ export interface Order {
   cancelReason?: string;
   cancelledAt?: string;
   deliveredAt?: string;
+  /** Arrival time promised to the customer when the order was placed (ISO). Drives "في الموعد" and "وصل قبل الموعد". */
+  promisedAt?: string;
   rider?: { name?: string; phone?: string; lat?: number; lng?: number };
   /** Live ETA in minutes, pushed by the backend when available. */
   etaMinutes?: number;

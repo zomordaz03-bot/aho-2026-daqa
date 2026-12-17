@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ordersRepo } from "./repository";
 import { useOrderRealtime, type OrderLiveUpdate } from "./realtime";
 import { notifyOrderStage } from "./notifications";
+import { arrivalWindow } from "./order-timing";
 import { useAuthed } from "./api";
 import { ORDER_STATUS_AR } from "./format";
 import type { Order, OrderStatus } from "./types";
@@ -73,7 +74,7 @@ const STAGE_BODY: Partial<Record<OrderStatus, string>> = {
   assigned: "اتعيّن كابتن لطلبك وهو رايح يستلمه 🛵",
   picked_up: "الكابتن استلم طلبك من المتجر.",
   on_the_way: "الكابتن في الطريق ليك 🛵",
-  arrived: "الكابتن وصل عند عنوانك — استعد لاستلام الطلب 📍",
+  arrived: "الكابتن على وشك الوصول! دقايق وطلبك يبقى بين إيديك 📍",
   delivered: "تم تسليم الطلب — بالهنا والشفا! 🎉",
   cancelled: "للأسف الطلب اتلغى.",
 };
@@ -97,11 +98,13 @@ export function useOrderStageAlerts(
     }
     if (last.current === key) return;
     last.current = key;
-    const eta = (status === "picked_up" || status === "on_the_way") && etaMinutes ? ` الوصول خلال ~${etaMinutes} دقيقة.` : "";
+    const active = !["delivered", "cancelled"].includes(status);
+    // Like the big delivery apps: the card title is the arrival window, the body is the stage.
+    const title = active && etaMinutes ? `يصل خلال ${arrivalWindow(etaMinutes)}` : `طلب #${orderId.slice(-6)} — ${ORDER_STATUS_AR[status] ?? status}`;
     notifyOrderStage(
       status,
-      `طلب #${orderId.slice(-6)} — ${ORDER_STATUS_AR[status] ?? status}`,
-      `${STAGE_BODY[status] ?? "في تحديث على طلبك."}${eta}`,
+      title,
+      STAGE_BODY[status] ?? "في تحديث على طلبك.",
       orderId,
     ).catch(() => {});
   }, [orderId, status, etaMinutes]);

@@ -87,10 +87,13 @@ export async function registerForPush(requestPermission = true): Promise<string 
   }
 }
 
-export async function notifyLocal(title: string, body: string, data?: Record<string, unknown>) {
+export async function notifyLocal(title: string, body: string, data?: Record<string, unknown>, options?: { identifier?: string; sticky?: boolean }) {
   // `data` is the deep-link contract consumed by routeForPush() on tap.
   await Notifications.scheduleNotificationAsync({
+    // Same identifier = the previous card is replaced, not stacked (one live card per order).
+    ...(options?.identifier ? { identifier: options.identifier } : null),
     content: {
+      ...(options?.sticky != null ? { sticky: options.sticky } : null),
       title,
       body,
       sound: true,
@@ -116,5 +119,5 @@ export async function notifyOrderStage(
     status,
     orderId,
     ...(orderId ? { url: `/order/${orderId}` } : null),
-  });
+  }, orderId ? { identifier: `order-${orderId}`, sticky: false } : undefined);
 }
