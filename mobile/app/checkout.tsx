@@ -1,3 +1,5 @@
+import { GuestGate } from "@/components/GuestGate";
+import { useAuthed } from "@/lib/api";
 import { AppSnackbar } from "@/components/AppSnackbar";
 import { SafeModal } from "@/components/SafeModal";
 import { CheckoutVerificationDialog } from "@/components/CheckoutVerificationDialog";
@@ -39,7 +41,7 @@ import { dirIcon } from "@/lib/direction";
 type PaymentMethod = "cash" | "wallet" | "card";
 const GREEN = "#059669";
 
-export default function Checkout() {
+function CheckoutScreen() {
   const c = useTheme().colors;
   const router = useRouter();
   const qc = useQueryClient();
@@ -695,3 +697,11 @@ const styles = StyleSheet.create({
   dialogBackdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.5)", alignItems: "center", justifyContent: "center", padding: 24 },
   dialog: { width: "100%", maxWidth: 400, borderRadius: 24, padding: 20 },
 });
+
+
+/** Visitors (guest mode) see a sign-in prompt instead of an account-only screen. */
+export default function Checkout() {
+  const authed = useAuthed();
+  if (!authed) return <GuestGate icon="cart-outline" title="سجّل دخولك عشان تكمل الطلب" body="سلتك محفوظة. بعد ما تدخل هترجع هنا على طول وتكمل الطلب." redirect="/checkout" />;
+  return <CheckoutScreen />;
+}

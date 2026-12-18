@@ -1,3 +1,5 @@
+import { GuestGate } from "@/components/GuestGate";
+import { useAuthed } from "@/lib/api";
 import { AppSnackbar } from "@/components/AppSnackbar";
 import { useState } from "react";
 import { BrandAppbar } from "@/components/BrandAppbar";
@@ -23,7 +25,7 @@ import { BackButton } from "@/components/BackButton";
 import { ConfirmDialog } from "@/components/AppDialog";
 
 
-export default function Addresses() {
+function AddressesScreen() {
   const theme = useTheme();
   const router = useRouter();
   const qc = useQueryClient();
@@ -167,3 +169,11 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 8 },
   actions: { flexDirection: "row", alignItems: "center", justifyContent: "flex-end", gap: 4 },
 });
+
+
+/** Visitors (guest mode) see a sign-in prompt instead of an account-only screen. */
+export default function Addresses() {
+  const authed = useAuthed();
+  if (!authed) return <GuestGate icon="map-marker-outline" title="سجّل دخولك عشان تضيف عناوينك" body="عناوين التوصيل بتاعتك هتتحفظ في حسابك." redirect="/addresses" />;
+  return <AddressesScreen />;
+}

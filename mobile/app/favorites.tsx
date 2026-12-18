@@ -1,3 +1,5 @@
+import { GuestGate } from "@/components/GuestGate";
+import { useAuthed } from "@/lib/api";
 import { useMemo, useState } from "react";
 import { BrandAppbar } from "@/components/BrandAppbar";
 import { FlatList, StyleSheet, View, useWindowDimensions } from "react-native";
@@ -12,7 +14,7 @@ import { EmptyState, ErrorState, StoreCardSkeleton } from "@/components/States";
 import { usePrefs } from "@/lib/prefs";
 import { dirIcon } from "@/lib/direction";
 
-export default function Favorites() {
+function FavoritesScreen() {
   const theme = useTheme();
   const router = useRouter();
   const { t } = usePrefs();
@@ -127,3 +129,11 @@ export default function Favorites() {
 const styles = StyleSheet.create({
   list: { padding: 16, paddingBottom: 40, gap: 12 },
 });
+
+
+/** Visitors (guest mode) see a sign-in prompt instead of an account-only screen. */
+export default function Favorites() {
+  const authed = useAuthed();
+  if (!authed) return <GuestGate icon="heart-outline" title="سجّل دخولك عشان تحفظ المفضلة" body="المتاجر والأصناف اللي بتحبها هتلاقيها هنا." redirect="/favorites" />;
+  return <FavoritesScreen />;
+}

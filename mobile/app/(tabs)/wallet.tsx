@@ -1,3 +1,5 @@
+import { GuestGate } from "@/components/GuestGate";
+import { useAuthed } from "@/lib/api";
 import { AppSnackbar } from "@/components/AppSnackbar";
 import { SafeModal } from "@/components/SafeModal";
 import { useTabBarSpace } from "@/lib/tab-bar-space";
@@ -29,7 +31,7 @@ const TYPE_LABEL: Record<string, string> = { topup: "إيداع", payment: "مد
 const STATUS_LABEL = { completed: "مكتملة", pending: "قيد التنفيذ", failed: "فشلت" };
 
 // Same sections as the website AHO Pay page.
-export default function Wallet() {
+function WalletScreen() {
   const tabSpace = useTabBarSpace();
   const c = useTheme().colors;
   const router = useRouter();
@@ -323,3 +325,11 @@ const styles = StyleSheet.create({
   primaryBtn: { height: 48, borderRadius: 12, backgroundColor: BRAND, alignItems: "center", justifyContent: "center" },
   primaryText: { color: "#fff", fontSize: 14, fontWeight: "700" },
 });
+
+
+/** Visitors (guest mode) see a sign-in prompt instead of an account-only screen. */
+export default function Wallet() {
+  const authed = useAuthed();
+  if (!authed) return <GuestGate icon="wallet-outline" title="سجّل دخولك عشان تستخدم المحفظة" body="رصيدك ونقاطك ومعاملاتك هتظهر هنا." redirect="/(tabs)/wallet" />;
+  return <WalletScreen />;
+}

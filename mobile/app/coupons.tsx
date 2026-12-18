@@ -1,3 +1,5 @@
+import { GuestGate } from "@/components/GuestGate";
+import { useAuthed } from "@/lib/api";
 import { AppSnackbar } from "@/components/AppSnackbar";
 import { useState } from "react";
 import { BrandAppbar } from "@/components/BrandAppbar";
@@ -33,7 +35,7 @@ type Coupon = {
 };
 
 
-export default function Coupons() {
+function CouponsScreen() {
   const theme = useTheme();
   const router = useRouter();
   const { t, language } = usePrefs();
@@ -163,3 +165,11 @@ const styles = StyleSheet.create({
   card: { borderRadius: 18 },
   row: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
 });
+
+
+/** Visitors (guest mode) see a sign-in prompt instead of an account-only screen. */
+export default function Coupons() {
+  const authed = useAuthed();
+  if (!authed) return <GuestGate icon="ticket-percent-outline" title="سجّل دخولك عشان تشوف كوبوناتك" body="الكوبونات والعروض الخاصة بيك هتظهر هنا." redirect="/coupons" />;
+  return <CouponsScreen />;
+}
