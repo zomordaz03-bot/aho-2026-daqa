@@ -4,7 +4,9 @@ export type OnboardingDestination = "/onboarding" | "/(tabs)/home" | "/(auth)/lo
 export function onboardingDestination(
   onboarded: boolean,
   authenticated: boolean,
+  guest = false,
 ): OnboardingDestination {
   if (!onboarded) return "/onboarding";
-  return authenticated ? "/(tabs)/home" : "/(auth)/login";
+  // A visitor who chose to browse goes straight home; login stays one tap away.
+  return authenticated || guest ? "/(tabs)/home" : "/(auth)/login";
 }

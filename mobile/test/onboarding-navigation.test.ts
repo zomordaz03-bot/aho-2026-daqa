@@ -13,3 +13,8 @@ test("a guest who already skipped onboarding goes straight to login", () => {
 test("a signed-in customer who already finished onboarding goes straight home", () => {
   expect(onboardingDestination(true, true)).toBe("/(tabs)/home");
 });
+
+test("a visitor who chose guest mode goes straight home", () => {
+  expect(onboardingDestination(true, false, true)).toBe("/(tabs)/home");
+  expect(onboardingDestination(false, false, true)).toBe("/onboarding");
+});

@@ -1,3 +1,5 @@
+import { GuestGate } from "@/components/GuestGate";
+import { useAuthed } from "@/lib/api";
 import { AppSnackbar } from "@/components/AppSnackbar";
 import { useState } from "react";
 import { BrandAppbar } from "@/components/BrandAppbar";
@@ -24,7 +26,7 @@ import { Skeleton } from "@/components/States";
 import { ACCENT } from "@/lib/theme";
 import { dirIcon } from "@/lib/direction";
 
-export default function Referral() {
+function ReferralScreen() {
   const theme = useTheme();
   const router = useRouter();
   const qc = useQueryClient();
@@ -160,3 +162,11 @@ const styles = StyleSheet.create({
   stats: { flexDirection: "row", alignItems: "center" },
   vDivider: { width: 1, height: 32 },
 });
+
+
+/** Visitors (guest mode) see a sign-in prompt instead of an account-only screen. */
+export default function Referral() {
+  const authed = useAuthed();
+  if (!authed) return <GuestGate icon="gift-outline" title="سجّل دخولك عشان تدعو صحابك" body="كود الدعوة والمكافآت بتاعتك هتظهر هنا." redirect="/referral" />;
+  return <ReferralScreen />;
+}
