@@ -1030,6 +1030,7 @@ export const EN: Record<string, string> = {
  "كم": "km",
  "كم منك": "km from you",
  "إغلاق الخريطة": "Close map",
+ "المناطق الخضرا متاح فيها التوصيل. حرّك الخريطة لحد ما الدبوس يبقى على عنوانك.": "Delivery is available in the green areas. Move the map until the pin is on your address.",
  "سبقنا الوقت! استمتع بطلبك": "Ahead of time! Enjoy your order",
  "وصل في الموعد 🙌": "Arrived on time 🙌",
  "متأخر شوية": "Running a bit late",
