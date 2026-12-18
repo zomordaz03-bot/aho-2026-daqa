@@ -8,6 +8,7 @@ export default function Splash() {
   const destination = onboardingDestination(
     storage.getBoolean(KEYS.onboarded) === true,
     auth.isAuthenticated,
+    storage.getBoolean(KEYS.guest) === true,
   );
   return <Redirect href={destination} />;
 }

@@ -1,3 +1,4 @@
+import { KEYS, storage } from "@/lib/storage";
 import { useEffect, useMemo, useState } from "react";
 import {
   Image,
@@ -159,6 +160,18 @@ export default function Login() {
               >
                 <View style={styles.divider}><View style={styles.dividerLine} /><Text style={styles.registerPrompt}>معندكش حساب؟</Text><View style={styles.dividerLine} /></View>
                 <Button mode="outlined" textColor={C.text} onPress={() => router.push("/(auth)/register")} style={styles.registerButton} contentStyle={{ height: Math.max(44, 50 * layout.scale) }} labelStyle={styles.registerLabel}>إنشاء حساب جديد</Button>
+                {!redirect && (
+                  <Button
+                    mode="text"
+                    textColor={C.muted}
+                    onPress={() => { storage.set(KEYS.guest, true); router.replace("/(tabs)/home"); }}
+                    style={{ marginTop: 6 }}
+                    labelStyle={{ fontWeight: "800", textDecorationLine: "underline" }}
+                    accessibilityLabel="تصفح كزائر من غير حساب"
+                  >
+                    تصفح كزائر
+                  </Button>
+                )}
               </View>
             )}
           </View>
