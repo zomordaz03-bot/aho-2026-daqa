@@ -12,6 +12,7 @@ import { zoneAtPoint, addressCoverageError } from "../../shared/service-coverage
 
 import { useState } from "react";
 import { AddressSearch } from "@/components/AddressSearch";
+import { ZoneMap } from "@/components/ZoneMap";
 
 interface Props {
   /** when provided, the form edits this address instead of creating a new one */
@@ -116,6 +117,7 @@ export function AddressForm({ address, onDone, onCancel }: Props) {
       <AddressSearch point={coords} onSelect={(result) => {
         applyPoint({ lat: result.lat, lng: result.lng }, result.label);
       }} />
+      <ZoneMap zones={zones} value={pinned} onPick={(point) => applyPoint(point)} />
       <input
         placeholder="مسمى العنوان (المنزل، العمل)"
         value={form.label}

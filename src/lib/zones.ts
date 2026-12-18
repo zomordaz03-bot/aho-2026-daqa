@@ -1,3 +1,4 @@
+import { zoneBoundary } from "../../shared/zone-shape";
 import type { Zone } from "@/lib/types";
 
 /**
@@ -543,9 +544,11 @@ export function resolveZones(serverZones?: unknown): Zone[] {
       const id = area._id ?? (area as { objectId?: string }).objectId;
       if (!id || !area.nameAr || area.deliverable === false || area.active === false || seen.has(id)) continue;
       seen.add(id);
-      const raw = area as Zone & { geometry?: Zone["boundary"]; polygonGeoJSON?: Zone["boundary"]; radiusMeters?: number };
+      const raw = area as Zone & { geometry?: unknown; polygonGeoJSON?: unknown; polygon?: unknown; radiusMeters?: number };
+      // Same shape rules as the app, including plain [lat, lng] `polygon` pairs.
+      const boundary = zoneBoundary(raw);
       out.push({ ...area, _id: id, governorateAr: area.governorateAr ?? group.governorateAr, governorateId: area.governorateId ?? group.governorateId,
-        ...(raw.boundary ?? raw.geometry ?? raw.polygonGeoJSON ? { boundary: raw.boundary ?? raw.geometry ?? raw.polygonGeoJSON } : {}),
+        ...(boundary ? { boundary } : {}),
         ...(raw.radiusKm ? { radiusKm: raw.radiusKm } : typeof raw.radiusMeters === "number" && raw.radiusMeters > 0 ? { radiusKm: raw.radiusMeters / 1000 } : {}),
       });
     }

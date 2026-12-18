@@ -94,6 +94,12 @@ export default function LocationPicker({
           <View style={[styles.pinStem, { backgroundColor: value && zoneAtPoint(value, zones) ? SERVICE_OPEN : SERVICE_CLOSED }]} />
         </View>
       </View>
+      <View style={styles.legend}>
+        <View style={[styles.legendSwatch, { backgroundColor: SERVICE_OPEN }]} />
+        <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant, flex: 1 }}>
+          المناطق الخضرا متاح فيها التوصيل. حرّك الخريطة لحد ما الدبوس يبقى على عنوانك.
+        </Text>
+      </View>
 
       <View style={styles.row}>
         <Button
@@ -127,6 +133,8 @@ export default function LocationPicker({
 }
 
 const styles = StyleSheet.create({
+  legend: { flexDirection: "row", alignItems: "center", gap: 6 },
+  legendSwatch: { width: 12, height: 12, borderRadius: 3, opacity: 0.7 },
   mapWrap: { borderRadius: 14, overflow: "hidden", borderWidth: 1 },
   centerPin: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center" },
   pin: { width: 16, height: 16, borderRadius: 8, borderWidth: 3, borderColor: "#fff" },
