@@ -63,6 +63,8 @@ export function remove(key: string) {
 export const KEYS = {
   tokens: "auth.tokens",
   onboarded: "app.onboarded",
+  /** The customer chose "browse as a visitor" on the login screen. */
+  guest: "app.guest",
   cart: "cart.v2",
   favorites: "favorites.v1",
   theme: "prefs.theme",
